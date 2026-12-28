@@ -14,19 +14,19 @@ const CFG={
   money:{base:50,win:100,tie:30,po:100,hr:20,win2:30,great:10},
   gold:{avg:75,n:30},brawl:6                       // 金手套、打架王的門檻
 };
-// 0 到 5 是北區，6 到 11 是南區，0 是你的球隊。n 全名、s 記分板用、c 顏色、l 帽子上的字、r 球員、t 垃圾話
+// 0 到 5 是北區，6 到 11 是南區，0 是你的球隊。n 全名、s 記分板用、c 顏色、d 帽子顏色、f 隊徽檔名、l 帽子上的字、r 球員、t 垃圾話
 const TEAMS=[null,
- {n:'滬尾阿給',s:'阿給',p:'淡水',f:'hobe',c:'#d9782d',l:'給',r:['阿給','魚酥','魚丸湯','鐵蛋','渡船頭','夕陽','漁人','老街','榕堤','紅毛城','河堤','末班車'],t:['我外皮軟，內心可是滿滿冬粉！','等渡船都比等你安打快！','夕陽很美，你的打擊率很慘','吃完阿給再回去練，好不好？']},
- {n:'桃仔園機長',s:'機長',p:'桃園',f:'taoyuan',c:'#1c8fc0',l:'機',r:['機長','副機長','塔台','跑道','行李','登機證','延誤','轉機','花生糖','蜜桃','豆干','活魚'],t:['各位旅客，您的安打已取消！','本班球即將起飛，請繫好安全帶','你的揮棒又延誤了！','三振登機門，請往這邊走']},
- {n:'風城貢丸',s:'貢丸',p:'新竹',f:'hsinchu',c:'#27a35a',l:'丸',r:['貢丸','米粉','陣風','風箏','風車','亂流','側風','竹筍','柿餅','燒餅','晶片','西北風'],t:['這球像貢丸，又Q又彈你打不到','風一吹，你的球就回來了！','站穩喔，別被吹走！','你的氣勢跟米粉一樣細']},
- {n:'台中石粽',s:'石粽',p:'台中',f:'taichung',c:'#7d6b4f',l:'粽',r:['石粽','粽葉','糯米','香菇','鹹蛋黃','棉繩','太陽餅','麻薏','珍珠','半糖','去冰','大石頭'],t:['我這顆是石頭做的，你咬不動！','綁好了沒？要把你包起來蒸了','你的實力只有微糖啦！','南部粽北部粽，都沒有我硬！']},
- {n:'水沙連白鹿',s:'白鹿',p:'南投',f:'shuishalian',c:'#6d8f2a',l:'鹿',r:['白鹿','水鹿','紅茶','紹興','段木','日月','梅子','茶葉蛋','竹筒飯','雲海','山豬','木屐'],t:['先喝杯茶，反正你打不到','你的好球帶比日月潭還大！','雲海一來，你什麼都看不到','這球跟鹿一樣快，看到了嗎？']},
- {n:'諸羅火雞',s:'火雞',p:'嘉義',f:'zhuluo',c:'#c8371f',l:'雞',r:['火雞','雞腿','雞肉飯','油蔥','方塊酥','神木','日出','小火車','筍絲','砂鍋','林鐵','咕嚕'],t:['吃飽沒？等一下讓你吞敗！','雞肉飯都比你有料！','咕嚕咕嚕，聽到你緊張了','早上看日出，下午看你出局']},
- {n:'赤崁狂牛',s:'狂牛',p:'台南',f:'chikan',c:'#a3262e',l:'牛',r:['狂牛','牛肉湯','擔仔麵','碗粿','鱔魚','蝦捲','棺材板','冬瓜茶','劍獅','鹽田','豆花','牛角'],t:['凌晨四點就在燉你了！','拿紅布來？我看你拿的是白旗','這球很甜，台南的甜，你吃不到','你的棒子軟得像碗粿']},
- {n:'打狗船長',s:'船長',p:'高雄',f:'takao',c:'#17407d',l:'船',r:['船長','大副','水手','貨櫃','燈塔','羅盤','港風','木瓜奶','鴨肉','船錨','汽笛','二副'],t:['上了我的船，就別想下壘！','你的球連港口都出不去','風浪這麼大，會暈船嗎？','全員注意，準備擊沉！']},
- {n:'阿猴鮪魚',s:'鮪魚',p:'屏東',f:'akau',c:'#2f3542',l:'鮪',r:['鮪魚','大尾','蓮霧','櫻花蝦','油魚子','洋蔥','豬腳','落山風','椰子','巧克力','鹹鴨蛋','瓊麻'],t:['這球比落山風還猛！','我一尾抵你一整隊！','蓮霧很甜，輸球很酸','今天的現撈就是你！']},
- {n:'後山飛魚',s:'飛魚',p:'花東',f:'houshan',c:'#0fa3a3',l:'飛',r:['飛魚','曼波','釋迦','縱谷','稻浪','池上米','剝皮辣椒','洛神','海風','金針','山蘇','柴魚'],t:['我們連魚都會飛，球當然更快！','太平洋這麼大，找不到你的球','慢慢來，反正你也打不到','太陽先照到我們，你晚一步啦！']},
- {n:'漁翁島海豚',s:'海豚',p:'澎湖',f:'penghu',c:'#5b8def',l:'豚',r:['海豚','花火','仙人掌','黑糖糕','風茹茶','雙心','玄武岩','小管','海菜','丁香魚','沖天炮','石滬'],t:['啾啾啾，這是在笑你啦！','仙人掌會刺人，我的球也會','煙火是幫我們放的，謝謝','這裡風大，你的飛球回不了家']}];
+ {n:'滬尾阿給',s:'阿給',p:'淡水',f:'hobe',c:'#ff8a1e',d:'#8f2f08',l:'給',r:['阿給','魚酥','魚丸湯','鐵蛋','渡船頭','夕陽','漁人','老街','榕堤','紅毛城','河堤','末班車'],t:['我外皮軟，內心可是滿滿冬粉！','等渡船都比等你安打快！','夕陽很美，你的打擊率很慘','吃完阿給再回去練，好不好？']},
+ {n:'桃仔園機長',s:'機長',p:'桃園',f:'taoyuan',c:'#ff6f9d',d:'#8a1f4c',l:'機',r:['機長','副機長','塔台','跑道','行李','登機證','延誤','轉機','花生糖','蜜桃','豆干','活魚'],t:['各位旅客，您的安打已取消！','本班球即將起飛，請繫好安全帶','你的揮棒又延誤了！','三振登機門，請往這邊走']},
+ {n:'風城貢丸',s:'貢丸',p:'新竹',f:'hsinchu',c:'#12b7a4',d:'#064f52',l:'丸',r:['貢丸','米粉','陣風','風箏','風車','亂流','側風','竹筍','柿餅','燒餅','晶片','西北風'],t:['這球像貢丸，又Q又彈你打不到','風一吹，你的球就回來了！','站穩喔，別被吹走！','你的氣勢跟米粉一樣細']},
+ {n:'台中石粽',s:'石粽',p:'台中',f:'taichung',c:'#8a92a3',d:'#2b2f3c',l:'粽',r:['石粽','粽葉','糯米','香菇','鹹蛋黃','棉繩','太陽餅','麻薏','珍珠','半糖','去冰','大石頭'],t:['我這顆是石頭做的，你咬不動！','綁好了沒？要把你包起來蒸了','你的實力只有微糖啦！','南部粽北部粽，都沒有我硬！']},
+ {n:'水沙連白鹿',s:'白鹿',p:'南投',f:'shuishalian',c:'#0f8f58',d:'#04402a',l:'鹿',r:['白鹿','水鹿','紅茶','紹興','段木','日月','梅子','茶葉蛋','竹筒飯','雲海','山豬','木屐'],t:['先喝杯茶，反正你打不到','你的好球帶比日月潭還大！','雲海一來，你什麼都看不到','這球跟鹿一樣快，看到了嗎？']},
+ {n:'諸羅火雞',s:'火雞',p:'嘉義',f:'zhuluo',c:'#ffc21f',d:'#7a2c12',l:'雞',r:['火雞','雞腿','雞肉飯','油蔥','方塊酥','神木','日出','小火車','筍絲','砂鍋','林鐵','咕嚕'],t:['吃飽沒？等一下讓你吞敗！','雞肉飯都比你有料！','咕嚕咕嚕，聽到你緊張了','早上看日出，下午看你出局']},
+ {n:'赤崁狂牛',s:'狂牛',p:'台南',f:'chikan',c:'#e3222c',d:'#6a0a16',l:'牛',r:['狂牛','牛肉湯','擔仔麵','碗粿','鱔魚','蝦捲','棺材板','冬瓜茶','劍獅','鹽田','豆花','牛角'],t:['凌晨四點就在燉你了！','拿紅布來？我看你拿的是白旗','這球很甜，台南的甜，你吃不到','你的棒子軟得像碗粿']},
+ {n:'打狗船長',s:'船長',p:'高雄',f:'takao',c:'#1c3f94',d:'#0c1c48',l:'船',r:['船長','大副','水手','貨櫃','燈塔','羅盤','港風','木瓜奶','鴨肉','船錨','汽笛','二副'],t:['上了我的船，就別想下壘！','你的球連港口都出不去','風浪這麼大，會暈船嗎？','全員注意，準備擊沉！']},
+ {n:'阿猴鮪魚',s:'鮪魚',p:'屏東',f:'akau',c:'#7b45e0',d:'#30136e',l:'鮪',r:['鮪魚','大尾','蓮霧','櫻花蝦','油魚子','洋蔥','豬腳','落山風','椰子','巧克力','鹹鴨蛋','瓊麻'],t:['這球比落山風還猛！','我一尾抵你一整隊！','蓮霧很甜，輸球很酸','今天的現撈就是你！']},
+ {n:'後山飛魚',s:'飛魚',p:'花東',f:'houshan',c:'#16b9e6',d:'#0b4f7c',l:'飛',r:['飛魚','曼波','釋迦','縱谷','稻浪','池上米','剝皮辣椒','洛神','海風','金針','山蘇','柴魚'],t:['我們連魚都會飛，球當然更快！','太平洋這麼大，找不到你的球','慢慢來，反正你也打不到','太陽先照到我們，你晚一步啦！']},
+ {n:'漁翁島海豚',s:'海豚',p:'澎湖',f:'penghu',c:'#2b5cf0',d:'#12267c',l:'豚',r:['海豚','花火','仙人掌','黑糖糕','風茹茶','雙心','玄武岩','小管','海菜','丁香魚','沖天炮','石滬'],t:['啾啾啾，這是在笑你啦！','仙人掌會刺人，我的球也會','煙火是幫我們放的，謝謝','這裡風大，你的飛球回不了家']}];
 const RIVAL=1,DIV=['北區','南區'],COLS=['#1d62d8','#d92f2f','#f07c1a','#1f9d55','#7a3fd1','#e8559a','#119c9c','#2b2f38'],NAMES=['藍莓隊','野球魂','鐵支路','海線魂','夜市隊','甜不辣','鹽酥雞','芋圓隊','平交道','檳榔樹','大榕樹','紅豆餅','三合院','雞蛋糕'];
 /* 獎勵只換外觀和垃圾話，不影響能力。gift 是打完第幾場送，price 是商店價錢 */
 const ITEMS={
@@ -44,8 +44,9 @@ const TRO={champ:['冠軍獎盃','拿下總冠軍','#ffc93a'],ring:['冠軍戒�
 let Z=store.get('season',null),on=false,keep=null,view='hub',tab='rank',R=null,busy=0;
 const save=()=>store.set('season',Z),team=i=>i?TEAMS[i]:{...Z.team,s:Z.team.n.slice(0,4),t:[]},US=DL.US;
 // 各隊隊徽在 teams/ 裡，換圖只要換檔案；圖還沒載入或沒有檔案時先畫帽子
-const LG={};for(const t of TEAMS)if(t){const m=new Image();m.onload=()=>{LG[t.f]=1};m.src='teams/'+t.f+'.webp'}
-const capI=(i,z=30)=>{const t=team(i);if(LG[t.f])return`<img class="cap" src="teams/${t.f}.webp" alt="" style="width:${z*1.15|0}px;height:${z*1.15|0}px;object-fit:contain">`;return`<svg class="cap" width="${z}" height="${z*.78}" viewBox="0 0 46 36" aria-hidden="true"><path d="M5 25Q4 4 22 4T39 23Q46 26 44 31Q30 24 5 25Z" fill="${t.c}" stroke="#17324a" stroke-width="3" stroke-linejoin="round"/><text x="21.500" y="20" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">${t.l}</text></svg>`};
+const LG={};for(const t of TEAMS)if(t){const m=new Image();m.onload=()=>{LG[t.f]=1};m.src='teams/'+t.f+'.png'}
+const capI=(i,z=30)=>{const t=team(i);if(LG[t.f])return`<img class="cap" src="teams/${t.f}.png" alt="" style="width:${z*1.15|0}px;height:${z*1.15|0}px;object-fit:contain">`;return`<svg class="cap" width="${z}" height="${z*.78}" viewBox="0 0 46 36" aria-hidden="true"><path d="M5 25Q4 4 22 4T39 23Q46 26 44 31Q30 24 5 25Z" fill="${t.c}" stroke="#17324a" stroke-width="3" stroke-linejoin="round"/><text x="21.500" y="20" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">${t.l}</text></svg>`};
+const big=(i,z)=>LG[TEAMS[i]?.f]?`<img class="cap" src="teams/${TEAMS[i].f}-name.png" alt="${TEAMS[i].n}" style="width:100%;max-width:${z}px">`:capI(i,58)+'<br>'+team(i).n;// 對戰畫面用的大隊徽，圖上已經有隊名
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const clean=s=>s.replace(/[<>&"'`\\]/g,'').trim().slice(0,6);
 
@@ -120,7 +121,7 @@ function park(k){const n=k==='night',d=k==='dusk';dome.material.color.set(n?'#25
 const eq=s=>{const k=Z?.eq?.[s];return k&&ITEMS[k]};
 // 對手顏色和我們太像時，對手改穿深灰色，打架才分得出來
 const near=(a,b)=>{const p=new T.Color(a),q=new T.Color(b);return Math.abs(p.r-q.r)+Math.abs(p.g-q.g)+Math.abs(p.b-q.b)<.35};
-function dress(off){const tm=DL.cast.crew(),o0=!off&&Z.G?TEAMS[Z.G.opp].c:'#f0432f',o=!off&&near(o0,Z.team.c)?(near('#454a55',Z.team.c)?'#d8dde2':'#454a55'):o0,dk='#'+new T.Color(o).multiplyScalar(.55).getHexString(),me=off?null:Z.team.c,J=!off&&eq('uni')?'#'+new T.Color(me).lerp(new T.Color('#ffffff'),.55).getHexString():0,K=(a,...b)=>me?[[a,me],...b]:[],W=J?[['#ffffff',J]]:[],P=DG.kit.PR,g=!off&&eq('glove')?.c,b=!off&&eq('bat')?.c,G=g?[['#e0873d',g[0]],['#b8642a',g[1]]]:[],foeC=off?[]:[['#f0432f',o],['#b32614',dk]];
+function dress(off){const tm=DL.cast.crew(),o0=!off&&Z.G?TEAMS[Z.G.opp].c:'#f0432f',o=!off&&near(o0,Z.team.c)?(near('#454a55',Z.team.c)?'#d8dde2':'#454a55'):o0,dk=o===o0&&!off&&Z.G?TEAMS[Z.G.opp].d:'#'+new T.Color(o).multiplyScalar(.45).getHexString(),me=off?null:Z.team.c,J=!off&&eq('uni')?'#'+new T.Color(me).lerp(new T.Color('#ffffff'),.55).getHexString():0,K=(a,...b)=>me?[[a,me],...b]:[],W=J?[['#ffffff',J]]:[],P=DG.kit.PR,g=!off&&eq('glove')?.c,b=!off&&eq('bat')?.c,G=g?[['#e0873d',g[0]],['#b8642a',g[1]]]:[],foeC=off?[]:[['#f0432f',o],['#b32614',dk]];
   for(const p of[P[0],P[1]])paint(p,K('#1d62d8',...W));for(const p of[P[2],P[3]])paint(p,foeC);paint(tm[0].F[0].G,foeC);paint(tm[1].R[0].G,foeC);paint(tm[0].R[0].G,K('#1d62d8',...W));paint(tm[1].F[0].G,K('#1d62d8',...W));
   for(const q of[...cast.DEF,...cast.OUTF])paint(q.G,K('#ff5a45',...W));for(const q of cast.RUN)paint(q.G,off?[]:[['#2b5fb0',o]]);paint(cast.rig,[...K('#ff5a45'),...G]);paint(DL.cast.mitt,[...K('#1d62d8'),...G]);paint(DL.cast.club,[...K('#1d62d8'),...(b?[['#e8b266',b[0]],['#c98a3c',b[1]]]:[])]);
   letters(off?'':Z.team.l);park(off?'':Z.eq.park)}
@@ -131,7 +132,7 @@ const smack=k=>on&&TALK[Z?.eq?.talk]?.[k]||[];
 const css=document.createElement('style');css.textContent=`
 #sea{background:#2f8fd0e6;gap:12px;color:#fff;z-index:1}#sea>.box{color:var(--ink);width:min(560px,100%);padding:12px 14px;display:grid;gap:10px}#sea .hd{flex:none;height:96px;max-width:100%;object-fit:contain}#sea .big{width:100%}#sea>.big,#sea>.low{width:min(560px,100%);flex:none}
 #sea .tm{display:flex;align-items:center;gap:10px;font-weight:900;font-size:21px;line-height:1.2}#sea .tm small{display:block;font-size:14px;font-weight:700}#sea .tm>span{flex:1;min-width:0}#sea .tm em{font-style:normal;font-size:19px;text-align:right;white-space:nowrap}
-.cap{flex:none;vertical-align:middle}#sea .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center;font-weight:900;font-size:18px;line-height:1.25}#sea .vs small{display:block;font-size:13px;font-weight:700}#sea .vs b{font-size:30px;font-variant-numeric:tabular-nums}
+.cap{flex:none;vertical-align:middle}#sea .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center;font-weight:900;font-size:18px;line-height:1.25}#sea .vs.one{grid-template-columns:1fr}#sea .vs small{display:block;font-size:13px;font-weight:700}#sea .vs b{font-size:30px;font-variant-numeric:tabular-nums}
 #sea .tag{justify-self:center;background:var(--ink);color:#fff;border-radius:9px;padding:2px 12px;font-weight:700;font-size:15px;text-align:center}#sea .tag.y{background:var(--sun);color:var(--ink)}
 #seaT{display:grid;grid-template-columns:repeat(4,1fr);background:#dfeaf0;border-radius:11px;padding:3px}#seaT button{min-height:44px;background:none;border-radius:9px;font-weight:700;font-size:16px}#seaT button[aria-pressed=true]{background:var(--ink);color:#fff}
 #sea table{border-collapse:collapse;width:100%;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}#sea th{font-size:13px;text-align:right;color:#4c6577;padding:2px 5px}#sea td{padding:5px;text-align:right;border-top:2px solid #dfeaf0}#sea td:first-child,#sea th:first-child{text-align:left}#sea tr.me td{background:#fff0b8}#sea tr.cut td{border-top:3px solid var(--red)}#sea .ls td,#sea .ls th{text-align:center;min-width:26px}#sea .ls td:first-child{text-align:left}#sea .ls td:last-child{font-weight:900;font-size:20px}
@@ -164,10 +165,10 @@ function render(){const H='<img class="hd" src="logo-season.webp" alt="賽季大
   if(view==='res'){const{g,m,w,t}=R,n=Math.max(g.ls[0].length,g.ls[1].length,3),row=(i,l,x)=>`<tr class="${i?'':'me'}"><td>${capI(i,26)} ${team(i).s}</td>${Array.from({length:n},(_,k)=>`<td>${l[k]??''}</td>`).join('')}<td>${x}</td></tr>`;
     el.innerHTML=H+`<div class="box"><h2>${w?(g.walk?'再見安打，贏球！':'贏球！'):t?'平手':'輸球…'}</h2><table class="ls"><tr><th></th>${Array.from({length:n},(_,k)=>`<th>${k+1}</th>`).join('')}<th>總分</th></tr>${row(g.opp,g.ls[1],g.th)}${row(0,g.ls[0],g.us)}</table>${R.ser?`<span class="tag">系列賽 ${R.ser[0]} 勝 ${R.ser[1]} 敗${R.dec===0?(R.last?'，總冠軍！':'，晉級！'):R.dec>0?'，被淘汰了':''}</span>`:''}
     ${R.gift?`<div class="it">${R.gift==='$'?'<i>🪙</i><span>第 '+Z.g+' 場獎金 300 元</span>':itemI(R.gift)+`<span>打完第 ${Z.g} 場的禮物：${ITEMS[R.gift].n}</span><button data-eq="${R.gift}">使用</button>`}</div>`:''}<h3>獎金 +${m.reduce((a,x)=>a+x[1],0)} 元</h3><p>${m.map(x=>x[0]+' '+x[1]).join('、')}</p>${R.others.length?`<h3>其他比賽</h3><p>${R.others.map(([p,s])=>team(p[0]).s+' '+s[0]+'：'+s[1]+' '+team(p[1]).s).join('　')}</p>`:''}</div><button class="big" data-hub>繼續</button>`;return}
-  if(Z.end&&!Z.end.seen){const e=Z.end;el.innerHTML=H+`<div class="box"><h2>${e.ch?'第 '+Z.y+' 季結束':'總冠軍！'}</h2><div class="vs"><span></span><span>${capI(e.ch,90)}<br>${team(e.ch).n}<small>第 ${Z.y} 季總冠軍</small></span><span></span></div><p>你的例行賽成績是 ${rec(0)}，北區第 ${e.place} 名。${e.got.includes('run')?'打進總決賽，拿下亞軍。':e.ch&&Z.po.semi?.some(s=>s.a===0||s.b===0)?'打進了季後賽。':e.ch?'差一點點，明年再來。':''}${e.top?'全隊最多全壘打是'+e.top[0]+'的 '+e.top[1]+' 支（全聯盟第一是 '+Math.max(e.lead,e.top[1])+' 支）。':''}</p>${e.got.length?`<h3>這一季的獎盃</h3><div class="tr">${e.got.map(k=>`<div>${troI(k)}<br>${TRO[k][0]}</div>`).join('')}</div>`:'<p>這一季沒有拿到獎盃。</p>'}</div><button class="big" data-seen>收進獎盃室</button>`;return}
+  if(Z.end&&!Z.end.seen){const e=Z.end;el.innerHTML=H+`<div class="box"><h2>${e.ch?'第 '+Z.y+' 季結束':'總冠軍！'}</h2><div class="vs one"><span>${big(e.ch,250)}<small>第 ${Z.y} 季總冠軍</small></span></div><p>你的例行賽成績是 ${rec(0)}，北區第 ${e.place} 名。${e.got.includes('run')?'打進總決賽，拿下亞軍。':e.ch&&Z.po.semi?.some(s=>s.a===0||s.b===0)?'打進了季後賽。':e.ch?'差一點點，明年再來。':''}${e.top?'全隊最多全壘打是'+e.top[0]+'的 '+e.top[1]+' 支（全聯盟第一是 '+Math.max(e.lead,e.top[1])+' 支）。':''}</p>${e.got.length?`<h3>這一季的獎盃</h3><div class="tr">${e.got.map(k=>`<div>${troI(k)}<br>${TRO[k][0]}</div>`).join('')}</div>`:'<p>這一季沒有拿到獎盃。</p>'}</div><button class="big" data-seen>收進獎盃室</button>`;return}
   const n=Z.g+1,G=Z.G,s=mine(),o=G?G.opp:s?s.a||s.b:Z.end?0:oppOf(Z.g),tg=stage(n),gf=Object.values(ITEMS).find(t=>t.gift===n);
   el.innerHTML=H+`<div class="box"><div class="tm">${capI(0,54)}<span><span></span><small>第 ${Z.y} 季　${rec(0)}　北區第 ${rank(0).indexOf(0)+1}</small></span><em>${money()}</em></div>${Z.end?`<span class="tag">第 ${Z.y} 季冠軍是${team(Z.end.ch).n}</span><button class="big" data-newy>開始第 ${Z.y+1} 季</button>`:`
-  <span class="tag ${s||tg?'y':''}">${s?(Z.po.r?'總決賽':'準決賽')+'第 '+(s.w[0]+s.w[1]+1)+' 戰，'+(s.a===0?s.w[0]+' 勝 '+s.w[1]:s.w[1]+' 勝 '+s.w[0])+' 敗':'第 '+n+' / '+CFG.games+' 場'+(tg?'　'+tg:'')}</span><div class="vs"><span>${capI(0,58)}<br><span class="un"></span><small>${rec(0)}</small></span><b>${G?G.us+'：'+G.th:'對'}</b><span>${capI(o,58)}<br>${team(o).n}<small>${TEAMS[o].p}　${rec(o)}</small></span></div>${G?`<p style="text-align:center">打到 ${G.inn} 局${G.half?'下':'上'}，${['無人','一','兩'][G.outs]||'三'}出局，${X.basesT(G.bases)}</p>`:gf&&!s?`<p style="text-align:center">打完這場送${ITEMS[Object.keys(ITEMS).find(k=>ITEMS[k]===gf)].n}</p>`:''}<button class="big" data-play>${G?'繼續比賽':'開打'}</button>`}</div>
+  <span class="tag ${s||tg?'y':''}">${s?(Z.po.r?'總決賽':'準決賽')+'第 '+(s.w[0]+s.w[1]+1)+' 戰，'+(s.a===0?s.w[0]+' 勝 '+s.w[1]:s.w[1]+' 勝 '+s.w[0])+' 敗':'第 '+n+' / '+CFG.games+' 場'+(tg?'　'+tg:'')}</span><div class="vs"><span>${capI(0,58)}<br><span class="un"></span><small>${rec(0)}</small></span><b>${G?G.us+'：'+G.th:'對'}</b><span>${big(o,170)}<small>${TEAMS[o].p}　${rec(o)}</small></span></div>${G?`<p style="text-align:center">打到 ${G.inn} 局${G.half?'下':'上'}，${['無人','一','兩'][G.outs]||'三'}出局，${X.basesT(G.bases)}</p>`:gf&&!s?`<p style="text-align:center">打完這場送${ITEMS[Object.keys(ITEMS).find(k=>ITEMS[k]===gf)].n}</p>`:''}<button class="big" data-play>${G?'繼續比賽':'開打'}</button>`}</div>
   <div class="box"><div id="seaT">${[['rank','戰績'],['shop','商店'],['tro','獎盃'],['me','球隊']].map(([k,t])=>`<button data-t="${k}" aria-pressed="${k===tab}">${t}</button>`).join('')}</div>${tabs()}</div><button class="link" data-exit>回首頁</button>`;
   el.querySelector('.tm>span>span').textContent=Z.team.n;const u=el.querySelector('.un');if(u)u.textContent=Z.team.n;
   if($('seaD')){$('seaD').innerHTML=Object.entries(X.DIF).map(([k,v])=>`<button data-d="${k}" aria-pressed="${k===opt.dif}">${v.n}</button>`).join('')}}
@@ -184,7 +185,7 @@ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   else if('hub'in d){view='hub';render();el.scrollTop=0}else if('play'in d)play();else if('exit'in d)close()});
 function play(){if(!Z.G){const s=mine();Z.G=newGame(s?s.a||s.b:oppOf(Z.g),s?1:0)}dress();next()}
 // 回到選單：背景放投手練投
-function back(){X.enter('menu');side('bat')}
+function back(){au.hidden=true;X.enter('menu');side('bat')}
 function menu(){au.hidden=true;view=Z?.y?view==='res'?'res':'hub':'new';render();show('sea');el.scrollTop=0}
 function open(){on=true;keep={side:opt.side,pos:opt.pos,ipos:opt.ipos};R=null;view='hub';tab='rank';if(!Z?.y)draft={n:'藍莓隊',c:COLS[0],l:'C'};else dress();back();menu()}
 function close(){on=false;Object.assign(opt,keep);keep=null;dress(1);X.enter('menu');X.sideUI();show('start')}
