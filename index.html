@@ -90,6 +90,9 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 #rg{position:fixed;left:0;right:0;margin:auto;top:calc(108px + var(--st));width:max-content;max-width:calc(100% - 24px);padding:6px 8px 6px 14px;display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px;line-height:1.3;pointer-events:none}
 #rg b{font-size:36px;line-height:1;color:var(--red);width:1ch;text-align:center}
 #rg button{pointer-events:auto;min-height:44px;padding:0 14px;border-radius:11px;background:#dfeaf0;font-weight:700;font-size:15px;white-space:nowrap}
+#act.now{background:var(--sun);color:var(--ink);animation:now .16s infinite alternate}
+@keyframes now{to{scale:1.13}}
+#yell{position:fixed;left:0;top:0;pointer-events:none;white-space:nowrap;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:3px 12px;font-weight:900;font-size:18px;color:var(--red)}
 .bt{position:fixed;left:0;top:0;pointer-events:none;white-space:nowrap;font-weight:900;font-size:14px;line-height:1.3;padding:1px 8px;border-radius:9px;background:#17324acc;color:#fff}
 .bt.go{background:var(--sun);color:var(--ink);border:3px solid var(--ink);font-size:18px;padding:2px 10px;z-index:1}
 #be{position:fixed;left:8px;top:40%;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;gap:4px;animation:nud .5s infinite alternate ease-in-out}
@@ -99,6 +102,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 @keyframes nud{to{translate:0 -7px}}
 #toast{position:fixed;left:12px;right:12px;top:calc(106px + var(--st));text-align:center;pointer-events:none;display:grid;justify-items:center;gap:5px;color:#fff}
 #toast.low{top:calc(172px + var(--st))}
+@media(max-height:400px) and (min-width:700px){#rg{top:calc(8px + var(--st))}#toast.low{top:calc(76px + var(--st))}}
 #toast b{font-weight:900;font-size:clamp(36px,11vw,60px);line-height:1.1;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill}
 #toast span{background:var(--ink);padding:2px 12px;border-radius:9px;font-weight:700;font-size:15px}
 #sit{position:fixed;left:16px;right:16px;top:calc(108px + var(--st));margin:auto;width:min(420px,calc(100% - 32px));padding:12px 16px;pointer-events:none;box-shadow:0 5px 0 var(--ink)}
@@ -126,6 +130,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <svg id="off" viewBox="0 0 34 34" hidden><path d="M17 3L31 28H3Z" fill="#ff5a45" stroke="#17324a" stroke-width="4" stroke-linejoin="round"/></svg>
 <b class="bt" id="bt1" hidden></b><b class="bt" id="bt2" hidden></b><b class="bt" id="bt3" hidden></b><b class="bt" id="bt4" hidden></b>
 <div id="be" hidden><svg viewBox="0 0 34 34"><path d="M31 17L8 3V31Z" fill="#ffd23e" stroke="#17324a" stroke-width="4" stroke-linejoin="round"/></svg><b></b></div>
+<b id="yell" hidden></b>
 <div id="rg" class="box" hidden><span id="rgT"></span><b id="rgN">5</b><button id="rgS">算了</button></div>
 <div id="wind" class="box" hidden><svg viewBox="0 0 36 36"><path d="M18 32V5M8 15L18 4L28 15" fill="none" stroke="#2f8fd0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>風向</div>
 <div id="hud" hidden>
@@ -157,6 +162,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <li><b>撲接</b>　差一兩步就按。撲空會趴在地上，球會滾到後面。退到牆邊時，按鈕會變成跳接。</li>
 <li><b>傳球</b>　接到後點壘包。來不及抓人時傳中繼，跑者就不會再往前。</li>
 <li><b>比賽</b>　守滿 9 局，至少 9 次守備機會。隊友漏接時有 5 秒可以衝過去揍他，不影響分數，按「算了」就跳過。</li>
+<li><b>反擊</b>　你漏接時，隊友也可能衝過來揍你。等他舉起拳頭、按鍵變黃時按「反擊」，就能揍回去。按太早會揮空。不影響分數。</li>
 <li><b>壘包方向</b>　傳球鍵和壘包圖都是本壘在下，一壘在右，二壘在上，三壘在左。</li>
 <li><b>計分</b>　每球 100 分：跑位 30、接球 40、傳球 30，美技和傳殺加分，多讓跑者推進會扣分。</li>
 <li><b>鍵盤</b>　方向鍵或 WASD 移動，空白鍵撲接，1、2、3、4 傳壘包，5 傳中繼。</li></ul><ul class="how" id="howI" hidden>
@@ -166,7 +172,8 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <li><b>雙殺</b>　先傳二壘，隊友會接著傳一壘。</li>
 <li><b>補位</b>　球打向隊友時，跑到黃色標籤的壘包站好（看不到時，畫面邊緣的箭頭會指方向），會自動接隊友的傳球，接到後還能再傳。</li>
 <li><b>暴傳</b>　全速跑動中出手容易傳偏，放開搖桿站穩再傳。</li>
-<li><b>比賽</b>　守滿 9 局，至少 9 次守備機會。隊友漏接時有 5 秒可以衝過去揍他，不影響分數，按「算了」就跳過。</li>
+<li><b>比賽</b>　守滿 9 局，至少 9 次守備機會。隊友漏接，或你暴傳隊友沒接到，都有 5 秒可以衝過去揍他，不影響分數，按「算了」就跳過。</li>
+<li><b>反擊</b>　你漏接、暴傳或沒去補位時，隊友也可能衝過來揍你。等他舉起拳頭、按鍵變黃時按「反擊」，就能揍回去。按太早會揮空。不影響分數。</li>
 <li><b>壘包方向</b>　傳球鍵和壘包圖都是本壘在下，一壘在右，二壘在上，三壘在左。</li>
 <li><b>計分</b>　每球 100 分：跑位 25、接球 35、傳球 40，雙殺和美技加分，漏球和暴傳扣分。</li>
 <li><b>鍵盤</b>　方向鍵或 WASD 移動，空白鍵撲接，1、2、3、4 傳壘包，5 不傳。</li></ul><ul class="how" id="howD" hidden>
@@ -359,7 +366,7 @@ function throwIn(n){if(PL.giveup||PL.auto===n)return;const b=bestIn(),good=n===b
   if(sp>4.5&&Math.random()<{easy:.1,mid:.25,pro:.4}[opt.dif])PL.thr.bad=1}
 function looseIn(n,s){PL.wild=s;PL.live='wild';PL.wt=1.7;const b=bp(n),k=PL.thr,d=hyp(b[0]-k.x,b[1]-k.y)||1;PL.wv=[(b[0]-k.x)/d*9,(b[1]-k.y)/d*9];PL.wb=[b[0],b[1],.1];PL.nc=1;toast(s)}
 function arriveIn(){const k=PL.thr,n=k.n,i=PL.asg[n],mine=dist([F.x,F.y],n)<2.1&&F.st!=='down'&&!F.ball,mate=i!==undefined&&(k.ai||!mine),far=mate?Math.max(0,dist(ipos[i],n)-1.2)/7:0;
-  if(k.bad)return looseIn(n,'暴傳！');
+  if(k.bad){PL.blame=i;return looseIn(n,'暴傳！')}// 自己傳歪，也可以怪隊友
   if(mine&&(!mate||far>.15)){const c=heading(n);F.ball=true;PL.live='held';PL.held=0;PL.gotT??=PL.t;PL.recv=n;PL.thr=null;sfx('glove');PL.asg=assign(-1,n);if(c&&forced(c,n))outIn(c,n,1);PL.b0=PL.outs<3?bestIn().n:5;return}
   if(!mate)return looseIn(n,'沒人補'+BN[n]+'！');
   if(willDrop(n))return dropIt(i,...bp(n));
@@ -476,6 +483,7 @@ function finish(){if(PL.over)return;PL.over=.001;
   const c=PL.outs-PL.o0,G=S.game;S.pts+=PL.sc.total;S.n++;for(const k of['run','cat','thr'])S.sum[k]+=PL.sc[k];
   const what=(G?S.inn+' 局的':'第 '+S.n+' 球，')+ALL[PL.b.key].n;if(PL.sc.total<S.low.v)S.low={v:PL.sc.total,what,run:PL.sc.run,cat:PL.sc.cat,thr:PL.sc.thr,need:PL.need,caught:PL.caught,why:PL.why};
   if(G){S.opp+=PL.runs;S.outs=PL.outs;S.bases=[0,0,0];for(const r of alive()){const n=Math.round(r.tg);if(n>0&&n<4)S.bases[n-1]=1}}
+  PL.mad=madBy();
   const head=PL.drop!==undefined&&PL.outs<3?'隊友漏接！':PL.b.hr>0&&!PL.caught?'全壘打…':c>=2?'雙殺！':G&&PL.outs>=3?'三出局！':PL.wild?PL.wild:PL.kill?PL.kill:PL.runs?'失 '+PL.runs+' 分':PL.caught?'接殺！':PL.outs>PL.o0?'出局！':PL.sc.total>=75?'處理得漂亮！':PL.passed&&PL.b.inf?'穿過去了…':PL.b.inf?'安全上壘':'安打';
   if(PL.drop!==undefined)PL.lines.push('隊友漏接，不扣你的分');toast(head,PL.lines,2700);hud()}
 
@@ -524,7 +532,7 @@ function step(){
     if(PL.outs>=3){if(PL.caught&&PL.o0===2)PL.noRun=1;PL.calm+=DT;if(PL.calm>.7)finish()}
     else if((PL.live==='held'||PL.live==='dead'||PL.live==='mate'&&!PL.mate.to)&&!PL.tag&&alive().every(r=>r.p===r.tg)){PL.calm+=DT;if(PL.calm>(PL.live!=='held'?.5:PL.b.inf?(PL.giveup?.2:.8):alive().length?1.9:.6))finish()}else PL.calm=0;
     if(PL.t>25||!alive().length&&PL.live==='loose')finish()}
-  if(PL.over){PL.over+=DT;if(PL.over>2.8){if(PL.drop!==undefined)return rageOn();toast('');(S.game?nextG:nextP)()}}
+  if(PL.over){PL.over+=DT;if(PL.over>2.8){if((PL.mad??PL.drop??PL.blame)!==undefined)return rageOn();toast('');(S.game?nextG:nextP)()}}
   if(PL)ui();view();
 }
 /* 第一人稱鏡頭：自動看球，接到後看內野，傳球時跟著球 */
@@ -541,30 +549,49 @@ function view(){
   C.yaw+=cl(wrap(ty-C.yaw)*rate,-.085,.085);C.pit+=(tp-C.pit)*.1;C.h+=(th-C.h)*.22;C.roll+=(tr-C.roll)*.15;C.zoom=(C.zoom||0)+(tf-(C.zoom||0))*.08;
 }
 
-/* ==================== 隊友漏接：只在正式比賽，處理完給 5 秒衝過去揍他 ==================== */
+/* ==================== 隊友漏接（只在正式比賽）或你暴傳（練習也算），處理完給 5 秒衝過去揍他 ==================== */
 let RG=null;
 // 一場最多兩次，不會漏本壘的球，也不會在 9 局勝負關頭害你輸
 const willDrop=n=>!!S?.game&&n!==4&&S.err<2&&S.n>1&&S.n-S.errN>3&&!(S.inn>=9&&S.us-S.opp<2)&&Math.random()<(S.err||S.n<6?.1:.35);
 function dropIt(i,x,y){PL.drop=i;S.err++;S.errN=S.n;PL.live='dead';PL.tag=null;PL.nc=1;PL.wb=[x+rnd(-1,1),y+rnd(-1.2,-.5),.05];sfx('drop');toast('隊友漏接！')}
-function rageOn(){const p=(PL.b.inf?ipos:dp)[PL.drop],d=hyp(p[0]-F.x,p[1]-F.y);
-  RG={i:PL.drop,x:p[0],y:p[1],vx:0,vy:0,t:5,h:0,cd:0,jab:0,k:0,end:0,auto:0,sp:Math.max(8.5,d/2.4)};// 離得再遠也衝得到
-  F.ball=false;F.st='run';F.z=0;F.vx=F.vy=0;frmA=null;toast('');$('toast').classList.add('low');$('act').textContent='揍他';$('act').classList.remove('j');$('rgT').textContent=['一壘手','二壘手','三壘手','游擊手','投手','捕手'][RG.i]+'漏接！衝過去揍他'}
-function rageOff(){if(!RG)return;DEF[RG.i].G.rotation.set(0,0,0);RG=null;$('toast').classList.remove('low');for(const s of stars)s.visible=false;fist.visible=false;$('rg').hidden=$('act').hidden=true;$('act').textContent='撲接'}
-function punch(){if(!RG||RG.end||RG.cd>0)return;const dx=RG.x-F.x,dy=RG.y-F.y,d=hyp(dx,dy)||1;if(d>2.9){RG.auto=1;return}
+// 你失誤時換隊友衝過來：第一次一定來，之後一半機率、不連續兩球；比賽最多三次，練習兩次。回傳是誰
+function madBy(){const b=PL.b,wild=PL.blame!==undefined,miss=!PL.caught&&PL.b.hr<=0&&(PL.passed||PL.lost||(b.inf?b.cov&&PL.wild&&!PL.recv&&!wild:PL.need<.97));
+  if(PL.drop!==undefined||!wild&&!miss||(S.mad||0)>=(S.game?3:2)||S.mad&&S.n-S.madN<2||Math.random()>(wild?.3:S.mad?.5:1))return;
+  S.mad=(S.mad||0)+1;S.madN=S.n;if(wild)return PL.blame;
+  const me=b.inf?IPOS[opt.ipos].i:-1,far=i=>{const p=(b.inf?ipos:dp)[i],d=hyp(p[0]-F.x,p[1]-F.y);return d<10?99-d:d};return[0,1,2,3,4,5].filter(i=>i!==me).sort((x,y)=>far(x)-far(y))[0]}
+const YELL=['你在幹嘛啦！','那球要接啊！','手套借你戴假的喔！','眼睛睜開好不好！','你給我站住！','我阿嬤都接得到！'];
+function rageOn(){const mad=PL.mad!==undefined,w=PL.mad??PL.drop??PL.blame,p=(PL.b.inf?ipos:dp)[w],d=hyp(p[0]-F.x,p[1]-F.y),who=['一壘手','二壘手','三壘手','游擊手','投手','捕手'][w];
+  RG={i:w,mad,mine:PL.drop===undefined,x:p[0],y:p[1],vx:0,vy:0,t:5,h:0,cd:0,jab:0,k:0,end:0,auto:0,sp:mad?Math.max(8.5,(d-2)/1.9):Math.max(8.5,d/2.4),wind:0,rest:0,hit:0,won:0,blow:0,mv:0};// 離得再遠也衝得到
+  F.ball=false;F.st='run';F.z=0;F.vx=F.vy=0;frmA=null;toast('');$('toast').classList.add('low');$('act').textContent=mad?'反擊':'揍他';$('act').classList.remove('j');$('rgS').textContent=mad?'跳過':'算了';if(mad)$('yell').textContent=pick(YELL);
+  $('rgT').textContent=mad?who+'來揍你了！他出拳時按反擊':who+(RG.mine?'沒接到！衝過去揍他':'漏接！衝過去揍他')}
+function rageOff(){if(!RG)return;DEF[RG.i].G.rotation.set(0,0,0);RG=null;$('toast').classList.remove('low');for(const s of stars)s.visible=false;fist.visible=fist2.visible=false;$('rg').hidden=$('act').hidden=$('yell').hidden=true;$('act').classList.remove('now');$('act').textContent='撲接'}
+function punch(){if(!RG||RG.end||RG.cd>0)return;const dx=RG.x-F.x,dy=RG.y-F.y,d=hyp(dx,dy)||1;
+  // 被揍的時候要等他出拳那一下才打得到，按太早會揮空
+  if(RG.mad&&!RG.won){if(RG.wind<=0){RG.cd=.75;RG.jab=.26;sfx('throw');toast('太早了！',[],450);return}RG.won=1;RG.wind=0;RG.t=Math.max(RG.t,2.2);$('act').classList.remove('now');$('act').textContent='揍他';$('rgT').textContent='反擊成功！多揍幾拳'}
+  else if(d>2.9){RG.auto=1;return}
   RG.auto=0;RG.cd=.34;RG.jab=.26;RG.h++;RG.k=1;RG.vx=dx/d*5;RG.vy=dy/d*5;RG.spin=sgn();sfx('bat');toast(pick(['碰！','咚！','啪！','哎唷！']),[],320);
-  stars.forEach((s,i)=>{const a=i/stars.length*6.28;s.visible=true;s.position.set(RG.x-dx/d*.4,2.2,-(RG.y-dy/d*.4));s.userData.v=[Math.cos(a)*3.2,2+Math.random()*3,Math.sin(a)*3.2];s.userData.t=.7})}
+  boom(RG.x-dx/d*.4,2.2,-(RG.y-dy/d*.4))}
+function boom(x,y,z){stars.forEach((s,i)=>{const a=i/stars.length*6.28;s.visible=true;s.position.set(x,y,z);s.userData.v=[Math.cos(a)*3.2,2+Math.random()*3,Math.sin(a)*3.2];s.userData.t=.7})}
+// 隊友衝過來，到面前先舉拳（按鍵變黃就是反擊的時機），沒擋下來就挨一拳
+function stepMad(R,dx,dy,d){R.mv=0;R.blow=Math.max(0,R.blow-DT);if(R.end||R.won)return;R.rest-=DT;
+  if(R.wind>0){R.wind-=DT;if(R.wind<=0){R.hit++;R.blow=.24;R.rest=.85;F.vx=-dx/d*7;F.vy=-dy/d*7;C.roll=sgn()*.3;C.pit=.3;sfx('bat');sfx('drop');toast(pick(['碰！','好痛！','哎唷！']),[],500);boom(F.x+dx/d*1.5,1.75,-(F.y+dy/d*1.5));$('yell').textContent=pick(YELL)}}
+  else if(d>2.9){const v=Math.min(R.sp,Math.max(6.5,(d-2.6)*6))*DT;R.x-=dx/d*v;R.y-=dy/d*v;R.mv=1}
+  else if(R.rest<=0&&R.t>.2)R.wind={easy:.8,mid:.65,pro:.5}[opt.dif];
+  const on=R.wind>0,b=$('act');b.classList.toggle('now',on);const l=on?'現在！':'反擊';if(b.textContent!==l)b.textContent=l}
 function stepRage(){const R=RG;$('rg').hidden=$('act').hidden=false;R.cd-=DT;R.jab-=DT;R.k=Math.max(0,R.k-DT*1.5);
   R.x+=R.vx*DT;R.y+=R.vy*DT;R.vx*=.9;R.vy*=.9;
   for(const s of stars)if(s.visible){const v=s.userData.v;s.position.x+=v[0]*DT;s.position.y+=v[1]*DT;s.position.z+=v[2]*DT;v[1]-=9*DT;s.rotation.z+=.15;s.quaternion.copy(cam.quaternion);if((s.userData.t-=DT)<0)s.visible=false}
-  const dx=R.x-F.x,dy=R.y-F.y,d=hyp(dx,dy)||1;let mx=0,my=0;if(joy){mx=joy.dx;my=joy.dy}if(keys.l)mx--;if(keys.r)mx++;if(keys.u)my++;if(keys.d)my--;
+  const dx=R.x-F.x,dy=R.y-F.y,d=hyp(dx,dy)||1;if(R.mad)stepMad(R,dx,dy,d);let mx=0,my=0;if(joy){mx=joy.dx;my=joy.dy}if(keys.l)mx--;if(keys.r)mx++;if(keys.u)my++;if(keys.d)my--;
   const m=hyp(mx,my);if(m>1){mx/=m;my/=m}if(m>.3)R.auto=0;if(R.auto){mx=0;my=1;if(d<2.5){R.auto=0;punch()}}
   // 鏡頭一直對著他，往上推就是衝向他；近身時降回正常速度
-  const s=Math.sin(C.yaw),c=Math.cos(C.yaw),top=R.end?0:Math.min(R.sp,Math.max(5,d*3.2));let wx=(s*my+c*mx)*top,wy=(c*my-s*mx)*top;if(d<2.1&&wx*dx+wy*dy>0){wx=wy=0;F.vx*=.7;F.vy*=.7}
-  F.vx+=(wx-F.vx)*.14;F.vy+=(wy-F.vy)*.14;F.x+=F.vx*DT;F.y+=F.vy*DT;const v=hyp(F.vx,F.vy);F.ph+=Math.min(v,10)*DT*1.9;F.run+=(cl(v/8)-F.run)*.12;
-  C.yaw+=cl(wrap(Math.atan2(dx,dy)-C.yaw)*.15,-.12,.12);C.pit+=((d<4?-.04:0)-C.pit)*.1;C.h+=(1.7-C.h)*.2;C.roll*=.8;C.zoom=(C.zoom||0)*.85;
-  if(!R.end){R.t-=DT;const n=Math.max(0,Math.ceil(R.t))+'';if($('rgN').textContent!==n)$('rgN').textContent=n;if(R.t<=0)rageEnd()}
-  else{$('rg').hidden=$('act').hidden=true;R.end-=DT;if(R.end<=0){rageOff();toast('');nextG()}}}
-function rageEnd(){if(!RG||RG.end)return;const h=RG.h;RG.end=h?1.5:.7;toast(h?'消氣了！':'算了，下一球',h?['揍了 '+h+' 拳，隊友說：'+pick(['對不起啦！','下次一定接好！','太陽太大嘛…','手套破洞了啦！'])]:[],1500)}
+  const s=Math.sin(C.yaw),c=Math.cos(C.yaw),top=R.end?0:R.mad&&!R.won?5.5:Math.min(R.sp,Math.max(5,d*3.2));let wx=(s*my+c*mx)*top,wy=(c*my-s*mx)*top;if(d<2.1&&wx*dx+wy*dy>0){wx=wy=0;F.vx*=.7;F.vy*=.7}
+  F.vx+=(wx-F.vx)*.14;F.vy+=(wy-F.vy)*.14;F.x+=F.vx*DT;F.y+=F.vy*DT;const fr=hyp(F.x,F.y),mr=fence(F.x,F.y)-.6;if(fr>mr){F.x*=mr/fr;F.y*=mr/fr}const v=hyp(F.vx,F.vy);F.ph+=Math.min(v,10)*DT*1.9;F.run+=(cl(v/8)-F.run)*.12;
+  C.yaw+=cl(wrap(Math.atan2(dx,dy)-C.yaw)*.15,-.12,.12);C.pit+=((R.mad&&!R.won?.09:d<4?-.04:0)-C.pit)*.1;C.h+=(1.7-C.h)*.2;C.roll*=.8;C.zoom=(C.zoom||0)*.85;
+  if(!R.end){R.t-=DT;const n=Math.max(0,Math.ceil(R.t))+'';if($('rgN').textContent!==n)$('rgN').textContent=n;if(R.t<=0&&R.wind<=0)rageEnd()}
+  else{$('rg').hidden=$('act').hidden=true;R.end-=DT;if(R.end<=0){rageOff();toast('');(S.game?nextG:nextP)()}}}
+function rageEnd(skip){if(!RG||RG.end)return;const h=RG.h;$('act').classList.remove('now');
+  if(RG.mad){const n=RG.hit;RG.wind=0;RG.end=skip?.4:1.6;if(skip)return toast('');return toast(h?'揍回去了！':n?'被揍了…':'躲過了！',[h?'回敬 '+h+' 拳，隊友說：'+pick(['你還敢還手！','好啦好啦，算平手！','我只是關心你…','下次換你漏我不說了！']):n?'挨了 '+n+' 拳，隊友說：'+pick(['下一球接好！','這樣有清醒了吧！','打在你身，痛在我手！']):'隊友跑到沒力了'],1600)}
+  RG.end=h?1.5:.7;toast(h?'消氣了！':'算了，下一球',h?['揍了 '+h+' 拳，隊友說：'+pick(RG.mine?['明明是你傳歪！','那球誰接得到啦！','你傳到觀眾席了耶！','我又沒有三公尺高！']:['對不起啦！','下次一定接好！','太陽太大嘛…','手套破洞了啦！'])]:[],1500)}
 /* 內野：每個壘包都標名稱，要去補位的那個再標距離，看不到時在畫面邊緣指方向 */
 function baseTags(play,W,H){const on=play&&inf()&&!RG,t=on?coverGo():0;let edge=0;
   for(const n of[1,2,3,4]){const e=$('bt'+n);if(!on){e.hidden=true;continue}const b=bp(n),d=hyp(b[0]-F.x,b[1]-F.y);tv.set(b[0],n===t?1.5:.9,-b[1]).project(cam);
@@ -574,7 +601,7 @@ function baseTags(play,W,H){const on=play&&inf()&&!RG,t=on?coverGo():0;let edge=
 
 /* ==================== 流程 ==================== */
 const st0=()=>({catch:0,sp:0,kill:0,dp:0}),base0=()=>({n:0,pts:0,st:st0(),sum:{run:0,cat:0,thr:0},low:{v:999}});
-function show(id){for(const s of['start','menu','pick','help','pause','over'])$(s).hidden=s!==id;$('hud').hidden=!!id;const d=dug();$('hud').firstElementChild.style.visibility=d?'hidden':'';DG?.show(d&&!id);if(id)for(const x of['act','pad','sit','stick','comp','off','wind','rg','be','bt1','bt2','bt3','bt4'])$(x).hidden=true}
+function show(id){for(const s of['start','menu','pick','help','pause','over'])$(s).hidden=s!==id;$('hud').hidden=!!id;const d=dug();$('hud').firstElementChild.style.visibility=d?'hidden':'';DG?.show(d&&!id);if(id)for(const x of['act','pad','sit','stick','comp','off','wind','rg','yell','be','bt1','bt2','bt3','bt4'])$(x).hidden=true}
 function home(){rageOff();paused=false;mode='menu';S=null;sit=0;joy=null;toast('');sideUI();show('menu')}
 const snap=()=>{C.yaw=home0;C.pit=0;C.zoom=0;C.roll=0;C.h=1.7;C.c=0;C.lk=null};
 function startP(key){if(dug())return DG.begin(key);mode='play';paused=false;S={game:0,inf:inf(),key,order:(inf()?Object.keys(ITYPES):MIX).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),...base0()};show('');toast('');nextP()}
@@ -653,7 +680,7 @@ addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0});
 addEventListener('blur',()=>{keys={};joy=null;stk()});document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&!paused)pauseT()});
 function pauseT(){if(mode!=='play')return;paused=!paused;joy=null;keys={};show(paused?'pause':'');if(!paused&&sit>0)$('sit').hidden=false}
-$('rgS').onclick=rageEnd;$('pz').onclick=pauseT;$('res').onclick=pauseT;$('goP').onclick=()=>show('pick');$('goG').onclick=startG;$('goH').onclick=()=>show('help');
+$('rgS').onclick=()=>rageEnd(1);$('pz').onclick=pauseT;$('res').onclick=pauseT;$('goP').onclick=()=>show('pick');$('goG').onclick=startG;$('goH').onclick=()=>show('help');
 document.addEventListener('click',e=>{snd();if(e.target.closest('[data-home]'))home()});
 const balls=()=>$('balls').innerHTML=dug()?Object.entries(DG.PRAC).map(([k,t])=>`<button class="ball box${k==='mix'?' mix':''}" data-k="${k}"><b>${t.n}</b>${t.d}</button>`).join(''):'<button class="ball box mix" data-k="mix"><b>混合練習</b>十種球隨機出現，打出來才知道是哪一種</button>'+Object.entries(inf()?ITYPES:TYPES).map(([k,t])=>`<button class="ball box" data-k="${k}"><svg viewBox="0 0 100 32"><path d="M0 30H100" stroke="#58c04f" stroke-width="3"/><path d="${t.ic}" fill="none" stroke="#ff5a45" stroke-width="3" stroke-linecap="round"/></svg><b>${t.n}</b>${inf()?tipIn(k):t.d}</button>`).join('');
 $('balls').onclick=e=>{const b=e.target.closest('[data-k]');if(b)startP(b.dataset.k)};
@@ -730,7 +757,7 @@ const LC='#ffe0a6',gl=new T.Group(),hd=new T.Group(),rig=new T.Group(),PK=V(-.00
 {const A=[[sweep([[0,-.055,0],[0,-.01,.004],[0,.045,0]],[.036,.042],.019),'#ffcfa3']];[[-.031,.035,.078],[-.0105,.045,.09],[.0105,.044,.085],[.031,.034,.066]].forEach(([x,y,l])=>A.push([sweep([[x,y-.012,0],[x*1.15,y+l*.5,.006],[x*1.25,y+l,.024]],[.0125,.0105],.0115),'#ffcfa3']));
  A.push([sweep([[-.022,-.04,.006],[-.054,-.012,.018],[-.07,.028,.03]],[.0165,.012],.0145),'#ffcfa3'],[sweep([[0,-.045,0],[.003,-.11,-.004]],[.027,.029],.022),'#ffcfa3'],[sweep([[.002,-.095,-.004],[.02,-.26,-.02],[.06,-.55,-.05]],[.044,.06],.038),'#ff5a45']);bake(A,.0034,hd,1)}
 // 揍漏接隊友用的拳頭和星星
-const fist=new T.Group();{const A=[[sph(.062).scale(1,.86,1),'#ffcfa3'],[sweep([[0,-.02,.04],[.01,-.12,.2],[.03,-.3,.5]],[.045,.07],.05),'#ff5a45'],[sweep([[-.05,-.01,-.02],[-.03,.02,-.062],[.02,.012,-.066]],[.02,.017],.018),'#ffcfa3']];for(let i=0;i<4;i++)A.push([at(sph(.021),-.039+i*.026,.032,-.046),'#ffcfa3']);bake(A,.004,fist,1)}fist.visible=false;
+const fist=new T.Group();{const A=[[sph(.062).scale(1,.86,1),'#ffcfa3'],[sweep([[0,-.02,.04],[.01,-.12,.2],[.03,-.3,.5]],[.045,.07],.05),'#ff5a45'],[sweep([[-.05,-.01,-.02],[-.03,.02,-.062],[.02,.012,-.066]],[.02,.017],.018),'#ffcfa3']];for(let i=0;i<4;i++)A.push([at(sph(.021),-.039+i*.026,.032,-.046),'#ffcfa3']);bake(A,.004,fist,1)}const fist2=fist.clone();fist.visible=fist2.visible=false;S3.add(fist2);
 const stars=[...Array(9)].map(()=>{const h=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,q=i%2?.06:.15;h[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}const m=new T.Mesh(new T.ShapeGeometry(h),flat({color:'#ffd23e',side:T.DoubleSide}));m.visible=false;S3.add(m);return m});
 rig.add(gl,hd,fist);S3.add(rig);
 /* 球、影子、落點、太陽 */
@@ -755,6 +782,9 @@ function draw(){if(dug())return DG.draw();
   gl.position.lerpVectors(PO.g0[0],PO.g1[0],c);gl.position.x=gl.position.x*(1+(wide-1)*(1-c))+C.gx*c;gl.position.y+=C.gy*c+bob*.02+Math.sin(time*2)*.004-jig-th*.15;gl.quaternion.slerpQuaternions(PO.g0[1],PO.g1[1],c);
   hd.position.lerpVectors(PO.h0[0],PO.h1[0],c*.8);hd.position.x=hd.position.x*(1+(wide-1)*(1-c))+C.gx*c;hd.position.y+=C.gy*c-bob*.02+Math.sin(time*2+1)*.004;hd.quaternion.slerpQuaternions(PO.h0[1],PO.h1[1],c*.8);if(th){hd.position.lerp(PO.hT[0],th);hd.quaternion.slerp(PO.hT[1],th)}
   hd.visible=!RG;fist.visible=!!RG;if(RG){const j=RG.jab>0?Math.sin(cl(1-RG.jab/.26)*Math.PI):0;fist.position.set(mix(.2,.03,j),mix(-.27,-.07,j)+bob*.02,mix(-.5,-.85,j));fist.rotation.set(mix(-.5,.1,j),mix(.25,0,j),0)}
+  // 隊友的拳頭：先舉到肩後，再打到你面前
+  fist2.visible=!!(RG?.mad&&(RG.wind>0||RG.blow>0));if(fist2.visible){const dx=F.x-RG.x,dy=F.y-RG.y,d=hyp(dx,dy)||1,ux=dx/d,uy=dy/d,q=RG.blow>0?1-Math.abs(RG.blow/.24*2-1):0,f=mix(.15,d-.75,q),sd=mix(.62,.12,q);fist2.scale.setScalar(mix(3.2,2.4,q));fist2.position.set(RG.x+ux*f+uy*sd,mix(2.15+Math.sin(time*45)*.03,1.62,q),-(RG.y+uy*f-ux*sd));tv.copy(fist2.position).multiplyScalar(2).sub(cam.position);fist2.lookAt(tv)}
+  {const y=$('yell'),on=!!(RG?.mad&&!RG.won&&!RG.end&&RG.wind<=0&&!paused&&!$('toast').firstChild);y.hidden=!on;if(on){tv.set(RG.x,3,-RG.y).project(cam);y.hidden=tv.z>1;const w=y.offsetWidth/2+6;y.style.transform=`translate(-50%,-100%) translate(${cl((tv.x*.5+.5)*W,w,W-w).toFixed(1)}px,${cl((.5-tv.y*.5)*H,H>400?215:115,H-160).toFixed(1)}px)`}}
   rig.updateMatrixWorld(true);
   // 球
   let B=null,pv=null;if(PL&&L!=='wait'){if(L==='mate')B=[PL.mate.x,PL.mate.y,1.4];else if(L==='wild'||PL.nc&&L==='dead')B=PL.wb;else if((L==='throw'||L==='dead')&&PL.thr){const k=PL.thr,f=u=>{const b=bp(k.n);return[k.x+(b[0]-k.x)*u,k.y+(b[1]-k.y)*u,1.8-.5*u+4*k.h*u*(1-u)]},u=cl(k.t/k.T);if(k.t>=0){B=f(u);pv=u<1?f(Math.max(0,u-.07)):null}}else if(a){const P=PL.b.P;B=P[Math.min(PL.i,P.length-1)];pv=P[Math.max(0,Math.min(PL.i,P.length-1)-7)]}}
@@ -774,7 +804,7 @@ function draw(){if(dug())return DG.draw();
   else{OUTF[2].G.visible=false;HOMEP.forEach((h,i)=>{const t=on&&mode==='play'?(COVER[i]||PL.cut):h,dx=t[0]-dp[i][0],dy=t[1]-dp[i][1],d=hyp(dx,dy),m=d>.15&&!paused;if(!on){dp[i][0]=h[0];dp[i][1]=h[1]}else if(m){const v=Math.min(d,.11);dp[i][0]+=dx/d*v;dp[i][1]+=dy/d*v}put(DEF[i],dp[i][0],dp[i][1],F.x,F.y,on&&m?1:0)});
   let k=0;for(const p in POS)if(p!==opt.pos){const q=POS[p],r=q.a*Math.PI/180;put(OUTF[k++],q.r*Math.sin(r),q.r*Math.cos(r),fx,fy,0)}}
   RUN.forEach(r=>r.G.visible=false);if(PL)PL.R.forEach((r,i)=>{if(r.out||r.done||i>3)return;const[x,y]=rpos(r.p),n=rpos(Math.min(3.999,Math.max(0,r.p+(r.dir||1)*.02)));put(RUN[i],x+(r.bat&&r.p===0?1.3:0),y,n[0]+(r.bat&&r.p===0?1.3:0),n[1],r.dir?1:0)});
-  if(RG){for(const q of RUN)q.G.visible=false;const q=DEF[RG.i],k=RG.k,z=RG.h?Math.sin(time*14)*.12*(1-k):Math.sin(time*40)*.02;put(q,RG.x,RG.y,F.x,F.y,0);q.G.rotation.order='YXZ';q.G.rotation.x=-Math.sin(Math.min(1,k*1.3)*Math.PI*.5)*1.15;q.G.rotation.z=z+k*k*(RG.spin||0)*.7;q.G.position.y=Math.sin(k*Math.PI)*.5}
+  if(RG){for(const q of RUN)q.G.visible=false;const q=DEF[RG.i],k=RG.k,z=RG.h?Math.sin(time*14)*.12*(1-k):RG.mad?0:Math.sin(time*40)*.02;put(q,RG.x,RG.y,F.x,F.y,RG.mv&&!paused?1:0);q.G.rotation.order='YXZ';q.G.rotation.x=-Math.sin(Math.min(1,k*1.3)*Math.PI*.5)*1.15+(RG.mad?RG.wind>0?-.22:RG.blow>0?.35:RG.mv?.18:0:0);q.G.rotation.z=z+k*k*(RG.spin||0)*.7;q.G.position.y=Math.sin(k*Math.PI)*.5}
   baseTags(mode==='play'&&PL&&!PL.over,W,H);
   sun.target.position.set(F.x,.8,-F.y);sun.position.set(F.x-9,17,-F.y-5);
   ren.render(S3,cam);
