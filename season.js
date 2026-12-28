@@ -96,7 +96,7 @@ function fieldNow(){const g=Z.G,s=Z.str[g.opp],Q=CFG.quick;busy=0;
   g.same=0;const inn=Math.random()<CFG.inf;let k,pos;
   if(inn){opt.ipos=pick(Object.keys(X.IPOS));opt.side='in';const f=Object.keys(X.ITYPES).filter(k=>k!==g.last&&X.fits(k,B)&&!(g.outs>1&&/^(dp|bunt|pop)$/.test(k)));k=pick(f);pos=X.IPOS[opt.ipos].n}
   else{opt.pos=pick(Object.keys(X.POS));opt.side='out';k=pick(Object.keys(X.TYPES).filter(k=>k!==g.last));pos=X.POS[opt.pos].n}
-  g.last=k;X.sideUI();const f=g.fld;
+  g.last=k;save();X.sideUI();const f=g.fld;
   const tip=inn?(g.outs>1?'兩出局，抓最有把握的那一個。':B[2]?'三壘有人，滾地球要想想傳本壘。':B[0]?'一壘有人，滾地球先想雙殺。':'穩穩接住，傳一壘。'):g.outs>1?'兩出局，球一打跑者就會跑。':B[2]?'三壘跑者可能趁高飛球回本壘。':B[1]?'一支安打就可能失分，準備傳本壘。':'先穩穩解決打者。';
   X.field({k,inn:g.inn,us:g.us,opp:g.th,outs:g.outs,bases:[...B],tn:names(g),fld:f},g.inn+' 局上'+(g.news.length?'，'+g.news.slice(-3).join('、'):''),'換你守'+pos+'，打者是'+who+'。'+tip,S=>{
     g.th=S.opp;g.outs=S.outs;g.bases=S.bases;g.oo++;g.n++;g.rdy=0;g.news=[];g.fld={n:S.n,err:S.err,errN:S.errN,mad:S.mad,madN:S.madN};g.st.fn++;g.st.fp+=S.pts;g.st.great+=S.st.sp+S.st.kill+S.st.dp;next()})}
