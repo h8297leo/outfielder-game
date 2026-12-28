@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>草皮大追擊</title>
-<meta name="claude:search" content="第一人稱 3D 卡通風的棒球守備遊戲，可以守外野或內野。玩家用搖桿追球、撲接、跳接，再選壘包傳球，內野還有雙殺和補位。練習模式外野、內野各有十種球可以選，也有隨機出球的混合練習，正式比賽要守住 7 到 9 局的領先，每球 100 分，最後給 S、A、B、C 評等。手機觸控與電腦鍵盤都能玩。First-person cartoon baseball fielding game, outfield and infield.">
+<meta name="claude:search" content="第一人稱 3D 卡通風的棒球守備遊戲，可以守外野或內野，也可以在休息室看事件，決定要忍住、嘴炮還是衝上去推擠。玩家用搖桿追球、撲接、跳接，再選壘包傳球，內野還有雙殺和補位。練習模式外野、內野各有十種球可以選，也有隨機出球的混合練習，正式比賽要守住 7 到 9 局的領先，每球 100 分，最後給 S、A、B、C 評等。手機觸控與電腦鍵盤都能玩。First-person cartoon baseball fielding game, outfield and infield.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#58b9ec">
 <meta name="apple-mobile-web-app-title" content="草皮大追擊">
 <meta property="og:title" content="草皮大追擊">
-<meta property="og:description" content="外野手、內野手守備遊戲">
+<meta property="og:description" content="外野、內野守備，還有休息室清空板凳">
 <meta property="og:image" content="https://h8297leo.github.io/outfielder-game/share.jpg">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -45,12 +45,12 @@ h1 img{display:block;width:100%;height:100%;object-fit:contain;object-position:t
 .link{background:none;min-height:44px;padding:0 8px;text-decoration:underline;text-underline-offset:4px;font-weight:700}
 #start{justify-content:center;gap:12px;color:#fff}
 #start h2{-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
-.sides{flex:0 1 860px;min-height:0;width:100%;display:grid;grid-template-rows:1fr 1fr;gap:14px;justify-items:center}
+.sides{flex:0 1 860px;min-height:0;width:100%;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;justify-items:center}
 .sides button{min-height:0;width:min(420px,100%);padding:0;background:none;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .sides img{flex:1 1 0;min-height:0;width:100%;object-fit:contain}
 .sides span{flex:none;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);font-weight:900;font-size:19px;padding:5px 24px;margin-bottom:4px}
 .sides button:active{transform:translateY(3px)}
-@media(orientation:landscape){.sides{grid-template:minmax(0,1fr)/1fr 1fr;flex-basis:480px;max-width:900px}}
+@media(orientation:landscape){.sides{grid-template:minmax(0,1fr)/868fr 861fr 1000fr;flex-basis:480px;max-width:1180px}}
 #pick,#over,#help,#pause{background:#2f8fd0ee;justify-content:safe center;gap:14px;color:#fff}
 #pick .box,#over .box,#help .box,#pause .box{color:var(--ink)}
 h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
@@ -124,19 +124,19 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <div id="pad" hidden><svg viewBox="0 0 304 304"><path d="M152 56L248 152L152 248L56 152Z" fill="#e39a5c" stroke="#17324a" stroke-width="4"/></svg></div>
 
 <div id="start" class="screen" hidden>
-  <h2>要守哪裡？</h2>
-  <div class="sides"><button data-side="out"><img src="logo.webp" alt="草皮大追擊"><span>外野手守備</span></button><button data-side="in"><img src="logo-infield.webp" alt="紅土大追擊"><span>內野手守備</span></button></div>
+  <h2>今天玩哪一個？</h2>
+  <div class="sides"><button data-side="out"><img src="logo.webp" alt="草皮大追擊"><span>外野手守備</span></button><button data-side="in"><img src="logo-infield.webp" alt="紅土大追擊"><span>內野手守備</span></button><button data-side="dug"><img src="logo-dugout.webp" alt="休息室大追擊"><span>休息室開戰</span></button></div>
 </div>
 <div id="menu" class="screen" hidden>
   <h1><img id="logo" src="logo.webp" alt="草皮大追擊"></h1>
   <div class="panel box">
     <div class="two"><button class="big alt" id="goP">守備練習</button><button class="big" id="goG">正式比賽</button></div>
-    <div class="seg"><span>守備位置</span><div id="posS"></div></div>
+    <div class="seg" id="posR"><span>守備位置</span><div id="posS"></div></div>
     <div class="seg"><span>難度</span><div id="difS"></div></div>
-    <div class="foot"><span id="best"></span><span><button class="link" id="goS">重選內外野</button><button class="link" id="goH">怎麼玩</button></span></div>
+    <div class="foot"><span id="best"></span><span><button class="link" id="goS">換遊戲</button><button class="link" id="goH">怎麼玩</button></span></div>
   </div>
 </div>
-<div id="pick" class="screen" hidden><h2>今天練哪一種球？</h2><p>混合練習一回合 10 球，單一球種 5 球，計分和正式比賽相同。</p><div class="balls" id="balls"></div><button class="link" data-home>回主選單</button></div>
+<div id="pick" class="screen" hidden><h2 id="pickH">今天練哪一種球？</h2><p id="pickP">混合練習一回合 10 球，單一球種 5 球，計分和正式比賽相同。</p><div class="balls" id="balls"></div><button class="link" data-home>回主選單</button></div>
 <div id="help" class="screen" hidden><h2>怎麼玩</h2><div class="panel box"><ul class="how" id="howO">
 <li><b>跑位</b>　在畫面左邊按住拖曳，跟著黃色箭頭跑到落點。</li>
 <li><b>接球</b>　球到身邊會自動接住。</li>
@@ -153,12 +153,22 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <li><b>暴傳</b>　全速跑動中出手容易傳偏，放開搖桿站穩再傳。</li>
 <li><b>壘包方向</b>　傳球鍵和壘包圖都是本壘在下，一壘在右，二壘在上，三壘在左。</li>
 <li><b>計分</b>　每球 100 分：跑位 25、接球 35、傳球 40，雙殺和美技加分，漏球和暴傳扣分。</li>
-<li><b>鍵盤</b>　方向鍵或 WASD 移動，空白鍵撲接，1、2、3、4 傳壘包，5 不傳。</li></ul></div><button class="big" data-home style="width:min(440px,100%)">知道了</button></div>
+<li><b>鍵盤</b>　方向鍵或 WASD 移動，空白鍵撲接，1、2、3、4 傳壘包，5 不傳。</li></ul><ul class="how" id="howD" hidden>
+<li><b>看事件</b>　場上出事時畫面會重播，看清楚對手的表情和動作再選。</li>
+<li><b>忍住</b>　不小心的、道歉的、自己跌倒的。選完跟著紅圈深呼吸。</li>
+<li><b>嘴炮</b>　只是炫耀或挑釁。挑最好的一句，紅線在黃色區塊時選更有力。</li>
+<li><b>衝！</b>　惡意傷人或先動手推人，才衝上去清空板凳。</li>
+<li><b>打架</b>　左邊拖曳跑位，右邊推擠和閃躲。頭上有驚嘆號的對手快出手了，先閃再推。隊友喊 SOS 時，靠近按「拉開」。</li>
+<li><b>亂衝</b>　扣 20 分，也扣血，還吃一次警告。兩次警告就驅逐出場，直接輸。推到裁判也扣分。</li>
+<li><b>輸贏</b>　打完 9 局血多的贏，血量先歸零就輸。嘴炮贏了會累積怒氣，下次推人更痛。</li>
+<li><b>計分</b>　每個事件 100 分：判斷 50、表現 50。贏球再加分，要贏才能拿 S 或 A。</li>
+<li><b>鍵盤</b>　1、2、3 選擇，方向鍵或 WASD 移動，空白鍵推擠，Shift 閃躲。</li></ul></div><button class="big" data-home style="width:min(440px,100%)">知道了</button></div>
 <div id="pause" class="screen" hidden><h2>暫停中</h2><div class="panel box"><button class="big" id="res">繼續</button><button class="big alt" data-home>離開，回主選單</button></div></div>
 <div id="over" class="screen" hidden></div>
 <div id="load"><img src="logo.webp" alt="" style="width:min(300px,60vw,60vh);height:auto">球場準備中…</div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="dugout.js"></script>
 <script>
 if(!window.THREE)document.getElementById('load').textContent='3D 元件沒有載入，請確認網路後重新整理。';
 else setTimeout(()=>{
@@ -248,7 +258,7 @@ function makeBall(key,F){
 }
 
 /* ==================== 內野 ==================== */
-const inf=()=>opt.side==='in';
+const inf=()=>opt.side==='in',dug=()=>opt.side==='dug'&&!!DG;let DG=null;// DG 是休息室大追擊，在 dugout.js
 // i 是守位編號：0 一壘手 1 二壘手 2 三壘手 3 游擊手 4 投手 5 捕手，6 到 8 是外野手
 const IPOS={'1B':{n:'一壘',x:18.5,y:25,i:0},'2B':{n:'二壘',x:11,y:40.5,i:1},SS:{n:'游擊',x:-11,y:40.5,i:3},'3B':{n:'三壘',x:-18.5,y:24.5,i:2}};
 const IHOME=[[18.5,25],[11,40.5],[-18.5,24.5],[-11,40.5],[0,18.4],[0,-1.8],...['LF','CF','RF'].map(k=>{const a=POS[k].a*Math.PI/180;return[POS[k].r*Math.sin(a),POS[k].r*Math.cos(a)]})];
@@ -467,7 +477,7 @@ function move(pre){
   const r=hyp(F.x,F.y),mr=fence(F.x,F.y)-.6;if(r>mr){F.x*=mr/r;F.y*=mr/r}
 }
 function step(){
-  if(paused)return;time+=DT;
+  if(paused)return;time+=DT;if(dug())return DG.step();
   if(sit>0){sit-=DT;const n=$('sitN'),t='點畫面開始（'+Math.max(1,Math.ceil(sit))+'）';if(n&&n.textContent!==t)n.textContent=t;if(sit<=0)$('sit').hidden=true;view();return}
   if(!PL)return view();
   PL.t+=DT;const pre=PL.t<0;
@@ -513,15 +523,15 @@ function view(){
 
 /* ==================== 流程 ==================== */
 const st0=()=>({catch:0,sp:0,kill:0,dp:0}),base0=()=>({n:0,pts:0,st:st0(),sum:{run:0,cat:0,thr:0},low:{v:999}});
-function show(id){for(const s of['start','menu','pick','help','pause','over'])$(s).hidden=s!==id;$('hud').hidden=!!id;if(id)for(const x of['act','pad','sit','stick','comp','off','wind'])$(x).hidden=true}
+function show(id){for(const s of['start','menu','pick','help','pause','over'])$(s).hidden=s!==id;$('hud').hidden=!!id;const d=dug();$('hud').firstElementChild.style.visibility=d?'hidden':'';DG?.show(d&&!id);if(id)for(const x of['act','pad','sit','stick','comp','off','wind'])$(x).hidden=true}
 function home(){paused=false;mode='menu';S=null;sit=0;joy=null;toast('');sideUI();show('menu')}
 const snap=()=>{C.yaw=home0;C.pit=0;C.zoom=0;C.roll=0;C.h=1.7;C.c=0;C.lk=null};
-function startP(key){mode='play';paused=false;S={game:0,inf:inf(),key,order:(inf()?Object.keys(ITYPES):MIX).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),...base0()};show('');toast('');nextP()}
+function startP(key){if(dug())return DG.begin(key);mode='play';paused=false;S={game:0,inf:inf(),key,order:(inf()?Object.keys(ITYPES):MIX).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),...base0()};show('');toast('');nextP()}
 const MIX=['fly','liner','ground','deep','bloop','slice','wind','sun','rob','carom'];
 const total=()=>S.key==='mix'?10:5;
 function nextP(){if(S.n>=total())return over();const mx=S.key==='mix',k=mx?S.order[S.n]:S.key;const bs=pick(inf()?basesIn(k):[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,0,1]]);newPlay(k,{outs:pick([0,1]),bases:bs});snap();hud();card('第 '+(S.n+1)+' 球，共 '+total()+' 球',(PL.outs?'一':'無人')+'出局，'+basesT(bs),mx?(inf()?'這球打向誰？不是你的球就去補位。':'這球是哪一種？看清楚再起步。'):ALL[k].n+'：'+tipIn(k)+'。',5)}
 const basesT=B=>B[0]&&B[1]&&B[2]?'滿壘':B.some(x=>x)?B.map((x,i)=>x?'一二三'[i]:'').filter(Boolean).join('、')+'壘有人':'壘上無人';
-function startG(){mode='play';paused=false;S={game:1,inf:inf(),inn:7,opp:3,us:4,outs:0,bases:[0,0,0],inN:0,news:[],...base0()};show('');toast('');half()}
+function startG(){if(dug())return DG.begin('g');mode='play';paused=false;S={game:1,inf:inf(),inn:7,opp:3,us:4,outs:0,bases:[0,0,0],inN:0,news:[],...base0()};show('');toast('');half()}
 // 不是打向你的打席快速帶過，而且不會直接失分，勝負都看你的守備
 function other(){const w=other0();return inf()?({'內野滾地出局':'外野飛球出局','內野飛球出局':'外野飛球出局','內野安打':'一壘安打'})[w]||w:w}
 function other0(){const B=S.bases,q=Math.random();if(q<.4||B[2]&&q<.75){S.outs++;return pick(['三振','內野滾地出局','內野飛球出局'])}
@@ -576,22 +586,24 @@ function act(){if(!PL||F.st!=='run'||F.ball||PL.t<0||paused||mode!=='play'||sit>
 for(const[n,x,y,s]of[[4,112.5,208.5,'本壘'],[3,16.5,112.5,'三壘'],[2,112.5,16.5,'二壘'],[1,208.5,112.5,'一壘'],[5,0,0,'中繼']]){const b=document.createElement('button');b.dataset.n=n;b.setAttribute('aria-label','傳'+BN[n]);if(n===5){b.id='cut';b.textContent=s}else{b.innerHTML=`<span>${s}</span>`;b.style.cssText=`left:${x}px;top:${y}px`}$('pad').append(b);b.onpointerdown=e=>{e.preventDefault();doThrow(n)}}
 $('act').onpointerdown=e=>{e.preventDefault();snd();act()};
 const cv=$('c'),stk=()=>{const e=$('stick');e.hidden=!joy;if(joy){e.style.left=joy.x+'px';e.style.top=joy.y+'px';e.firstElementChild.style.transform=`translate(${joy.dx*44}px,${-joy.dy*44}px)`}};
-cv.onpointerdown=e=>{snd();if(mode!=='play'||paused)return;if(sit>0){if(sit<4.6)sit=.01};if(joy)return;try{cv.setPointerCapture(e.pointerId)}catch{}joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};stk()};
+cv.onpointerdown=e=>{snd();if(mode!=='play'||paused)return;if(sit>0){if(sit<4.6)sit=.01};if(dug()&&!DG.tap())return;if(joy)return;try{cv.setPointerCapture(e.pointerId)}catch{}joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};stk()};
 cv.onpointermove=e=>{if(joy?.id!==e.pointerId)return;let x=(e.clientX-joy.x)/44,y=-(e.clientY-joy.y)/44,h=hyp(x,y);if(h>1){x/=h;y/=h;if(h>1.5){joy.x=e.clientX-x*66;joy.y=e.clientY+y*66}}if(h<.18)x=y=0;joy.dx=x;joy.dy=y;stk()};
 cv.onpointerup=cv.onpointercancel=e=>{if(joy?.id===e.pointerId){joy=null;stk()}};
 const KM={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
-addEventListener('keydown',e=>{if(mode!=='play')return;if(e.code==='Escape'){if(!e.repeat)pauseT();return}if(paused)return;if(KM[e.code]){keys[KM[e.code]]=1;e.preventDefault()}if(e.repeat)return;if(e.code==='Space'){e.preventDefault();sit>0?sit<4.6&&(sit=.01):act()}if(/^Digit[1-5]$/.test(e.code))doThrow(+e.code[5])});
+addEventListener('keydown',e=>{if(mode!=='play')return;if(e.code==='Escape'){if(!e.repeat)pauseT();return}if(paused)return;if(KM[e.code]){keys[KM[e.code]]=1;e.preventDefault()}if(e.repeat)return;if(dug())return DG.key(e);if(e.code==='Space'){e.preventDefault();sit>0?sit<4.6&&(sit=.01):act()}if(/^Digit[1-5]$/.test(e.code))doThrow(+e.code[5])});
 addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0});
 addEventListener('blur',()=>{keys={};joy=null;stk()});document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&!paused)pauseT()});
 function pauseT(){if(mode!=='play')return;paused=!paused;joy=null;keys={};show(paused?'pause':'');if(!paused&&sit>0)$('sit').hidden=false}
 $('pz').onclick=pauseT;$('res').onclick=pauseT;$('goP').onclick=()=>show('pick');$('goG').onclick=startG;$('goH').onclick=()=>show('help');
 document.addEventListener('click',e=>{snd();if(e.target.closest('[data-home]'))home()});
-const balls=()=>$('balls').innerHTML='<button class="ball box mix" data-k="mix"><b>混合練習</b>十種球隨機出現，打出來才知道是哪一種</button>'+Object.entries(inf()?ITYPES:TYPES).map(([k,t])=>`<button class="ball box" data-k="${k}"><svg viewBox="0 0 100 32"><path d="M0 30H100" stroke="#58c04f" stroke-width="3"/><path d="${t.ic}" fill="none" stroke="#ff5a45" stroke-width="3" stroke-linecap="round"/></svg><b>${t.n}</b>${inf()?tipIn(k):t.d}</button>`).join('');
+const balls=()=>$('balls').innerHTML=dug()?Object.entries(DG.PRAC).map(([k,t])=>`<button class="ball box${k==='mix'?' mix':''}" data-k="${k}"><b>${t.n}</b>${t.d}</button>`).join(''):'<button class="ball box mix" data-k="mix"><b>混合練習</b>十種球隨機出現，打出來才知道是哪一種</button>'+Object.entries(inf()?ITYPES:TYPES).map(([k,t])=>`<button class="ball box" data-k="${k}"><svg viewBox="0 0 100 32"><path d="M0 30H100" stroke="#58c04f" stroke-width="3"/><path d="${t.ic}" fill="none" stroke="#ff5a45" stroke-width="3" stroke-linecap="round"/></svg><b>${t.n}</b>${inf()?tipIn(k):t.d}</button>`).join('');
 $('balls').onclick=e=>{const b=e.target.closest('[data-k]');if(b)startP(b.dataset.k)};
 function seg(id,key,src){const e=$(id);e.innerHTML=Object.entries(src).map(([k,v])=>`<button data-v="${k}">${v.n}</button>`).join('');const f=()=>{for(const b of e.children)b.setAttribute('aria-pressed',b.dataset.v===opt[key])};e.onclick=x=>{const b=x.target.closest('button');if(b){opt[key]=b.dataset.v;store.set('opt',opt);f();if(key!=='dif')sideUI()}};f()}
 // 換外野或內野時，招牌、位置、球種、說明和紀錄一起換
-function sideUI(){const I=inf();$('logo').src=I?'logo-infield.webp':'logo.webp';$('logo').alt=I?'紅土大追擊':'草皮大追擊';I?seg('posS','ipos',IPOS):seg('posS','pos',POS);balls();$('cut').textContent=I?'不傳':'中繼';$('cut').setAttribute('aria-label',I?'拿住不傳':'傳中繼');$('howO').hidden=I;$('howI').hidden=!I;
+function sideUI(){const I=inf(),d=dug();$('posR').hidden=d;$('howD').hidden=!d;$('goP').textContent=d?'休息室練習':'守備練習';$('pickH').textContent=d?'今天練哪一招？':'今天練哪一種球？';$('pickP').textContent=d?'每個事件滿分 100 分，計分和正式比賽相同。':'混合練習一回合 10 球，單一球種 5 球，計分和正式比賽相同。';DG?.on(d);
+  if(d){$('logo').src='logo-dugout.webp';$('logo').alt='休息室大追擊';$('howO').hidden=$('howI').hidden=true;balls();const b=store.get('best',{}).gd;$('best').textContent=b?'最高 '+b.p+' 分，'+b.g+' 級':'還沒有比賽紀錄';PL=null;for(const q of[...DEF,...OUTF,...RUN])q.G.visible=false;for(const o of[rig,ball,trl,bsh,ringM,spot,beam,glare])o.visible=false;return DG.menu()}
+  cam.up.set(0,1,0);$('logo').src=I?'logo-infield.webp':'logo.webp';$('logo').alt=I?'紅土大追擊':'草皮大追擊';I?seg('posS','ipos',IPOS):seg('posS','pos',POS);balls();$('cut').textContent=I?'不傳':'中繼';$('cut').setAttribute('aria-label',I?'拿住不傳':'傳中繼');$('howO').hidden=I;$('howI').hidden=!I;
   const b=store.get('best',{})[I?'gi':'g'];$('best').textContent=b?(I?'內野':'外野')+'最高 '+b.p+' 分，'+b.g+' 級':'還沒有'+(I?'內野':'外野')+'比賽紀錄';newPlay(demo(),{});C.yaw=home0}
 $('start').onclick=e=>{const b=e.target.closest('[data-side]');if(b){opt.side=b.dataset.side;store.set('opt',opt);sideUI();show('menu')}};$('goS').onclick=()=>show('start');seg('difS','dif',DIF);
 const mu=()=>{$('wave').style.display=opt.mute?'none':''};mu();$('snd').onclick=()=>{opt.mute=!opt.mute;store.set('opt',opt);mu()};
@@ -666,7 +678,7 @@ const beam=new T.Mesh(new T.CylinderGeometry(.45,.45,3.2,24,1,true),flat({color:
 const glare=new T.Sprite(new T.SpriteMaterial({map:tex(256,256,g=>{const q=g.createRadialGradient(128,128,8,128,128,128);q.addColorStop(0,'#fffef5');q.addColorStop(.42,'#fff8d4');q.addColorStop(1,'rgba(255,240,170,0)');g.fillStyle=q;g.fillRect(0,0,256,256)}),depthTest:false,depthWrite:false,transparent:true}));glare.renderOrder=9;S3.add(glare);
 const Eu=(x,y,z)=>new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'YXZ')),PO={g0:[V(-.165,-.36,-.52),Eu(-.75,.45,-.5)],g1:[V(-.02,-.17,-.6),Eu(-.62,.1,-.06)],h0:[V(.27,-.42,-.5),Eu(-.9,-.3,.35)],h1:[V(.19,-.23,-.55),Eu(-.7,-.55,.35)],hT:[V(.12,-.02,-.62),Eu(-1.2,.1,.1)]};
 const tv=V(0,0,0);
-function draw(){
+function draw(){if(dug())return DG.draw();
   const W=innerWidth,H=innerHeight,bob=Math.sin(F.ph*1.6)*F.run;
   cam.position.set(F.x,C.h+bob*.045,-F.y);cam.rotation.set(C.pit,-C.yaw,C.roll+Math.sin(F.ph*.8)*F.run*.008,'YXZ');
   const base=cam.aspect<.8?68:54,fv=base*(1-.52*(C.zoom||0));if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}cam.updateMatrixWorld();dome.position.copy(cam.position);
@@ -704,7 +716,10 @@ function size(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/
 addEventListener('resize',size);size();
 let last=0,acc=0,slow=0,off=false;
 function loop(t){if(off)return;const e=(t-last)/1000||0;last=t;if(e<.2){slow+=((e>.024?1:0)-slow)*.02;if(slow>.7&&dpr>1){dpr=Math.max(1,dpr-.5);ren.setPixelRatio(dpr);size();slow=0}}acc+=Math.min(.1,e);while(acc>=DT){acc-=DT;step()}draw();requestAnimationFrame(loop)}
-window.game={sideUI,bestIn,step,draw,act,doThrow,intercept,bestBase,target,startP,startG,home,opt,get s(){return{mode,S,PL,F,C,sit,cam,ren,frm,frmA}},move(x,y){joy=x===null?null:{x:90,y:600,dx:x,dy:y}},stop(){off=true}};
+window.game={get dug(){return DG},sideUI,bestIn,step,draw,act,doThrow,intercept,bestBase,target,startP,startG,home,opt,get s(){return{mode,S,PL,F,C,sit,cam,ren,frm,frmA}},move(x,y){joy=x===null?null:{x:90,y:600,dx:x,dy:y}},stop(){off=true}};
+DG=window.makeDugout?.({T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,time:()=>time,
+  enter(m){mode=m;paused=false;S=null;PL=null;sit=0;joy=null;keys={}},stick(){let x=joy?joy.dx:0,y=joy?joy.dy:0;if(keys.l)x--;if(keys.r)x++;if(keys.u)y++;if(keys.d)y--;const m=hyp(x,y);return m>1?[x/m,y/m]:[x,y]}});
+if(!DG){document.querySelector('[data-side=dug]').hidden=true;if(opt.side==='dug')opt.side='out'}
 home();show('start');$('load').remove();
 const boot=d=>{if(d?.g){S=JSON.parse(d.g);mode='play';opt.side=S.inf?'in':'out';sideUI();show('');ask()}};
 window.claude?.hot?.snapshot?.(()=>mode==='play'&&S?.game&&S.snap?{g:S.snap}:{});
