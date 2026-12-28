@@ -166,7 +166,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <li><b>雙殺</b>　先傳二壘，隊友會接著傳一壘。</li>
 <li><b>補位</b>　球打向隊友時，跑到黃色標籤的壘包站好（看不到時，畫面邊緣的箭頭會指方向），會自動接隊友的傳球，接到後還能再傳。</li>
 <li><b>暴傳</b>　全速跑動中出手容易傳偏，放開搖桿站穩再傳。</li>
-<li><b>比賽</b>　守滿 9 局，至少 9 次守備機會。隊友漏接時有 5 秒可以衝過去揍他，不影響分數，按「算了」就跳過。</li>
+<li><b>比賽</b>　守滿 9 局，至少 9 次守備機會。隊友漏接，或你暴傳隊友沒接到，都有 5 秒可以衝過去揍他，不影響分數，按「算了」就跳過。</li>
 <li><b>壘包方向</b>　傳球鍵和壘包圖都是本壘在下，一壘在右，二壘在上，三壘在左。</li>
 <li><b>計分</b>　每球 100 分：跑位 25、接球 35、傳球 40，雙殺和美技加分，漏球和暴傳扣分。</li>
 <li><b>鍵盤</b>　方向鍵或 WASD 移動，空白鍵撲接，1、2、3、4 傳壘包，5 不傳。</li></ul><ul class="how" id="howD" hidden>
@@ -359,7 +359,7 @@ function throwIn(n){if(PL.giveup||PL.auto===n)return;const b=bestIn(),good=n===b
   if(sp>4.5&&Math.random()<{easy:.1,mid:.25,pro:.4}[opt.dif])PL.thr.bad=1}
 function looseIn(n,s){PL.wild=s;PL.live='wild';PL.wt=1.7;const b=bp(n),k=PL.thr,d=hyp(b[0]-k.x,b[1]-k.y)||1;PL.wv=[(b[0]-k.x)/d*9,(b[1]-k.y)/d*9];PL.wb=[b[0],b[1],.1];PL.nc=1;toast(s)}
 function arriveIn(){const k=PL.thr,n=k.n,i=PL.asg[n],mine=dist([F.x,F.y],n)<2.1&&F.st!=='down'&&!F.ball,mate=i!==undefined&&(k.ai||!mine),far=mate?Math.max(0,dist(ipos[i],n)-1.2)/7:0;
-  if(k.bad)return looseIn(n,'暴傳！');
+  if(k.bad){PL.blame=i;return looseIn(n,'暴傳！')}// 自己傳歪，也可以怪隊友
   if(mine&&(!mate||far>.15)){const c=heading(n);F.ball=true;PL.live='held';PL.held=0;PL.gotT??=PL.t;PL.recv=n;PL.thr=null;sfx('glove');PL.asg=assign(-1,n);if(c&&forced(c,n))outIn(c,n,1);PL.b0=PL.outs<3?bestIn().n:5;return}
   if(!mate)return looseIn(n,'沒人補'+BN[n]+'！');
   if(willDrop(n))return dropIt(i,...bp(n));
@@ -524,7 +524,7 @@ function step(){
     if(PL.outs>=3){if(PL.caught&&PL.o0===2)PL.noRun=1;PL.calm+=DT;if(PL.calm>.7)finish()}
     else if((PL.live==='held'||PL.live==='dead'||PL.live==='mate'&&!PL.mate.to)&&!PL.tag&&alive().every(r=>r.p===r.tg)){PL.calm+=DT;if(PL.calm>(PL.live!=='held'?.5:PL.b.inf?(PL.giveup?.2:.8):alive().length?1.9:.6))finish()}else PL.calm=0;
     if(PL.t>25||!alive().length&&PL.live==='loose')finish()}
-  if(PL.over){PL.over+=DT;if(PL.over>2.8){if(PL.drop!==undefined)return rageOn();toast('');(S.game?nextG:nextP)()}}
+  if(PL.over){PL.over+=DT;if(PL.over>2.8){if((PL.drop??PL.blame)!==undefined)return rageOn();toast('');(S.game?nextG:nextP)()}}
   if(PL)ui();view();
 }
 /* 第一人稱鏡頭：自動看球，接到後看內野，傳球時跟著球 */
@@ -541,14 +541,14 @@ function view(){
   C.yaw+=cl(wrap(ty-C.yaw)*rate,-.085,.085);C.pit+=(tp-C.pit)*.1;C.h+=(th-C.h)*.22;C.roll+=(tr-C.roll)*.15;C.zoom=(C.zoom||0)+(tf-(C.zoom||0))*.08;
 }
 
-/* ==================== 隊友漏接：只在正式比賽，處理完給 5 秒衝過去揍他 ==================== */
+/* ==================== 隊友漏接（只在正式比賽）或你暴傳（練習也算），處理完給 5 秒衝過去揍他 ==================== */
 let RG=null;
 // 一場最多兩次，不會漏本壘的球，也不會在 9 局勝負關頭害你輸
 const willDrop=n=>!!S?.game&&n!==4&&S.err<2&&S.n>1&&S.n-S.errN>3&&!(S.inn>=9&&S.us-S.opp<2)&&Math.random()<(S.err||S.n<6?.1:.35);
 function dropIt(i,x,y){PL.drop=i;S.err++;S.errN=S.n;PL.live='dead';PL.tag=null;PL.nc=1;PL.wb=[x+rnd(-1,1),y+rnd(-1.2,-.5),.05];sfx('drop');toast('隊友漏接！')}
-function rageOn(){const p=(PL.b.inf?ipos:dp)[PL.drop],d=hyp(p[0]-F.x,p[1]-F.y);
-  RG={i:PL.drop,x:p[0],y:p[1],vx:0,vy:0,t:5,h:0,cd:0,jab:0,k:0,end:0,auto:0,sp:Math.max(8.5,d/2.4)};// 離得再遠也衝得到
-  F.ball=false;F.st='run';F.z=0;F.vx=F.vy=0;frmA=null;toast('');$('toast').classList.add('low');$('act').textContent='揍他';$('act').classList.remove('j');$('rgT').textContent=['一壘手','二壘手','三壘手','游擊手','投手','捕手'][RG.i]+'漏接！衝過去揍他'}
+function rageOn(){const w=PL.drop??PL.blame,p=(PL.b.inf?ipos:dp)[w],d=hyp(p[0]-F.x,p[1]-F.y);
+  RG={i:w,mine:PL.drop===undefined,x:p[0],y:p[1],vx:0,vy:0,t:5,h:0,cd:0,jab:0,k:0,end:0,auto:0,sp:Math.max(8.5,d/2.4)};// 離得再遠也衝得到
+  F.ball=false;F.st='run';F.z=0;F.vx=F.vy=0;frmA=null;toast('');$('toast').classList.add('low');$('act').textContent='揍他';$('act').classList.remove('j');$('rgT').textContent=['一壘手','二壘手','三壘手','游擊手','投手','捕手'][RG.i]+(RG.mine?'沒接到！衝過去揍他':'漏接！衝過去揍他')}
 function rageOff(){if(!RG)return;DEF[RG.i].G.rotation.set(0,0,0);RG=null;$('toast').classList.remove('low');for(const s of stars)s.visible=false;fist.visible=false;$('rg').hidden=$('act').hidden=true;$('act').textContent='撲接'}
 function punch(){if(!RG||RG.end||RG.cd>0)return;const dx=RG.x-F.x,dy=RG.y-F.y,d=hyp(dx,dy)||1;if(d>2.9){RG.auto=1;return}
   RG.auto=0;RG.cd=.34;RG.jab=.26;RG.h++;RG.k=1;RG.vx=dx/d*5;RG.vy=dy/d*5;RG.spin=sgn();sfx('bat');toast(pick(['碰！','咚！','啪！','哎唷！']),[],320);
@@ -563,8 +563,8 @@ function stepRage(){const R=RG;$('rg').hidden=$('act').hidden=false;R.cd-=DT;R.j
   F.vx+=(wx-F.vx)*.14;F.vy+=(wy-F.vy)*.14;F.x+=F.vx*DT;F.y+=F.vy*DT;const v=hyp(F.vx,F.vy);F.ph+=Math.min(v,10)*DT*1.9;F.run+=(cl(v/8)-F.run)*.12;
   C.yaw+=cl(wrap(Math.atan2(dx,dy)-C.yaw)*.15,-.12,.12);C.pit+=((d<4?-.04:0)-C.pit)*.1;C.h+=(1.7-C.h)*.2;C.roll*=.8;C.zoom=(C.zoom||0)*.85;
   if(!R.end){R.t-=DT;const n=Math.max(0,Math.ceil(R.t))+'';if($('rgN').textContent!==n)$('rgN').textContent=n;if(R.t<=0)rageEnd()}
-  else{$('rg').hidden=$('act').hidden=true;R.end-=DT;if(R.end<=0){rageOff();toast('');nextG()}}}
-function rageEnd(){if(!RG||RG.end)return;const h=RG.h;RG.end=h?1.5:.7;toast(h?'消氣了！':'算了，下一球',h?['揍了 '+h+' 拳，隊友說：'+pick(['對不起啦！','下次一定接好！','太陽太大嘛…','手套破洞了啦！'])]:[],1500)}
+  else{$('rg').hidden=$('act').hidden=true;R.end-=DT;if(R.end<=0){rageOff();toast('');(S.game?nextG:nextP)()}}}
+function rageEnd(){if(!RG||RG.end)return;const h=RG.h;RG.end=h?1.5:.7;toast(h?'消氣了！':'算了，下一球',h?['揍了 '+h+' 拳，隊友說：'+pick(RG.mine?['明明是你傳歪！','那球誰接得到啦！','你傳到觀眾席了耶！','我又沒有三公尺高！']:['對不起啦！','下次一定接好！','太陽太大嘛…','手套破洞了啦！'])]:[],1500)}
 /* 內野：每個壘包都標名稱，要去補位的那個再標距離，看不到時在畫面邊緣指方向 */
 function baseTags(play,W,H){const on=play&&inf()&&!RG,t=on?coverGo():0;let edge=0;
   for(const n of[1,2,3,4]){const e=$('bt'+n);if(!on){e.hidden=true;continue}const b=bp(n),d=hyp(b[0]-F.x,b[1]-F.y);tv.set(b[0],n===t?1.5:.9,-b[1]).project(cam);
