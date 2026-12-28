@@ -608,7 +608,8 @@ function sideUI(){const I=inf(),d=dug();$('posR').hidden=d;$('howD').hidden=!d;$
 $('start').onclick=e=>{const b=e.target.closest('[data-side]');if(b){opt.side=b.dataset.side;store.set('opt',opt);sideUI();show('menu')}};$('goS').onclick=()=>show('start');seg('difS','dif',DIF);
 const mu=()=>{$('wave').style.display=opt.mute?'none':''};mu();$('snd').onclick=()=>{opt.mute=!opt.mute;store.set('opt',opt);mu()};
 let ac,nz;function snd(){try{if(!ac){ac=new(window.AudioContext||webkitAudioContext)();nz=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ac.state==='suspended')ac.resume()}catch{}}
-function noise(f,q,v,a,d){if(!ac||opt.mute)return;const t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),o=ac.createGain();s.buffer=nz;b.type='bandpass';b.frequency.value=f;b.Q.value=q;o.gain.setValueAtTime(.0001,t);o.gain.linearRampToValueAtTime(v,t+a);o.gain.exponentialRampToValueAtTime(.0001,t+a+d);s.connect(b).connect(o).connect(ac.destination);s.start(t);s.stop(t+a+d)}
+function noise(...a){try{noise0(...a)}catch{}}// 聲音出錯不影響遊戲
+function noise0(f,q,v,a,d){if(!ac||opt.mute)return;const t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),o=ac.createGain();s.buffer=nz;b.type='bandpass';b.frequency.value=f;b.Q.value=q;o.gain.setValueAtTime(.0001,t);o.gain.linearRampToValueAtTime(v,t+a);o.gain.exponentialRampToValueAtTime(.0001,t+a+d);s.connect(b).connect(o).connect(ac.destination);s.start(t);s.stop(t+a+d)}
 function sfx(k){if(k==='bat'){noise(1900,3,1.6,.001,.09);noise(700,2,1,.001,.07)}if(k==='glove')noise(420,1.5,1.5,.001,.1);if(k==='drop')noise(160,1,1,.001,.12);if(k==='throw')noise(1200,1,.25,.06,.16)}
 function cheer(v){noise(900,.5,.4*v,.25,1.5)}
 
@@ -715,7 +716,8 @@ function draw(){if(dug())return DG.draw();
 function size(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=1}
 addEventListener('resize',size);size();
 let last=0,acc=0,slow=0,off=false;
-function loop(t){if(off)return;const e=(t-last)/1000||0;last=t;if(e<.2){slow+=((e>.024?1:0)-slow)*.02;if(slow>.7&&dpr>1){dpr=Math.max(1,dpr-.5);ren.setPixelRatio(dpr);size();slow=0}}acc+=Math.min(.1,e);while(acc>=DT){acc-=DT;step()}draw();requestAnimationFrame(loop)}
+function loop(t){if(off)return;requestAnimationFrame(loop);// 先排下一格，這一格出錯也不會停住
+ const e=(t-last)/1000||0;last=t;if(e<.2){slow+=((e>.024?1:0)-slow)*.02;if(slow>.7&&dpr>1){dpr=Math.max(1,dpr-.5);ren.setPixelRatio(dpr);size();slow=0}}acc+=Math.min(.1,e);try{while(acc>=DT){acc-=DT;step()}draw()}catch(e){acc=0;if(!loop.e){loop.e=1;console.error(e)}}}
 window.game={get dug(){return DG},sideUI,bestIn,step,draw,act,doThrow,intercept,bestBase,target,startP,startG,home,opt,get s(){return{mode,S,PL,F,C,sit,cam,ren,frm,frmA}},move(x,y){joy=x===null?null:{x:90,y:600,dx:x,dy:y}},stop(){off=true}};
 DG=window.makeDugout?.({T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,time:()=>time,
   enter(m){mode=m;paused=false;S=null;PL=null;sit=0;joy=null;keys={}},stick(){let x=joy?joy.dx:0,y=joy?joy.dy:0;if(keys.l)x--;if(keys.r)x++;if(keys.u)y++;if(keys.d)y--;const m=hyp(x,y);return m>1?[x/m,y/m]:[x,y]}});

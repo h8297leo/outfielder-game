@@ -255,9 +255,9 @@ function push(){if(phase!=='fight'||B.end)return;const m=B.G[0];if(m.st!=='free'
   m.st='push';m.t=.26;m.cd=.7;if(!b){const u=B.u;if(u.st==='free'&&dst(u,m)<1.8){down(u,m,4);B.ump++;toast('推到裁判了！',['扣 '+-CFG.score.ump+' 分'],1100)}else noise(900,.8,.2,.02,.1);return}
   lookAt(m,b.x,b.y);const d=dst(b,m)||1;m.vx=(b.x-m.x)/d*4;m.vy=(b.y-m.y)/d*4;B.combo=B.ct>0?B.combo+1:1;B.ct=2.2;B.ko++;S.st.ko++;down(b,m,7);bhurt(1,CFG.dmg.me*(1+S.rage/100));shake=.18;if(B.combo>1)toast(B.combo+' 連推！',[],700)}
 function dodge(){if(phase!=='fight'||B.end)return;const m=B.G[0];if(m.st!=='free'&&m.st!=='push'||m.dc>0)return;m.st='dodge';m.t=.42;m.dc=.85;const j=X.stick();let x=j[0],y=j[1],h=hyp(x,y);if(h<.2){x=-B.mdx;y=-B.mdy;h=1}m.vx=x/h*9;m.vy=y/h*9;noise(1100,1,.3,.05,.14)}
-function hit(q,o){const C=CFG.dmg,f=CFG.foe[D()];if(dst(q,o)>2.1||o.st==='down'||o.by===q)return;if(o.st==='dodge'){down(q,o,5);if(o.me){B.dodge++;S.st.dodge++;bhurt(1,2);toast('閃得漂亮！',[],800)}return}
+function hit(q,o){const C=CFG.dmg,f=CFG.foe[D()];if(dst(q,o)>2.1||o.st==='down'||o.by===q)return;if(o.st==='dodge'){down(q,o,5);if(o.me&&M0==='play'){B.dodge++;S.st.dodge++;bhurt(1,2);toast('閃得漂亮！',[],800)}return}
   if(!o.me&&!q.me&&Math.random()<.3){burst(o.x,o.y,2,0);return}
-  down(o,q);if(o.me){B.hurt++;B.combo=0;shake=.25;S.rage=cl(S.rage+4,0,100);bhurt(0,C.foeMe*f.d*(q.foe?1.35:1))}else bhurt(o.team,o.team?C.mate:C.foe*f.d)}
+  down(o,q);if(o.me){B.hurt++;B.combo=0;shake=.25;if(M0==='play')S.rage=cl(S.rage+4,0,100);bhurt(0,C.foeMe*f.d*(q.foe?1.35:1))}else bhurt(o.team,o.team?C.mate:C.foe*f.d)}
 function stepF(auto){const b=B,m=b.G[0],f=CFG.foe[D()];b.t+=DT;b.ct-=DT;const goT=1.3;
   if(!b.end&&(b.t>b.T+goT||!auto&&(S.hp[0]<=0||S.hp[1]<=0))){b.end=.01;if(!auto){toast(S.hp[1]<=0?'對手全累趴了！':S.hp[0]<=0?'我們全累趴了…':'裁判把兩隊分開！',[],1500);noise(2600,8,1,.02,.7);for(const i of['fpush','fdod'])vis(i,0)}}
   if(b.end){b.end+=DT;if(b.end>1.7){if(auto)return sim(6,16,0);S.rage=0;const p=50*cl((b.ko*4+b.dodge*6+b.res*8-b.hurt*3)/(b.T*1.3)),L=E.L=E.L||[];L.push(`推倒 ${b.ko}・閃過 ${b.dodge}・救隊友 ${b.res}・被推倒 ${b.hurt}`);if(b.ump){E.j+=CFG.score.ump*b.ump;L.push('推到裁判 '+CFG.score.ump*b.ump)}const h=p>=40?'打得漂亮！':p>=22?'互有來回':'被壓著打…';return result(h,S.key==='fight'?p*2:p)}}
@@ -294,7 +294,8 @@ function over(){const g=S.key==='g',s=CFG.score,win=g&&!S.ej&&S.hp[0]>0&&S.hp[0]
   ${S.low.v<75?`<p>最可惜的是「${S.low.n}」（${S.low.v} 分）：${S.low.why}。</p>`:'<p>每個事件都處理得很好。</p>'}${g&&!win&&!S.ej?'<p>要打贏才能拿 S 或 A。</p>':''}<button class="big" id="again">再來一次</button><button class="big alt" data-home>回主選單</button></div>`;
   const key=S.key;$('again').onclick=()=>begin(key);show('over');cheer(win?1:.3);sim(6,16,0);view='top';snapC=1}
 function skip(){if(phase==='card'&&ph>.4)S.ct=0;else if(phase==='result'&&ph>.8)ph=99}
-function step(){tick();follow()}
+// 某一格出錯時不讓遊戲停住：主選單重排背景，比賽中連續出錯就跳到下一個事件
+let bad=0;function step(){try{tick();bad=0}catch(e){console.error(e);if(M0==='menu')sim(6,16,0);else if(++bad>20){bad=0;toast('');S.n++;(S.key==='g'?nextG:nextP)()}}follow()}
 function tick(){stepFx();
   if(M0==='menu')return B&&stepF(1);ph+=DT;
   if(phase==='card'){S.ct-=DT;txt($('dcn'),`點畫面開始（${Math.max(1,Math.ceil(S.ct))}）`);if(S.ct<=0)S.cgo()}
