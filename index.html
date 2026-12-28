@@ -71,13 +71,15 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 #act{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(34px + var(--sb));width:104px;height:104px;border-radius:50%;background:var(--red);color:#fff;border:4px solid var(--ink);font-weight:900;font-size:23px;box-shadow:0 5px 0 var(--ink);touch-action:none}
 #act:active{transform:translateY(4px);box-shadow:none}
 #act.j{background:var(--sun);color:var(--ink)}
-#pad{position:fixed;right:max(6px,env(safe-area-inset-right,0px));bottom:calc(14px + var(--sb));width:228px;height:228px;touch-action:none}
+#pad{position:fixed;right:max(6px,env(safe-area-inset-right,0px));bottom:calc(14px + var(--sb));width:304px;height:304px;touch-action:none;pointer-events:none;transform-origin:100% 100%}
 #pad>svg{position:absolute;inset:0;width:100%;height:100%}
-#pad button{position:absolute;width:74px;height:74px;padding:0;border-radius:16px;transform:rotate(45deg) scale(.82);background:#fff;border:4px solid var(--ink);font-weight:900;font-size:20px;touch-action:none}
+#pad button{pointer-events:auto;position:absolute;width:79px;height:79px;padding:0;border-radius:15px;transform:rotate(45deg);background:#fff;border:4px solid var(--ink);font-weight:900;font-size:22px;touch-action:none}
 #pad button span{display:block;transform:rotate(-45deg)}
-#pad #cut{transform:none;border-radius:50%;width:62px;height:62px;left:83px;top:83px;font-size:16px;background:#bfe6fb}
+#pad #cut{transform:none;border-radius:50%;width:78px;height:78px;left:113px;top:113px;font-size:19px;background:#bfe6fb}
 #pad button.hint,#pad #cut.hint{background:var(--sun)}
 #pad button:active{background:var(--red);color:#fff}
+@media(max-height:620px),(max-width:350px){#pad{transform:scale(.86)}}
+@media(max-height:400px){#pad{transform:scale(.8)}}
 #stick{position:fixed;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;border:4px solid #fffd;background:#17324a33;pointer-events:none}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
 #comp{position:fixed;left:50%;top:60%;transform:translate(-50%,-50%);display:grid;justify-items:center;pointer-events:none;font-weight:900;font-size:17px;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
@@ -119,7 +121,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <div id="sit" class="box" hidden></div>
 <div id="toast" aria-live="polite"></div>
 <button id="act" hidden>撲接</button>
-<div id="pad" hidden><svg viewBox="0 0 228 228"><path d="M114 40L188 114L114 188L40 114Z" fill="#e39a5c" stroke="#17324a" stroke-width="4"/></svg></div>
+<div id="pad" hidden><svg viewBox="0 0 304 304"><path d="M152 56L248 152L152 248L56 152Z" fill="#e39a5c" stroke="#17324a" stroke-width="4"/></svg></div>
 
 <div id="start" class="screen" hidden>
   <h2>要守哪裡？</h2>
@@ -140,7 +142,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <li><b>接球</b>　球到身邊會自動接住。</li>
 <li><b>撲接</b>　差一兩步就按。撲空會趴在地上，球會滾到後面。退到牆邊時，按鈕會變成跳接。</li>
 <li><b>傳球</b>　接到後點壘包。來不及抓人時傳中繼，跑者就不會再往前。</li>
-<li><b>壘包方向</b>　從外野看進去，本壘在上面，三壘在右邊。</li>
+<li><b>壘包方向</b>　傳球鍵和壘包圖都是本壘在下，一壘在右，二壘在上，三壘在左。</li>
 <li><b>計分</b>　每球 100 分：跑位 30、接球 40、傳球 30，美技和傳殺加分，多讓跑者推進會扣分。</li>
 <li><b>鍵盤</b>　方向鍵或 WASD 移動，空白鍵撲接，1、2、3、4 傳壘包，5 傳中繼。</li></ul><ul class="how" id="howI" hidden>
 <li><b>跑位</b>　在畫面左邊按住拖曳，跟著黃色箭頭跑。球到身邊會自動接住。</li>
@@ -149,7 +151,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <li><b>雙殺</b>　先傳二壘，隊友會接著傳一壘。</li>
 <li><b>補位</b>　球打向隊友時，跑到發亮的壘包站好，會自動接隊友的傳球，接到後還能再傳。</li>
 <li><b>暴傳</b>　全速跑動中出手容易傳偏，放開搖桿站穩再傳。</li>
-<li><b>壘包方向</b>　面對本壘，一壘在左邊，三壘在右邊。</li>
+<li><b>壘包方向</b>　傳球鍵和壘包圖都是本壘在下，一壘在右，二壘在上，三壘在左。</li>
 <li><b>計分</b>　每球 100 分：跑位 25、接球 35、傳球 40，雙殺和美技加分，漏球和暴傳扣分。</li>
 <li><b>鍵盤</b>　方向鍵或 WASD 移動，空白鍵撲接，1、2、3、4 傳壘包，5 不傳。</li></ul></div><button class="big" data-home style="width:min(440px,100%)">知道了</button></div>
 <div id="pause" class="screen" hidden><h2>暫停中</h2><div class="panel box"><button class="big" id="res">繼續</button><button class="big alt" data-home>離開，回主選單</button></div></div>
@@ -552,8 +554,8 @@ let toT=0;
 function toast(s,l=[],ms=1600){const e=$('toast');e.replaceChildren();clearTimeout(toT);if(!s)return;const b=document.createElement('b');b.textContent=s;e.append(b);for(const x of l){const n=document.createElement('span');n.textContent=x;e.append(n)}toT=setTimeout(()=>e.replaceChildren(),ms)}
 let hk='';
 function hud(){const s=S,o=PL&&(!PL.over||!s.game)?PL.outs:s.outs,dots=`<span class="dots">${[0,1,2].map(i=>`<i class="${i<Math.min(3,o||0)?'on':''}"></i>`).join('')}</span>`;$('hudL').innerHTML=s.game?`${s.inn} 局下　${dots}<br>我 <b>${s.us}</b>　敵 <b>${s.opp}</b>`:`第 ${Math.min(total(),s.n+1)} 球　<b>${s.pts}</b> 分<br>${dots}`}
-const mp=p=>{const[x,y]=rpos(p);return[29-x*20/19.4,27+(y-19.4)*20/19.4]};// 外野視角：本壘在上、三壘在右
-const dia=()=>'<path d="M29 7L49 27L29 47L9 27Z" fill="none" stroke="#17324a" stroke-width="3"/><rect x="24.500" y="2.500" width="9" height="9" fill="#17324a"/>'+alive().filter(r=>r.p>0).map(r=>{const[x,y]=mp(r.p);return`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#ff5a45" stroke="#17324a" stroke-width="2"/>`}).join('');
+const mp=p=>{const[x,y]=rpos(p);return[29+x*20/19.4,27-(y-19.4)*20/19.4]};// 一般壘包圖：本壘在下、一壘在右，和傳球鍵同方向
+const dia=()=>'<path d="M29 7L49 27L29 47L9 27Z" fill="none" stroke="#17324a" stroke-width="3"/><rect x="24.500" y="42.500" width="9" height="9" fill="#17324a"/>'+alive().filter(r=>r.p>0).map(r=>{const[x,y]=mp(r.p);return`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#ff5a45" stroke="#17324a" stroke-width="2"/>`}).join('');
 function ui(){
   const has=PL.live==='held'&&!PL.over&&PL.outs<3&&alive().length>0&&!PL.giveup,mv=!PL.over&&(PL.live==='air'||PL.live==='loose'||PL.live==='wait')&&!PL.b.cov,B=PL.b.P[Math.min(PL.i,PL.b.P.length-1)];
   $('pad').hidden=!has;$('act').hidden=!mv;
@@ -571,7 +573,7 @@ function target(){const b=PL.b;if(b.hr>0)return b.P[Math.max(0,b.hr-5)];return b
 const jumpy=()=>PL.b.inf?PL.live==='air'&&!!PL.b.high:PL.live==='air'&&hyp(F.x,F.y)>fence(F.x,F.y)-9&&(PL.b.hr>0||PL.b.wall>0);
 function act(){if(!PL||F.st!=='run'||F.ball||PL.t<0||paused||mode!=='play'||sit>0||PL.over)return;if(jumpy()){F.st='jump';F.t=.7;return}
   let x=F.vx,y=F.vy,h=hyp(x,y);const p=PL.b.P[Math.min(PL.i+14,PL.b.P.length-1)];if(h<2||hyp(p[0]-F.x,p[1]-F.y)<6){x=p[0]-F.x;y=p[1]-F.y;h=hyp(x,y)||1}F.vx=x/h*10.5;F.vy=y/h*10.5;F.st='dive';F.t=.36}
-for(const[n,x,y,s]of[[4,77,0,'本壘'],[3,154,77,'三壘'],[2,77,154,'二壘'],[1,0,77,'一壘'],[5,0,0,'中繼']]){const b=document.createElement('button');b.dataset.n=n;b.setAttribute('aria-label','傳'+BN[n]);if(n===5){b.id='cut';b.textContent=s}else{b.innerHTML=`<span>${s}</span>`;b.style.cssText=`left:${x}px;top:${y}px`}$('pad').append(b);b.onpointerdown=e=>{e.preventDefault();doThrow(n)}}
+for(const[n,x,y,s]of[[4,112.5,208.5,'本壘'],[3,16.5,112.5,'三壘'],[2,112.5,16.5,'二壘'],[1,208.5,112.5,'一壘'],[5,0,0,'中繼']]){const b=document.createElement('button');b.dataset.n=n;b.setAttribute('aria-label','傳'+BN[n]);if(n===5){b.id='cut';b.textContent=s}else{b.innerHTML=`<span>${s}</span>`;b.style.cssText=`left:${x}px;top:${y}px`}$('pad').append(b);b.onpointerdown=e=>{e.preventDefault();doThrow(n)}}
 $('act').onpointerdown=e=>{e.preventDefault();snd();act()};
 const cv=$('c'),stk=()=>{const e=$('stick');e.hidden=!joy;if(joy){e.style.left=joy.x+'px';e.style.top=joy.y+'px';e.firstElementChild.style.transform=`translate(${joy.dx*44}px,${-joy.dy*44}px)`}};
 cv.onpointerdown=e=>{snd();if(mode!=='play'||paused)return;if(sit>0){if(sit<4.6)sit=.01};if(joy)return;try{cv.setPointerCapture(e.pointerId)}catch{}joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};stk()};
