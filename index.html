@@ -2,13 +2,13 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>草皮大追擊</title>
-<meta name="claude:search" content="第一人稱 3D 卡通風的棒球守備遊戲，可以守外野或內野，也可以在休息室看事件，決定要忍住、嘴炮還是衝上去打鬧，還能撿球具。玩家用搖桿追球、撲接、跳接，再選壘包傳球，內野還有雙殺和補位。練習模式外野、內野各有十種球可以選，也有隨機出球的混合練習，正式比賽打滿 9 局，每局都有球打向你，隊友漏接時還能衝過去揍他，每球 100 分，最後給 S、A、B、C 評等。手機觸控與電腦鍵盤都能玩。First-person cartoon baseball fielding game, outfield and infield.">
+<title>野球大追擊</title>
+<meta name="claude:search" content="第一人稱 3D 卡通風的棒球遊戲，一共五種玩法：當打者跟投手對決，可以挑釁、嗆聲，被觸身球砸到還能衝投手丘；當捕手配球、接球、擋球、抓盜壘、守本壘；還有外野守備、內野守備和休息室清空板凳。每種都有練習模式和 9 局的正式比賽，最後給 S、A、B、C 評等。手機觸控與電腦鍵盤、滑鼠都能玩。First-person cartoon baseball game: batting, catching, fielding and bench-clearing brawls.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#58b9ec">
-<meta name="apple-mobile-web-app-title" content="草皮大追擊">
-<meta property="og:title" content="草皮大追擊">
-<meta property="og:description" content="外野、內野守備，還有休息室清空板凳">
+<meta name="apple-mobile-web-app-title" content="野球大追擊">
+<meta property="og:title" content="野球大追擊">
+<meta property="og:description" content="打擊、捕手、外野、內野守備，還有休息室清空板凳">
 <meta property="og:image" content="https://h8297leo.github.io/outfielder-game/share.jpg">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -45,12 +45,14 @@ h1 img{display:block;width:100%;height:100%;object-fit:contain;object-position:t
 .link{background:none;min-height:44px;padding:0 8px;text-decoration:underline;text-underline-offset:4px;font-weight:700}
 #start{justify-content:center;gap:12px;color:#fff}
 #start h2{-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
-.sides{flex:0 1 860px;min-height:0;width:100%;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;justify-items:center}
+#start h1{flex:0 1 auto;width:min(760px,100%);min-height:70px}#start h2{font-size:24px}
+.sides{flex:0 1 660px;min-height:0;width:min(560px,100%);display:grid;grid-template:repeat(3,minmax(0,1fr))/1fr 1fr;gap:10px 12px;justify-items:center}.sides button:last-child{grid-column:1/-1}
 .sides button{min-height:0;width:min(420px,100%);padding:0;background:none;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .sides img{flex:1 1 0;min-height:0;width:100%;object-fit:contain}
-.sides span{flex:none;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);font-weight:900;font-size:19px;padding:5px 24px;margin-bottom:4px}
+.sides span{flex:none;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);font-weight:900;font-size:17px;padding:4px 16px;margin-bottom:4px}
 .sides button:active{transform:translateY(3px)}
-@media(orientation:landscape){.sides{grid-template:minmax(0,1fr)/868fr 861fr 1000fr;flex-basis:480px;max-width:1180px}}
+@media(orientation:landscape){.sides{grid-template:repeat(2,minmax(0,1fr))/repeat(6,1fr);flex:1 1 300px;width:100%;max-width:1000px;max-height:520px}.sides button{grid-column:span 2}.sides button:nth-child(1){grid-column:2/4}.sides button:nth-child(2){grid-column:4/6}.sides button:last-child{grid-column:span 2}}
+@media(orientation:landscape) and (max-height:560px){#start{gap:4px;padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb))}#start h1{flex:0 0 74px;min-height:0;height:74px}#start h2{display:none}.sides{gap:4px 12px}.sides span{font-size:14px;padding:1px 12px;border-width:2px;margin-bottom:3px}}
 #pick,#over,#help,#pause{background:#2f8fd0ee;justify-content:safe center;gap:14px;color:#fff}
 #pick .box,#over .box,#help .box,#pause .box{color:var(--ink)}
 h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
@@ -147,8 +149,9 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <div id="pad" hidden><svg viewBox="0 0 304 304"><path d="M152 56L248 152L152 248L56 152Z" fill="#e39a5c" stroke="#17324a" stroke-width="4"/></svg></div>
 
 <div id="start" class="screen" hidden>
+  <h1><img src="logo-main.webp" alt="野球大追擊"></h1>
   <h2>今天玩哪一個？</h2>
-  <div class="sides"><button data-side="out"><img src="logo.webp" alt="草皮大追擊"><span>外野手守備</span></button><button data-side="in"><img src="logo-infield.webp" alt="紅土大追擊"><span>內野手守備</span></button><button data-side="dug"><img src="logo-dugout.webp" alt="休息室大追擊"><span>休息室開戰</span></button></div>
+  <div class="sides"><button data-side="bat"><img src="logo-bat.webp" alt="打擊區大追擊"><span>打者對決</span></button><button data-side="cat"><img src="logo-catch.webp" alt="本壘板大追擊"><span>捕手蹲捕</span></button><button data-side="out"><img src="logo.webp" alt="草皮大追擊"><span>外野手守備</span></button><button data-side="in"><img src="logo-infield.webp" alt="紅土大追擊"><span>內野手守備</span></button><button data-side="dug"><img src="logo-dugout.webp" alt="休息室大追擊"><span>休息室開戰</span></button></div>
 </div>
 <div id="menu" class="screen" hidden>
   <h1><img id="logo" src="logo.webp" alt="草皮大追擊"></h1>
@@ -194,13 +197,34 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <li><b>亂衝</b>　扣 20 分，全隊扣血，還吃一次警告。兩次警告就驅逐出場，直接輸。打到裁判也扣分。</li>
 <li><b>輸贏</b>　打完 9 局血多的贏，全隊先暈倒就輸。嘴炮贏了會累積怒氣，下次打人更痛。</li>
 <li><b>計分</b>　每個事件 100 分：判斷 50、表現 50。贏球再加分，要贏才能拿 S 或 A。</li>
-<li><b>鍵盤</b>　1、2、3 選擇，方向鍵或 WASD 移動，空白鍵攻擊，Shift 閃躲，按住 F 防禦。</li></ul></div><button class="big" data-home style="width:min(440px,100%)">知道了</button></div>
+<li><b>鍵盤</b>　1、2、3 選擇，方向鍵或 WASD 移動，空白鍵攻擊，Shift 閃躲，按住 F 防禦。</li></ul><ul class="how" id="howB" hidden>
+<li><b>瞄準</b>　在畫面上拖曳，把黃圈移到球會進來的位置。用滑鼠就直接移動。</li>
+<li><b>揮棒</b>　紅圈是進壘點，縮到最小時球剛好到。揮早了拉到左邊，揮晚了推到右邊，差太多就是界外或揮空。職棒難度沒有紅圈。</li>
+<li><b>打高打低</b>　黃圈在球的下緣會打高飛，在上緣會打滾地。</li>
+<li><b>選球</b>　壞球別揮，四壞球保送。</li>
+<li><b>挑釁</b>　投球前可以按，每個打席兩次。投手火氣上升後球更快，但更容易投到紅中，也更容易砸到你。</li>
+<li><b>嗆聲</b>　安打或出局都能回一句。選對了投手火大還加分，選錯會被笑。</li>
+<li><b>觸身球</b>　忍住就上一壘。衝上去會打起來，但那個球員會被驅逐，這場不能再打。板凳有 3 人，剩 9 個人時就不能再衝。打贏了，投手也會退場。</li>
+<li><b>比賽</b>　打滿 9 局，每局輪到你 2 到 3 個打席，其他打席快速帶過。</li>
+<li><b>計分</b>　每個打席 100 分：選球 30、擊球 30、結果 40，打點和嗆聲另外加分。</li>
+<li><b>鍵盤</b>　方向鍵或 WASD 瞄準，空白鍵揮棒，T 挑釁，1、2、3 選擇。</li></ul><ul class="how" id="howC" hidden>
+<li><b>配球</b>　選球種，拖曳手套決定位置，按「投！」。紅中容易被打，邊角比較安全，同一種球連投會被看穿。</li>
+<li><b>接球</b>　球不一定會到你要的位置，跟著紅圈移動手套。接得剛好，邊邊的壞球也可能變好球。</li>
+<li><b>擋球</b>　球要落地時按「擋球」，手套左右要對準。漏掉的話跑者會往前。</li>
+<li><b>抓盜壘</b>　接到球後，紅線在黃色區塊時按「傳二壘」。</li>
+<li><b>高飛球</b>　本壘附近的界外高飛球，跑到黃圈下面就會接住。</li>
+<li><b>本壘觸殺</b>　先跑到黃圈接回傳球，跑者靠近、按鍵變黃時按「觸殺」。</li>
+<li><b>故意砸他</b>　打者會上一壘，接下來的打者會怕。但你可能被驅逐，也可能引發板凳清空。替補捕手有 3 人，用完就不能再砸。</li>
+<li><b>比賽</b>　守滿 9 局，每局蹲 2 到 3 個打席，其他打席快速帶過。</li>
+<li><b>計分</b>　每個打席 100 分：接捕 50、結果 35、穩定 15，阻殺和觸殺加分，失分扣分。</li>
+<li><b>鍵盤</b>　方向鍵或 WASD 移動，空白鍵投球、擋球、傳球和觸殺，1 到 4 選球種，5 故意砸他。</li></ul></div><button class="big" data-home style="width:min(440px,100%)">知道了</button></div>
 <div id="pause" class="screen" hidden><h2>暫停中</h2><div class="panel box"><button class="big" id="res">繼續</button><button class="big alt" data-home>離開，回主選單</button></div></div>
 <div id="over" class="screen" hidden></div>
-<div id="load"><img src="logo.webp" alt="" style="width:min(300px,60vw,60vh);height:auto">球場準備中…</div>
+<div id="load"><img src="logo-main.webp" alt="" style="width:min(620px,88vw);height:auto">球場準備中…</div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="dugout.js"></script>
+<script src="duel.js"></script>
 <script>
 if(!window.THREE)document.getElementById('load').textContent='3D 元件沒有載入，請確認網路後重新整理。';
 else setTimeout(()=>{
@@ -290,7 +314,7 @@ function makeBall(key,F){
 }
 
 /* ==================== 內野 ==================== */
-const inf=()=>opt.side==='in',dug=()=>opt.side==='dug'&&!!DG;let DG=null;// DG 是休息室大追擊，在 dugout.js
+const inf=()=>opt.side==='in',dug=()=>opt.side==='dug'&&!!DG,duel=()=>(opt.side==='bat'||opt.side==='cat')&&!!DL;let DG=null,DL=null;// DG 是休息室大追擊，在 dugout.js
 // i 是守位編號：0 一壘手 1 二壘手 2 三壘手 3 游擊手 4 投手 5 捕手，6 到 8 是外野手
 const IPOS={'1B':{n:'一壘',x:18.5,y:25,i:0},'2B':{n:'二壘',x:11,y:40.5,i:1},SS:{n:'游擊',x:-11,y:40.5,i:3},'3B':{n:'三壘',x:-18.5,y:24.5,i:2}};
 const IHOME=[[18.5,25],[11,40.5],[-18.5,24.5],[-11,40.5],[0,18.4],[0,-1.8],...['LF','CF','RF'].map(k=>{const a=POS[k].a*Math.PI/180;return[POS[k].r*Math.sin(a),POS[k].r*Math.cos(a)]})];
@@ -517,7 +541,7 @@ function move(pre){
   const r=hyp(F.x,F.y),mr=fence(F.x,F.y)-.6;if(r>mr){F.x*=mr/r;F.y*=mr/r}
 }
 function step(){
-  if(paused)return;time+=DT;if(dug())return DG.step();
+  if(paused)return;time+=DT;if(dug())return DG.step();if(duel())return DL.step();
   if(sit>0){sit-=DT;const n=$('sitN'),t='點畫面開始（'+Math.max(1,Math.ceil(sit))+'）';if(n&&n.textContent!==t)n.textContent=t;if(sit<=0)$('sit').hidden=true;view();return}
   if(!PL)return view();
   if(RG)return stepRage();
@@ -629,16 +653,16 @@ function baseTags(play,W,H){const on=play&&inf()&&!RG,t=on?coverGo():0;let edge=
 
 /* ==================== 流程 ==================== */
 const st0=()=>({catch:0,sp:0,kill:0,dp:0}),base0=()=>({n:0,pts:0,st:st0(),sum:{run:0,cat:0,thr:0},low:{v:999}});
-function show(id){for(const s of['start','menu','pick','help','pause','over'])$(s).hidden=s!==id;$('hud').hidden=!!id;const d=dug();$('hud').firstElementChild.style.visibility=d?'hidden':'';DG?.show(d&&!id);if(id)for(const x of['act','kick','pad','sit','stick','comp','off','wind','rg','yell','be','bt1','bt2','bt3','bt4'])$(x).hidden=true}
+function show(id){for(const s of['start','menu','pick','help','pause','over'])$(s).hidden=s!==id;$('hud').hidden=!!id;const u=duel(),d=dug()||u&&DL.brawl;$('hud').firstElementChild.style.visibility=d||u?'hidden':'';DG?.show(d&&!id);DL?.show(u&&!d&&!id);if(id)for(const x of['act','kick','pad','sit','stick','comp','off','wind','rg','yell','be','bt1','bt2','bt3','bt4'])$(x).hidden=true}
 function home(){rageOff();paused=false;mode='menu';S=null;sit=0;joy=null;toast('');sideUI();show('menu')}
 const snap=()=>{C.yaw=home0;C.pit=0;C.zoom=0;C.roll=0;C.h=1.7;C.c=0;C.lk=null};
-function startP(key){if(dug())return DG.begin(key);mode='play';paused=false;S={game:0,inf:inf(),key,order:(inf()?Object.keys(ITYPES):MIX).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),...base0()};show('');toast('');nextP()}
+function startP(key){if(dug())return DG.begin(key);if(duel())return DL.begin(key);mode='play';paused=false;S={game:0,inf:inf(),key,order:(inf()?Object.keys(ITYPES):MIX).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),...base0()};show('');toast('');nextP()}
 const MIX=['fly','liner','ground','deep','bloop','slice','wind','sun','rob','carom'];
 const total=()=>S.key==='mix'?10:5;
 function nextP(){if(S.n>=total())return over();const mx=S.key==='mix',k=mx?S.order[S.n]:S.key;const bs=pick(inf()?basesIn(k):[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,0,1]]);newPlay(k,{outs:pick([0,1]),bases:bs});snap();hud();card('第 '+(S.n+1)+' 球，共 '+total()+' 球',(PL.outs?'一':'無人')+'出局，'+basesT(bs),mx?(inf()?'這球打向誰？不是你的球就去補位。':'這球是哪一種？看清楚再起步。'):ALL[k].n+'：'+tipIn(k)+'。',5)}
 const basesT=B=>B[0]&&B[1]&&B[2]?'滿壘':B.some(x=>x)?B.map((x,i)=>x?'一二三'[i]:'').filter(Boolean).join('、')+'壘有人':'壘上無人';
 // 我們守上半局、打下半局，9 局一定守滿。每局至少一球打向你（內野含補位）
-function startG(){if(dug())return DG.begin('g');mode='play';paused=false;S={game:1,inf:inf(),inn:1,opp:0,us:0,outs:0,bases:[0,0,0],inN:0,news:[],deck:[],err:0,errN:-9,...base0()};show('');toast('');half()}
+function startG(){if(dug())return DG.begin('g');if(duel())return DL.begin('g');mode='play';paused=false;S={game:1,inf:inf(),inn:1,opp:0,us:0,outs:0,bases:[0,0,0],inN:0,news:[],deck:[],err:0,errN:-9,...base0()};show('');toast('');half()}
 // 不是打向你的打席快速帶過，而且不會直接失分，勝負都看你的守備
 function other(){const w=other0();return inf()?({'內野滾地出局':'外野飛球出局','內野飛球出局':'外野飛球出局','內野安打':'一壘安打'})[w]||w:w}
 function other0(){const B=S.bases,q=Math.random();if(!B[0]&&!B[1]&&!B[2]&&q>.94){B[2]=1;return'三壘安打'}if(q<.4||B[2]&&q<.75){S.outs++;return pick(['三振','內野滾地出局','內野飛球出局'])}
@@ -699,23 +723,24 @@ function act(){if(RG){if(!paused)punch();return}if(!PL||F.st!=='run'||F.ball||PL
 for(const[n,x,y,s]of[[4,112.5,208.5,'本壘'],[3,16.5,112.5,'三壘'],[2,112.5,16.5,'二壘'],[1,208.5,112.5,'一壘'],[5,0,0,'中繼']]){const b=document.createElement('button');b.dataset.n=n;b.setAttribute('aria-label','傳'+BN[n]);if(n===5){b.id='cut';b.textContent=s}else{b.innerHTML=`<span>${s}</span>`;b.style.cssText=`left:${x}px;top:${y}px`}$('pad').append(b);b.onpointerdown=e=>{e.preventDefault();doThrow(n)}}
 $('act').onpointerdown=e=>{e.preventDefault();snd();act()};$('kick').onpointerdown=e=>{e.preventDefault();snd();kick()};
 const cv=$('c'),stk=()=>{const e=$('stick');e.hidden=!joy;if(joy){e.style.left=joy.x+'px';e.style.top=joy.y+'px';e.firstElementChild.style.transform=`translate(${joy.dx*44}px,${-joy.dy*44}px)`}};
-cv.onpointerdown=e=>{snd();if(mode!=='play'||paused)return;if(sit>0){if(sit<4.6)sit=.01};if(dug()&&!DG.tap())return;if(joy)return;try{cv.setPointerCapture(e.pointerId)}catch{}joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};stk()};
-cv.onpointermove=e=>{if(joy?.id!==e.pointerId)return;let x=(e.clientX-joy.x)/44,y=-(e.clientY-joy.y)/44,h=hyp(x,y);if(h>1){x/=h;y/=h;if(h>1.5){joy.x=e.clientX-x*66;joy.y=e.clientY+y*66}}if(h<.18)x=y=0;joy.dx=x;joy.dy=y;stk()};
-cv.onpointerup=cv.onpointercancel=e=>{if(joy?.id===e.pointerId){joy=null;stk()}};
+cv.onpointerdown=e=>{snd();if(mode!=='play'||paused)return;if(sit>0){if(sit<4.6)sit=.01};if(duel()&&!DL.brawl&&!DL.ptr('down',e))return;if((dug()||duel()&&DL.brawl)&&!DG.tap())return;if(joy)return;try{cv.setPointerCapture(e.pointerId)}catch{}joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};stk()};
+cv.onpointermove=e=>{if(duel()&&!DL.brawl&&!paused)DL.ptr('move',e);if(joy?.id!==e.pointerId)return;let x=(e.clientX-joy.x)/44,y=-(e.clientY-joy.y)/44,h=hyp(x,y);if(h>1){x/=h;y/=h;if(h>1.5){joy.x=e.clientX-x*66;joy.y=e.clientY+y*66}}if(h<.18)x=y=0;joy.dx=x;joy.dy=y;stk()};
+cv.onpointerup=cv.onpointercancel=e=>{if(duel())DL.ptr('up',e);if(joy?.id===e.pointerId){joy=null;stk()}};
 const KM={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
-addEventListener('keydown',e=>{if(mode!=='play')return;if(e.code==='Escape'){if(!e.repeat)pauseT();return}if(paused)return;if(KM[e.code]){keys[KM[e.code]]=1;e.preventDefault()}if(e.repeat)return;if(dug())return DG.key(e);if(e.code==='Space'){e.preventDefault();sit>0?sit<4.6&&(sit=.01):act()}if(e.code==='KeyK')kick();if(/^Digit[1-5]$/.test(e.code))doThrow(+e.code[5])});
+addEventListener('keydown',e=>{if(mode!=='play')return;if(e.code==='Escape'){if(!e.repeat)pauseT();return}if(paused)return;if(KM[e.code]){keys[KM[e.code]]=1;e.preventDefault()}if(e.repeat)return;if(dug()||duel()&&DL.brawl)return DG.key(e);if(duel())return DL.key(e);if(e.code==='Space'){e.preventDefault();sit>0?sit<4.6&&(sit=.01):act()}if(e.code==='KeyK')kick();if(/^Digit[1-5]$/.test(e.code))doThrow(+e.code[5])});
 addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0});
 addEventListener('blur',()=>{keys={};joy=null;stk()});document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&!paused)pauseT()});
-function pauseT(){if(mode!=='play')return;paused=!paused;joy=null;keys={};show(paused?'pause':'');if(!paused&&sit>0)$('sit').hidden=false}
+function pauseT(){if(mode!=='play')return;paused=!paused;joy=null;keys={};show(paused?'pause':'');if(!paused&&(sit>0||duel()&&DL.s.phase==='card'))$('sit').hidden=false}
 $('rgS').onclick=()=>rageEnd(1);$('pz').onclick=pauseT;$('res').onclick=pauseT;$('goP').onclick=()=>show('pick');$('goG').onclick=startG;$('goH').onclick=()=>show('help');
 document.addEventListener('click',e=>{snd();if(e.target.closest('[data-home]'))home()});
-const balls=()=>$('balls').innerHTML=dug()?Object.entries(DG.PRAC).map(([k,t])=>`<button class="ball box${k==='mix'?' mix':''}" data-k="${k}"><b>${t.n}</b>${t.d}</button>`).join(''):'<button class="ball box mix" data-k="mix"><b>混合練習</b>十種球隨機出現，打出來才知道是哪一種</button>'+Object.entries(inf()?ITYPES:TYPES).map(([k,t])=>`<button class="ball box" data-k="${k}"><svg viewBox="0 0 100 32"><path d="M0 30H100" stroke="#58c04f" stroke-width="3"/><path d="${t.ic}" fill="none" stroke="#ff5a45" stroke-width="3" stroke-linecap="round"/></svg><b>${t.n}</b>${inf()?tipIn(k):t.d}</button>`).join('');
+const balls=()=>$('balls').innerHTML=dug()||duel()?Object.entries(dug()?DG.PRAC:DL.PRAC[opt.side]).map(([k,t])=>`<button class="ball box${k==='mix'?' mix':''}" data-k="${k}"><b>${t.n}</b>${t.d}</button>`).join(''):'<button class="ball box mix" data-k="mix"><b>混合練習</b>十種球隨機出現，打出來才知道是哪一種</button>'+Object.entries(inf()?ITYPES:TYPES).map(([k,t])=>`<button class="ball box" data-k="${k}"><svg viewBox="0 0 100 32"><path d="M0 30H100" stroke="#58c04f" stroke-width="3"/><path d="${t.ic}" fill="none" stroke="#ff5a45" stroke-width="3" stroke-linecap="round"/></svg><b>${t.n}</b>${inf()?tipIn(k):t.d}</button>`).join('');
 $('balls').onclick=e=>{const b=e.target.closest('[data-k]');if(b)startP(b.dataset.k)};
 function seg(id,key,src){const e=$(id);e.innerHTML=Object.entries(src).map(([k,v])=>`<button data-v="${k}">${v.n}</button>`).join('');const f=()=>{for(const b of e.children)b.setAttribute('aria-pressed',b.dataset.v===opt[key])};e.onclick=x=>{const b=x.target.closest('button');if(b){opt[key]=b.dataset.v;store.set('opt',opt);f();if(key!=='dif')sideUI()}};f()}
 // 換外野或內野時，招牌、位置、球種、說明和紀錄一起換
-function sideUI(){const I=inf(),d=dug();$('posR').hidden=d;$('howD').hidden=!d;$('goP').textContent=d?'休息室練習':'守備練習';$('pickH').textContent=d?'今天練哪一招？':'今天練哪一種球？';$('pickP').textContent=d?'每個事件滿分 100 分，計分和正式比賽相同。':'混合練習一回合 10 球，單一球種 5 球，計分和正式比賽相同。';DG?.on(d);
+function sideUI(){const I=inf(),u=duel(),d=dug(),bt=opt.side==='bat';$('posR').hidden=d||u;$('howB').hidden=!u||!bt;$('howC').hidden=!u||bt;$('howD').hidden=!d;$('goP').textContent=d?'休息室練習':u?(bt?'打擊練習':'捕手練習'):'守備練習';$('pickH').textContent=d||u&&!bt?'今天練哪一招？':'今天練哪一種球？';$('pickP').textContent=u?(bt?'一回合 10 球，每球滿分 100 分。':'混合練習 10 次，單項練習 6 次，每次滿分 100 分。'):d?'每個事件滿分 100 分，計分和正式比賽相同。':'混合練習一回合 10 球，單一球種 5 球，計分和正式比賽相同。';DL?.on(u);DG?.on(d||u);$('sit').hidden=true;
   if(d){$('logo').src='logo-dugout.webp';$('logo').alt='休息室大追擊';$('howO').hidden=$('howI').hidden=true;balls();const b=store.get('best',{}).gd9;$('best').textContent=b?'最高 '+b.p+' 分，'+b.g+' 級':'還沒有比賽紀錄';PL=null;for(const q of[...DEF,...OUTF,...RUN])q.G.visible=false;for(const o of[rig,ball,trl,bsh,ringM,spot,beam,glare])o.visible=false;return DG.menu()}
+  if(u){$('logo').src=bt?'logo-bat.webp':'logo-catch.webp';$('logo').alt=bt?'打擊區大追擊':'本壘板大追擊';$('howO').hidden=$('howI').hidden=true;balls();const b=store.get('best',{})[bt?'gb9':'gc9'];$('best').textContent=b?'最高 '+b.p+' 分，'+b.g+' 級':'還沒有比賽紀錄';PL=null;for(const q of[...DEF,...OUTF,...RUN])q.G.visible=false;for(const o of[rig,ball,trl,bsh,ringM,spot,beam,glare])o.visible=false;return}
   cam.up.set(0,1,0);$('logo').src=I?'logo-infield.webp':'logo.webp';$('logo').alt=I?'紅土大追擊':'草皮大追擊';I?seg('posS','ipos',IPOS):seg('posS','pos',POS);balls();$('cut').textContent=I?'不傳':'中繼';$('cut').setAttribute('aria-label',I?'拿住不傳':'傳中繼');$('howO').hidden=I;$('howI').hidden=!I;
   const b=store.get('best',{})[I?'gi9':'g9'];$('best').textContent=b?(I?'內野':'外野')+'最高 '+b.p+' 分，'+b.g+' 級':'還沒有'+(I?'內野':'外野')+'比賽紀錄';newPlay(demo(),{});C.yaw=home0}
 $('start').onclick=e=>{const b=e.target.closest('[data-side]');if(b){opt.side=b.dataset.side;store.set('opt',opt);sideUI();show('menu')}};$('goS').onclick=()=>show('start');seg('difS','dif',DIF);
@@ -798,7 +823,7 @@ const beam=new T.Mesh(new T.CylinderGeometry(.45,.45,3.2,24,1,true),flat({color:
 const glare=new T.Sprite(new T.SpriteMaterial({map:tex(256,256,g=>{const q=g.createRadialGradient(128,128,8,128,128,128);q.addColorStop(0,'#fffef5');q.addColorStop(.42,'#fff8d4');q.addColorStop(1,'rgba(255,240,170,0)');g.fillStyle=q;g.fillRect(0,0,256,256)}),depthTest:false,depthWrite:false,transparent:true}));glare.renderOrder=9;S3.add(glare);
 const Eu=(x,y,z)=>new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'YXZ')),PO={g0:[V(-.165,-.36,-.52),Eu(-.75,.45,-.5)],g1:[V(-.02,-.17,-.6),Eu(-.62,.1,-.06)],h0:[V(.27,-.42,-.5),Eu(-.9,-.3,.35)],h1:[V(.19,-.23,-.55),Eu(-.7,-.55,.35)],hT:[V(.12,-.02,-.62),Eu(-1.2,.1,.1)]};
 const tv=V(0,0,0);
-function draw(){if(dug())return DG.draw();
+function draw(){if(dug())return DG.draw();if(duel())return DL.draw();
   const W=innerWidth,H=innerHeight,bob=Math.sin(F.ph*1.6)*F.run;
   cam.position.set(F.x,C.h+bob*.045,-F.y);cam.rotation.set(C.pit,-C.yaw,C.roll+Math.sin(F.ph*.8)*F.run*.008,'YXZ');
   const base=cam.aspect<.8?68:54,fv=base*(1-.52*(C.zoom||0));if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}cam.updateMatrixWorld();dome.position.copy(cam.position);
@@ -845,10 +870,12 @@ addEventListener('resize',size);size();
 let last=0,acc=0,slow=0,off=false;
 function loop(t){if(off)return;requestAnimationFrame(loop);// 先排下一格，這一格出錯也不會停住
  const e=(t-last)/1000||0;last=t;if(e<.2){slow+=((e>.024?1:0)-slow)*.02;if(slow>.7&&dpr>1){dpr=Math.max(1,dpr-.5);ren.setPixelRatio(dpr);size();slow=0}}acc+=Math.min(.1,e);try{while(acc>=DT){acc-=DT;step()}draw()}catch(e){acc=0;if(!loop.e){loop.e=1;console.error(e)}}}
-window.game={get dug(){return DG},sideUI,bestIn,step,draw,act,doThrow,intercept,bestBase,target,startP,startG,home,opt,get s(){return{mode,S,PL,F,C,sit,cam,ren,frm,frmA}},move(x,y){joy=x===null?null:{x:90,y:600,dx:x,dy:y}},stop(){off=true}};
-DG=window.makeDugout?.({T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,time:()=>time,
-  enter(m){mode=m;paused=false;S=null;PL=null;sit=0;joy=null;keys={}},stick(){let x=joy?joy.dx:0,y=joy?joy.dy:0;if(keys.l)x--;if(keys.r)x++;if(keys.u)y++;if(keys.d)y--;const m=hyp(x,y);return m>1?[x/m,y/m]:[x,y]}});
-if(!DG){document.querySelector('[data-side=dug]').hidden=true;if(opt.side==='dug')opt.side='out'}
+window.game={get dug(){return DG},get duel(){return DL},sideUI,bestIn,step,draw,act,doThrow,intercept,bestBase,target,startP,startG,home,opt,get s(){return{mode,S,PL,F,C,sit,cam,ren,frm,frmA}},move(x,y){joy=x===null?null:{x:90,y:600,dx:x,dy:y}},stop(){off=true}};
+const TOOLS={T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,time:()=>time,
+  enter(m){mode=m;paused=false;S=null;PL=null;sit=0;joy=null;keys={}},stick(){let x=joy?joy.dx:0,y=joy?joy.dy:0;if(keys.l)x--;if(keys.r)x++;if(keys.u)y++;if(keys.d)y--;const m=hyp(x,y);return m>1?[x/m,y/m]:[x,y]}};
+DG=window.makeDugout?.(TOOLS);
+if(DG)DL=window.makeDuel?.({...TOOLS,DG,fly,BASE,HOMEP,POS,person,put,rpos,ball,trl,mitt:gl});
+for(const[k,o]of[['dug',DG],['bat',DL],['cat',DL]])if(!o){document.querySelector(`[data-side=${k}]`).hidden=true;if(opt.side===k)opt.side='out'}
 home();show('start');$('load').remove();
 const boot=d=>{if(d?.g){const s=JSON.parse(d.g);if(!s.k)return;S=s;mode='play';opt.side=S.inf?'in':'out';sideUI();show('');ask()}};
 window.claude?.hot?.snapshot?.(()=>mode==='play'&&S?.game&&S.snap?{g:S.snap}:{});
