@@ -31,7 +31,7 @@ const CFG={
   block:{cut:.2,parry:.24,drain:.3,hit:.16,regen:.28,speed:2.1},
   foe:{easy:{d:.75,w:.75,cd:1.35},mid:{d:1,w:.58,cd:1},pro:{d:1.25,w:.44,cd:.8}}
 };
-const US='藍莓隊',THEM='番茄隊';let FOES=['大茄','阿醬','薯條','披薩','起司','羅勒'],MATES=['小藍','優格','鬆餅','布丁','奶昔','果凍'];
+const TN=['藍莓隊','番茄隊'];let tn=TN;let FOES=['大茄','阿醬','薯條','披薩','起司','羅勒'],MATES=['小藍','優格','鬆餅','布丁','奶昔','果凍'];
 // 嘴炮台詞：o 對手說的，a 依序是最好、普通、失誤
 const LINES=[
  ['你們板凳坐得很熱喔？','熱好了，等等讓你坐冷板凳','要你管','真的，我屁股好燙'],
@@ -216,9 +216,9 @@ const TOTAL=()=>S.key==='g'?sum(CFG.phases.flatMap(p=>p.per)):S.key==='see'?8:S.
 function begin(key){M0='play';S={key,ii:0,q:[],...base()};Object.defineProperty(S,'hp',{get(){return this.men.map(sum)}});// 球隊血量＝全隊相加
   X.enter('play');show('');toast('');if(key==='g')inning();else nextP()}
 // 打者和捕手模式借用這裡的打架：傳入兩隊名字，打完用 cb 回報
-function guest({us,them,final},cb){guestCb=cb;MATES=us;FOES=them;M0='play';S={key:'guest',ii:0,q:[],...base()};Object.defineProperty(S,'hp',{get(){return this.men.map(sum)}});X.enter('play');root.visible=true;
+function guest({us,them,final,names},cb){tn=names||TN;guestCb=cb;MATES=us;FOES=them;M0='play';S={key:'guest',ii:0,q:[],...base()};Object.defineProperty(S,'hp',{get(){return this.men.map(sum)}});X.enter('play');root.visible=true;
   E={ev:{n:'清空板凳',k:'rush',why:'',final:final?1:0},who:them[0],j:0};hs='';rush();hud()}
-function guestEnd(perf){const h=S.hp,cb=guestCb;guestCb=null;clear();toast('');M0='menu';phase='';S=null;B=null;[MATES,FOES]=NAMES;hs='';cb({perf:Math.round(perf),win:h[0]>h[1],tie:h[0]===h[1]})}
+function guestEnd(perf){const h=S.hp,cb=guestCb;guestCb=null;clear();toast('');M0='menu';phase='';S=null;B=null;[MATES,FOES]=NAMES;tn=TN;hs='';cb({perf:Math.round(perf),win:h[0]>h[1],tie:h[0]===h[1]})}
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 function card(h,l,t,go){to('card');S.ct=t;S.cgo=go;$('dcard').innerHTML=`<h2>${h}</h2>${l.map(x=>`<p>${x}</p>`).join('')}<p id="dcn"></p>`;vis('dcard',1);view='dug';focus(0,12,16,2);snapC=1;hud()}
 // 現在是第幾個階段
@@ -368,10 +368,10 @@ function bound(q){const x=q.x-AC[0],y=q.y-AC[1],r=hyp(x,y);if(r>AR){q.x=AC[0]+x/
 
 /* ==================== 結算與畫面更新 ==================== */
 let hs='';function hud(){if(!S)return;const g=S.key==='g',h=S.hp.map(v=>Math.ceil(v)),bar=(n,v,c)=>`<div class="hp"><span>${n}</span><u><i style="width:${v/MAX*100}%;background:${c}"></i></u><em>${v}</em></div>`,
-  s=bar(US,h[0],'#1d62d8')+bar(THEM,h[1],'#f0432f')+`<div id="dln"><span>${g?Math.min(9,S.ii+1)+' 局':S.key==='guest'?'清空板凳！血多的贏':`${Math.min(TOTAL(),S.n+1)} / ${TOTAL()}`}${S.key==='guest'?'':`　${S.pts} 分`}</span><span>怒氣 ${Math.round(S.rage)}</span>${g?`<span>警告${[0,1].map(i=>`<s class="${i<S.warn?'on':''}"></s>`).join('')}</span>`:''}</div>`;if(s!==hs){hs=s;const e=$('dhp');if(e.children.length!==3||!!e.querySelector('s')!==g)e.innerHTML=s;else{const t=document.createElement('div');t.innerHTML=s;[0,1].forEach(i=>{e.children[i].querySelector('i').style.width=h[i]/MAX*100+'%';e.children[i].querySelector('em').textContent=h[i]});e.children[2].innerHTML=t.children[2].innerHTML}}}
+  s=bar(tn[0],h[0],'#1d62d8')+bar(tn[1],h[1],'#f0432f')+`<div id="dln"><span>${g?Math.min(9,S.ii+1)+' 局':S.key==='guest'?'清空板凳！血多的贏':`${Math.min(TOTAL(),S.n+1)} / ${TOTAL()}`}${S.key==='guest'?'':`　${S.pts} 分`}</span><span>怒氣 ${Math.round(S.rage)}</span>${g?`<span>警告${[0,1].map(i=>`<s class="${i<S.warn?'on':''}"></s>`).join('')}</span>`:''}</div>`;if(s!==hs){hs=s;const e=$('dhp');if(e.children.length!==3||!!e.querySelector('s')!==g)e.innerHTML=s;else{const t=document.createElement('div');t.innerHTML=s;[0,1].forEach(i=>{e.children[i].querySelector('i').style.width=h[i]/MAX*100+'%';e.children[i].querySelector('em').textContent=h[i]});e.children[2].innerHTML=t.children[2].innerHTML}}}
 function over(){const g=S.key==='g',s=CFG.score,win=g&&!S.ej&&S.hp[0]>0&&S.hp[0]>S.hp[1],tie=g&&!S.ej&&S.hp[0]===S.hp[1],left=g?Math.max(0,TOTAL()-S.n):0,ex=win?s.win+left*s.early:0,n=Math.max(1,S.n),avg=S.pts/n,tot=Math.max(0,S.pts+ex);
   let gr=avg>=85?'S':avg>=70?'A':avg>=50?'B':'C';if(g&&!win&&gr<'B'||g&&!win&&gr==='S')gr='B';if(S.ej)gr='C';
-  const b=store.get('best',{}),k=g?'gd9':'p_d_'+S.key,rec=!b[k]||tot>b[k].p;if(rec){b[k]={p:tot,g:gr};store.set('best',b)}
+  const b=store.get('best',{}),k=g?'gd9':'p_d_'+S.key,rec=!b[k]||tot>b[k].p;if(rec){b[k]={p:tot,g:gr};store.set('best',b)}if(g)X.record('DUG',tot,gr);
   const only=S.key==='talk'||S.key==='fight',m=only?100:50,bars=(t,v,m)=>`<div class="pt"><span>${t}</span><u><i style="width:${Math.round(cl(v/n/m)*100)}%"></i></u><em>${Math.round(v/n)} / ${m}</em></div>`,h=S.hp.map(v=>Math.ceil(v));
   const hd=!g?PRAC[S.key].n.replace('練習','')+'練習結束':S.ej?'兩次警告，驅逐出場':(win?'打贏了，':tie?'平手，':'打輸了，')+h[0]+'：'+h[1];
   clear();toast('');M0='menu';phase='';X.enter('over');$('over').innerHTML=`<h2>${hd}</h2><div class="panel box"><div class="score"><div><p>總分</p><strong>${tot}</strong><p>${ex?`含贏球加分 ${ex}。`:''}平均每個事件 ${Math.round(avg)} 分。${rec?'新紀錄！':'最高 '+b[k].p}</p></div><div class="gr">${gr}</div></div>
@@ -392,8 +392,8 @@ $('dch').onclick=e=>{const b=e.target.closest('button');if(b)choose(b.dataset.c)
 $('dbr').onpointerdown=e=>{e.preventDefault();X.snd();tapB()};$('fpush').onpointerdown=e=>{e.preventDefault();X.snd();push()};const fb=$('fblk');fb.onpointerdown=e=>{e.preventDefault();X.snd();try{fb.setPointerCapture(e.pointerId)}catch{}block(1)};fb.onpointerup=fb.onpointercancel=fb.onlostpointercapture=()=>block(0);addEventListener('blur',()=>block(0));addEventListener('keyup',e=>{if(/^Key[FL]$/.test(e.code))block(0)});
 $('fdod').onpointerdown=e=>{e.preventDefault();dodge()};
 return{CFG,EV,LINES,PRAC,props,shots,step,draw,begin,choose,reply,tapB,push,dodge,block,skip,
-  guest,kit:{frame,guy,pose,burst,stepFx,root,tool:(k,par)=>copy(k,par)},
-  on(v){root.visible=v;if(!v){M0='menu';S=null;phase='';guestCb=null;[MATES,FOES]=NAMES;clear()}},
+  guest,kit:{PR,pool,frame,guy,pose,burst,stepFx,root,tool:(k,par)=>copy(k,par)},
+  on(v){root.visible=v;if(!v){M0='menu';S=null;phase='';guestCb=null;[MATES,FOES]=NAMES;tn=TN;clear()}},
   menu(){M0='menu';S=null;phase='';clear();sim(16,0);view='top';snapC=1},
   show(v){el.hidden=!v;if(!v)block(0)},
   // 碰畫面：先處理跳過，回傳搖桿能不能用
