@@ -4,15 +4,16 @@ const{T,V,cam,ren,S3,flat,bake,sweep,sph,at,rnd,pick,cl,mix,hyp,wrap,DT,store,op
 
 /* ==================== 可以調整的數值 ==================== */
 const CFG={
-  // 正式比賽：每局的事件。hold 該忍、talk 該嘴炮、rush 該衝，陣列代表隨機挑一種；final 是兩隊清空板凳
-  innings:[
-    {n:7,name:'試探',text:'小挑釁比較多，看清楚表情再決定。',ev:['hold','talk',['hold','talk']],shuffle:1},
-    {n:8,name:'升溫',text:'開始有觸身球和惡意滑壘，真假更難分。',ev:['rush','hold',['talk','rush']],shuffle:1},
-    {n:9,name:'決戰',text:'前面結的仇會回來，最後是全員大對決。',ev:[['hold','talk'],['rush','hold'],'final']}],
+  // 正式比賽 9 局，每 3 局一個階段。ev 是這階段的事件，洗牌後照 per 分到三局；hold 該忍、talk 該嘴炮、rush 該衝，陣列代表隨機挑一種
+  // 最後一個階段的最後一件固定是 final，兩隊清空板凳
+  phases:[
+    {name:'試探',text:'小挑釁比較多，看清楚表情再決定。',per:[1,1,2],ev:['hold','talk',['hold','talk'],['hold','talk']]},
+    {name:'升溫',text:'開始有觸身球和惡意滑壘，真假更難分。',per:[1,1,2],ev:['rush','hold',['talk','rush'],['hold','talk']]},
+    {name:'決戰',text:'前面結的仇會回來，最後是全員大對決。',per:[1,1,2],ev:[['hold','talk'],['rush','hold'],['talk','rush'],'final']}],
   men:6,hpEach:30,          // 每隊人數、每個人的血量，球隊血量是全隊相加
-  heal:3,revive:9,          // 局間每人回血、暈倒的人下一局帶多少血回來
+  heal:3,revive:10,         // 局間每人回血、暈倒的人下一局帶多少血回來
   warnMax:2,                // 幾次警告就驅逐出場
-  think:{easy:[10,9,8],mid:[8,7,6],pro:[6,5,4.5]},   // 7、8、9 局的選擇秒數，看完一次才開始倒數
+  think:{easy:[10,9,8],mid:[8,7,6],pro:[6,5,4.5]},   // 試探、升溫、決戰的選擇秒數，看完一次才開始倒數
   reply:{easy:12,mid:9,pro:7},                         // 嘴炮的選擇秒數
   rounds:2,                 // 每次嘴炮幾回合
   fight:20,finalFight:28,   // 打架秒數
@@ -211,14 +212,17 @@ function clear(){for(const i of['dcap','dcard','dbot','fpush','fdod','fblk','fcl
 function to(p){phase=p;ph=0;clear()}
 const full=()=>[0,1].map(()=>Array(CFG.men).fill(CFG.hpEach)),sum=a=>a.reduce((x,y)=>x+y,0),MAX=CFG.men*CFG.hpEach;
 const base=()=>({men:full(),rage:0,warn:0,n:0,pts:0,jud:0,perf:0,pn:0,grudge:{},spot:{},used:[],lines:[],st:{ko:0,par:0,dodge:0,res:0,out:0,best:0,right:0,rush:0},low:{v:999},ej:0});
-const TOTAL=()=>S.key==='g'?9:S.key==='see'?8:S.key==='talk'?4:S.key==='fight'?2:6;
+const TOTAL=()=>S.key==='g'?sum(CFG.phases.flatMap(p=>p.per)):S.key==='see'?8:S.key==='talk'?4:S.key==='fight'?2:6;
 function begin(key){M0='play';S={key,ii:0,q:[],...base()};Object.defineProperty(S,'hp',{get(){return this.men.map(sum)}});// 球隊血量＝全隊相加
   X.enter('play');show('');toast('');if(key==='g')inning();else nextP()}
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 function card(h,l,t,go){to('card');S.ct=t;S.cgo=go;$('dcard').innerHTML=`<h2>${h}</h2>${l.map(x=>`<p>${x}</p>`).join('')}<p id="dcn"></p>`;vis('dcard',1);view='dug';focus(0,12,16,2);snapC=1;hud()}
-function inning(){const I=CFG.innings[S.ii];S.q=I.ev.map(e=>Array.isArray(e)?pick(e):e);if(I.shuffle)S.q=shuf(S.q);S.ei=0;card(`${I.n} 局　${I.name}`,[I.text,S.ii?`休息一下，每人回 ${CFG.heal} 格血，暈倒的人也醒了。`:'全隊都暈倒，或吃到兩次警告就輸了。'],6,nextG)}
+// 現在是第幾個階段
+const stage=()=>Math.min(2,S.ii/3|0);
+function inning(){const I=CFG.phases[stage()],k=S.ii%3;if(!k){const a=I.ev.map(e=>Array.isArray(e)?pick(e):e),f=a.includes('final');S.pool=shuf(a.filter(e=>e!=='final'));if(f)S.pool.push('final')}
+  S.q=S.pool.splice(0,I.per[k]);S.ei=0;card(`${S.ii+1} 局　${I.name}`,[...(k?[]:[I.text]),S.ii?`休息一下，每人回 ${CFG.heal} 格血，暈倒的人也醒了。`:'全隊都暈倒，或吃到兩次警告就輸了。'],k?3:6,nextG)}
 function nextG(){if(S.hp[0]<=0||S.hp[1]<=0||S.ej)return over();
-  if(S.ei>=S.q.length){S.ii++;if(S.ii>=CFG.innings.length)return over();S.men=S.men.map(M=>M.map(h=>h<=0?CFG.revive:Math.min(CFG.hpEach,h+CFG.heal)));return inning()}
+  if(S.ei>=S.q.length){S.ii++;if(S.ii>=CFG.phases.length*3)return over();S.men=S.men.map(M=>M.map(h=>h<=0?CFG.revive:Math.min(CFG.hpEach,h+CFG.heal)));return inning()}
   event(S.q[S.ei++])}
 function nextP(){if(S.n>=TOTAL())return over();S.men=S.key==='mix'?S.men.map(M=>M.map(h=>Math.max(h,CFG.hpEach/2))):full();
   const go=()=>{if(S.key==='talk'){E={ev:{n:'對手在嗆你！',k:'talk',final:0},who:pick(up()),j:0};banter()}else if(S.key==='fight'){E={ev:{n:'打架練習',k:'rush'},who:pick(up()),j:0};fight()}else{if(!S.q.length)S.q=shuf(['hold','hold','talk','rush','talk','rush']);event(S.q.pop())}};
@@ -227,9 +231,9 @@ const PRAC={mix:{n:'混合練習',d:'看事件、嘴炮、打架隨機出現，�
 // 還站著的對手
 const up=()=>{const a=FOES.filter((n,i)=>S.men[1][i]>0);return a.length?a:FOES};
 function event(k){to('event');let id;if(k==='final')id='final';else{const a=KEYS(k),f=a.filter(e=>!S.used.includes(e));id=pick(f.length?f:a);if(!f.length)S.used=S.used.filter(e=>!a.includes(e));S.used.push(id)}
-  const g=Object.keys(S.grudge).filter(n=>up().includes(n)),old=S.ii===2&&g.length&&(k==='final'||Math.random()<.75),who=old?g.sort((a,b)=>S.grudge[b]-S.grudge[a])[0]:pick(up()),dl=D(),lv=S.key==='g'?S.ii:1;
+  const g=Object.keys(S.grudge).filter(n=>up().includes(n)),old=S.key==='g'&&stage()===2&&g.length&&(k==='final'||Math.random()<.75),who=old?g.sort((a,b)=>S.grudge[b]-S.grudge[a])[0]:pick(up()),dl=D(),lv=S.key==='g'?stage():1;
   E={id,ev:EV[id],who,old,t:0,loop:0,lim:CFG.think[dl][lv],left:CFG.think[dl][lv],j:0,quiet:dl==='pro'?lv>0:dl==='mid'&&lv>1,c:{o:pool[1][0],o2:pool[1][1],m:pool[0][1],u:pool[2][0],say:null}};E.c.quiet=E.quiet&&k!=='final';
-  view='dug';snapC=1;$('dcap').innerHTML='';const s=document.createElement('small');s.textContent=(S.key==='g'?CFG.innings[S.ii].n+' 局　':'')+`第 ${S.key==='g'?S.ei:S.n+1} 個事件`+(old?'　上次的'+who+'又來了':'');$('dcap').append(s,E.ev.n);vis('dcap',1);bot('dch');hud();for(const p of pool)for(const q of p)q.on=0}
+  view='dug';snapC=1;$('dcap').innerHTML='';const s=document.createElement('small');s.textContent=(S.key==='g'?S.ii+1+' 局　':'')+`第 ${S.key==='g'?S.ei:S.n+1} 個事件`+(old?'　上次的'+who+'又來了':'');$('dcap').append(s,E.ev.n);vis('dcap',1);bot('dch');hud();for(const p of pool)for(const q of p)q.on=0}
 // 底部面板只顯示需要的部分
 function bot(...ids){for(const i of['dtip','dtime','dch','dbeat','dop','dbr'])vis(i,ids.includes(i)||i==='dtip'||i==='dtime'&&!ids.includes('dbr'));vis('dbot',1);$('dtime').firstElementChild.style.width='100%'}
 function stepEvent(){const e=E;e.t+=DT;if(e.t>DUR){e.t=0;e.loop++;snapC=1;for(const p of pool)for(const q of p){q.on=0;q.cur=[...POSE.idle]}}
@@ -360,10 +364,10 @@ function bound(q){const x=q.x-AC[0],y=q.y-AC[1],r=hyp(x,y);if(r>AR){q.x=AC[0]+x/
 
 /* ==================== 結算與畫面更新 ==================== */
 let hs='';function hud(){if(!S)return;const g=S.key==='g',h=S.hp.map(v=>Math.ceil(v)),bar=(n,v,c)=>`<div class="hp"><span>${n}</span><u><i style="width:${v/MAX*100}%;background:${c}"></i></u><em>${v}</em></div>`,
-  s=bar(US,h[0],'#1d62d8')+bar(THEM,h[1],'#f0432f')+`<div id="dln"><span>${g?CFG.innings[Math.min(2,S.ii)].n+' 局':`${Math.min(TOTAL(),S.n+1)} / ${TOTAL()}`}　${S.pts} 分</span><span>怒氣 ${Math.round(S.rage)}</span>${g?`<span>警告${[0,1].map(i=>`<s class="${i<S.warn?'on':''}"></s>`).join('')}</span>`:''}</div>`;if(s!==hs){hs=s;const e=$('dhp');if(e.children.length!==3||!!e.querySelector('s')!==g)e.innerHTML=s;else{const t=document.createElement('div');t.innerHTML=s;[0,1].forEach(i=>{e.children[i].querySelector('i').style.width=h[i]/MAX*100+'%';e.children[i].querySelector('em').textContent=h[i]});e.children[2].innerHTML=t.children[2].innerHTML}}}
+  s=bar(US,h[0],'#1d62d8')+bar(THEM,h[1],'#f0432f')+`<div id="dln"><span>${g?Math.min(9,S.ii+1)+' 局':`${Math.min(TOTAL(),S.n+1)} / ${TOTAL()}`}　${S.pts} 分</span><span>怒氣 ${Math.round(S.rage)}</span>${g?`<span>警告${[0,1].map(i=>`<s class="${i<S.warn?'on':''}"></s>`).join('')}</span>`:''}</div>`;if(s!==hs){hs=s;const e=$('dhp');if(e.children.length!==3||!!e.querySelector('s')!==g)e.innerHTML=s;else{const t=document.createElement('div');t.innerHTML=s;[0,1].forEach(i=>{e.children[i].querySelector('i').style.width=h[i]/MAX*100+'%';e.children[i].querySelector('em').textContent=h[i]});e.children[2].innerHTML=t.children[2].innerHTML}}}
 function over(){const g=S.key==='g',s=CFG.score,win=g&&!S.ej&&S.hp[0]>0&&S.hp[0]>S.hp[1],tie=g&&!S.ej&&S.hp[0]===S.hp[1],left=g?Math.max(0,TOTAL()-S.n):0,ex=win?s.win+left*s.early:0,n=Math.max(1,S.n),avg=S.pts/n,tot=Math.max(0,S.pts+ex);
   let gr=avg>=85?'S':avg>=70?'A':avg>=50?'B':'C';if(g&&!win&&gr<'B'||g&&!win&&gr==='S')gr='B';if(S.ej)gr='C';
-  const b=store.get('best',{}),k=g?'gd':'p_d_'+S.key,rec=!b[k]||tot>b[k].p;if(rec){b[k]={p:tot,g:gr};store.set('best',b)}
+  const b=store.get('best',{}),k=g?'gd9':'p_d_'+S.key,rec=!b[k]||tot>b[k].p;if(rec){b[k]={p:tot,g:gr};store.set('best',b)}
   const only=S.key==='talk'||S.key==='fight',m=only?100:50,bars=(t,v,m)=>`<div class="pt"><span>${t}</span><u><i style="width:${Math.round(cl(v/n/m)*100)}%"></i></u><em>${Math.round(v/n)} / ${m}</em></div>`,h=S.hp.map(v=>Math.ceil(v));
   const hd=!g?PRAC[S.key].n.replace('練習','')+'練習結束':S.ej?'兩次警告，驅逐出場':(win?'打贏了，':tie?'平手，':'打輸了，')+h[0]+'：'+h[1];
   clear();toast('');M0='menu';phase='';X.enter('over');$('over').innerHTML=`<h2>${hd}</h2><div class="panel box"><div class="score"><div><p>總分</p><strong>${tot}</strong><p>${ex?`含贏球加分 ${ex}。`:''}平均每個事件 ${Math.round(avg)} 分。${rec?'新紀錄！':'最高 '+b[k].p}</p></div><div class="gr">${gr}</div></div>
