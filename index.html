@@ -40,8 +40,17 @@ h1 img{display:block;width:100%;height:100%;object-fit:contain;object-position:t
 .seg div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#dfeaf0;border-radius:11px;padding:3px}
 .seg button{min-height:44px;background:none;border-radius:9px;font-weight:700;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.foot span+span{flex:none}
 .foot{display:flex;justify-content:space-between;align-items:center;font-size:15px}
 .link{background:none;min-height:44px;padding:0 8px;text-decoration:underline;text-underline-offset:4px;font-weight:700}
+#start{justify-content:center;gap:12px;color:#fff}
+#start h2{-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
+.sides{flex:0 1 860px;min-height:0;width:100%;display:grid;grid-template-rows:1fr 1fr;gap:14px;justify-items:center}
+.sides button{min-height:0;width:min(420px,100%);padding:0;background:none;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.sides img{flex:1 1 0;min-height:0;width:100%;object-fit:contain}
+.sides span{flex:none;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);font-weight:900;font-size:19px;padding:5px 24px;margin-bottom:4px}
+.sides button:active{transform:translateY(3px)}
+@media(orientation:landscape){.sides{grid-template:minmax(0,1fr)/1fr 1fr;flex-basis:480px;max-width:900px}}
 #pick,#over,#help,#pause{background:#2f8fd0ee;justify-content:safe center;gap:14px;color:#fff}
 #pick .box,#over .box,#help .box,#pause .box{color:var(--ink)}
 h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
@@ -112,14 +121,17 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <button id="act" hidden>撲接</button>
 <div id="pad" hidden><svg viewBox="0 0 228 228"><path d="M114 40L188 114L114 188L40 114Z" fill="#e39a5c" stroke="#17324a" stroke-width="4"/></svg></div>
 
+<div id="start" class="screen" hidden>
+  <h2>要守哪裡？</h2>
+  <div class="sides"><button data-side="out"><img src="logo.webp" alt="草皮大追擊"><span>外野手守備</span></button><button data-side="in"><img src="logo-infield.webp" alt="紅土大追擊"><span>內野手守備</span></button></div>
+</div>
 <div id="menu" class="screen" hidden>
-  <h1><img id="logo" src="logo.webp" width="864" height="735" alt="外野手守備遊戲 草皮大追擊"></h1>
+  <h1><img id="logo" src="logo.webp" alt="草皮大追擊"></h1>
   <div class="panel box">
     <div class="two"><button class="big alt" id="goP">守備練習</button><button class="big" id="goG">正式比賽</button></div>
-    <div class="seg"><span>守備區域</span><div id="sideS"></div></div>
     <div class="seg"><span>守備位置</span><div id="posS"></div></div>
     <div class="seg"><span>難度</span><div id="difS"></div></div>
-    <div class="foot"><span id="best"></span><button class="link" id="goH">怎麼玩</button></div>
+    <div class="foot"><span id="best"></span><span><button class="link" id="goS">重選內外野</button><button class="link" id="goH">怎麼玩</button></span></div>
   </div>
 </div>
 <div id="pick" class="screen" hidden><h2>今天練哪一種球？</h2><p>混合練習一回合 10 球，單一球種 5 球，計分和正式比賽相同。</p><div class="balls" id="balls"></div><button class="link" data-home>回主選單</button></div>
@@ -142,7 +154,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <li><b>鍵盤</b>　方向鍵或 WASD 移動，空白鍵撲接，1、2、3、4 傳壘包，5 不傳。</li></ul></div><button class="big" data-home style="width:min(440px,100%)">知道了</button></div>
 <div id="pause" class="screen" hidden><h2>暫停中</h2><div class="panel box"><button class="big" id="res">繼續</button><button class="big alt" data-home>離開，回主選單</button></div></div>
 <div id="over" class="screen" hidden></div>
-<div id="load"><img src="logo.webp" width="864" height="735" alt="" style="width:min(300px,60vw,60vh);height:auto">球場準備中…</div>
+<div id="load"><img src="logo.webp" alt="" style="width:min(300px,60vw,60vh);height:auto">球場準備中…</div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
@@ -499,7 +511,7 @@ function view(){
 
 /* ==================== 流程 ==================== */
 const st0=()=>({catch:0,sp:0,kill:0,dp:0}),base0=()=>({n:0,pts:0,st:st0(),sum:{run:0,cat:0,thr:0},low:{v:999}});
-function show(id){for(const s of['menu','pick','help','pause','over'])$(s).hidden=s!==id;$('hud').hidden=!!id;if(id)for(const x of['act','pad','sit','stick','comp','off','wind'])$(x).hidden=true}
+function show(id){for(const s of['start','menu','pick','help','pause','over'])$(s).hidden=s!==id;$('hud').hidden=!!id;if(id)for(const x of['act','pad','sit','stick','comp','off','wind'])$(x).hidden=true}
 function home(){paused=false;mode='menu';S=null;sit=0;joy=null;toast('');sideUI();show('menu')}
 const snap=()=>{C.yaw=home0;C.pit=0;C.zoom=0;C.roll=0;C.h=1.7;C.c=0;C.lk=null};
 function startP(key){mode='play';paused=false;S={game:0,inf:inf(),key,order:(inf()?Object.keys(ITYPES):MIX).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),...base0()};show('');toast('');nextP()}
@@ -576,11 +588,10 @@ document.addEventListener('click',e=>{snd();if(e.target.closest('[data-home]'))h
 const balls=()=>$('balls').innerHTML='<button class="ball box mix" data-k="mix"><b>混合練習</b>十種球隨機出現，打出來才知道是哪一種</button>'+Object.entries(inf()?ITYPES:TYPES).map(([k,t])=>`<button class="ball box" data-k="${k}"><svg viewBox="0 0 100 32"><path d="M0 30H100" stroke="#58c04f" stroke-width="3"/><path d="${t.ic}" fill="none" stroke="#ff5a45" stroke-width="3" stroke-linecap="round"/></svg><b>${t.n}</b>${inf()?tipIn(k):t.d}</button>`).join('');
 $('balls').onclick=e=>{const b=e.target.closest('[data-k]');if(b)startP(b.dataset.k)};
 function seg(id,key,src){const e=$(id);e.innerHTML=Object.entries(src).map(([k,v])=>`<button data-v="${k}">${v.n}</button>`).join('');const f=()=>{for(const b of e.children)b.setAttribute('aria-pressed',b.dataset.v===opt[key])};e.onclick=x=>{const b=x.target.closest('button');if(b){opt[key]=b.dataset.v;store.set('opt',opt);f();if(key!=='dif')sideUI()}};f()}
-const SIDE={out:{n:'外野'},in:{n:'內野'}};
 // 換外野或內野時，招牌、位置、球種、說明和紀錄一起換
-function sideUI(){const I=inf();$('logo').src=I?'logo-infield.webp':'logo.webp';$('logo').alt=I?'內野手守備遊戲 紅土大追擊':'外野手守備遊戲 草皮大追擊';I?seg('posS','ipos',IPOS):seg('posS','pos',POS);balls();$('cut').textContent=I?'不傳':'中繼';$('cut').setAttribute('aria-label',I?'拿住不傳':'傳中繼');$('howO').hidden=I;$('howI').hidden=!I;
+function sideUI(){const I=inf();$('logo').src=I?'logo-infield.webp':'logo.webp';$('logo').alt=I?'紅土大追擊':'草皮大追擊';I?seg('posS','ipos',IPOS):seg('posS','pos',POS);balls();$('cut').textContent=I?'不傳':'中繼';$('cut').setAttribute('aria-label',I?'拿住不傳':'傳中繼');$('howO').hidden=I;$('howI').hidden=!I;
   const b=store.get('best',{})[I?'gi':'g'];$('best').textContent=b?(I?'內野':'外野')+'最高 '+b.p+' 分，'+b.g+' 級':'還沒有'+(I?'內野':'外野')+'比賽紀錄';newPlay(demo(),{});C.yaw=home0}
-seg('sideS','side',SIDE);seg('difS','dif',DIF);
+$('start').onclick=e=>{const b=e.target.closest('[data-side]');if(b){opt.side=b.dataset.side;store.set('opt',opt);sideUI();show('menu')}};$('goS').onclick=()=>show('start');seg('difS','dif',DIF);
 const mu=()=>{$('wave').style.display=opt.mute?'none':''};mu();$('snd').onclick=()=>{opt.mute=!opt.mute;store.set('opt',opt);mu()};
 let ac,nz;function snd(){try{if(!ac){ac=new(window.AudioContext||webkitAudioContext)();nz=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ac.state==='suspended')ac.resume()}catch{}}
 function noise(f,q,v,a,d){if(!ac||opt.mute)return;const t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),o=ac.createGain();s.buffer=nz;b.type='bandpass';b.frequency.value=f;b.Q.value=q;o.gain.setValueAtTime(.0001,t);o.gain.linearRampToValueAtTime(v,t+a);o.gain.exponentialRampToValueAtTime(.0001,t+a+d);s.connect(b).connect(o).connect(ac.destination);s.start(t);s.stop(t+a+d)}
@@ -692,7 +703,7 @@ addEventListener('resize',size);size();
 let last=0,acc=0,slow=0,off=false;
 function loop(t){if(off)return;const e=(t-last)/1000||0;last=t;if(e<.2){slow+=((e>.024?1:0)-slow)*.02;if(slow>.7&&dpr>1){dpr=Math.max(1,dpr-.5);ren.setPixelRatio(dpr);size();slow=0}}acc+=Math.min(.1,e);while(acc>=DT){acc-=DT;step()}draw();requestAnimationFrame(loop)}
 window.game={sideUI,bestIn,step,draw,act,doThrow,intercept,bestBase,target,startP,startG,home,opt,get s(){return{mode,S,PL,F,C,sit,cam,ren,frm,frmA}},move(x,y){joy=x===null?null:{x:90,y:600,dx:x,dy:y}},stop(){off=true}};
-home();$('load').remove();
+home();show('start');$('load').remove();
 const boot=d=>{if(d?.g){S=JSON.parse(d.g);mode='play';opt.side=S.inf?'in':'out';sideUI();show('');ask()}};
 window.claude?.hot?.snapshot?.(()=>mode==='play'&&S?.game&&S.snap?{g:S.snap}:{});
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
