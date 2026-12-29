@@ -218,7 +218,7 @@ function begin(key){M0='play';S={key,ii:0,q:[],...base()};Object.defineProperty(
 // 打者和捕手模式借用這裡的打架：傳入兩隊名字，打完用 cb 回報
 function guest({us,them,final,names},cb){tn=names||TN;guestCb=cb;MATES=us;FOES=them;M0='play';S={key:'guest',ii:0,q:[],...base()};Object.defineProperty(S,'hp',{get(){return this.men.map(sum)}});X.enter('play');root.visible=true;
   E={ev:{n:'清空板凳',k:'rush',why:'',final:final?1:0},who:them[0],j:0};hs='';rush();hud()}
-function guestEnd(perf){const h=S.hp,cb=guestCb;guestCb=null;clear();toast('');M0='menu';phase='';S=null;B=null;[MATES,FOES]=NAMES;tn=TN;hs='';cb({perf:Math.round(perf),win:h[0]>h[1],tie:h[0]===h[1]})}
+function guestEnd(perf){const h=S.hp,cb=guestCb;guestCb=null;clear();toast('');M0='menu';phase='';S=null;B=null;[MATES,FOES]=NAMES;tn=TN;hs='';cb({perf:Math.round(perf),win:h[0]>h[1],tie:h[0]===h[1],hp:h[0]/MAX})}
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 function card(h,l,t,go){to('card');S.ct=t;S.cgo=go;$('dcard').innerHTML=`<h2>${h}</h2>${l.map(x=>`<p>${x}</p>`).join('')}<p id="dcn"></p>`;vis('dcard',1);view='dug';focus(0,12,16,2);snapC=1;hud()}
 // 現在是第幾個階段
