@@ -48,7 +48,7 @@ h1 img{display:block;width:100%;height:100%;object-fit:contain;object-position:t
 /* 起始頁：賽季和生涯最大，五個積分模式比較小 */
 .modes{flex:0 1 700px;min-height:0;width:min(560px,100%);display:grid;grid-template:repeat(2,minmax(0,2fr)) minmax(0,1.45fr) minmax(0,.95fr)/repeat(6,1fr);gap:12px 10px}.modes button{grid-column:span 2;min-width:0;min-height:0;padding:0;background:none;display:flex}.modes [data-mode]{grid-column:1/-1}.modes img{flex:1 1 0;min-width:0;min-height:0;width:100%;height:100%;object-fit:contain}.modes button:disabled img{filter:grayscale(1) brightness(1.15);opacity:.6}.modes button:not(:disabled):active{transform:translateY(3px)}
 #rkP{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#rkP button{min-height:52px;background:#dfeaf0;border-radius:11px;font-weight:700;font-size:14px;line-height:1.25;padding:2px}#rkP small{display:block;font-size:12px}#rkP button[aria-pressed=true]{background:var(--ink);color:#fff}
-#rkT{display:grid;grid-template-columns:repeat(3,1fr);background:#dfeaf0;border-radius:11px;padding:3px}#rkT button{min-height:44px;background:none;border-radius:9px;font-weight:700;font-size:16px}#rkT button[aria-pressed=true]{background:var(--ink);color:#fff}#rkN{font-size:14px;margin:0}#rkP[hidden]{display:none}#rkL .ss{grid-template-columns:2em 1fr auto}#rkL .ss b{font-size:18px}#rkL .ss small{display:block}
+#rkT[hidden]{display:none!important}#rkT{display:grid;grid-template-columns:repeat(3,1fr);background:#dfeaf0;border-radius:11px;padding:3px}#rkT button{min-height:44px;background:none;border-radius:9px;font-weight:700;font-size:16px}#rkT button[aria-pressed=true]{background:var(--ink);color:#fff}#rkN{font-size:14px;margin:0}#rkP[hidden]{display:none}#rkL .ss{grid-template-columns:2em 1fr auto}#rkL .ss b{font-size:18px}#rkL .ss small{display:block}
 #rkP[inert]{opacity:.55}#rkL h3{margin-top:14px}#rkL .aw{grid-template-columns:2em 1fr auto}#rkL .aw{align-items:center}#rkL .aw b{font-size:18px;display:block;line-height:1.2}#rkL .pl{display:flex;gap:8px;align-items:center}#rkL .tg{grid-template-columns:1fr 1fr;gap:6px;border:0;padding:4px 0}#rkL .tg button{min-height:44px;border-radius:11px;background:#dfeaf0;font-weight:700;font-size:16px}#rkL .tg [aria-pressed=true]{background:var(--sun);box-shadow:inset 0 0 0 3px var(--ink)}#rkL .me{background:#ffe58a;border-radius:8px}
 #rkL{display:grid}#rkL div{display:grid;grid-template-columns:2em 1fr auto 1.6em;gap:8px;align-items:baseline;padding:7px 4px;border-bottom:2px solid #dfeaf0;font-variant-numeric:tabular-nums}#rkL b{font-weight:900;font-size:21px}#rkL em{font-style:normal;font-weight:900;color:var(--deep);font-size:19px}#rkL small{font-size:13px;color:#4c6577}
 @media(orientation:landscape){.modes{grid-template:minmax(0,1.7fr) minmax(0,1fr)/repeat(10,1fr);flex:0 1 560px;width:100%;max-width:1000px}.modes{grid-template-columns:repeat(12,1fr)}.modes [data-mode],.modes [data-mode=car]{grid-column:span 6}.modes [data-side]{grid-column:span 2!important}}
@@ -207,7 +207,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <li><b>打高打低</b>　黃圈在球的下緣會打高飛，在上緣會打滾地。</li>
 <li><b>選球</b>　壞球別揮，四壞球保送。投手一出手，好球帶就會消失，用本壘板判斷：板子的寬度就是好球帶的寬度。</li>
 <li><b>盜壘</b>　一、二壘有隊友、前面壘包是空的時候，會出現「盜壘」。投手抬腳的瞬間按，起跑最快。太早按是先打暗號，起跑比較慢，也可能被牽制。這球打出去時，跑者也會多跑一個壘包。</li>
-<li><b>揍裁判</b>　主審偶爾會看錯邊邊角角的球。被判好球不服氣，按「揍裁判」衝過去連按「揍！」，他舉手擋的時候先停。真的誤判就會改判，但動手的人一定被驅逐，由替補接著打。沒有人可以換時不能動手。揍完以後，新主審會怕你，這場剩下的邊邊角角球都判對你有利。</li>
+<li><b>揍裁判</b>　主審偶爾會看錯邊邊角角的球。被判好球不服氣，按「揍裁判」衝過去連按「揍！」，他舉手擋的時候先停。真的誤判就會改判，但動手的人一定被驅逐，由替補接著打。沒有人可以換時不能動手。揍對了，新主審會怕你，這場剩下的邊邊角角球都判對你有利。揍錯了，新主審會記仇，邊邊角角球都判好球，還要扣 20 分，賽季再罰 80 元。同一場揍好幾次，看最後一次。</li>
 <li><b>挑釁</b>　投球前可以按，每個打席兩次。投手火氣上升後球更快，但更容易投到紅中，也更容易砸到你。</li>
 <li><b>嗆聲</b>　安打或出局都能回一句。選對了投手火大還加分，選錯會被笑。</li>
 <li><b>手滑球</b>　本聯盟的球比較滑。球往你身上飛時，揮棒鍵會變成「閃！」，按下去就閃開，算一顆壞球。手滑四次的投手會被驅逐。</li>
@@ -234,7 +234,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <li><b>補一壘</b>　球打向一壘手時，視角會先轉向一壘，往前推就到。踩住壘包會自動接隊友的傳球。</li>
 <li><b>牽制</b>　跑者離壘越遠，紅線越靠右。進到黃色區塊再按「牽制」。他沒離壘就傳會變成投手犯規。</li>
 <li><b>補本壘後方</b>　隊友回傳本壘常常傳歪，先跑到黃圈等球，撿到再傳。</li>
-<li><b>滿球數判決</b>　有時候會投到兩好三壞，打者不揮，看主審怎麼判。明明有進卻判壞球，可以按「揍裁判」。真的誤判會改判三振，但你會被驅逐，換替補投手上來。新主審會怕你，這場之後的滿球數都判好球。</li>
+<li><b>滿球數判決</b>　有時候會投到兩好三壞，打者不揮，看主審怎麼判。明明有進卻判壞球，可以按「揍裁判」。真的誤判會改判三振，但你會被驅逐，換替補投手上來。揍對了，新主審會怕你，這場之後的滿球數都判好球。揍錯了他會記仇，之後都判壞球，還要扣 20 分，賽季再罰 80 元。</li>
 <li><b>小飛球</b>　隊友會跑來搶。靠近他時按「踢開」，不然會撞在一起。</li>
 <li><b>手滑</b>　本聯盟的球比較滑，偶爾會砸到打者、飛過捕手頭頂，或飛進對手休息區。前兩次裁判說很正常，第三次警告，第四次驅逐，換替補投手。</li>
 <li><b>砸到人</b>　砸到身體可以選怎麼回應，選「裝沒事」裁判可能沒看到。砸到頭直接開打。對手只剩 9 個人時不會衝，只上一壘。</li>
@@ -783,7 +783,10 @@ function sideUI(){const I=inf(),u=duel(),d=dug(),bt=opt.side==='bat',pt=opt.side
   if(u){$('logo').src=bt?'logo-bat.webp':pt?'logo-fire.webp':'logo-catch.webp';$('logo').alt=bt?'打擊區大追擊':pt?'火球大追擊':'本壘板大追擊';$('howO').hidden=$('howI').hidden=true;balls();const b=store.get('best',{})[bt?'gb9':pt?'gp1':'gc10'];$('best').textContent=b?'最高 '+b.p+' 分，'+b.g+' 級':'還沒有比賽紀錄';PL=null;for(const q of[...DEF,...OUTF,...RUN])q.G.visible=false;for(const o of[rig,ball,trl,bsh,ringM,spot,beam,glare])o.visible=false;return}
   cam.up.set(0,1,0);$('logo').src=I?'logo-infield.webp':'logo.webp';$('logo').alt=I?'紅土大追擊':'草皮大追擊';I?seg('posS','ipos',IPOS):seg('posS','pos',POS);balls();$('cut').textContent=I?'不傳':'中繼';$('cut').setAttribute('aria-label',I?'拿住不傳':'傳中繼');$('howO').hidden=I;$('howI').hidden=!I;
   const b=store.get('best',{})[I?'gi9':'g9'];$('best').textContent=b?(I?'內野':'外野')+'最高 '+b.p+' 分，'+b.g+' 級':'還沒有'+(I?'內野':'外野')+'比賽紀錄';newPlay(demo(),{});C.yaw=home0}
-$('goS').onclick=$('rkB').onclick=()=>show('start');
+$('goS').onclick=()=>show('start');
+// 從賽季或生涯（t 是 car）裡打開排行榜：只看那一種，返回鍵回到原本的模式
+let rkBack=null;function honors(back,t='sea'){rkBack=back;$('rkT').hidden=!!back;$('rkB').textContent=back?t==='car'?'回生涯':'回賽季':'回首頁';if(back)rkT=t;rankUI();show('rank');$('rank').scrollTop=0}
+$('rkB').onclick=()=>{const b=rkBack;rkBack=null;b?b():show('start')};
 $('start').onclick=e=>{const b=e.target.closest('.modes button');if(!b||b.disabled)return;if(b.dataset.mode)return(b.dataset.mode==='car'?CR:SN)?.open();opt.side=b.dataset.side;saveOpt();sideUI();if(CO?.fresh(opt.side))return CO.run(opt.side);show('menu')};
 /* 積分模式的排名：每個位置留前五名 */
 const RKP={LF:'左外野',CF:'中外野',RF:'右外野',C:'捕手',P:'投手',BAT:'打者','1B':'一壘','2B':'二壘',SS:'游擊','3B':'三壘',DUG:'休息室'};let rkS='LF';
@@ -800,7 +803,7 @@ function rankUI(){for(const b of $('rkT').children)b.setAttribute('aria-pressed'
   $('rkN').textContent='每個位置正式比賽的前五名，存在這台裝置。';
   const r=store.get('rank',{});$('rkP').innerHTML=Object.entries(RKP).map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===rkS}">${n}<small>${r[k]?.[0]?.p??'－'}</small></button>`).join('');
   $('rkL').innerHTML=Array.from({length:5},(_,i)=>{const x=r[rkS]?.[i];return`<div><span>${i+1}</span>${x?`<b>${x.p}</b><small>${DIF[x.l]?.n||''}　${x.d}</small><em>${x.g}</em>`:'<small>還沒有紀錄</small>'}</div>`}).join('')}
-$('rkP').onclick=e=>{const b=e.target.closest('[data-k]');if(b){if(rkT!=='score')rkH=b.dataset.k;else rkS=b.dataset.k;rankUI()}};$('rkL').onclick=e=>{const b=e.target.closest('[data-o]');if(b){rkO=!!b.dataset.o;rankUI()}};$('rkT').onclick=e=>{const b=e.target.closest('[data-t]');if(b){rkT=b.dataset.t;rankUI()}};$('goR').onclick=()=>{rankUI();show('rank')};seg('difS','dif',DIF);
+$('rkP').onclick=e=>{const b=e.target.closest('[data-k]');if(b){if(rkT!=='score')rkH=b.dataset.k;else rkS=b.dataset.k;rankUI()}};$('rkL').onclick=e=>{const b=e.target.closest('[data-o]');if(b){rkO=!!b.dataset.o;rankUI()}};$('rkT').onclick=e=>{const b=e.target.closest('[data-t]');if(b){rkT=b.dataset.t;rankUI()}};$('goR').onclick=()=>honors();seg('difS','dif',DIF);
 const mu=()=>{$('wave').style.display=opt.mute?'none':''};mu();$('snd').onclick=()=>{opt.mute=!opt.mute;saveOpt();mu()};
 let ac,nz;function snd(){try{if(!ac){ac=new(window.AudioContext||webkitAudioContext)();nz=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ac.state==='suspended')ac.resume()}catch{}}
 function noise(...a){try{noise0(...a)}catch{}}// 聲音出錯不影響遊戲
@@ -939,7 +942,7 @@ function loop(t){if(off)return;requestAnimationFrame(loop);// 先排下一格，
 window.game={get dug(){return DG},get duel(){return DL},get season(){return SN},get career(){return CR},get coach(){return CO},sideUI,bestIn,step,draw,act,doThrow,intercept,bestBase,target,startP,startG,home,opt,get s(){return{mode,S,PL,F,C,sit,cam,ren,frm,frmA}},move(x,y){joy=x===null?null:{x:90,y:600,dx:x,dy:y}},stop(){off=true}};
 // 看台觀眾穿 c 的顏色，夾一點 o 的球迷；沒給就換回原本的觀眾
 let fanK='';function fans(sd,c,o){side=sd;const k=c?c+o:'';if(k===fanK)return;fanK=k;CM.forEach((m,i)=>{m.userData.m0??=m.map;if(m.map!==m.userData.m0)m.map.dispose();const f=i?.68:.8,l=c&&'#'+new T.Color(c).lerp(new T.Color('#ffffff'),.45).getHexString();m.map=c?crowd(f,[c,c,c,l,l,'#ffffff','#ffffff',c,l,o]):m.userData.m0;m.needsUpdate=true})}
-const TOOLS={mo:MO,fans,record,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,time:()=>time,
+const TOOLS={fans,record,honors,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,time:()=>time,
   homer:()=>SN?.homer(),smack:k=>SN?.smack(k),waiting:()=>mode==='play'&&!paused&&(sit>0||duel()&&!DL.brawl&&DL.s.phase==='card'),enter(m){for(const x of FBTN)$(x).hidden=true;mode=m;paused=false;S=null;PL=null;sit=0;joy=null;keys={};stk()},stick(){let x=joy?joy.dx:0,y=joy?joy.dy:0;if(keys.l)x--;if(keys.r)x++;if(keys.u)y++;if(keys.d)y--;const m=hyp(x,y);return m>1?[x/m,y/m]:[x,y]}};
 DG=window.makeDugout?.(TOOLS);
 if(DG)DL=window.makeDuel?.({...TOOLS,DG,fly,BASE,HOMEP,POS,person,put,rpos,ball,trl,mitt:gl,hand:hd});

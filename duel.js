@@ -22,7 +22,7 @@ const CFG={
   // 盜壘：run 從起跑到下一個壘包幾秒、sign 投球前先打暗號的起跑時間、seen 太早打暗號被牽制的機率、pop 球過本壘後幾秒傳到壘包、far 揮空時捕手慢多少
   steal:{run:{easy:3.25,mid:3.15,pro:3.08},sign:.48,seen:.16,pop:2,luck:.25,far:.12},
   // 主審：miss 壞球看成好球、give 好球看成壞球（都只看邊邊角角的球），pit 投手遇到滿球數判決的機率，t 揍裁判幾秒、ko 幾拳打倒
-  ump:{miss:.3,give:.15,pit:.24,wrong:.4,t:4.5,ko:9},
+  ump:{miss:.3,give:.15,near:1.32,bad:20,pit:.24,wrong:.4,t:4.5,ko:9},
   opp:[0,0,0,0,1,1,1,2,2],             // 打者模式：對手每局得分抽這裡
   ours:[0,0,0,0,0,0,1,1],              // 捕手模式：我們每局得分抽這裡
   grade:{bat:[82,70,55],cat:[90,76,58],pit:[90,76,58]}
@@ -208,7 +208,7 @@ function cross(){// 球到本壘
     return inPlay(fly((20+38*Math.pow(q,1.1))*(S.pw||1)*(X.mo.pow||1),cl(th,-22,72)*Math.PI/180,az*Math.PI/180,th<6?{g:1}:{}),q)}
   A.dec.push(P.zone?0:1);
   // 主審只會看錯邊邊角角的球
-  const U=CFG.ump,e=edge(P.px,P.pz),no=S.k==='ump'?(P.zone?0:.55):!game()?0:S.uf?(P.zone?(e>.85?1:0):0):P.zone?(e>.75?U.give:0):e<1.32?U.miss:0,c=Math.random()<no?!P.zone:P.zone;P.call=c?'take':'ball';pitchEnd(P.call,S.uf&&!c&&P.zone?'主審不敢看你':'')}
+  const U=CFG.ump,e=edge(P.px,P.pz),no=S.k==='ump'?(P.zone?0:.55):!game()?0:S.uf>0?(P.zone?(e>.85?1:0):0):S.uf<0?(P.zone?0:e<U.near?1:0):P.zone?(e>.75?U.give:0):e<U.near?U.miss:0,c=Math.random()<no?!P.zone:P.zone;P.call=c?'take':'ball';pitchEnd(P.call,S.uf>0&&!c&&P.zone?'主審不敢看你':S.uf<0&&c?'主審瞪著你':'')}
 const burstBall=q=>{const b=P.at(1);burst(b[0],b[1],2,q>.8?9:4,b[2])};
 function foul(te,q){A.run=null;const s=(te>=0?1:-1)*sB();H={foul:1,b:fly(rnd(20,34),rnd(30,62)*Math.PI/180,s*rnd(52,75)*Math.PI/180,{}),t:0};go('foul');clear();if(A.s<2)A.s++;toast('界外球',[(te<-.4?'早了一點':te>.4?'晚了一點':'沒咬中')],1000);A.pr=[1,.35,.1];hud()}
 function pitchEnd(k,why,L){go('call');const K=PT[P.k].n+' '+P.km+' 公里';spot.userData.t=1.2;A.last=k;vis('lta',0);
@@ -309,19 +309,19 @@ function stepUmp(){const u=A.u;u.t+=DT;u.cd-=DT;u.jab+=DT;u.ow=(u.ow||0)-DT;gaze
     if(ph>CFG.ump.t||u.ko&&(u.kt=(u.kt||0)+DT)>1.1){clear();go('uend');noise(2600,8,.8,.02,.5);toast(game()?'驅逐出場！':'裁判生氣了！',[u.ko?'主審躺在地上比手勢':u.n?'主審抱著頭比手勢':'一拳都沒打到'],1700)}return}
   if(ph>1.8)umpRep()}
 // 重播：先換人和改判，畫面停在好球帶和進壘點
-function umpRep(){const bad=umpBad(),u=A.u,L=['電視重播：'+(P.zone?'有進好球帶':'沒進好球帶')];go('urep');clear();snap=1;inc('uk');A.bad=bad;bonus(Math.min(12,u.n+(u.ko?3:0)),'揍裁判');if(!bad)bonus(-10,'亂揍');
+function umpRep(){const U=CFG.ump,bad=umpBad(),u=A.u,L=['電視重播：'+(P.zone?'有進好球帶':'沒進好球帶')];go('urep');clear();snap=1;inc('uk');A.bad=bad;if(bad)bonus(Math.min(12,u.n+(u.ko?3:0)),'揍裁判');else bonus(-U.bad,'亂揍');
   // 賽季的「裁判收集者」：改判成功加 1 分，亂揍扣 1 分。只算例行賽
-  const uc=S.sea&&!S.po?'裁判收集 '+(bad?'+1':'-1'):'';if(uc)(S.uj||=[]).push([bat()?A.who:S.me,bad?1:-1]);
+  const uc=S.sea&&!S.po?'裁判收集 '+(bad?'+1':'-1'):'';if(uc)(S.uj||=[]).push([bat()?A.who:S.me,bad?1:-1]);const fn=S.sea&&!bad?'罰款 '+S.fine+' 元':'';if(fn)S.uw=(S.uw||0)+1;
   if(bat()){W=null;if(bad){A.s--;A.b++;if(A.end==='k'){A.end='';S.outs--}if(A.b>=4&&game())A.end='bb'}if(game()){const o=A.who;A.who=relieve(o);L.push(o+'被驅逐，換'+A.who+'接著打')}}
   else{stand();W.zm=.2;W.g=[0,0,.95];W.pit=-.04;if(game()){const o=S.me;if(S.sea)seaSub();else S.me=S.spare.shift();S.slip=0;inc('ej');L.push(o+'被驅逐，換'+S.me+'上來投')}}
-  A.UL=L.slice(1);if(game()){S.uf=1;L.push('新主審看起來很怕你')}if(uc)L.push(uc);hud();toast(bad?'誤判！改判'+(bat()?'壞球':'好球'):'裁判沒看錯…',L,2600);cheer(bad?1:.4,bad?0:1)}
+  A.UL=L.slice(1);if(game()){S.uf=bad?1:-1;L.push(bad?'新主審看起來很怕你':'新主審記仇了，會故意判你吃虧')}/* 1 怕你、-1 記仇，以最後一次為準 */if(uc||fn)L.push([uc,fn].filter(Boolean).join('，'));hud();toast(bad?'誤判！改判'+(bat()?'壞球':'好球'):'裁判沒看錯…',L,2600);cheer(bad?1:.4,bad?0:1)}
 function umpDone(){const bad=A.bad,L=A.UL;toast('');if(pit())return jcEnd(bad,1);if(!game()){A.pr=bad?[1,1,1]:[.2,.4,.2];return result(bad?'改判壞球！':'裁判沒看錯…',bad?'揍得有道理':'那球真的是好球')}
   if(A.end==='k')return finishPA('三振…',...L);if(A.end==='bb'){force();hud();return finishPA('改判保送！',...L)}ready()}
 function umpScene(){const u=A.u,q=ump;q.x=UP[0];q.y=UP[1];q.face=Math.atan2(W.x-q.x,-(W.y-q.y));q.G.scale.setScalar(1.15);
   if(phase==='urun'){q.pose='point';q.mood='angry'}else if(u.ko){q.pose='fall';q.mood='dizzy'}else if(phase==='uend'){q.pose='point';q.mood='shout'}else if(u.bl>0){q.pose='block';q.mood='angry'}else if(u.ow>0){q.pose='ouch';q.mood='dizzy'}else{q.pose=u.n?'dizzy':'hips';q.mood=u.n>4?'sorry':'shout'}pose(q,.35);
   const kf=Math.tan(cam.fov*Math.PI/360)/Math.tan((cam.aspect<.8?68:54)*Math.PI/360),wd=cl(cam.aspect/.5,.85,1.6);[[hand,1],[hand2,-1]].forEach(([m,s])=>{const j=phase==='ump'&&u.side===s?Math.sin(cl(u.jab/.2)*Math.PI):0,b=Math.sin((W.ph||0)*2.6+s)*.02;m.visible=true;tv.set(s*mix(.24*wd,.05,j),mix(-.36,-.1,j)+b,mix(-.56,-.95,j));tv.x*=kf;tv.y*=kf;m.scale.set(kf*s,kf,kf);m.position.copy(tv).applyMatrix4(cam.matrixWorld);m.quaternion.copy(cam.quaternion).multiply(Eu(mix(-.9,-1.35,j),s*-.2,s*.25))})}
 /* 投手的滿球數判決：投到邊邊角角，打者沒揮，看主審怎麼判 */
-function jcall(){const U=CFG.ump,st=S.uf&&game()?true:Math.random()<(P.zone?U.wrong:.25)?!P.zone:P.zone;sfx('glove');A.end='';A.st=st;W.zm=.2;go('jc');toast(st?'好球！':'壞球！',[st?(S.uf&&!P.zone?'主審不敢看你':'打者站著看'):'主審搖頭'],1800);if(st)cheer(1);else if(canU()){umpBtn();vis('ltip',1);txt($('ltip'),'覺得他看錯了？')}}
+function jcall(){const U=CFG.ump,st=S.uf&&game()?S.uf>0:Math.random()<(P.zone?U.wrong:.25)?!P.zone:P.zone;sfx('glove');A.end='';A.st=st;W.zm=.2;go('jc');toast(st?'好球！':'壞球！',[st?(S.uf>0&&!P.zone?'主審不敢看你':'打者站著看'):S.uf<0?'主審瞪著你':'主審搖頭'],1800);if(st)cheer(1);else if(canU()){umpBtn();vis('ltip',1);txt($('ltip'),'覺得他看錯了？')}}
 function jcEnd(st,u){clear();const L=u?A.UL:[];if(st){inc('sk');adv({},0);A.end='k';return evDone([36,36,18],u?'改判三振！':'三振！',...L)}const r=adv(HBM());A.end='bb';evDone(u?[14,16,8]:[26,24,14],'保送…',...L,...lost(r))}
 
 /* ==================== 捕手 ==================== */

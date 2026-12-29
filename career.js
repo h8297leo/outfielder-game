@@ -73,6 +73,7 @@ const IV=[
  ['你最大的缺點是什麼？',['太強',{power:10,talk:10,bad:.18}],['會睡過頭',{fun:12,calm:-4}],['看到球就忍不住撲過去',{dive:14,glove:10}]],
  ['如果對手嗆你阿嬤呢？',['阿嬤會自己處理',{fun:14,calm:10}],['清空板凳',{fight:16,calm:-12}],['打一支全壘打送給阿嬤',{power:14,hit:6}]],
  ['跑步和睡覺，你比較喜歡哪一個？',['夢裡也在跑',{speed:14,fun:8}],['睡覺，但是眼睛是張開的',{eye:12,fun:6}],['都可以，教練說了算',{calm:12,win:8}]]];
+const STR=['早餐店老闆','國中生','退休主任','油漆工','阿公','夜班警衛','健身網紅','房東','快炒店二廚','算命的','計程車司機','樂團鼓手','飲料店店長','水果攤老闆','按摩師傅'];
 const COACH='老K教練';
 
 /* ==================== 存檔 ==================== */
@@ -145,7 +146,7 @@ function hero(slot=0){const F=Z.me.face,k=kit(),f=fx();DG.hero({key:JSON.stringi
 
 /* ==================== 特性怎麼影響比賽 ==================== */
 function mods(){for(const k in MO)delete MO[k];if(!on||!Z?.me)return;const a=Z.ab,p=Z.punch,f=k=>a[k]/100;
-  Object.assign(MO,{me:Z.me.n,hb:Z.me.hb,hp:0,pow:.95+f('pow')*.26,run:.96+f('spd')*.3,steal:.97+f('spd')*.17,aim:.94+f('bat')*.42,ctl:1.05-f('bat')*.65,eye:.98+f('eye')*.22,cue:f('eye')*.16,reach:.97+f('dive')*.42,talk:f('talk')*.7,fake:f('fake')*.75,wake:a.fake>=CFG.lv[0],
+  Object.assign(MO,{me:Z.me.n,hb:Z.me.hb,hp:0,pow:.93+f('pow')*.22,run:.96+f('spd')*.3,steal:.97+f('spd')*.17,aim:.94+f('bat')*.42,ctl:1.05-f('bat')*.65,eye:.98+f('eye')*.22,cue:f('eye')*.16,reach:.97+f('dive')*.42,talk:f('talk')*.7,fake:f('fake')*.75,wake:a.fake>=CFG.lv[0],
     jab:.95+f('fist')*.25+p.s*.0055,dmg:.92+f('fist')*.3+p.d*.006,foot:.97+f('fist')*.1+p.m*.0035,
     fhp:()=>21+Z.y*2,
     // 隊友幫忙打架的血量：好兄弟全力幫你，被揍太多次的只會站在旁邊看
@@ -183,7 +184,9 @@ function lineup(pos){const b=F8.map(p=>Z.mates.find(m=>m.p===p).n),at=Object.fro
   b[i]=b[2];const p2=F8[2],pi=pos==='P'?'DH':pos;b[2]=Z.me.n;if(pi!==p2){at[p2]=i;at[pi]=2}return{line:b,at,old,bench:[old,...Z.mates.filter(m=>m.p==='B').map(m=>m.n)].filter(n=>n!==Z.me.n)}}
 function newGame(kind){const pk=kind==='pk',pos=Z.today||Z.me.pos,L=lineup(pos),n=(Z.y-1)*CFG.games+Z.g,opp=pk?-1:Z.sched[Z.g],P=Z.mates.filter(m=>m.p==='P'),first=pk||Z.trust>=CFG.trust.start||Math.random()<Z.trust/70;
   const g={pk:pk?1:0,opp,pos,...L,aw:n%2,inn:1,half:n%2,outs:0,bases:[0,0,0],us:0,th:0,ls:[[],[]],from:0,ord:0,oo:0,N:pk?CFG.pick:CFG.innings,in:first?1:0,first:first?1:0,pit:pos==='P'&&first?Z.me.n:P[n%P.length].n,ej:0,t:tNow(),news:[],fld:{n:0,err:0,errN:-9},cnt:0,hc:0,n:0,used:[],rage:0,hbp:0,sat:0,str:pk?.45:cl(.4+Z.y*.06+hash(Z.id+opp+'s')*.2,.3,.8)};
-  if(!first){const me=g.line.indexOf(Z.me.n);g.line[me]=g.old;g.bench=g.bench.filter(x=>x!==g.old)}return g}
+  if(!first){const me=g.line.indexOf(Z.me.n);g.line[me]=g.old;g.bench=g.bench.filter(x=>x!==g.old)}
+  // 野團的隊友是路人，揍了也不影響學校的隊友
+  if(pk){const S=shuf(STR),N={};const f=n=>n===Z.me.n?n:N[n]||=S.pop()||'路人';g.line=g.line.map(f);g.bench=g.bench.map(f);g.pit=f(g.pit);g.old=f(g.old)}return g}
 const them=g=>g.pk?{n:'路人雜牌軍',s:'路人',l:'路',c:'#6d7683',q:['我下班才來打的','等一下還要去接小孩']}:SC[g.opp],crewG=g=>g.pk?['水電行老闆','送貨大哥','外送員','退休老師','健身教練','路過的','補習老師','公園阿伯','里長','隔壁同學','快遞員','社區保全']:crewOf(g.opp);
 const bot=g=>g.aw?!g.half:!!g.half,walked=g=>bot(g)&&g.inn>=g.N&&(g.aw?g.th>g.us:g.us>g.th),slot=2,isMe=g=>g.in&&!g.ej,tn=g=>[g.pk?'野團':school().s,them(g).s];
 const force=(g,k)=>{const B=g.bases;if(B[0]&&B[1]&&B[2])g[k]++;else if(B[0]&&B[1])B[2]=1;else if(B[0])B[1]=1;B[0]=1},adv=(g,n,k)=>{const B=g.bases;if(n>3){g[k]+=1+B[0]+B[1]+B[2];g.bases=[0,0,0]}else if(n===2){g[k]+=B[2]+B[1];g.bases=[0,1,B[0]]}else{const h=B[1]&&Math.random()<.5;g[k]+=B[2]+(h?1:0);g.bases=[1,B[0],h?0:B[1]]}};
@@ -321,7 +324,7 @@ const V={
    ${Z.G?`<p class="q">比賽打到一半，${Z.G.inn} 局${bot(Z.G)?'下':'上'}</p><button class="big" data-play>繼續比賽</button>`:end?`<button class="big" data-year>${Z.y<CFG.years?'結束這一年':'畢業，準備選秀'}</button>`:Z.wk?`<p class="q">放學後要做什麼？</p><div class="op o1">${Object.entries(TN).map(([k,[n,d]])=>`<button data-tn="${k}">🥊 練拳：${n}<small>${d}</small></button>`).join('')}<button data-pk>🏟️ 打野團<small>三局的小比賽，表現算一半，沒有教練看</small></button></div>`:
    `<p class="q">下一場：${o.n}</p><p>${o.t}</p>${sc.length?`<div class="nw">${sc.map(f=>`<span>看台上有${club(f).n}的球探，${CL[f][1]}</span>`).join('')}</div>`:''}${Z.me.pos==='P'?'':seg('today',[['',PN[Z.me.pos]],['P','今天去投球']],Z.today||'')}<button class="big" data-play>去比賽</button>`}
    <div class="tb">${[['easy','輕鬆'],['mid','認真'],['pro','職棒']].map(([k,n])=>`<button data-dif="${k}" aria-pressed="${opt.dif===k}">${X.DIF[k]?.n||n}</button>`).join('')}</div></div>
-   <div class="box">${seg('tab',[['me','特性'],['mate','隊友'],['st','成績'],['nick','綽號']],tab)}${tab==='me'?(Z.news.length?`<div class="nw">${Z.news.slice(0,3).map(x=>`<span>${x}</span>`).join('')}</div>`:'')+levels():tab==='mate'?mates():tab==='st'?`<h3>今年</h3>${stats(Z.st)}<h3>高中總計</h3>${stats(Z.tot)}${Z.tro.length?`<div class="nw">${Z.tro.map(t=>`<span>🏆 ${'一二三'[t.y-1]}年級 ${t.n}</span>`).join('')}</div>`:''}`:NICK.map(([k,n,d])=>{const h=Z.nick.includes(k);return`<div class="ln"><span>${h?n:'？？？'}<small>${d}</small></span>${h?`<button data-ti="${k}" ${Z.title===k?'disabled':''}>${Z.title===k?'使用中':'換這個'}</button>`:''}</div>`}).join('')}</div><button class="link" data-reset>${sure?'再按一次，這個生涯就會刪掉':'重新開始生涯'}</button><button class="link" data-exit>回首頁</button>`},
+   <div class="box">${seg('tab',[['me','特性'],['mate','隊友'],['st','成績'],['nick','綽號']],tab)}${tab==='me'?(Z.news.length?`<div class="nw">${Z.news.slice(0,3).map(x=>`<span>${x}</span>`).join('')}</div>`:'')+levels():tab==='mate'?mates():tab==='st'?`<h3>今年</h3>${stats(Z.st)}<h3>高中總計</h3>${stats(Z.tot)}<button class="big alt" data-aw>看排行榜</button>${Z.tro.length?`<div class="nw">${Z.tro.map(t=>`<span>🏆 ${'一二三'[t.y-1]}年級 ${t.n}</span>`).join('')}</div>`:''}`:NICK.map(([k,n,d])=>{const h=Z.nick.includes(k);return`<div class="ln"><span>${h?n:'？？？'}<small>${d}</small></span>${h?`<button data-ti="${k}" ${Z.title===k?'disabled':''}>${Z.title===k?'使用中':'換這個'}</button>`:''}</div>`}).join('')}</div><button class="link" data-reset>${sure?'再按一次，這個生涯就會刪掉':'重新開始生涯'}</button><button class="link" data-exit>回首頁</button>`},
  res(){const{g,w,d,ups,nk,sc,co}=R,n=Math.max(g.ls[0].length,g.ls[1].length),row=i=>`<tr><td>${tn(g)[i]}</td>${Array.from({length:n},(_,k)=>`<td>${g.ls[i][k]??''}</td>`).join('')}<td>${i?g.th:g.us}</td></tr>`,t=g.t;
    return`<h2>${w?'贏了！':d?'平手':'輸了…'}</h2><div class="box"><table>${g.aw?row(0)+row(1):row(1)+row(0)}</table><div class="me">${fc('fs',w?'happy':d?'normal':'sorry',184)}<div><p>${co}</p></div></div>${stats(t)}
    ${ups.length||nk.length||sc.length?`<div class="nw">${ups.map(k=>{const t=TR.find(x=>x.k===k);return`<span>${t.i} ${t.n}升到「${LV[lvOf(Z.ab[k])]}」</span>`}).join('')}${nk.map(x=>`<span>新綽號：${x}</span>`).join('')}${sc.map(([f,v])=>`<span>${club(f).n}球探${v>=3?'一直拍手':v>=1?'寫了筆記':'在滑手機'}</span>`).join('')}</div>`:''}</div><button class="big" data-hub>回學校</button>`},
@@ -358,7 +361,7 @@ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disa
   else if(has('v')){if(D)D.n=clean(D.n)||'阿星';go(d.v)}else if(has('pos')){D.pos=d.pos;render()}else if(has('hb')){D.hb=+d.hb;render()}else if(has('hp')){D.hp=+d.hp;render()}else if(has('sch')){D.sc=(D.sc+1)%SC.length;render()}else if(has('tr')){D.tr=d.tr;render()}else if(has('go'))create();
   else if(has('tab')){tab=d.tab;render()}else if(has('today')){Z.today=d.today;save();render()}else if(has('dif')){opt.dif=d.dif;X.saveOpt();render()}else if(has('ti')){Z.title=d.ti;save();render()}
   else if(has('play')){if(Z.G?.sit&&!Z.G.sit.d)return go('sit');play()}else if(has('pk'))play('pk');else if(has('tn')){hint=d.tn;go('train')}
-  else if(has('year'))yearEnd();else if(has('hub')){R=null;after()}
+  else if(has('aw')){const y=el.scrollTop;X.honors(()=>{show('car');el.scrollTop=y},'car')}else if(has('year'))yearEnd();else if(has('hub')){R=null;after()}
   else if(has('tea')){const m=Z.mates[+d.tea];buddy(m,1.5);Z.soc=0;add(Z.tot,'tea');grow({win:0},1);Z.ab.cap=Math.min(100,Z.ab.cap+1);Z.used.cap=(Z.used.cap||0)+1;news(m.n+'：「謝啦，半糖去冰，你怎麼知道？」');nicks();mods();save();render()}
   else if(has('hit')){const m=Z.mates[+d.hit],s=sock(m,0);Z.soc=0;sfx('bat');news(s);nicks();mods();save();if(m.a>=3&&Math.random()<.6)return brawlMate(m);render()}
   else if(has('sit')){const g=Z.G,s=g.sit,q=SIT[s.q][+d.sit+1][2];s.r=+d.sit;if(q.tr)trust(q.tr);if(q.odd)g.t.odd+=q.odd;if(q.eat)g.t.eat+=1;if(q.fr)for(const m of shuf(Z.mates).slice(0,q.fr*2))buddy(m,1);if(q.an)pick(Z.mates).a++;if(q.ab){Z.ab[q.ab]=Math.min(100,Z.ab[q.ab]+2);Z.used[q.ab]=(Z.used[q.ab]||0)+2}save();render()}
