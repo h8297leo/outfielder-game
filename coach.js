@@ -47,7 +47,7 @@ const LES={
     {s:()=>dv().phase==='field'&&dv().W.t>.8,t:'打者點出去了！往<b>黃色箭頭</b>拖，衝出去撿球',k:'打者點出去了！按<b>方向鍵</b>或 <b>WASD</b>，衝出去撿球',key:MOVE,dir:()=>vec(...wr(),dv().W.yaw||0),
       go(){const W=dv().W;return toward(...wr(),W.yaw||0,W.frm,W.fa,()=>W.fa=null)},e:()=>dv().phase!=='field'||!!dv().W.has},
     {s:()=>dv().phase==='field'&&has('#lpad'),pre:'撿到了！',t:'點<b>一壘</b>傳球，抓打者',k:'點<b>一壘</b>或按 <b>1</b>，抓打者',p:'#lpad [data-n="1"]',key:/^Digit1$/,e:()=>dv().phase!=='field'||!!dv().W.th}]}]},
- pit:{n:'投手丘大追擊',more:['看到「火球」就用<b>閃</b>的，砸到會倒地。','跑者離壘太遠時，按<b>牽制</b>傳過去抓他。','球很滑，偶爾會砸到人。<b>止滑粉</b>可以讓那一局比較不會手滑。'],L:[
+ pit:{n:'火球大追擊',more:['看到「爆速球」就用<b>閃</b>的，砸到會倒地。','跑者離壘太遠時，按<b>牽制</b>傳過去抓他。','球很滑，偶爾會砸到人。<b>止滑粉</b>可以讓那一局比較不會手滑。'],L:[
   {set(){DL.begin("line");dv().S.tut=[0,.9];dv().S.ct=0},hi:'球會自己投出去，準備守備',fail:()=>dv().phase==='line'&&dv().W.r==='hurt',end:()=>dv().phase==='res'&&dv().ph>1.4,steps:[
     {s:()=>dv().phase==='line'&&dv().W.t>=dv().W.T-.2,pre:'注意打者…',t:'強襲球！紅圈縮到最小，按<b>接！</b>',k:'強襲球！紅圈縮到最小，點<b>接！</b>或按<b>空白鍵</b>',p:'#lgo',click:1,key:/^(Space|KeyJ)$/,e:()=>dv().phase!=='line'||!!dv().W.c}]},
   {set(){DL.begin("grd");dv().S.tut=[0,.9];dv().S.ct=0},hi:'再來一球',end:()=>dv().phase==='evd'&&dv().ph>1.4||dv().phase==='res',steps:[

@@ -1,4 +1,4 @@
-/* 打擊區大追擊（打者）、本壘板大追擊（捕手）和投手丘大追擊（投手）。index.html 建好場景後呼叫 makeDuel(共用工具)。
+/* 打擊區大追擊（打者）、本壘板大追擊（捕手）和火球大追擊（投手）。index.html 建好場景後呼叫 makeDuel(共用工具)。
    角色和打架來自 dugout.js 的 kit 與 guest。座標和場地相同：本壘 (0,0)，+y 往中外野，+x 往右外野，z 是高度。 */
 window.makeDuel=function(X){
 const{T,V,cam,ren,S3,flat,bake,sweep,sph,at,rnd,pick,cl,mix,hyp,DT,store,opt,$,toast,cheer,sfx,noise,show,sun,dome,DG,fly,BASE,HOMEP,POS,person,put,rpos}=X,{guy,pose,burst,stepFx,root,frame}=DG.kit;
@@ -305,7 +305,7 @@ const B4N=['','一壘','二壘','三壘'];
 function tagNow(){if(phase!=='home'||W.end||W.cd>0)return;W.cd=.55;W.lu=.25;const[x,y]=homeRun(),d=hyp(x-W.x,y-W.y);sfx('throw');if(!W.has)return toast('還沒接到球！',[],500);if(d<2.1){W.end=.01;W.out=1;sfx('glove');{const k=hyp(x-W.x,y-W.y)||1;burst(x+(x-W.x)/k*2.5,y+(y-W.y)/k*2.5,2,4,1.6)}cheer(1);toast('觸殺出局！',[],1300)}else toast('太早了！',[],450)}
 function homeEnd(){if(W.wp)return wildEnd();const o=W.out,B=S.bases;if(o){S.outs++;inc('tag')}else S.opp++;if(W.sac)S.bases=[B[0],B[1],0];else{if(B[2]&&S.outs<3)S.opp++;S.bases=[1,B[0],0]}evDone([W.got?40:0,o?40:0,o?20:W.got?6:0],o?'本壘觸殺！':'跑者得分…',...(W.got?[]:['回傳球要先接到']))}
 
-/* ==================== 投手（投手丘大追擊）====================
+/* ==================== 投手（火球大追擊）====================
    球自動投，偶爾手滑；玩的是投手守備。W 從頭到尾都是你自己：x、y 位置，yaw、pit 看的方向，g 是要看的地方 */
 const ump=guy(2,0),fld=arm[1],dugout=new T.Group(),bench=[],junk=new T.Group();ump.G.scale.setScalar(1.45);let pfv=68,duT=9;
 bake([[at(new T.BoxGeometry(9,.25,3.2),0,2.75,0),'#b32614'],[at(new T.BoxGeometry(9,2.7,.2),0,1.35,1.5),'#8fa3b0'],[at(new T.BoxGeometry(.2,2.7,3),-4.4,1.35,0),'#8fa3b0'],[at(new T.BoxGeometry(.2,2.7,3),4.4,1.35,0),'#8fa3b0'],[at(new T.BoxGeometry(8,.18,.7),0,.62,.8),'#c98a3c'],[at(new T.BoxGeometry(9,.12,.12),0,1,-1.5),'#ffd23e']],.03,dugout);own.add(dugout);
@@ -357,17 +357,17 @@ function headNext(){if(!game()){adv(HBM());return endHit([30,24,14],'爆頭！',
 /* 暴投而且三壘有人：衝去補本壘，接捕手傳球觸殺 */
 function wildHome(){go('home');clear();const y=W.yaw;stand();const s=pick([-1,1]);Object.assign(W,{has:0,g:null,yaw:y,wp:1,t0:1.75,T:2.45,hz:3.4,bx:s*-.3,by:.7,sx:s*rnd(2,4),sy:-7.2,run:2.45+CFG.pit.wp[dif()],cd:0,lu:0});vis('lgo',1);txt($('lgo'),'觸殺');$('lgo').classList.remove('y');toast('手滑暴投！',['快去補本壘，接球觸殺跑者'],1500)}
 function wildEnd(){const o=W.out,g=W.got;clear();const r=adv({1:2,2:3,3:4},o?3:-1);if(o){inc('tag');inc('bk')}slipDone([g?40:0,o?40:0,o?20:g?8:0],o?'本壘觸殺！':'跑者得分…',...lost(r),...(g?[]:['跑到黃圈接捕手的傳球']))}
-/* 強襲球：接或閃。火球太快，最好閃 */
-function linePlay(){const y=W.yaw;go('line');clear();stand();const hot=!S.tut&&Math.random()<.3,T0=CFG.pit.T[dif()]*(hot?.86:1);Object.assign(W,{has:0,yaw:y,T:T0,hot,ox:rnd(-.3,.3),oz:hot?rnd(1.6,1.85):rnd(.9,1.75),lean:0,roll:0});W.g=[0,8,1.45];W.pit=0;vis('lgo',1);txt($('lgo'),'接！');$('lgo').classList.toggle('y',!hot);vis('lta',1);txt($('lta'),'閃！');$('lta').disabled=false;$('lta').classList.toggle('hot',hot);toast(hot?'火球！':'強襲球！',hot?['太快了，用閃的']:[],800)}
+/* 強襲球：接或閃。爆速球太快，最好閃 */
+function linePlay(){const y=W.yaw;go('line');clear();stand();const hot=!S.tut&&Math.random()<.3,T0=CFG.pit.T[dif()]*(hot?.86:1);Object.assign(W,{has:0,yaw:y,T:T0,hot,ox:rnd(-.3,.3),oz:hot?rnd(1.6,1.85):rnd(.9,1.75),lean:0,roll:0});W.g=[0,8,1.45];W.pit=0;vis('lgo',1);txt($('lgo'),'接！');$('lgo').classList.toggle('y',!hot);vis('lta',1);txt($('lta'),'閃！');$('lta').disabled=false;$('lta').classList.toggle('hot',hot);toast(hot?'爆速球！':'強襲球！',hot?['太快了，用閃的']:[],800)}
 const lineBall=u=>[mix(-.3,W.ox,u),mix(.5,18.1,u),mix(1,W.oz,u)+.5*u*(1-u)];
 function catchLine(){if(phase!=='line'||W.c||W.d||W.dn)return;W.c=Math.max(.01,W.t);sfx('throw');vis('lgo',0);vis('lta',0)}
 function dodgeLine(){if(phase!=='line'||W.c||W.d||W.dn)return;W.d=Math.max(.01,W.t);sfx('throw');vis('lgo',0);vis('lta',0)}
 function stepLine(){W.t+=DT;const t=W.t;gaze();const s=W.ox>0?-1:1;if(W.d){const k=cl((t-W.d)/.16)*cl((W.T+.7-t)*3);W.lean=s*k*.95;W.roll=s*k*.35}
   if(!W.dn&&t>=W.T){W.dn=t;const win=CFG.pit.win[dif()]*(W.hot?.42:1);vis('lgo',0);vis('lta',0);if(W.d)W.r='dodge';else if(W.c&&W.T-W.c<=win){W.r='catch';W.has=t;sfx('glove');cheer(.9);shake=.15;toast('接到了！',[],900)}else{W.r='hurt';flash=.9;shake=.7;sfx('bat');sfx('drop');toast(W.hot?'被打倒了！':'砸到肚子！',[W.c?'太早伸手套了':'要按接或閃'],1200)}}
   if(W.r==='hurt'&&W.hot){const k=cl((t-W.dn)/.3);W.roll=k*1.1}
-  if(W.dn&&t>W.dn+(W.r==='hurt'&&!W.hot?.55:1.05)){const h=W.hot;W.roll=W.lean=0;if(W.r==='catch'){inc('ln');adv({},0);return evDone([40,40,20],h?'徒手拆炸彈！':'強襲球接殺！',h?'火球也敢接':'反應超快')}
+  if(W.dn&&t>W.dn+(W.r==='hurt'&&!W.hot?.55:1.05)){const h=W.hot;W.roll=W.lean=0;if(W.r==='catch'){inc('ln');adv({},0);return evDone([40,40,20],h?'徒手拆炸彈！':'強襲球接殺！',h?'爆速球也敢接':'反應超快')}
     if(W.r==='dodge'){const o=Math.random()<(h?.55:.25);if(h)inc('ln');const r=o?(adv(HBM(),0),0):adv(PALL);return evDone(h?[34,28,20]:[14,16,10],o?'閃開了，游擊手接住！':'閃開了，中間安打',...(h?['聰明，保命要緊']:['這球其實接得到']),...lost(r))}
-    if(h){const r=adv(PALL);return evDone([4,0,4],'頭昏眼花…','火球要用閃的',...lost(r))}
+    if(h){const r=adv(PALL);return evDone([4,0,4],'頭昏眼花…','爆速球要用閃的',...lost(r))}
     grdPlay(2)}}
 /* 投手前滾地球和短打，還有打到你身上掉在腳邊的球（m 是 2） */
 function grdPlay(m){const y=W.yaw;go('field');clear();stand();const a=rnd(-34,34)*Math.PI/180,d=m===1?rnd(6,10):rnd(9.5,13.5),f=fst();Object.assign(W,{has:0,g:null,yaw:y,T:m===1?1.4:1.25,ax:Math.sin(a)*d,ay:Math.cos(a)*d,arr:forced(m===2?f-.75:m?f+.1:f),lim:4.4});if(S.tut)[W.ax,W.ay]=[4,10.5];if(m===2){W.ax=rnd(-2,2);W.ay=rnd(14.5,15.8);W.fp=()=>[W.ax,W.ay,.12];W.lo=.15}toast(m===2?'球在腳邊，快撿！':m?'短打！':'投手前滾地球！',['撿起來，選壘包傳'],1200)}
