@@ -126,7 +126,8 @@ function schedule(str){const rr=o=>Array.from({length:5},(_,r)=>{const a=[0,...[
   const vs=(r,t)=>r.some(p=>p[0]===0&&p[1]===t||p[1]===0&&p[0]===t),riv=intra.filter(r=>vs(r,RIVAL)),big=inter.filter(r=>vs(r,6+top)),rest=shuf([...intra.filter(r=>!vs(r,RIVAL)),...inter.filter(r=>!vs(r,6+top))]),out=[];
   // 每 5 場一關：宿敵在第 5、10、20、30 場，另一區最強的隊在第 15、25 場
   for(let g=1;g<=CFG.games;g++)out.push(g===15||g===25?big.pop():g%5===0?riv.pop():rest.pop());return out}
-/* 個人榮譽：Z.pl[隊][球員] = [安打, 全壘打, 打點, 打架積分, 守備次數, 守備總分, 投球局數, 失分] */
+/* 個人榮譽：Z.pl[隊][球員] = [安打, 全壘打, 打點, 打架積分, 守備次數, 守備總分, 投球局數, 失分, 打數, 有記打數的安打]。
+   後兩項是後來才加的，舊存檔沒有。打擊率一律用「有記打數的安打 ÷ 打數」，不要拿第一項的安打來除，不然會超過 1 */
 const AW={mvp:['年度 MVP','分'],hr:['全壘打王','支',1],hit:['安打王','支',0],rbi:['打點王','分',2],pit:['最好運投手',''],gold:['金手套','分',4],brawl:['打架王','分',3]};
 // MVP 積分：安打 1、全壘打再加 3、打點 2、打架積分照算，守備平均每 10 分加 1（守備次數要夠）
 const tie=a=>a[1]*1000+a[2];// MVP 同分先比全壘打，再比打點
@@ -218,7 +219,7 @@ function side(s){opt.side=s;X.sideUI()}
 // 每個打席用複本打，中途離開時換人和驅逐才不會先算進去
 const men=g=>{const b=[...g.bench];return{aw:g.aw?1:0,hf:hf(g),wl:g.aw&&g.inn>=CFG.innings,line:[...g.line],bench:b,spare:b,at:{...g.at},pen:[...g.pen],out:g.out,max:CFG.out,rel,relF:relF(g),gone:[...(g.gone||[])],sub:{...(g.sub||{})},used:[...g.used]}},back2=(g,S)=>{for(const k of['line','bench','at','pen','out'])g[k]=S[k];g.cat=US.indexOf(g.line[g.at.C])};
 function batNow(){const g=Z.G,a=arm(g);side('bat');busy=0;cheer(.4);
-  const[pw,gl]=CFG.bat[opt.dif];const ld=cl(g.us-g.th,-3,8);DL.sea({pw:pw*(1-ld*.012),gl:gl*(1+(Z.str[g.opp]-.5)*.2+ld*CFG.lead),inn:g.inn,us:g.us,opp:g.th,outs:g.outs,bases:[...g.bases],ord:g.ord,...men(g),rage:g.rage,hbp:g.hbp,slip:g.slip||0,dug:g.dug,uf:g.uf||0,n:g.n,arm:g.fix?{...a,s:'臨時上場，控球很差',v:1.04,c:.42}:a,wo:!g.aw&&g.inn>=CFG.innings,wild:foeP(g,1),wild2:foeP(g,2),hits:hits(g),them:TEAMS[g.opp].r,trash:TEAMS[g.opp].t,tn:names(g),tot:n=>[0,1,2].map(i=>(Z.pl?.[0]?.[n]?.[i]||0)+(g.po?0:g.pl?.[n]?.[i]||0)),news:g.news},(S,A)=>{const t0=S.st;/* 暴投回來的分數和雙殺時的得分不算打點 */mark(g,A.who,t0.h||0,t0.hr?1:0,Math.max(0,S.us-g.us-(t0.gift||0)-(A.end==='dp'?A.R.runs:0)),t0.bp||0,0,0);back2(g,S);
+  const[pw,gl]=CFG.bat[opt.dif];const ld=cl(g.us-g.th,-3,8);DL.sea({pw:pw*(1-ld*.012),gl:gl*(1+(Z.str[g.opp]-.5)*.2+ld*CFG.lead),inn:g.inn,us:g.us,opp:g.th,outs:g.outs,bases:[...g.bases],ord:g.ord,...men(g),rage:g.rage,hbp:g.hbp,slip:g.slip||0,dug:g.dug,uf:g.uf||0,n:g.n,arm:g.fix?{...a,s:'臨時上場，控球很差',v:1.04,c:.42}:a,wo:!g.aw&&g.inn>=CFG.innings,wild:foeP(g,1),wild2:foeP(g,2),hits:hits(g),them:TEAMS[g.opp].r,trash:TEAMS[g.opp].t,tn:names(g),tot:n=>[0,1,2,8,9].map(i=>(Z.pl?.[0]?.[n]?.[i]||0)+(g.po?0:g.pl?.[n]?.[i]||0)),news:g.news},(S,A)=>{const t0=S.st;/* 暴投回來的分數和雙殺時的得分不算打點 */mark(g,A.who,t0.h||0,t0.hr?1:0,Math.max(0,S.us-g.us-(t0.gift||0)-(A.end==='dp'?A.R.runs:0)),t0.bp||0,0,0,0,0,...DL.atBat(A));back2(g,S);
     g.us=S.us;g.outs=S.outs;g.bases=S.bases;g.ord=S.ord;g.rage=S.rage;g.hbp=S.hbp;g.slip=S.slip;g.dug=S.dug;g.uf=S.uf||0;g.used=S.used;g.how=A.end;if(S.fixArm)g.fix=S.fixArm.n===foeP(g,2)?(+g.fix||0)+2:(+g.fix||0)+1;g.n++;g.news=[];const t=S.st;g.st.h+=t.h||0;g.st.win+=t.win||0;if(t.hr){g.st.hr++;g.hrs[A.who]=(g.hrs[A.who]||0)+1}next()})}
 function fieldNow(){const g=Z.G,s=Z.str[g.opp],Q=CFG.quick;busy=0;
   while(!g.same&&!g.rdy&&g.outs<3&&!walked(g)){const q=Math.random(),w=foe(g,g.oo%9);if(q<Q.k){g.outs++;g.news.push(w+'被三振')}else if(q<Q.k+Q.bb){force(g);g.how='bb';g.news.push(w+'保送')}else if(q<Q.k+Q.bb+Q.hr*2*s){adv(g,4);g.how='hr';(g.fh||=[]).push(w);g.news.push(w+'全壘打')}else if(q<Q.k+Q.bb+(Q.hr+Q.b1)*2*s){adv(g,1);g.how='hit';g.news.push(w+'一壘安打')}else break;g.oo++}
@@ -240,7 +241,7 @@ function fieldNow(){const g=Z.G,s=Z.str[g.opp],Q=CFG.quick;busy=0;
     g.th=S.opp;g.outs=S.outs;g.bases=S.bases;g.oo++;g.n++;g.rdy=0;g.news=[];g.fld={n:S.n,err:S.err,errN:S.errN,mad:S.mad,madN:S.madN,rush:S.rush,rushN:S.rushN};g.st.fn++;g.st.fp+=S.pts;g.st.great+=S.st.sp+S.st.kill+S.st.dp;next()})}
 /* 交給隊友：這一個打席或守備直接算結果，all 是整個半局 */
 function auto(all){const g=Z.G;if(busy||!g||!X.waiting())return;busy=1;X.enter('play');toast('');$('sit').hidden=true;const h=g.half,Q=CFG.auto,k=(Z.str[g.opp]-.5)*.2*(h?1:-1);g.news=[];
-  do{const q=Math.random(),w=h?g.line[g.ord%9]:foe(g,g.oo%9);if(q<Q.out+k){g.outs++;g.news.push(w+pick(['三振','滾地球出局','飛球出局']))}else if(q<Q.out+k+Q.bb){force(g);g.how='bb';g.news.push(w+'保送')}else{const n=q<Q.out+k+Q.bb+Q.b1?1:q<Q.out+k+Q.bb+Q.b1+Q.b2?2:4,u0=g.us;adv(g,n);g.how=n>3?'hr':'hit';if(h)mark(g,w,1,n>3?1:0,g.us-u0,0,0,0);else if(n>3)(g.fh||=[]).push(w);g.news.push(w+['','一壘安打','二壘安打','','全壘打'][n]);if(h){g.st.h++;if(n>3){g.st.hr++;g.hrs[w]=(g.hrs[w]||0)+1}}}
+  do{const q=Math.random(),w=h?g.line[g.ord%9]:foe(g,g.oo%9);if(q<Q.out+k){g.outs++;if(h)mark(g,w,0,0,0,0,0,0,0,0,1,0);g.news.push(w+pick(['三振','滾地球出局','飛球出局']))}else if(q<Q.out+k+Q.bb){force(g);g.how='bb';g.news.push(w+'保送')}else{const n=q<Q.out+k+Q.bb+Q.b1?1:q<Q.out+k+Q.bb+Q.b1+Q.b2?2:4,u0=g.us;adv(g,n);g.how=n>3?'hr':'hit';if(h)mark(g,w,1,n>3?1:0,g.us-u0,0,0,0,0,0,1,1);else if(n>3)(g.fh||=[]).push(w);g.news.push(w+['','一壘安打','二壘安打','','全壘打'][n]);if(h){g.st.h++;if(n>3){g.st.hr++;g.hrs[w]=(g.hrs[w]||0)+1}}}
     if(h)g.ord++;else g.oo++;g.same=g.rdy=0}while(all&&g.outs<3&&!walked(g));next()}
 function finish(){const g=Z.G,M=CFG.money,w=g.us>g.th,t=g.us===g.th,m=[['出賽',M.base]];const hm=g.aw?1:0;if(g.walk)g.ls[hm].push((g.aw?g.th:g.us)-g.from);else if(g.ls[1-hm].length>g.ls[hm].length)g.ls[hm].push('x');
   // 雙方投手投了幾局：對方打了幾個半局，被再見的半局照出局數算
