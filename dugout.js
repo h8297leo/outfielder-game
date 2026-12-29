@@ -50,8 +50,9 @@ const LINES=[
  ['你們的帽子好土喔！','土才好，專門種番茄','我覺得很好看','媽媽買的'],
  ['小心點，我脾氣不太好！','沒關係，你的打擊率更不好','我脾氣也不好','那我坐遠一點'],
  ['剛剛那球是我讓你的！','謝謝，下一球也麻煩你繼續讓','少來了','真的嗎？你人真好'],
- ['我的球速快到會冒煙！','那是你的手臂在求救吧','我們打得到','哪裡失火了']];
-const OLD=[['剛剛的帳我還記著！','記性這麼好，怎麼老是忘記暗號','記著就記著','可以分期付款嗎'],['你剛剛很會講嘛！','還好，是你太好接了','還可以啦','我背稿的，後面沒了'],['我想了兩局，想到怎麼回你了！','兩局才一句，難怪比賽這麼久','那你說啊','等一下，我去拿紙筆']];
+ ['我的球速快到會冒煙！','那是你的手臂在求救吧','我們打得到','哪裡失火了'],
+ ...TALK.BANTER];
+const OLD=[['剛剛的帳我還記著！','記性這麼好，怎麼老是忘記暗號','記著就記著','可以分期付款嗎'],['你剛剛很會講嘛！','還好，是你太好接了','還可以啦','我背稿的，後面沒了'],['我想了兩局，想到怎麼回你了！','兩局才一句，難怪比賽這麼久','那你說啊','等一下，我去拿紙筆'],...TALK.OLDS];
 
 /* ==================== 介面 ==================== */
 const css=document.createElement('style');css.textContent=`
@@ -278,7 +279,7 @@ function stepB(){const i=$('dbr').firstElementChild,l=$('dbr').lastElementChild;
   E.bt+=DT;E.br=2.1-E.bt/1.5*1.1;i.style.transform=`scale(${Math.max(.4,E.br)})`;txt(l,E.b.length%2?'吐氣…':'吸氣…');if(E.br<.55){E.b.push(5);E.wait=.7;E.wt='太慢了'}for(const p of pool)for(const q of p)if(q.on&&q.G.visible)pose(q)}
 /* 嘴炮 */
 function banter(){to('banter');E.ko=0;E.r=0;E.p=0;view='dug';snapC=1;ask()}
-function ask(){const src=E.old&&!E.r?OLD:LINES,f=src.filter(l=>!S.lines.includes(l)),l=pick(f.length?f:src);if(!f.length)S.lines=[];S.lines.push(l);E.l=l;E.bl=E.lt=CFG.reply[D()];E.pick=null;E.op=shuf([1,2,3]);bot('dop','dbeat');$('dop').innerHTML='';E.op.forEach((i,n)=>{const b=document.createElement('button');b.textContent=l[i];b.dataset.i=n;$('dop').append(b)});txt($('dtip'),E.who+'在嗆你！紅線到黃色時選最好的一句')}
+function ask(){const l=TALK.fresh(E.old&&!E.r?OLD:LINES);E.l=l;E.bl=E.lt=CFG.reply[D()];E.pick=null;E.op=shuf([1,2,3]);bot('dop','dbeat');$('dop').innerHTML='';E.op.forEach((i,n)=>{const b=document.createElement('button');b.textContent=l[i];b.dataset.i=n;$('dop').append(b)});txt($('dtip'),E.who+'在嗆你！紅線到黃色時選最好的一句')}
 function reply(n){if(phase!=='banter'||E.pick||E.lt-E.bl<.35)return;const i=n<0?0:E.op[n],on=i&&Math.abs(E.beat-.5)<.12;E.pick={i,on,t:0};let p=i===1?17:i===2?9:0;if(on&&i<3)p+=8;E.p+=p;
   if(i===1){S.st.best++;S.rage=cl(S.rage+12+(on?6:0),0,100);E.ko=one(1,FOES.indexOf(E.who),CFG.dmg.best+(on?CFG.dmg.bestTime:0));if(E.ko)S.st.out++;shake=.25;cheer(.6);const q=pool[1][0];burst(q.x,q.y,3,6,2)}else if(i===2){E.ko=one(1,FOES.indexOf(E.who),CFG.dmg.ok+(on?CFG.dmg.bestTime:0));if(E.ko)S.st.out++}else{if(one(0,mine(),CFG.dmg.bad))E.L=[...(E.L||[]),'你被嗆到暈倒了'];noise(200,1,.7,.03,.4)}
   [...$('dop').children].forEach((b,k)=>{b.disabled=true;b.className=E.op[k]===1?'best':k===n?'':'off'});txt($('dtip'),E.ko?E.who+'被你嗆暈了！':i===1?(on?'神回覆，時機也剛好！':'神回覆！'):i===2?'普通，黃色那句更好':i?'反而被笑了，黃色那句更好':'沒接上話…')}
