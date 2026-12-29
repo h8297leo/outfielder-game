@@ -35,7 +35,7 @@ const SC=[
  {n:'私立冷氣高中',s:'冷氣',l:'冷',c:'#1fa6c9',t:'只有校長室有冷氣',q:['我們冷氣開 16 度，你呢？','你流汗的樣子好好笑']},
  {n:'國立福利社高中',s:'福利社',l:'福',c:'#e0662a',t:'下課十分鐘，跑最快的人有麵包吃',q:['輸的請喝奶茶！','最後一個肉包是我的！']},
  {n:'鐵皮屋高工',s:'鐵皮屋',l:'鐵',c:'#7b8794',t:'下雨天上課聽不到老師講話',q:['我扳手借你修打擊姿勢','你這揮棒生鏽了吧！']},
- {n:'海線風大高中',s:'風大',l:'風',c:'#149c86',t:'制服裙子一律穿運動褲',q:['風是我們的隊友！','你的頭髮亂了喔']},
+ {n:'海線風大高中',s:'風大',l:'風',c:'#149c86',t:'制服帽子每天都被吹走',q:['風是我們的隊友！','你的頭髮亂了喔']},
  {n:'縣立爬坡高中',s:'爬坡',l:'坡',c:'#3f9b3c',t:'光走到教室就算體育課',q:['我們每天爬 300 階，你呢？','腿軟了嗎？']},
  {n:'早八高中',s:'早八',l:'早',c:'#d9a400',t:'七點半遲到算曠課',q:['你遲到了，出局！','我五點就起來等你了']},
  {n:'便當高農',s:'便當',l:'便',c:'#a8562c',t:'自己種的菜自己吃',q:['你的打擊沒有主菜！','我雞腿，你空心菜']},
@@ -86,7 +86,7 @@ const crewOf=i=>NM.filter(n=>!mate(n)&&n!==Z.me.n).map(n=>[hash(Z.id+SC[i].n+n),
 
 /* ==================== 捏臉 ==================== */
 const SKIN=['#ffe0bd','#ffcfa3','#dba673','#a86f46'],HAIRC=['#2b2320','#6b3f22','#c98a2b','#b23a2e','#8f9aa5'];
-const FP={shape:['臉型',['圓臉','方臉','長臉','大餅臉']],hair:['髮型',['平頭','西瓜皮','馬桶蓋','爆炸頭','地中海']],brow:['眉毛',['普通','一字眉','八字眉','蠟筆粗眉']],eye:['眼睛',['普通','瞇瞇眼','死魚眼','熱血大眼','沒睡飽']],mouth:['鼻子嘴巴',['普通','蒜頭鼻','香腸嘴','缺門牙','永遠在笑']],body:['身材',['瘦竹竿','普通','壯漢','圓滾滾']]},ACC=['眼鏡','鬍子','痣','OK 繃','鼻血衛生紙'];
+const FP={shape:['臉型',['圓臉','方臉','長臉','大餅臉']],hair:['髮型',['平頭','西瓜皮','馬桶蓋','爆炸頭','地中海']],brow:['眉毛',['普通','一字眉','八字眉','蠟筆粗眉']],eye:['眼睛',['普通','瞇瞇眼','死魚眼','熱血大眼','沒睡飽']],mouth:['口鼻',['普通','蒜頭鼻','香腸嘴','缺門牙','永遠在笑']],body:['身材',['瘦竹竿','普通','壯漢','圓滾滾']]},ACC=['眼鏡','鬍子','痣','OK 繃','鼻血衛生紙'];
 const randFace=()=>({...Object.fromEntries(Object.entries(FP).map(([k,[,l]])=>[k,Math.random()*l.length|0])),skin:Math.random()*4|0,hc:Math.random()*5|0,acc:ACC.map(()=>Math.random()<.25?1:0)});
 const INK='#17324a';
 /* 五官畫在 256×256 的格子裡，3D 角色的臉和畫面上的大頭照共用。fx.eye 黑眼圈 */
@@ -290,7 +290,7 @@ const css=document.createElement('style');css.textContent=`
 #car{background:#2f8fd0ee;gap:12px;color:#fff;z-index:1}#car>*{flex:none}#car>.box{color:var(--ink);width:min(560px,100%);padding:12px 14px;display:grid;gap:10px}#car .hd{height:84px;max-width:100%;object-fit:contain}#car .big{width:100%}#car>.big{width:min(560px,100%)}#car h3{margin:0;font-weight:900;font-size:19px}#car p{font-size:15px;font-weight:500}#car .q{font-size:18px;font-weight:900}
 #car .fw{display:grid;justify-items:center}#car canvas{position:static;width:auto;height:auto;touch-action:manipulation}#car .fc{width:min(46vw,190px);height:auto;border:3px solid var(--ink);border-radius:18px;background:#bfe6fb}#car .fs{width:92px;border:3px solid var(--ink);border-radius:14px;background:#bfe6fb}
 #car .tb{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));background:#dfeaf0;border-radius:11px;padding:3px}#car .tb button{min-height:44px;background:none;border-radius:9px;font-weight:700;font-size:15px;padding:2px}#car .tb button[aria-pressed=true]{background:var(--ink);color:#fff}
-#car .op{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}#car .op button{min-height:50px;border:3px solid var(--ink);border-radius:13px;background:#fff;font-weight:900;font-size:16px;padding:3px 6px;line-height:1.25}#car .op button[aria-pressed=true]{background:var(--sun)}#car .op.o1{grid-template-columns:1fr}#car .op.o1 button{text-align:left;padding:8px 12px}#car .op.o3{grid-template-columns:repeat(3,1fr)}#car .op small{display:block;font-weight:500;font-size:13px}
+#car .fe .tb{grid-template-columns:repeat(4,1fr)}#car .op{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}#car .op button{min-height:50px;border:3px solid var(--ink);border-radius:13px;background:#fff;font-weight:900;font-size:16px;padding:3px 6px;line-height:1.25}#car .op button[aria-pressed=true]{background:var(--sun)}#car .op.o1{grid-template-columns:1fr}#car .op.o1 button{text-align:left;padding:8px 12px}#car .op.o3{grid-template-columns:repeat(3,1fr)}#car .op small{display:block;font-weight:500;font-size:13px}
 #car .cs{display:flex;gap:8px;flex-wrap:wrap}#car .cs button{width:46px;height:46px;border-radius:50%;border:3px solid var(--ink)}#car .cs button[aria-pressed=true]{outline:4px solid var(--sun);outline-offset:1px}
 #car label{font-weight:700;font-size:15px;display:grid;gap:5px}#car input{font:inherit;font-weight:900;font-size:20px;min-height:52px;border:3px solid var(--ink);border-radius:13px;background:#fff;color:var(--ink);padding:0 12px;width:100%;min-width:0;user-select:text;-webkit-user-select:text}#car .n2{display:grid;grid-template-columns:1fr 96px;gap:10px}
 #car .me{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}#car .me b{font-size:23px;font-weight:900;line-height:1.2;display:block}#car .me span{font-size:15px;font-weight:700;display:block}
