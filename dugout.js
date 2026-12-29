@@ -97,12 +97,12 @@ const faceT={};for(const k of['normal','angry','smirk','sorry','dizzy','shout','
   if(k==='shout'||k==='happy'){g.beginPath();g.ellipse(128,164,k==='shout'?36:32,k==='shout'?32:26,0,0,7);g.fill();g.fillStyle='#ff7a6b';g.beginPath();g.ellipse(128,180,20,12,0,0,7);g.fill()}
   if(k==='sorry'){g.fillStyle='#6cc4f5';g.beginPath();g.ellipse(222,60,11,19,0,0,7);g.fill()}})});
 const faceG=new T.SphereGeometry(.392,14,10,Math.PI/2-.85,1.7,1.02,1.2),HEAD=1.62;
-function proto(j,pn,cp,sk,sleeve){const P=new T.Group(),W=new T.Group(),B=new T.Group();P.name='P';W.name='W';B.name='B';P.add(W);B.position.y=.62;W.add(B);const O=[];
+function proto(j,pn,cp,sk,sleeve,shoe='#17324a'){const P=new T.Group(),W=new T.Group(),B=new T.Group();P.name='P';W.name='W';B.name='B';P.add(W);B.position.y=.62;W.add(B);const O=[];
   O.push([at(sweep([[0,.5,0],[0,.86,0],[0,1.2,0]],[.27,.29],.21,{n:10,m:12}),0,-.62,0),j],[at(new T.CylinderGeometry(.272,.272,.09,14),0,-.02,0),'#17324a'],[at(sph(.39),0,HEAD-.62,0),sk],[at(sph(.085),-.39,HEAD-.66,0),sk],[at(sph(.085),.39,HEAD-.66,0),sk]);bake(O,.032,B);
   const f=new T.Mesh(faceG,faceT.normal);f.name='F';f.position.y=HEAD-.62;f.renderOrder=2;B.add(f);
   const c=bake([[sph(.415,0,7,0,1.4),cp],[at(new T.CylinderGeometry(.27,.27,.045,14),0,.09,.31),cp],[at(sph(.05),0,.41,0),cp]],.032);c.name='C';c.position.y=HEAD-.56;B.add(c);
   for(const s of[-1,1]){const A=bake([[sweep([[0,.02,0],[s*.05,-.2,0]],[.12,.105],.11,{n:6,m:8}),j],[sweep([[s*.04,-.17,0],[s*.06,-.4,0]],[.08,.075],.075,{n:6,m:8}),sleeve],[at(sph(.115),s*.06,-.47,0),sk]],.032,B);A.name=s<0?'AL':'AR';A.position.set(s*.29,.5,0);
-    const L=bake([[sweep([[0,.03,0],[0,-.42,0]],[.14,.115],.13,{n:6,m:8}),pn],[sweep([[0,-.5,-.08],[0,-.5,.17]],.1,.08,{ref:[0,1,0],n:6,m:8}),'#17324a']],.032,W);L.name=s<0?'LL':'LR';L.position.set(s*.14,.62,0)}
+    const L=bake([[sweep([[0,.03,0],[0,-.42,0]],[.14,.115],.13,{n:6,m:8}),pn],[sweep([[0,-.5,-.08],[0,-.5,.17]],.1,.08,{ref:[0,1,0],n:6,m:8}),shoe]],.032,W);L.name=s<0?'LL':'LR';L.position.set(s*.14,.62,0)}
   return P}
 const PR=[proto('#ffffff','#fffdf2','#1d62d8','#ffcfa3','#1d62d8'),proto('#ffffff','#fffdf2','#1d62d8','#c98f62','#1d62d8'),proto('#f0432f','#f6e7d2','#b32614','#ffcfa3','#f0432f'),proto('#f0432f','#f6e7d2','#b32614','#c98f62','#f0432f'),proto('#39434f','#8d99a6','#20272f','#ffd9b8','#39434f')];
 const shG=new T.CircleGeometry(.5,16),shM=flat({color:'#1d3a2a',transparent:true,opacity:.3,depthWrite:false});
@@ -111,8 +111,8 @@ function guy(team,k){const G=PR[team>4?team:team===2?4:team*2+(k%3===1?1:0)].clo
 /* 生涯主角：o 是自己捏的臉（膚色 sk、球衣 j、褲子 pn、帽子 cp、體型 w、頭髮 hair(bake, sph, at)、表情 draw(g, mood)、帽子上的字 l），
    站在我們這隊的第 slot 個位置；o 是 null 就換回原本的隊友 */
 let mine0=null,mineK='';const old0=[];function hero(o,slot=0){for(const i of[0,1])if(old0[i]){pool[0][i].G.visible=false;pool[0][i]=old0[i];old0[i]=null}if(!o)return;
-  if(mineK!==o.key){if(mine0){root.remove(mine0.G);for(const k in mine0.fT){mine0.fT[k].map.dispose();mine0.fT[k].dispose()}}mineK=o.key;PR[5]=proto(o.j,o.pn,o.cp,o.sk,o.sl);const q=mine0=guy(5,0);q.team=0;q.mine=1;q.fT={};for(const k in faceT)q.fT[k]=flat({transparent:true,depthWrite:false,map:X.tex(256,256,g=>o.draw(g,k))});q.F.material=q.fT.normal;q.F.scale.setScalar(1.012);
-    const h=o.hair(bake,sph,at);if(h){h.position.y=HEAD-.62;q.B.add(h)}q.W.scale.set(o.w,1,o.w);
+  if(mineK!==o.key){if(mine0){root.remove(mine0.G);for(const k in mine0.fT){mine0.fT[k].map.dispose();mine0.fT[k].dispose()}}mineK=o.key;PR[5]=proto(o.j,o.pn,o.cp,o.sk,o.sl,o.shoe);const q=mine0=guy(5,0);q.team=0;q.mine=1;q.fT={};for(const k in faceT)q.fT[k]=flat({transparent:true,depthWrite:false,map:X.tex(256,256,g=>o.draw(g,k))});q.F.material=q.fT.normal;q.F.scale.setScalar(1.012);
+    const h=o.hair(bake,sph,at);if(h){h.position.y=HEAD-.62;q.B.add(h)}if(o.neck){const n=bake([[at(new T.TorusGeometry(.25,.035,8,20).rotateX(1.25),0,.5,.05),'#ffcf3a'],[at(sph(.075),0,.42,.3),'#ffcf3a']],.02);q.B.add(n)}q.W.scale.set(o.w,1,o.w);
     if(o.l){const m=new T.Mesh(new T.PlaneGeometry(.27,.27),new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:X.tex(128,128,g=>{g.font='900 92px sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=14;g.strokeStyle='#17324a';g.lineJoin='round';g.strokeText(o.l,64,68);g.fillStyle='#fff';g.fillText(o.l,64,68)})}));m.position.set(0,.235,.365);m.rotation.x=-.55;m.renderOrder=3;q.C.add(m)}}
   old0[slot]=pool[0][slot];pool[0][slot].G.visible=false;pool[0][slot]=mine0}
 const pool=[[],[],[]];for(let i=0;i<8;i++){pool[0].push(guy(0,i));pool[1].push(guy(1,i))}pool[2].push(guy(2,0));
