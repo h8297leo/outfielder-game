@@ -245,6 +245,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="dugout.js"></script>
 <script src="duel.js"></script>
+<script src="parks.js"></script>
 <script src="season.js"></script>
 <script src="coach.js"></script>
 <script>
@@ -926,7 +927,7 @@ const TOOLS={fans,record,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fi
 DG=window.makeDugout?.(TOOLS);
 if(DG)DL=window.makeDuel?.({...TOOLS,DG,fly,BASE,HOMEP,POS,person,put,rpos,ball,trl,mitt:gl,hand:hd});
 for(const[k,o]of[['dug',DG],['bat',DL],['cat',DL],['pit',DL]])if(!o){document.querySelector(`[data-side=${k}]`).hidden=true;if(opt.side===k)opt.side='out'}
-SN=window.makeSeason?.({...TOOLS,DG,DL,cast:{DEF,OUTF,RUN,rig,RM}});if(!SN)document.querySelector('[data-mode=sea]').disabled=true;
+SN=window.makeSeason?.({...TOOLS,ball,DG,DL,cast:{DEF,OUTF,RUN,rig,RM}});if(!SN)document.querySelector('[data-mode=sea]').disabled=true;
 if(!store.get('rank')){const b=store.get('best',{});for(const[k,q]of[['gb9','BAT'],['gd9','DUG']])if(b[k])store.set('rank',{...store.get('rank',{}),[q]:[{...b[k],l:'',d:'之前的最高分'}]})}
 // 新手教學，在 coach.js
 CO=window.makeCoach?.({...TOOLS,DG,DL,startG,startP,coverGo,bp,intercept,target,bestBase,BN,world:()=>({PL,F,C,S,frm,frmA}),paused:()=>paused,resync(){frmA=null},lob:(x,y,key)=>Object.assign(solve(x,y,rnd(...TYPES[key].th)*Math.PI/180,{}),{key,o:{}}),
