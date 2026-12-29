@@ -43,20 +43,14 @@ h1 img{display:block;width:100%;height:100%;object-fit:contain;object-position:t
 .foot span+span{flex:none}
 .foot{display:flex;justify-content:space-between;align-items:center;font-size:15px}
 .link{background:none;min-height:44px;padding:0 8px;text-decoration:underline;text-underline-offset:4px;font-weight:700}
-#start,#score{justify-content:center;gap:12px;color:#fff}
-#score h2{-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
-#start h1{flex:0 1 auto;width:min(760px,100%);min-height:70px}
-.modes{flex:0 1 640px;min-height:0;width:min(560px,100%);display:grid;grid-template:repeat(3,minmax(0,1fr))/1fr;gap:12px;justify-items:center}.modes button{min-height:0;width:100%;padding:0;background:none;display:flex;flex-direction:column;align-items:center;gap:5px}.modes img{flex:1 1 0;min-height:0;width:100%;object-fit:contain}.modes button:disabled img{filter:grayscale(1) brightness(1.15);opacity:.6}.modes button:disabled span{opacity:.75}.modes button:not(:disabled):active{transform:translateY(3px)}
-.low{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(440px,100%);flex:none}.low .big{min-height:50px;font-size:18px}
+#start{justify-content:center;gap:14px}#start .big{flex:none;width:min(440px,100%)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* 起始頁：賽季和生涯最大，五個積分模式比較小 */
+.modes{flex:0 1 700px;min-height:0;width:min(560px,100%);display:grid;grid-template:repeat(2,minmax(0,2fr)) minmax(0,.95fr) minmax(0,1.15fr)/repeat(6,1fr);gap:12px 10px}.modes button{grid-column:span 2;min-width:0;min-height:0;padding:0;background:none;display:flex}.modes [data-mode]{grid-column:1/-1}.modes [data-side=bat],.modes [data-side=cat]{grid-column:span 3}.modes img{flex:1 1 0;min-width:0;min-height:0;width:100%;height:100%;object-fit:contain}.modes button:disabled img{filter:grayscale(1) brightness(1.15);opacity:.6}.modes button:not(:disabled):active{transform:translateY(3px)}
 #rkP{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#rkP button{min-height:52px;background:#dfeaf0;border-radius:11px;font-weight:700;font-size:14px;line-height:1.25;padding:2px}#rkP small{display:block;font-size:12px}#rkP button[aria-pressed=true]{background:var(--ink);color:#fff}
 #rkL{display:grid}#rkL div{display:grid;grid-template-columns:2em 1fr auto 1.6em;gap:8px;align-items:baseline;padding:7px 4px;border-bottom:2px solid #dfeaf0;font-variant-numeric:tabular-nums}#rkL b{font-weight:900;font-size:21px}#rkL em{font-style:normal;font-weight:900;color:var(--deep);font-size:19px}#rkL small{font-size:13px;color:#4c6577}
-.sides{flex:0 1 660px;min-height:0;width:min(560px,100%);display:grid;grid-template:repeat(3,minmax(0,1fr))/1fr 1fr;gap:10px 12px;justify-items:center}.sides button:last-child{grid-column:1/-1}
-.sides button{min-height:0;width:min(420px,100%);padding:0;background:none;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.sides img{flex:1 1 0;min-height:0;width:100%;object-fit:contain}
-.sides span,.modes span{flex:none;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);font-weight:900;font-size:17px;padding:4px 16px;margin-bottom:4px}
-.sides button:active{transform:translateY(3px)}
-@media(orientation:landscape){.modes{grid-template:minmax(0,1fr)/repeat(3,1fr);flex:0 1 300px;width:100%;max-width:1060px}.sides{grid-template:repeat(2,minmax(0,1fr))/repeat(6,1fr);flex:1 1 300px;width:100%;max-width:1000px;max-height:520px}.sides button{grid-column:span 2}.sides button:nth-child(1){grid-column:2/4}.sides button:nth-child(2){grid-column:4/6}.sides button:last-child{grid-column:span 2}}
-@media(orientation:landscape) and (max-height:560px){#start,#score{gap:4px;padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb))}#start h1{flex:0 0 130px;min-height:0;height:130px}#score h2{display:none}.low .big{min-height:44px}.sides{gap:4px 12px}.sides span{font-size:14px;padding:1px 12px;border-width:2px;margin-bottom:3px}}
+@media(orientation:landscape){.modes{grid-template:minmax(0,1.7fr) minmax(0,1fr)/repeat(10,1fr);flex:0 1 560px;width:100%;max-width:1000px}.modes [data-mode],.modes [data-mode=car]{grid-column:span 5}.modes [data-side]{grid-column:span 2!important}}
+@media(orientation:landscape) and (max-height:560px){#start{gap:6px;padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb))}#start .big{min-height:44px;font-size:18px}.modes{gap:6px 12px}}
 #pick,#over,#help,#pause,#rank{background:#2f8fd0ee;justify-content:safe center;gap:14px;color:#fff}
 #pick .box,#over .box,#help .box,#pause .box,#rank .box{color:var(--ink)}
 h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
@@ -153,15 +147,11 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <div id="pad" hidden><svg viewBox="0 0 304 304"><path d="M152 56L248 152L152 248L56 152Z" fill="#e39a5c" stroke="#17324a" stroke-width="4"/></svg></div>
 
 <div id="start" class="screen" hidden>
-  <h1><img src="logo-main.webp" alt="野球大追擊"></h1>
-  <div class="modes"><button data-mode="sea"><img src="logo-season.webp" alt="賽季大追擊"><span>賽季模式</span></button><button data-mode="score"><img src="logo-score.webp" alt="積分大追擊"><span>積分模式</span></button><button data-mode="car" disabled><img src="logo-career.webp" alt="球星大追擊"><span>生涯模式　敬請期待</span></button></div>
+  <h1 class="sr">野球大追擊</h1>
+  <div class="modes"><button data-mode="sea"><img src="logo-season.webp" alt="賽季大追擊"></button><button data-mode="car" disabled><img src="logo-career.webp" alt="球星大追擊，敬請期待"></button><button data-side="bat"><img src="logo-bat.webp" alt="打擊區大追擊"></button><button data-side="cat"><img src="logo-catch.webp" alt="本壘板大追擊"></button><button data-side="out"><img src="logo.webp" alt="草皮大追擊"></button><button data-side="in"><img src="logo-infield.webp" alt="紅土大追擊"></button><button data-side="dug"><img src="logo-dugout.webp" alt="休息室大追擊"></button></div>
+  <button class="big alt" id="goR">我的排名</button>
 </div>
-<div id="score" class="screen" hidden>
-  <h2>積分模式</h2>
-  <div class="sides"><button data-side="bat"><img src="logo-bat.webp" alt="打擊區大追擊"><span>打者對決</span></button><button data-side="cat"><img src="logo-catch.webp" alt="本壘板大追擊"><span>捕手蹲捕</span></button><button data-side="out"><img src="logo.webp" alt="草皮大追擊"><span>外野手守備</span></button><button data-side="in"><img src="logo-infield.webp" alt="紅土大追擊"><span>內野手守備</span></button><button data-side="dug"><img src="logo-dugout.webp" alt="休息室大追擊"><span>休息室開戰</span></button></div>
-  <div class="low"><button class="big alt" id="goR">我的排名</button><button class="big alt" id="goF">回首頁</button></div>
-</div>
-<div id="rank" class="screen" hidden><h2>我的排名</h2><p>每個位置正式比賽的前五名，存在這台裝置。</p><div class="panel box"><div id="rkP"></div><div id="rkL"></div></div><button class="big alt" id="rkB" style="width:min(440px,100%)">回積分模式</button></div>
+<div id="rank" class="screen" hidden><h2>我的排名</h2><p>每個位置正式比賽的前五名，存在這台裝置。</p><div class="panel box"><div id="rkP"></div><div id="rkL"></div></div><button class="big alt" id="rkB" style="width:min(440px,100%)">回首頁</button></div>
 <div id="menu" class="screen" hidden>
   <h1><img id="logo" src="logo.webp" alt="草皮大追擊"></h1>
   <div class="panel box">
@@ -666,7 +656,7 @@ function baseTags(play,W,H){const on=play&&inf()&&!RG,t=on?coverGo():0;let edge=
 
 /* ==================== 流程 ==================== */
 const st0=()=>({catch:0,sp:0,kill:0,dp:0}),base0=()=>({n:0,pts:0,st:st0(),sum:{run:0,cat:0,thr:0},low:{v:999}});
-function show(id){for(const s of['start','score','rank','sea','menu','pick','help','pause','over'])if($(s))$(s).hidden=s!==id;$('hud').hidden=!!id;const u=duel(),d=dug()||u&&DL.brawl;$('hud').firstElementChild.style.visibility=d||u?'hidden':'';DG?.show(d&&!id);DL?.show(u&&!d&&!id);if(id)for(const x of['act','kick','pad','sit','stick','comp','off','wind','rg','yell','be','bt1','bt2','bt3','bt4'])$(x).hidden=true}
+function show(id){for(const s of['start','rank','sea','menu','pick','help','pause','over'])if($(s))$(s).hidden=s!==id;$('hud').hidden=!!id;const u=duel(),d=dug()||u&&DL.brawl;$('hud').firstElementChild.style.visibility=d||u?'hidden':'';DG?.show(d&&!id);DL?.show(u&&!d&&!id);if(id)for(const x of['act','kick','pad','sit','stick','comp','off','wind','rg','yell','be','bt1','bt2','bt3','bt4'])$(x).hidden=true}
 function home(){rageOff();paused=false;mode='menu';S=null;sit=0;joy=null;toast('');sideUI();if(SN?.on)return SN.menu();show('menu')}
 const snap=()=>{C.yaw=home0;C.pit=0;C.zoom=0;C.roll=0;C.h=1.7;C.c=0;C.lk=null};
 function startP(key){if(dug())return DG.begin(key);if(duel())return DL.begin(key);mode='play';paused=false;S={game:0,inf:inf(),key,order:(inf()?Object.keys(ITYPES):MIX).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),...base0()};show('');toast('');nextP()}
@@ -758,8 +748,8 @@ function sideUI(){const I=inf(),u=duel(),d=dug(),bt=opt.side==='bat';$('posR').h
   if(u){$('logo').src=bt?'logo-bat.webp':'logo-catch.webp';$('logo').alt=bt?'打擊區大追擊':'本壘板大追擊';$('howO').hidden=$('howI').hidden=true;balls();const b=store.get('best',{})[bt?'gb9':'gc10'];$('best').textContent=b?'最高 '+b.p+' 分，'+b.g+' 級':'還沒有比賽紀錄';PL=null;for(const q of[...DEF,...OUTF,...RUN])q.G.visible=false;for(const o of[rig,ball,trl,bsh,ringM,spot,beam,glare])o.visible=false;return}
   cam.up.set(0,1,0);$('logo').src=I?'logo-infield.webp':'logo.webp';$('logo').alt=I?'紅土大追擊':'草皮大追擊';I?seg('posS','ipos',IPOS):seg('posS','pos',POS);balls();$('cut').textContent=I?'不傳':'中繼';$('cut').setAttribute('aria-label',I?'拿住不傳':'傳中繼');$('howO').hidden=I;$('howI').hidden=!I;
   const b=store.get('best',{})[I?'gi9':'g9'];$('best').textContent=b?(I?'內野':'外野')+'最高 '+b.p+' 分，'+b.g+' 級':'還沒有'+(I?'內野':'外野')+'比賽紀錄';newPlay(demo(),{});C.yaw=home0}
-$('score').onclick=e=>{const b=e.target.closest('[data-side]');if(b){opt.side=b.dataset.side;saveOpt();sideUI();show('menu')}};$('goS').onclick=$('rkB').onclick=()=>show('score');$('goF').onclick=()=>show('start');
-$('start').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b||b.disabled)return;if(b.dataset.mode==='sea')SN?.open();else show('score')};
+$('goS').onclick=$('rkB').onclick=()=>show('start');
+$('start').onclick=e=>{const b=e.target.closest('.modes button');if(!b||b.disabled)return;if(b.dataset.mode)return SN?.open();opt.side=b.dataset.side;saveOpt();sideUI();show('menu')};
 /* 積分模式的排名：每個位置留前五名 */
 const RKP={LF:'左外野',CF:'中外野',RF:'右外野',C:'捕手',BAT:'打者','1B':'一壘','2B':'二壘',SS:'游擊','3B':'三壘',DUG:'休息室'};let rkS='LF';
 function record(k,p,g){const r=store.get('rank',{}),d=new Date();r[k]=[...(r[k]||[]),{p,g,l:opt.dif,d:d.getMonth()+1+'/'+d.getDate()}].sort((a,b)=>b.p-a.p).slice(0,5);store.set('rank',r);rkS=k}
