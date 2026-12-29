@@ -60,7 +60,11 @@ function schedule(str){const rr=o=>Array.from({length:5},(_,r)=>{const a=[0,...[
   const vs=(r,t)=>r.some(p=>p[0]===0&&p[1]===t||p[1]===0&&p[0]===t),riv=intra.filter(r=>vs(r,RIVAL)),big=inter.filter(r=>vs(r,6+top)),rest=shuf([...intra.filter(r=>!vs(r,RIVAL)),...inter.filter(r=>!vs(r,6+top))]),out=[];
   // 每 5 場一關：宿敵在第 5、10、20、30 場，另一區最強的隊在第 15、25 場
   for(let g=1;g<=CFG.games;g++)out.push(g===15||g===25?big.pop():g%5===0?riv.pop():rest.pop());return out}
-function newSeason(){const str=TEAMS.map((t,i)=>i===0?.5:i===RIVAL?.58:+rnd(.36,.6).toFixed(2));Object.assign(Z,{y:(Z.y||0)+1,g:0,str,sched:schedule(str),rec:str.map(()=>({w:0,l:0,t:0,d:0})),G:null,po:null,end:null,st:{hr:{},fn:0,fp:0,br:0,last:[]}});save()}
+// 一季的成績，排行榜用。r：3 總冠軍、2 亞軍、1 打進季後賽
+function line(){const q=Z.rec[0],e=Z.end,f=Z.po?.r?Z.po.ser[0]:0;return{y:Z.y,n:Z.team.n,w:q.w,l:q.l,t:q.t,p:rank(0).indexOf(0)+1,hr:Object.values(Z.st.hr).reduce((a,x)=>a+x,0),br:Z.st.br,r:!e?0:e.ch===0?3:f&&(f.a===0||f.b===0)?2:Z.po?.semi?.some(s=>s.a===0||s.b===0)?1:0}}
+// 歷季成績，好的在前；now 是還沒打完的這一季
+function history(){if(!Z?.y)return{now:null,past:[]};if(Z.end&&!(Z.hist||=[]).some(h=>h.y===Z.y))Z.hist.push(line());return{now:Z.end?null:{...line(),g:Z.g},past:[...(Z.hist||[])].sort((a,b)=>b.r-a.r||b.w-a.w||a.l-b.l||b.hr-a.hr)}}
+function newSeason(){history();const str=TEAMS.map((t,i)=>i===0?.5:i===RIVAL?.58:+rnd(.36,.6).toFixed(2));Object.assign(Z,{y:(Z.y||0)+1,g:0,str,sched:schedule(str),rec:str.map(()=>({w:0,l:0,t:0,d:0})),G:null,po:null,end:null,st:{hr:{},fn:0,fp:0,br:0,last:[]}});save()}
 const pct=r=>(r.w+r.t/2)/Math.max(1,r.w+r.l+r.t),rank=d=>[0,1,2,3,4,5].map(i=>i+d*6).sort((a,b)=>pct(Z.rec[b])-pct(Z.rec[a])||Z.rec[b].d-Z.rec[a].d||a-b);
 const oppOf=g=>{const p=Z.sched[g].find(p=>p.includes(0));return p[0]||p[1]};
 function sim(a,b,no){if(!no&&Math.random()<.05){const n=pick([1,2,2,3]);return[n,n]}const w=Math.random()<.5+(Z.str[a]-Z.str[b])*1.1,l=pick([0,0,1,1,2,3]),m=l+pick([1,1,2,2,3,4]);return w?[m,l]:[l,m]}
@@ -72,7 +76,7 @@ const play1=s=>{if(won(s)<0){const q=sim(s.a,s.b,1);s.w[q[0]>q[1]?0:1]++}};
 function rest(){const P=Z.po;for(;;){if(mine())return;for(const s of P.ser)while(won(s)<0)play1(s);const w=P.ser.map(won);if(P.r)return finale(w[0]);P.semi=P.ser;P.r=1;P.ser=[{a:w[0],b:w[1],w:[0,0]}]}}
 function finale(ch){const P=Z.po,f=P.ser[0],st=Z.st,got=[],top=Object.entries(st.hr).sort((a,b)=>b[1]-a[1])[0],lead=Math.round(rnd(7,11));
   if(ch===0)got.push('champ');else if(f.a===0||f.b===0)got.push('run');if(rank(0)[0]===0)got.push('div');if(top&&top[1]>=lead)got.push('hr');if(st.fn>=CFG.gold.n&&st.fp/st.fn>=CFG.gold.avg)got.push('gold');if(st.br>=CFG.brawl)got.push('brawl');
-  Z.tro.push(...got.map(k=>({k,y:Z.y,s:k==='hr'?top[0]+' '+top[1]+' 支':''})));prize();Z.end={ch,got,place:rank(0).indexOf(0)+1,top,lead,seen:0}}
+  Z.tro.push(...got.map(k=>({k,y:Z.y,s:k==='hr'?top[0]+' '+top[1]+' 支':''})));prize();Z.end={ch,got,place:rank(0).indexOf(0)+1,top,lead,seen:0};(Z.hist||=[]).push(line())}
 
 /* ==================== 一場比賽 ==================== */
 const newGame=(o,po)=>({opp:o,po,inn:1,half:0,outs:0,bases:[0,0,0],us:0,th:0,from:0,ls:[[],[]],ord:0,oo:0,line:US.slice(0,9),bench:US.slice(9),cat:0,rage:0,fix:0,hbp:0,n:0,used:[],fld:{n:0,err:0,errN:-9},news:[],st:{h:0,hr:0,win:0,great:0,fn:0,fp:0},hrs:{}});
@@ -194,5 +198,5 @@ function open(){on=true;keep={side:opt.side,pos:opt.pos,ipos:opt.ipos};R=null;vi
 function close(){on=false;Object.assign(opt,keep);keep=null;dress(1);X.enter('menu');X.sideUI();show('start')}
 return{CFG,TEAMS,open,close,menu,homer,smack,auto,play,
   tick(){const v=on&&!busy&&X.waiting();if(au.hidden===v)au.hidden=!v},
-  get on(){return on},get keep(){return keep},get Z(){return Z},set Z(v){Z=v},get view(){return view}};
+  history,get on(){return on},get keep(){return keep},get Z(){return Z},set Z(v){Z=v},get view(){return view}};
 };
