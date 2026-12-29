@@ -205,7 +205,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <li><b>揮棒</b>　紅圈是進壘點，縮到最小時球剛好到。右打者揮早了拉到左邊、揮晚了推到右邊，左打者相反，差太多就是界外或揮空。職棒難度沒有紅圈。</li>
 <li><b>左右對決</b>　每個打者分左打、右打，投手分左投、右投，同一個人永遠一樣。左投的變化球往反方向彎。投打不同邊時黃圈大一點，同一邊時小一點。</li>
 <li><b>打高打低</b>　黃圈在球的下緣會打高飛，在上緣會打滾地。</li>
-<li><b>選球</b>　壞球別揮，四壞球保送。投手一出手，好球帶就會消失，要自己記住位置。</li>
+<li><b>選球</b>　壞球別揮，四壞球保送。投手一出手，好球帶就會消失，用本壘板判斷：板子的寬度就是好球帶的寬度。</li>
 <li><b>盜壘</b>　一、二壘有隊友、前面壘包是空的時候，會出現「盜壘」。投手抬腳的瞬間按，起跑最快。太早按是先打暗號，起跑比較慢，也可能被牽制。這球打出去時，跑者也會多跑一個壘包。</li>
 <li><b>揍裁判</b>　主審偶爾會看錯邊邊角角的球。被判好球不服氣，按「揍裁判」衝過去連按「揍！」，他舉手擋的時候先停。真的誤判就會改判，但動手的人一定被驅逐，由替補接著打。沒有人可以換時不能動手。揍完以後，新主審會怕你，這場剩下的邊邊角角球都判對你有利。</li>
 <li><b>挑釁</b>　投球前可以按，每個打席兩次。投手火氣上升後球更快，但更容易投到紅中，也更容易砸到你。</li>
@@ -217,13 +217,13 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <li><b>計分</b>　每個打席 100 分：選球 30、擊球 30、結果 40，打點和嗆聲另外加分。</li>
 <li><b>鍵盤</b>　方向鍵或 WASD 瞄準，空白鍵揮棒，R 盜壘，T 挑釁和揍裁判，1、2、3 選擇。</li></ul><ul class="how" id="howC" hidden>
 <li><b>投球</b>　投手自己投，手套自己接。你專心看壘上的跑者和打出去的球。</li>
-<li><b>抓盜壘</b>　接到球後選壘包，紅線在黃色區塊時按下去才傳得準。跑者沒起跑、只是離壘太遠時，傳回他原本的壘包牽制他。</li>
+<li><b>抓盜壘</b>　接到球後選壘包，紅線在黃色區塊時按下去才傳得準。跑者沒起跑、只是離壘太遠時，傳回他原本的壘包牽制他。隊友會先跑到壘包等你傳，接到後觸殺。</li>
 <li><b>擋球</b>　球快落地時按「擋球」。漏掉的話跑者會往前。</li>
 <li><b>跑動</b>　全部是捕手自己的視角。拖曳畫面跑動，往上推就是往前跑，跟著黃色箭頭走。鏡頭會自己看球。</li>
 <li><b>短打和軟弱滾地球</b>　衝出去，靠近球就會自動撿起來，再點壘包傳球。抓前面的跑者分數比較高，但時間比較趕。</li>
-<li><b>滿壘滾地球</b>　站在本壘的黃圈接球就是封殺，再快傳一壘就是雙殺。</li>
+<li><b>滿壘滾地球</b>　內野手撿起球會傳回來給你。站在本壘的黃圈接球就是封殺，再快傳一壘就是雙殺。</li>
 <li><b>高飛球</b>　本壘附近的高飛球，跟著箭頭跑到落點就會接住。</li>
-<li><b>本壘觸殺</b>　先跑到黃圈接回傳球，跑者靠近、按鍵變黃時按「觸殺」。</li>
+<li><b>本壘觸殺</b>　球被打到外野、對方跑者要衝回本壘時，鏡頭會帶你看外野手接球。先跑到黃圈等他傳回來，接到後，跑者靠近、按鍵變黃時按「觸殺」。</li>
 <li><b>故意砸他</b>　打者會上一壘。你可能被驅逐，也可能引發板凳清空。替補捕手有 3 人，用完就不能再砸。</li>
 <li><b>比賽</b>　守滿 9 局，每局處理 2 到 3 個打者，其他打席快速帶過。</li>
 <li><b>計分</b>　每個打者 100 分：接球 40、傳球 40、反應 20，失分扣分。</li>
@@ -413,7 +413,7 @@ function outIn(c,n,f){if(PL.outs>=3)return;c.out=1;S.st.kill++;PL.outs++;PL.kill
   toast(PL.outs-PL.o0>=2?'雙殺！':PL.kill);cheer(PL.outs-PL.o0>=2?1:.6)}
 const heading=n=>alive().find(r=>r.tg===n&&r.p!==r.tg);
 function gotIn(){PL.asg=assign(-1,0);PL.b0=bestIn().n;PL.passed=PL.passed&&!PL.caught?1:0}
-function hitThrow(n,x,y,ai){const d=dist([x,y],n),T=d/(ai?34:D().arm);PL.thr={n,x,y,t:ai?-.12:-.16,T,h:Math.min(6,1.23*T*T),ai};PL.live='throw';PL.recvMe=PL.asg[n]===undefined;sfx('throw')}
+function hitThrow(n,x,y,ai){const d=dist([x,y],n),q=!ai&&ipos[PL.asg[n]];let T=d/(ai?34:D().arm);/* 隊友還在往壘包跑：傳慢一點，讓球和人一起到，不會傳到空的壘包 */if(q)T=Math.max(T,Math.min(T+1.2,Math.max(0,dist(q,n)-1)/(n===1&&PL.asg[n]===4?9.4:7.4)-.1));PL.thr={n,x,y,t:ai?-.12:-.16,T,h:Math.min(6,1.23*T*T),ai};PL.live='throw';PL.recvMe=PL.asg[n]===undefined;sfx('throw')}
 function throwIn(n){if(PL.giveup||PL.auto===n)return;const b=bestIn(),good=n===b.n||b.ok.includes(n)&&(n===2||n===3)&&b.n<4?1:b.ok.includes(n)?.8:.25;
   const dec=()=>{PL.decs.push([good,PL.held]);if(good<.8)PL.better=b.n};
   if(n===5){dec();PL.giveup=1;return}
@@ -424,7 +424,7 @@ function throwIn(n){if(PL.giveup||PL.auto===n)return;const b=bestIn(),good=n===b
 function looseIn(n,s){PL.wild=s;PL.live='wild';PL.wt=1.7;const b=bp(n),k=PL.thr,d=hyp(b[0]-k.x,b[1]-k.y)||1;PL.wv=[(b[0]-k.x)/d*9,(b[1]-k.y)/d*9];PL.wb=[b[0],b[1],.1];PL.nc=1;toast(s)}
 function arriveIn(){const k=PL.thr,n=k.n,i=PL.asg[n],mine=dist([F.x,F.y],n)<2.1&&F.st!=='down'&&!F.ball,mate=i!==undefined&&(k.ai||!mine),far=mate?Math.max(0,dist(ipos[i],n)-1.2)/7:0;
   if(k.bad){PL.blame=i;return looseIn(n,'暴傳！')}// 自己傳歪，也可以怪隊友
-  if(mine&&(!mate||far>.15)){const c=heading(n);F.ball=true;PL.live='held';PL.held=0;PL.gotT??=PL.t;PL.recv=n;PL.thr=null;sfx('glove');PL.asg=assign(-1,n);if(c&&forced(c,n))outIn(c,n,1);PL.b0=PL.outs<3?bestIn().n:5;return}
+  if(mine&&(!mate||far>.15)){const c=heading(n);F.ball=true;PL.live='held';PL.held=0;PL.gotT??=PL.t;PL.recv=n;PL.thr=null;sfx('glove');PL.asg=assign(PL.b.m,n);if(c&&forced(c,n))outIn(c,n,1);PL.b0=PL.outs<3?bestIn().n:5;return}
   if(!mate){if(k.ai&&PL.early!==undefined&&dist([F.x,F.y],n)>=2.1){PL.rush=PL.early;return looseIn(n,'傳太早了！')}return looseIn(n,'沒人補'+BN[n]+'！')}
   if(willDrop(n))return dropIt(i,...bp(n));
   PL.live='dead';sfx('glove');const c=heading(n);PL.tag={n,c,t:far+(c&&!forced(c,n)?.14:0)}}
@@ -438,7 +438,7 @@ function fakeAt(h){const x=h.p[0]-PL.x0,y=h.p[1]-PL.y0,d=hyp(x,y)||1,q=ipos[h.i]
 const willRush=()=>!S?.tut&&(S?.rush||0)<2&&S.n-(S.rushN??-9)>2&&!(S.game&&S.inn>=9&&S.us-S.opp<2)&&Math.random()<.3;
 function stepIn(pre){const h=PL.help,b=PL.b;if(b.cov&&!PL.told&&PL.t>.15){PL.told=1;toast('補'+BN[b.cov]+'！',[],1100)}
   if(PL.ifr&&PL.live==='air'&&PL.i>b.land*.55){PL.ifr=0;const q=PL.R.find(r=>r.bat);q.out=1;PL.outs++;PL.ifc=1;for(const r of PL.R)r.f=false;toast('內野高飛，打者出局')}
-  if(!pre&&PL.t>.2)ipos.forEach((p,i)=>{let g=null;const n=[1,2,3,4].find(n=>PL.asg[n]===i);if(PL.kicks?.[i])return;if(i===h.i&&live0())g=b.m<0&&i<6&&PL.i<h.j-40?PL.fake??=fakeAt(h):h.p;else if(n&&i!==b.m)g=bp(n);p[2]=0;if(!g||PL.over)return;const x=g[0]-p[0],y=g[1]-p[1],d=hyp(x,y);if(d>.35){const v=Math.min(d,7*DT);p[0]+=x/d*v;p[1]+=y/d*v;p[2]=1;p[3]=g[0];p[4]=g[1]}});
+  if(!pre&&PL.t>.2)ipos.forEach((p,i)=>{let g=null;const n=[1,2,3,4].find(n=>PL.asg[n]===i);if(PL.kicks?.[i])return;if(i===h.i&&live0())g=b.m<0&&n?bp(n):b.m<0&&i<6&&PL.i<h.j-40?PL.fake??=fakeAt(h):h.p;else if(n&&i!==b.m)g=bp(n);p[2]=0;if(!g||PL.over)return;const x=g[0]-p[0],y=g[1]-p[1],d=hyp(x,y);if(d>.35){const v=Math.min(d,(n===1&&i===4?9.4:7.4)*DT);p[0]+=x/d*v;p[1]+=y/d*v;p[2]=1;p[3]=g[0];p[4]=g[1]}});
   if(PL.over||pre)return;
   if(live0()&&PL.i>=h.j){PL.live='mate';sfx('glove');PL.mate={x:h.p[0],y:h.p[1],t:0,to:h.i===b.m?b.cov:0,w:.4};if(!b.cov)PL.lost=1}
   else if(PL.live==='mate'&&PL.mate.to){const k=PL.mate,n=k.to,you=PL.asg[n]===undefined;k.t+=DT;const d=dist([F.x,F.y],n),fl=dist([k.x,k.y],n)/34,c=heading(n),lim=c?Math.abs(c.tg-c.p)*PATHLEN/c.sp-fl-.3:1.7-k.t;
@@ -827,8 +827,12 @@ S3.add(new T.HemisphereLight('#ffffff','#a7d98a',1.6));const sun=new T.Direction
   // 草叢小筆觸，跑動時才有速度感
   for(let i=0;i<16000;i++){const x=R()*px,y=R()*px;g.fillStyle=R()<.5?'rgba(35,120,45,.35)':'rgba(190,245,150,.4)';g.fillRect(x,y,2.5,2.5)}});gt.flipY=false;
  const a=SZ/2,p=new T.BufferGeometry();p.setAttribute('position',new T.Float32BufferAttribute([-a,0,-145,a,0,-145,a,0,55,-a,0,55],3));p.setAttribute('normal',new T.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0],3));p.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));p.setIndex([0,2,1,0,3,2]);const m=new T.Mesh(p,toon('#ffffff',{map:gt}));m.receiveShadow=true;S3.add(m);
- for(const s of[-1,1]){const l=new T.Mesh(new T.PlaneGeometry(99.7,.16),flat({color:'#ffffff'}));l.rotation.set(-Math.PI/2,0,s>0?Math.PI/4:Math.PI*3/4);l.position.set(s*35.25,.014,-35.25);S3.add(l);const q=new T.Mesh(new T.CylinderGeometry(.18,.18,17,10),toon('#ffd23e'));q.position.set(s*70.2,8.5,-70.2);S3.add(q)}
- for(const[x,y]of BASE.slice(0,4)){const b=new T.Mesh(new T.BoxGeometry(.8,.14,.8),toon('#ffffff'));b.position.set(x,.07,-y);b.rotation.y=Math.PI/4;S3.add(b)}}
+ for(const s of[-1,1]){const l=new T.Mesh(new T.PlaneGeometry(97.55,.16),flat({color:'#ffffff'}));l.rotation.set(-Math.PI/2,0,s>0?Math.PI/4:Math.PI*3/4);l.position.set(s*36.01,.014,-36.01);S3.add(l);const q=new T.Mesh(new T.CylinderGeometry(.18,.18,17,10),toon('#ffd23e'));q.position.set(s*70.2,8.5,-70.2);S3.add(q)}
+ for(const[x,y]of BASE.slice(1,4)){const b=new T.Mesh(new T.BoxGeometry(.8,.14,.8),toon('#ffffff'));b.position.set(x,.07,-y);b.rotation.y=Math.PI/4;S3.add(b)}
+ // 本壘板：五角形，尖端朝捕手，寬 0.6 公尺，和 duel.js 的 CFG.zone.w 對齊；兩側是打擊區
+ const slab=(o,h,c)=>{const W=.3+o,s=new T.Shape();s.moveTo(-W,-W);s.lineTo(W,-W);s.lineTo(W,o*.42);s.lineTo(0,.3+o*1.42);s.lineTo(-W,o*.42);const g=new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:false});g.rotateX(Math.PI/2);g.translate(0,h,0);S3.add(new T.Mesh(g,flat({color:c})))};slab(.04,.035,'#17324a');slab(0,.06,'#ffffff');
+ const chalk=(x,z,w,d)=>{const l=new T.Mesh(new T.PlaneGeometry(w,d),flat({color:'#ffffff'}));l.rotation.x=-Math.PI/2;l.position.set(x,.013,z);S3.add(l)};
+ for(const s of[-1,1]){for(const x of[.5,1.7])chalk(s*x,-.3,.08,2.4);for(const z of[-1.46,.86])chalk(s*1.1,z,1.12,.08)}}
 const RM=[];// 看台的材質，夜間球場會調暗
 const ring=(p0,p1,m,rep)=>{RM.push(m);const n=96,pos=[],uv=[],ix=[];for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,c=Math.cos(a),s=Math.sin(a);for(const[k,p]of[[0,p0],[1,p1]]){pos.push((76+p[0])*c,p[1],-45+(77+p[0])*s);uv.push(i/n*rep,k)}}for(let i=0;i<n;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);m.side=T.DoubleSide;S3.add(new T.Mesh(g,m))};
 const CM=[],crowd=(full,P=['#ff5a45','#ffffff','#ffd23e','#ffffff','#ff8f6b','#2b5fb0'])=>tex(1024,256,(g,w,h)=>{const rows=8,rh=h/rows,cw=w/32;g.fillStyle='#3d8fe0';g.fillRect(0,0,w,h);for(let r=0;r<rows;r++){const y=r*rh;g.fillStyle='#2f7ccb';g.fillRect(0,y+rh*.84,w,rh*.16);for(let x=0;x<w;x+=cw)if(R()<full){const j=(R()-.5)*5;g.fillStyle=P[R()*P.length|0];g.beginPath();g.roundRect(x+3+j,y+rh*.45,cw-6,rh*.55,8);g.fill();g.fillStyle='#ffd2ab';g.beginPath();g.arc(x+cw/2+j,y+rh*.3,8,0,7);g.fill()}}g.fillStyle='#eaf6ff';g.fillRect(0,0,20,h)});
