@@ -788,7 +788,7 @@ const RKP={LF:'左外野',CF:'中外野',RF:'右外野',C:'捕手',P:'投手',BA
 function record(k,p,g){const r=store.get('rank',{}),d=new Date();r[k]=[...(r[k]||[]),{p,g,l:opt.dif,d:d.getMonth()+1+'/'+d.getDate()}].sort((a,b)=>b.p-a.p).slice(0,5);store.set('rank',r);rkS=k}
 let rkT='sea',rkH='hr',rkO=false;const SR=['','打進季後賽','亞軍','總冠軍'];
 function rankUI(){for(const b of $('rkT').children)b.setAttribute('aria-pressed',b.dataset.t===rkT);$('rkP').hidden=false;$('rkP').style.gridTemplateColumns=rkT==='score'?'':'repeat(4,1fr)';$('rkP').inert=rkT==='car';
-  const L=$('rkL'),A=SN?.awards(),esc=s=>String(s).replace(/[<&]/g,c=>c==='<'?'&lt;':'&amp;'),tiles=(a,on)=>$('rkP').innerHTML=a.map(([k,n,v])=>`<button data-k="${k}" aria-pressed="${k===on}">${n}<small>${v}</small></button>`).join(''),HON=[['mvp','年度 MVP'],['hr','全壘打王'],['hit','安打王'],['rbi','打點王'],['pit','最好運投手'],['gold','金手套'],['brawl','打架王']];
+  const L=$('rkL'),A=SN?.awards(),esc=s=>String(s).replace(/[<&]/g,c=>c==='<'?'&lt;':'&amp;'),tiles=(a,on)=>$('rkP').innerHTML=a.map(([k,n,v])=>`<button data-k="${k}" aria-pressed="${k===on}">${n}<small>${v}</small></button>`).join(''),HON=[['mvp','年度 MVP'],['hr','全壘打王'],['hit','安打王'],['rbi','打點王'],['pit','最好運投手'],['gold','金手套'],['brawl','打架王'],['ump','裁判收集者']];
   if(rkT==='car'){$('rkN').textContent='生涯模式還沒開放，敬請期待。開放後會有這些個人榮譽排行。';tiles(HON.map(x=>[...x,'－']));L.innerHTML='';return}
   if(rkT==='sea'){const h=SN?.history()||{past:[]},c=A?.cats.find(x=>x.k===rkH);
     $('rkN').textContent=!A?'個人榮譽：12 隊的球員一起比，建立球隊後開始記錄。':A.none?'個人榮譽從下一季開始記錄。':`第 ${A.y} 季個人榮譽，打完 ${A.g} 場。12 隊一起比，黃底是你的球員。${A.late?`你的球員從第 ${A.late+1} 場起完整記錄。`:''}${c?.d||''}`;
