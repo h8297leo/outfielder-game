@@ -47,6 +47,13 @@ const LES={
     {s:()=>dv().phase==='field'&&dv().W.t>.8,t:'打者點出去了！往<b>黃色箭頭</b>拖，衝出去撿球',k:'打者點出去了！按<b>方向鍵</b>或 <b>WASD</b>，衝出去撿球',key:MOVE,dir:()=>vec(...wr(),dv().W.yaw||0),
       go(){const W=dv().W;return toward(...wr(),W.yaw||0,W.frm,W.fa,()=>W.fa=null)},e:()=>dv().phase!=='field'||!!dv().W.has},
     {s:()=>dv().phase==='field'&&has('#lpad'),pre:'撿到了！',t:'點<b>一壘</b>傳球，抓打者',k:'點<b>一壘</b>或按 <b>1</b>，抓打者',p:'#lpad [data-n="1"]',key:/^Digit1$/,e:()=>dv().phase!=='field'||!!dv().W.th}]}]},
+ pit:{n:'火球大追擊',more:['看到「爆速球」就用<b>閃</b>的，砸到會倒地。','跑者離壘太遠時，按<b>牽制</b>傳過去抓他。','球很滑，偶爾會砸到人。<b>止滑粉</b>可以讓那一局比較不會手滑。'],L:[
+  {set(){DL.begin("line");dv().S.tut=[0,.9];dv().S.ct=0},hi:'球會自己投出去，準備守備',fail:()=>dv().phase==='line'&&dv().W.r==='hurt',end:()=>dv().phase==='res'&&dv().ph>1.4,steps:[
+    {s:()=>dv().phase==='line'&&dv().W.t>=dv().W.T-.2,pre:'注意打者…',t:'強襲球！紅圈縮到最小，按<b>接！</b>',k:'強襲球！紅圈縮到最小，點<b>接！</b>或按<b>空白鍵</b>',p:'#lgo',click:1,key:/^(Space|KeyJ)$/,e:()=>dv().phase!=='line'||!!dv().W.c}]},
+  {set(){DL.begin("grd");dv().S.tut=[0,.9];dv().S.ct=0},hi:'再來一球',end:()=>dv().phase==='evd'&&dv().ph>1.4||dv().phase==='res',steps:[
+    {s:()=>dv().phase==='field'&&dv().W.t>.6,t:'投手前滾地球！往<b>黃色箭頭</b>拖，衝上去撿球',k:'投手前滾地球！按<b>方向鍵</b>或 <b>WASD</b>，衝上去撿球',key:MOVE,dir:()=>vec(...wr(),dv().W.yaw||0),
+      go(){const W=dv().W;return toward(...wr(),W.yaw||0,W.frm,W.fa,()=>W.fa=null)},e:()=>dv().phase!=='field'||!!dv().W.has},
+    {s:()=>dv().phase==='field'&&has('#lpad'),pre:'撿到了！',t:'點<b>一壘</b>傳球，抓打者',k:'點<b>一壘</b>或按 <b>1</b>，抓打者',p:'#lpad [data-n="1"]',key:/^Digit1$/,e:()=>dv().phase!=='field'||!!dv().W.th}]}]},
  dug:{n:'休息室大追擊',more:['不小心的、會道歉的，選<b>忍住</b>。','只是炫耀或挑釁，選<b>嘴炮</b>回一句。','亂衝會扣分，兩次警告就<b>驅逐出場</b>。'],L:[
   {set(){DG.begin('mix');DG.s.S.q=['rush'];DG.s.S.ct=0},hi:'場上出事了，看清楚他是不是故意的',end:()=>DG.s.phase==='fight'&&DG.s.B.t>.2&&over>.9||DG.s.phase==='result',steps:[
     {s:()=>DG.s.phase==='event'&&DG.s.E.t>3.9,t:()=>DG.s.E.ev.why+'。按<b>衝！</b>',k:()=>DG.s.E.ev.why+'。點<b>衝！</b>或按 <b>3</b>',p:'#dch [data-c="rush"]',key:/^Digit3$/,e:()=>DG.s.phase!=='event'},
@@ -107,7 +114,7 @@ for(const n of['pointerdown','click'])addEventListener(n,e=>{if(!ok(e)){e.stopIm
 addEventListener('keydown',e=>{if(!on||X.paused()||e.code==='Escape'||e.code==='Tab')return;const s=live&&step();if(e.target.closest?.('#coach'))return;if(!$('cfin').hidden||!s||!val(s.key).test(e.code)&&!MOVE.test(e.code)){e.stopImmediatePropagation();if(e.code==='Space')e.preventDefault()}},true);
 return{run,stop,tick,draw,LES,get on(){return!!on},get keep(){return keep},get s(){return{k:on?.k,li,si,live,wait,step:step(),fin:!$('cfin').hidden}},
   // 第一次玩這個模式：沒看過教學，也沒有任何紀錄
-  fresh(side){const b=store.get('best',{}),B=Object.keys(b),K={out:()=>b.g9||B.some(k=>/^p_(?![bcid]_)/.test(k)),in:()=>b.gi9||B.some(k=>/^p_i_/.test(k)),bat:()=>b.gb9||B.some(k=>/^p_b_/.test(k)),cat:()=>b.gc9||b.gc10||B.some(k=>/^p_c_/.test(k)),dug:()=>b.gd9||B.some(k=>/^p_d/.test(k))};return!store.get('tut',{})[side]&&!K[side]()},
+  fresh(side){const b=store.get('best',{}),B=Object.keys(b),K={out:()=>b.g9||B.some(k=>/^p_(?![bcidt]_)/.test(k)),in:()=>b.gi9||B.some(k=>/^p_i_/.test(k)),bat:()=>b.gb9||B.some(k=>/^p_b_/.test(k)),pit:()=>b.gp1||B.some(k=>/^p_t_/.test(k)),cat:()=>b.gc9||b.gc10||B.some(k=>/^p_c_/.test(k)),dug:()=>b.gd9||B.some(k=>/^p_d/.test(k))};return!store.get('tut',{})[side]&&!K[side]()},
   // 第一次打開遊戲：這台裝置什麼紀錄都沒有
   newbie:()=>!['best','rank','season','opt','tut'].some(k=>store.get(k,null))};
 };
