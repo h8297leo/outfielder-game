@@ -4,6 +4,6 @@
 
 遊玩：https://h8297leo.github.io/outfielder-game/
 
-不需要建置。`index.html` 是主程式和外野、內野守備，`dugout.js` 是休息室和打架，`duel.js` 是打者和捕手，`season.js` 是賽季（隊名、賽程、獎勵、商店、存檔）。可以調整的數值都在 `dugout.js`、`duel.js`、`season.js` 最上面的 `CFG`。
+不需要建置。`index.html` 是主程式和外野、內野守備，`dugout.js` 是休息室和打架，`duel.js` 是打者和捕手，`season.js` 是賽季（隊名、賽程、獎勵、商店、存檔），`coach.js` 是積分模式的新手教學（步驟和說明文字在最上面的 `LES`）。可以調整的數值都在 `dugout.js`、`duel.js`、`season.js` 最上面的 `CFG`。
 
 換圖只要換同名檔案：`teams/` 放 11 隊隊徽，`名稱.png` 用在戰績表，`名稱-name.png` 用在對戰畫面。

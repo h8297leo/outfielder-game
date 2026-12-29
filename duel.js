@@ -130,7 +130,7 @@ function endPA(){if(!A.nob)S.ord++;if(S.sea)return S.sea(S,A);if(!game())return 
 function nextP(){if(S.n>=total())return over();S.outs=0;S.bases=[0,0,0];S.ord=S.n;
   let k=S.key;if(k==='mix'){if(!S.deck?.length)S.deck=shuf(bat()?['fast','slider','curve','change','fast']:['steal','pick','bunt','pop','home','force','dirt','steal']);k=S.deck.pop()}S.k=k;
   if(bat()){S.rage=k==='angry'?3:0;newPA();return ready()}
-  newPA();S.bases=k==='steal'?pick([[1,0,0],[1,0,0],[0,1,0]]):k==='pick'?pick([[1,0,0],[0,1,0]]):k==='bunt'?pick([[0,0,0],[1,0,0],[1,1,0]]):k==='home'?[0,1,0]:k==='force'?[1,1,1]:k==='dirt'?[1,0,0]:[0,0,0];S.outs=k==='force'?1:0;A.k=k==='bunt'?pick(['bunt','drib']):k;ready()}
+  newPA();S.bases=k==='steal'?pick([[1,0,0],[1,0,0],[0,1,0]]):k==='pick'?pick([[1,0,0],[0,1,0]]):k==='bunt'?pick([[0,0,0],[1,0,0],[1,1,0]]):k==='home'?[0,1,0]:k==='force'?[1,1,1]:k==='dirt'?[1,0,0]:[0,0,0];S.outs=k==='force'?1:0;A.k=k==='bunt'?pick(['bunt','drib']):k;if(S.tut){S.bases=k==='steal'?[1,0,0]:[0,0,0];if(k==='bunt')A.k='bunt'}ready()}
 
 /* ==================== 投球 ==================== */
 function pathOf(k,px,pz,T0){const b=PT[k].b,a=PT[k].a,x0=-.42,z0=2.3;return{k,px,pz,T:T0,t:0,at(u){const w=Math.pow(Math.max(0,u),2.4);let z=mix(z0,pz-b[1],u)+b[1]*w+a*4*u*(1-u);if(z<.06)z=.06+Math.abs(Math.sin((u-1)*30))*.12*(u>1?1:0);return[mix(x0,px-b[0],u)+b[0]*w,17*(1-u),z]}}}
@@ -146,7 +146,7 @@ function throwIt(){go('wind');vis('ltip',0);vis('lta',0);let k,x,z,T0=CFG.flight
   if(bat()){const a=S.arm;k=S.key==='g'||['eye','angry'].includes(S.k)?wpick(a.w):S.k;const q=Math.random(),meat=.07+D.meat*r;let ps=a.c-D.ball*r+(A.b===3?.16:0)-(A.s===2?.1:0);if(S.k==='eye')ps=.5;if(!game()&&S.k!=='eye'&&S.k!=='angry')ps=.85;
     const ph0=game()?CFG.bat.hbp+D.hbp*r:S.k==='angry'?.13:0;
     if(S.hbp<CFG.bat.hbpMax&&(game()?S.n>0||A.np>1:1)&&Math.random()<ph0){hb=1;k='fast';x=rnd(-.12,.12);z=rnd(1.62,1.78)}
-    else if(q<meat){x=rnd(-.1,.1);z=rnd(.82,1.05)}else if(Math.random()<ps){x=rnd(-.27,.27);z=rnd(.6,1.25)}else[x,z]=outside(...(A.s===2?[.07,.2]:[.1,.32]));
+    else if(q<meat){x=rnd(-.1,.1);z=rnd(.82,1.05)}else if(Math.random()<ps){x=rnd(-.27,.27);z=rnd(.6,1.25)}else[x,z]=outside(...(A.s===2?[.07,.2]:[.1,.32]));if(S.tut){hb=0;k='fast';[x,z]=S.tut}
     T0*=PT[k].t/a.v/(1+D.speed*r)}
   else{const a=S.arm;k=pick(['fast','fast','slider','change','curve']);x=rnd(-.3,.3);z=rnd(.6,1.2);if(A.hb){hb=1;k='fast';x=-.8;z=rnd(1.1,1.6);A.hb=0}else if(A.k==='dirt'){dirt=1;x=rnd(-.5,.5);z=.05}else if(RUNK(A.k))k='fast';
     T0*=PT[k].t/a.v}
