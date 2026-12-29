@@ -8,6 +8,7 @@ const CFG={
   games:30,innings:3,extra:5,semi:2,final:3,       // 場數、局數、例行賽延長上限、準決賽和總決賽要贏幾場
   quick:{k:.12,bb:.07,b1:.17,hr:.025},             // 對手打席直接帶過的機率（安打和全壘打隨球隊強度增減），其他都會打出去讓你守
   pit:.17,                                         // 沒輪到捕手時，輪到投手的機率
+  out:3,                                           // 一場最多被驅逐幾個人
   cat:[.08,.34],inf:.55,                           // 守備輪到捕手的機率（壘上無人、有人），其餘內野占幾成
   bat:{easy:[.96,1.1],mid:[.98,1.05],pro:[1,1]}, // 賽季每個打席都自己打，所以打擊比積分模式難一點：擊球力道、對手守備範圍
   lead:.035,                                       // 領先越多，對手守得越認真；落後時比較鬆
@@ -16,20 +17,27 @@ const CFG={
   // 個人榮譽只算例行賽。gold 是金手套每場至少要有幾次守備機會；其他隊的球員：hr 每分是全壘打的機率、br、lose 每場打贏、打輸架的機率、gl 守備平均的範圍
   lg:{gold:.3,hr:.2,br:.1,lose:.06,gl:[60,88]}
 };
-// 電腦球隊共 12 隊，前 6 隊北區、後 6 隊南區。建立球隊時隨機抽一隊讓玩家取代，見 deal()。n 全名、s 記分板用、c 顏色、d 帽子顏色、f 隊徽檔名、l 帽子上的字、r 球員、t 垃圾話
+// 電腦球隊共 12 隊，前 6 隊北區、後 6 隊南區。建立球隊時隨機抽一隊讓玩家取代，見 deal()。n 全名、s 記分板用、c 顏色、d 帽子顏色、f 隊徽檔名、l 帽子上的字、r 球員（順序見 POSN）、t 垃圾話
 const POOL=[
- {n:'滬尾阿給',s:'阿給',p:'淡水',f:'hobe',c:'#ff8a1e',d:'#8f2f08',l:'給',r:['阿給','魚酥','魚丸湯','鐵蛋','渡船頭','夕陽','漁人','老街','榕堤','紅毛城','河堤','末班車'],t:['我外皮軟，內心可是滿滿冬粉！','等渡船都比等你安打快！','夕陽很美，你的打擊率很慘','吃完阿給再回去練，好不好？']},
- {n:'桃仔園機長',s:'機長',p:'桃園',f:'taoyuan',c:'#ff6f9d',d:'#8a1f4c',l:'機',r:['機長','副機長','塔台','跑道','行李','登機證','延誤','轉機','花生糖','蜜桃','豆干','活魚'],t:['各位旅客，您的安打已取消！','本班球即將起飛，請繫好安全帶','你的揮棒又延誤了！','三振登機門，請往這邊走']},
- {n:'風城貢丸',s:'貢丸',p:'新竹',f:'hsinchu',c:'#12b7a4',d:'#064f52',l:'丸',r:['貢丸','米粉','陣風','風箏','風車','亂流','側風','竹筍','柿餅','燒餅','晶片','西北風'],t:['這球像貢丸，又Q又彈你打不到','風一吹，你的球就回來了！','站穩喔，別被吹走！','你的氣勢跟米粉一樣細']},
- {n:'台中石粽',s:'石粽',p:'台中',f:'taichung',c:'#8a92a3',d:'#2b2f3c',l:'粽',r:['石粽','粽葉','糯米','香菇','鹹蛋黃','棉繩','太陽餅','麻薏','珍珠','半糖','去冰','大石頭'],t:['我這顆是石頭做的，你咬不動！','綁好了沒？要把你包起來蒸了','你的實力只有微糖啦！','南部粽北部粽，都沒有我硬！']},
- {n:'水沙連白鹿',s:'白鹿',p:'南投',f:'shuishalian',c:'#0f8f58',d:'#04402a',l:'鹿',r:['白鹿','水鹿','紅茶','紹興','段木','日月','梅子','茶葉蛋','竹筒飯','雲海','山豬','木屐'],t:['先喝杯茶，反正你打不到','你的好球帶比日月潭還大！','雲海一來，你什麼都看不到','這球跟鹿一樣快，看到了嗎？']},
- {n:'艋舺角頭',s:'角頭',p:'台北',f:'bangka',c:'#4a4356',d:'#1f1a27',l:'角',r:['角頭','胡椒餅','青草茶','龍山','剝皮寮','魷魚羹','排骨湯','藍白拖','麵線糊','香火','廟口','愛玉'],t:['這條街我罩的，安打不准過！','來廟口坐坐，順便幫你收驚','你要上壘，有先跟我報備嗎？','青草茶退火，輸球剛好喝']},
- {n:'諸羅火雞',s:'火雞',p:'嘉義',f:'zhuluo',c:'#ffc21f',d:'#7a2c12',l:'雞',r:['火雞','雞腿','雞肉飯','油蔥','方塊酥','神木','日出','小火車','筍絲','砂鍋','林鐵','咕嚕'],t:['吃飽沒？等一下讓你吞敗！','雞肉飯都比你有料！','咕嚕咕嚕，聽到你緊張了','早上看日出，下午看你出局']},
- {n:'赤崁狂牛',s:'狂牛',p:'台南',f:'chikan',c:'#e3222c',d:'#6a0a16',l:'牛',r:['狂牛','牛肉湯','擔仔麵','碗粿','鱔魚','蝦捲','棺材板','冬瓜茶','劍獅','鹽田','豆花','牛角'],t:['凌晨四點就在燉你了！','拿紅布來？我看你拿的是白旗','這球很甜，台南的甜，你吃不到','你的棒子軟得像碗粿']},
- {n:'打狗船長',s:'船長',p:'高雄',f:'takao',c:'#1c3f94',d:'#0c1c48',l:'船',r:['船長','大副','水手','貨櫃','燈塔','羅盤','港風','木瓜奶','鴨肉','船錨','汽笛','二副'],t:['上了我的船，就別想下壘！','你的球連港口都出不去','風浪這麼大，會暈船嗎？','全員注意，準備擊沉！']},
- {n:'阿猴鮪魚',s:'鮪魚',p:'屏東',f:'akau',c:'#7b45e0',d:'#30136e',l:'鮪',r:['鮪魚','大尾','蓮霧','櫻花蝦','油魚子','洋蔥','豬腳','落山風','椰子','巧克力','鹹鴨蛋','瓊麻'],t:['這球比落山風還猛！','我一尾抵你一整隊！','蓮霧很甜，輸球很酸','今天的現撈就是你！']},
- {n:'後山飛魚',s:'飛魚',p:'花東',f:'houshan',c:'#16b9e6',d:'#0b4f7c',l:'飛',r:['飛魚','曼波','釋迦','縱谷','稻浪','池上米','剝皮辣椒','洛神','海風','金針','山蘇','柴魚'],t:['我們連魚都會飛，球當然更快！','太平洋這麼大，找不到你的球','慢慢來，反正你也打不到','太陽先照到我們，你晚一步啦！']},
- {n:'漁翁島海豚',s:'海豚',p:'澎湖',f:'penghu',c:'#2b5cf0',d:'#12267c',l:'豚',r:['海豚','花火','仙人掌','黑糖糕','風茹茶','雙心','玄武岩','小管','海菜','丁香魚','沖天炮','石滬'],t:['啾啾啾，這是在笑你啦！','仙人掌會刺人，我的球也會','煙火是幫我們放的，謝謝','這裡風大，你的飛球回不了家']}];
+ {n:'滬尾阿給',s:'阿給',p:'淡水',f:'hobe',c:'#ff8a1e',d:'#8f2f08',l:'給',r:['阿給','魚酥','魚丸湯','鐵蛋','渡船頭','夕陽','漁人','老街','榕堤','紅毛城','河堤','末班車','砲台','觀音山','情人橋','沙崙','石花凍','碼頭','小白宮','烤魷魚','自行車','真理街'],t:['我外皮軟，內心可是滿滿冬粉！','等渡船都比等你安打快！','夕陽很美，你的打擊率很慘','吃完阿給再回去練，好不好？']},
+ {n:'桃仔園機長',s:'機長',p:'桃園',f:'taoyuan',c:'#ff6f9d',d:'#8a1f4c',l:'機',r:['機長','副機長','塔台','跑道','行李','登機證','延誤','轉機','花生糖','蜜桃','豆干','活魚','空橋','雷達','航廈','起落架','免稅店','空服員','埤塘','拉拉山','大溪','小炒'],t:['各位旅客，您的安打已取消！','本班球即將起飛，請繫好安全帶','你的揮棒又延誤了！','三振登機門，請往這邊走']},
+ {n:'風城貢丸',s:'貢丸',p:'新竹',f:'hsinchu',c:'#12b7a4',d:'#064f52',l:'丸',r:['貢丸','米粉','陣風','風箏','風車','亂流','側風','竹筍','柿餅','燒餅','晶片','西北風','工程師','晶圓','玻璃','東門城','城隍爺','南寮','花生醬','肉圓','潤餅','黑貓包'],t:['這球像貢丸，又Q又彈你打不到','風一吹，你的球就回來了！','站穩喔，別被吹走！','你的氣勢跟米粉一樣細']},
+ {n:'台中石粽',s:'石粽',p:'台中',f:'taichung',c:'#8a92a3',d:'#2b2f3c',l:'粽',r:['石粽','粽葉','糯米','香菇','鹹蛋黃','棉繩','太陽餅','麻薏','珍珠','半糖','去冰','大石頭','豐仁冰','大麵羹','檸檬餅','雞腳凍','歌劇院','大肚山','高美','彩虹村','爌肉飯','逢甲'],t:['我這顆是石頭做的，你咬不動！','綁好了沒？要把你包起來蒸了','你的實力只有微糖啦！','南部粽北部粽，都沒有我硬！']},
+ {n:'水沙連白鹿',s:'白鹿',p:'南投',f:'shuishalian',c:'#0f8f58',d:'#04402a',l:'鹿',r:['白鹿','水鹿','紅茶','紹興','段木','日月','梅子','茶葉蛋','竹筒飯','雲海','山豬','木屐','合歡山','綿羊','玉山','奇力魚','集集','車埕','意麵','阿薩姆','獼猴','紙教堂'],t:['先喝杯茶，反正你打不到','你的好球帶比日月潭還大！','雲海一來，你什麼都看不到','這球跟鹿一樣快，看到了嗎？']},
+ {n:'艋舺角頭',s:'角頭',p:'台北',f:'bangka',c:'#4a4356',d:'#1f1a27',l:'角',r:['角頭','胡椒餅','青草茶','龍山','剝皮寮','魷魚羹','排骨湯','藍白拖','麵線糊','香火','廟口','愛玉','燈籠','刈包','滷肉飯','牛肉麵','算命仙','西門町','紅樓','大稻埕','捷運','麻油雞'],t:['這條街我罩的，安打不准過！','來廟口坐坐，順便幫你收驚','你要上壘，有先跟我報備嗎？','青草茶退火，輸球剛好喝']},
+ {n:'諸羅火雞',s:'火雞',p:'嘉義',f:'zhuluo',c:'#ffc21f',d:'#7a2c12',l:'雞',r:['火雞','雞腿','雞肉飯','油蔥','方塊酥','神木','日出','小火車','筍絲','砂鍋','林鐵','咕嚕','阿里山','檜木','射日塔','北門驛','涼麵','豆漿','鮮蚵','布袋港','奮起湖','鐵路便當'],t:['吃飽沒？等一下讓你吞敗！','雞肉飯都比你有料！','咕嚕咕嚕，聽到你緊張了','早上看日出，下午看你出局']},
+ {n:'赤崁狂牛',s:'狂牛',p:'台南',f:'chikan',c:'#e3222c',d:'#6a0a16',l:'牛',r:['狂牛','牛肉湯','擔仔麵','碗粿','鱔魚','蝦捲','棺材板','冬瓜茶','劍獅','鹽田','豆花','牛角','虱目魚','蜂炮','肉燥','芒果冰','孔廟','白糖粿','蝦餅','黑琵','金城','鹹粥'],t:['凌晨四點就在燉你了！','拿紅布來？我看你拿的是白旗','這球很甜，台南的甜，你吃不到','你的棒子軟得像碗粿']},
+ {n:'打狗船長',s:'船長',p:'高雄',f:'takao',c:'#1c3f94',d:'#0c1c48',l:'船',r:['船長','大副','水手','貨櫃','燈塔','羅盤','港風','木瓜奶','鴨肉','船錨','汽笛','二副','渡輪','潛水艇','起重機','愛河','旗津','壽山','駁二','龍虎塔','黑輪','番茄盤'],t:['上了我的船，就別想下壘！','你的球連港口都出不去','風浪這麼大，會暈船嗎？','全員注意，準備擊沉！']},
+ {n:'阿猴鮪魚',s:'鮪魚',p:'屏東',f:'akau',c:'#7b45e0',d:'#30136e',l:'鮪',r:['鮪魚','大尾','蓮霧','櫻花蝦','油魚子','洋蔥','豬腳','落山風','椰子','巧克力','鹹鴨蛋','瓊麻','海龜','白鯨','石斑','燒冷冰','綠豆蒜','鵝鑾鼻','小琉球','大鵬灣','黑珍珠','墾丁'],t:['這球比落山風還猛！','我一尾抵你一整隊！','蓮霧很甜，輸球很酸','今天的現撈就是你！']},
+ {n:'後山飛魚',s:'飛魚',p:'花東',f:'houshan',c:'#16b9e6',d:'#0b4f7c',l:'飛',r:['飛魚','曼波','釋迦','縱谷','稻浪','池上米','剝皮辣椒','洛神','海風','金針','山蘇','柴魚','太魯閣','七星潭','熱氣球','獨木舟','三仙台','扁食','小米','綠島','秀姑巒','臭豆腐'],t:['我們連魚都會飛，球當然更快！','太平洋這麼大，找不到你的球','慢慢來，反正你也打不到','太陽先照到我們，你晚一步啦！']},
+ {n:'漁翁島海豚',s:'海豚',p:'澎湖',f:'penghu',c:'#2b5cf0',d:'#12267c',l:'豚',r:['海豚','花火','仙人掌','黑糖糕','風茹茶','雙心','玄武岩','小管','海菜','丁香魚','沖天炮','石滬','綠蠵龜','燕鷗','海膽','天人菊','跨海橋','吉貝','七美','鹹餅','龍蝦','奎壁山'],t:['啾啾啾，這是在笑你啦！','仙人掌會刺人，我的球也會','煙火是幫我們放的，謝謝','這裡風大，你的飛球回不了家']}];
+/* 每隊 22 人：投手 6 個，其他 8 個位置各 2 個。打線 9 棒是 8 個先發加一個指定打擊，指定打擊一開始是一壘的替補。
+   POSN 是名單第幾個人守哪裡；玩家的隊 9、10 是野手，11 到 16 是投手 */
+const F8=['C','1B','2B','SS','3B','LF','CF','RF'],PZ={P:'投手',C:'捕手','1B':'一壘','2B':'二壘',SS:'游擊','3B':'三壘',LF:'左外野',CF:'中外野',RF:'右外野'},
+  POSN=[[...F8,'1B','C','2B','P','P','P','P','P','P',...F8.slice(3)],[...F8,'1B','P','P','P','P','P','P','C',...F8.slice(2)]],
+  roster=i=>i?TEAMS[i].r:DL.US,posOf=(i,n)=>POSN[i?1:0][roster(i).indexOf(n)],pens=i=>roster(i).filter((_,k)=>POSN[i?1:0][k]==='P'),
+  // 6 個投手輪流：第 k 場的先發、第 3 局起的後援，再來是備用的
+  staff=(i,k)=>{const p=pens(i);return[0,3,1,2,4,5].map(x=>p[(k+x)%6])};
 // 這個賽季的座位：0 是你，1 到 5 和你同區，6 到 11 是另一區，1 是宿敵。RIV 是兩區宿敵的人選，被你取代就換下一個
 const TEAMS=[null],RIV=[['hobe','bangka'],['takao','chikan']];
 const RIVAL=1,DIV=['北區','南區'],COLS=['#1d62d8','#d92f2f','#f07c1a','#1f9d55','#7a3fd1','#e8559a','#119c9c','#2b2f38','#5aaeea','#8f1d2c','#e0a800','#7fb52e','#1d2f6f','#b04fc0','#8a5a34','#7d8794'],NAMES=['藍莓隊','野球魂','鐵支路','海線魂','夜市隊','甜不辣','鹽酥雞','芋圓隊','平交道','檳榔樹','大榕樹','紅豆餅','三合院','雞蛋糕'];
@@ -125,24 +133,26 @@ const tie=a=>a[1]*1000+a[2];// MVP 同分先比全壘打，再比打點
 const mvpV=(a,need)=>a[0]+a[1]*3+a[2]*2+a[3]+(a[4]>=need?Math.round(a[5]/a[4]/10):0);
 // 打架王以前算打贏幾場，換成一場 3 分
 if(Z&&!Z.bp){for(const o of[...(Z.pl||[]),Z.G?.pl||{}])for(const n in o)o[n][3]*=3;Z.bp=1;Z.pit=Z.g||0}
-// 投手：電腦隊先發投前三分之二，我們隊由 ACE 一個人投完，手滑太多次被驅逐才換人。防禦率算平均每 3 局（一場）失幾分
-const ACE='芋頭',hurl=(o,i,R,inn,me=ACE)=>{if(!i)return plus(o,me,[0,0,0,0,0,0,inn,R]);const[,a,b]=[0,TEAMS[i].r[9],TEAMS[i].r[10]],q=.52+gift(i,a,'e')*.28;let x=0;for(let k=0;k<R;k++)if(Math.random()<q)x++;plus(o,a,[0,0,0,0,0,0,inn*2/3,x]);plus(o,b,[0,0,0,0,0,0,inn/3,R-x])};
+// 投手：電腦隊先發投前三分之二，後援投完；我們隊照實際換人算。防禦率算平均每 3 局（一場）失幾分
+const ACE='芋頭',hurl=(o,i,R,inn,me=ACE,k=Z.g)=>{if(!i)return plus(o,me,[0,0,0,0,0,0,inn,R]);const[a,b]=staff(i,k),q=.52+gift(i,a,'e')*.28;let x=0;for(let k=0;k<R;k++)if(Math.random()<q)x++;plus(o,a,[0,0,0,0,0,0,inn*2/3,x]);plus(o,b,[0,0,0,0,0,0,inn/3,R-x])};
 const val=(k,v)=>k==='pit'?'防禦率 '+v:v+' '+AW[k][1];
 const HOW={mvp:'安打 1 分、全壘打再加 3 分、打點 2 分，加上打架積分和守備平均的十分之一。',pit:'防禦率是平均每 3 局失幾分，越低越好。',gold:'守備平均最高的球員，守備次數要夠。',brawl:'打贏 3 分，剩一半以上血量再加 1 分，打輸扣 1 分。'};
 const plus=(o,n,v)=>{const a=o[n]||=[0,0,0,0,0,0,0,0];v.forEach((x,i)=>a[i]=(a[i]||0)+x)};
 // 每個球員每季固定的能力，0 到 1
 const gift=(i,n,k)=>{let h=2166136261;for(const c of Z.y+'/'+i+n+k)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return((h^h>>>13)>>>0)/4294967296};
 const lot=(a,f)=>{const W=a.map(f);let q=Math.random()*W.reduce((x,y)=>x+y,0);return a[W.findIndex(x=>(q-=x)<0)]||a[0]};
+// 今天是第幾場，決定輪到哪個投手；季後賽接著往下排
+function turnNo(){if(!Z.po)return Z.g;const s=Z.po.ser.find(s=>s.a===0||s.b===0)||Z.po.ser[0];return Z.g+(Z.po.r?5:0)+s.w[0]+s.w[1]}
 // 電腦球隊打完一場：把得分 R 分給球員，hrs 是這場已經知道的全壘打
 // ra 是失分，inn 是局數
-function credit(i,R,ra,hrs=[],to=Z.pl,inn=CFG.innings){const o=to[i]||={};hurl(o,i,ra,inn);const b=TEAMS[i].r.slice(0,9),pw=n=>.4+gift(i,n,'p')**4*1.7,ct=n=>.85+gift(i,n,'c')**2*.5;let left=R,h=R+pick([0,0,1,1]);const hit=n=>{const k=Math.min(left,pick([1,1,2,2,3]));left-=k;h--;plus(o,n,[1,1,k,0,0,0])};
+function credit(i,R,ra,hrs=[],to=Z.pl,inn=CFG.innings,no=turnNo()){const o=to[i]||={};hurl(o,i,ra,inn,ACE,no);const r=TEAMS[i].r,b=r.slice(0,9).map((n,k)=>k<8&&k!==1&&Math.random()<.15?r[k?14+k:15]:n),pw=n=>.4+gift(i,n,'p')**4*1.7,ct=n=>.85+gift(i,n,'c')**2*.5;let left=R,h=R+pick([0,0,1,1]);const hit=n=>{const k=Math.min(left,pick([1,1,2,2,3]));left-=k;h--;plus(o,n,[1,1,k,0,0,0])};
   for(const n of hrs)hit(n);for(let k=left;k-->0&&left>0;)if(Math.random()<CFG.lg.hr)hit(lot(b,pw));
   while(h-->0)plus(o,lot(b,ct),[1,0,0,0,0,0]);while(left-->0)plus(o,lot(b,n=>ct(n)+pw(n)*.3),[0,0,1,0,0,0]);{const q=Math.random(),v=q<CFG.lg.br?pick([3,4]):q<CFG.lg.br+CFG.lg.lose?-1:0;if(v)plus(o,lot(TEAMS[i].r,n=>.2+gift(i,n,'f')**3*2),[0,0,0,v,0,0])}
   const[g0,g1]=CFG.lg.gl;for(const n of b.slice(0,8))plus(o,n,[0,0,0,0,1,cl(g0+gift(i,n,'g')*(g1-g0)+rnd(-24,24),0,100)])}
 // 這一季的成績開始記錄前就在打的存檔：其他隊補算到目前場數，自己隊只知道全壘打
-function fill(){if(!Z?.y||Z.pl)return;Z.pl=TEAMS.map(()=>({}));if(Z.end)return void(Z.pl=[]);Z.late=Z.g;for(let i=1;i<12;i++)for(let k=0;k<Z.g;k++)credit(i,pick([0,1,1,2,2,3,4,5]),pick([0,1,1,2,2,3,4,5]));for(const n in Z.st.hr){const k=Z.st.hr[n];plus(Z.pl[0],n,[k,k,k,0,0,0])};save()}
+function fill(){if(!Z?.y||Z.pl)return;Z.pl=TEAMS.map(()=>({}));if(Z.end)return void(Z.pl=[]);Z.late=Z.g;for(let i=1;i<12;i++)for(let k=0;k<Z.g;k++)credit(i,pick([0,1,1,2,2,3,4,5]),pick([0,1,1,2,2,3,4,5]),[],Z.pl,CFG.innings,k);for(const n in Z.st.hr){const k=Z.st.hr[n];plus(Z.pl[0],n,[k,k,k,0,0,0])};save()}
 // 一個項目的排名，同分時自己隊的球員在前
-function chart(k,own){const c=AW[k][2],need=k==='gold'||k==='mvp'?Math.max(1,Math.ceil(Z.g*CFG.lg.gold)):0,L=[];(Z?.pl||[]).forEach((o,i)=>{if(own&&i)return;for(const n in o){const a=o[n];if(k==='pit'){if(a[6]&&a[6]>=Math.max(1,Z.g-(Z.pit||0))*CFG.innings*.5-.01)L.push({n,i,v:(a[7]*3/a[6]).toFixed(2)});continue}const v=k==='mvp'?mvpV(a,need):k==='gold'?a[4]>=need?Math.round(a[5]/a[4]):0:a[c];if(v>0)L.push({n,i,v,q:k==='mvp'?tie(a):0})}});
+function chart(k,own){const c=AW[k][2],need=k==='gold'||k==='mvp'?Math.max(1,Math.ceil(Z.g*CFG.lg.gold)):0,L=[];(Z?.pl||[]).forEach((o,i)=>{if(own&&i)return;for(const n in o){const a=o[n];if(k==='pit'){if(a[6]&&a[6]>=Math.max(1,Z.g-(Z.pit||0))*CFG.innings*.1-.01)L.push({n,i,v:(a[7]*3/a[6]).toFixed(2)});continue}const v=k==='mvp'?mvpV(a,need):k==='gold'?a[4]>=need?Math.round(a[5]/a[4]):0:a[c];if(v>0)L.push({n,i,v,q:k==='mvp'?tie(a):0})}});
   L.sort((a,b)=>(k==='pit'?a.v-b.v:b.v-a.v)||(b.q||0)-(a.q||0)||a.i-b.i);L.forEach((x,i)=>{x.r=i&&L[i-1].v===x.v&&L[i-1].q===x.q?L[i-1].r:i+1});return L}
 const awards=()=>Z?.y?{y:Z.y,g:Z.g,late:Z.late||0,none:!Z.pl?.length,cats:Object.entries(AW).map(([k,[n,u]])=>{const L=chart(k),me=L.find(x=>!x.i),t=L.slice(0,5);if(me&&!t.includes(me))t.push(me);const q=a=>a.map(x=>({...x,s:team(x.i).n,cap:capI(x.i,28)}));return{k,n,u,d:HOW[k]||'',top:q(t),mine:q(chart(k,1).slice(0,9))}})}:null;
 // 一季的成績，排行榜用。r：3 總冠軍、2 亞軍、1 打進季後賽
@@ -167,34 +177,46 @@ function finale(ch){const P=Z.po,f=P.ser[0],st=Z.st,got=[],top=Object.entries(st
   Z.tro.push(...got.map(k=>({k,y:Z.y,s:aw[k]||''})));prize();Z.end={ch,got,place:rank(0).indexOf(0)+1,top,lead,seen:0,mv:who(mv),fm:who(fm)};(Z.hist||=[]).push({...line(),aw:Object.keys(aw).map(k=>aw[k].split(' ')[0]+' '+(AW[k]||TRO[k])[0])})}
 
 /* ==================== 一場比賽 ==================== */
-const newGame=(o,po)=>({opp:o,po,inn:1,half:0,outs:0,bases:[0,0,0],us:0,th:0,from:0,ls:[[],[]],ord:0,oo:0,line:US.slice(0,9),bench:US.slice(9),cat:0,rage:0,fix:0,hbp:0,n:0,used:[],fld:{n:0,err:0,errN:-9},news:[],st:{h:0,hr:0,win:0,great:0,fn:0,fp:0},hrs:{}});
+const newGame=(o,po)=>({opp:o,po,inn:1,half:0,outs:0,bases:[0,0,0],us:0,th:0,from:0,ls:[[],[]],ord:0,oo:0,line:US.slice(0,9),bench:US.slice(9).filter(n=>posOf(0,n)!=='P'),at:{...AT0},k:turnNo(),ace:staff(0,turnNo())[0],pen:staff(0,turnNo()).slice(1),out:0,cat:0,rage:0,fix:0,hbp:0,n:0,used:[],fld:{n:0,err:0,errN:-9},news:[],st:{h:0,hr:0,win:0,great:0,fn:0,fp:0},hrs:{}});
 const force=g=>{const B=g.bases;if(B[0]&&B[1]&&B[2]){g[g.half?'us':'th']++}else if(B[0]&&B[1])B[2]=1;else if(B[0])B[1]=1;B[0]=1};
 const adv=(g,n)=>{const B=g.bases,k=g.half?'us':'th';if(n>3){g[k]+=1+B[0]+B[1]+B[2];g.bases=[0,0,0]}else if(n===2){g[k]+=B[2]+B[1];g.bases=[0,1,B[0]]}else{const h=B[1]&&Math.random()<.5;g[k]+=B[2]+(h?1:0);g.bases=[1,B[0],h?0:B[1]]}};
 const mark=(g,n,...v)=>plus(g.pl||={},n,v),glove=(g,n,p)=>mark(g,n,0,0,0,0,1,p);
-// 守備位置對應打線的第幾個，捕手另外算
-const AT={'1B':1,'2B':2,SS:3,'3B':4,LF:5,CF:6,RF:7};
+// 守備位置對應打線的第幾個，DH 是指定打擊
+const AT0={C:0,'1B':1,'2B':2,SS:3,'3B':4,LF:5,CF:6,RF:7,DH:8};
+// 舊存檔打到一半的比賽是 12 人名單，換成 22 人；已經被驅逐的人不能回來
+function grow(g){if(!g||g.at)return;const on=n=>g.line.includes(n)||g.bench.includes(n)||n===(g.ace||ACE),gone=US.slice(0,12).filter(n=>!on(n));g.ace||=ACE;g.k=turnNo();g.at={...AT0};g.cat=US.indexOf(g.line[0]);g.out=Math.min(CFG.out,gone.length);
+  const free=US.filter(n=>!g.line.includes(n)&&n!==g.ace&&!gone.includes(n));g.bench=free.filter(n=>posOf(0,n)!=='P');g.pen=free.filter(n=>posOf(0,n)==='P')}
+// 有人被驅逐：同位置的替補上場；替補正在當指定打擊就由他去守，再換一個人來打；都沒有就找內野或外野的人
+const zone=p=>/F$/.test(p)?1:0;
+function rel(S,o){const i=S.line.indexOf(o),B=S.bench;if(i<0)return o;const p=Object.keys(S.at).find(k=>S.at[k]===i),d=S.at.DH;let j=B.findIndex(n=>posOf(0,n)===p);
+  if(j<0&&p!=='DH'){if(posOf(0,S.line[d])===p){S.at[p]=d;S.at.DH=i;j=0}else j=B.findIndex(n=>zone(posOf(0,n))===zone(p))}
+  return S.line[i]=B.splice(Math.max(0,j),1)[0]}
+// 對手第 j 棒被驅逐，由同位置的替補上場；no 是不能上的人
+const relF=g=>(j,no)=>{const r=TEAMS[g.opp].r,ok=n=>!no.includes(n)&&posOf(1,n)!=='P',L=r.slice(9).filter(ok);return L.find(n=>posOf(1,n)===F8[j])||L[0]};
 const walked=g=>g.half&&g.inn>=CFG.innings&&g.us>g.th;
-const names=g=>[team(0).s,TEAMS[g.opp].s],foe=(g,i)=>i%12<9&&g.sub?.[i%12]||TEAMS[g.opp].r[i%12],hits=g=>DL.HIT.map((h,i)=>({...h,n:foe(g,i),p:h.p+(Z.str[g.opp]-.5)*.2}));
-function arm(g){const a=DL.ARMS[(g.opp+(g.inn>2?2:0))%DL.ARMS.length],s=Z.str[g.opp]-.5;return{...a,n:foe(g,g.inn>2?10:9),v:a.v*(1+s*.18),c:a.c+s*.18}}
+const names=g=>[team(0).s,TEAMS[g.opp].s],foe=(g,i)=>g.sub?.[i%9]||TEAMS[g.opp].r[i%9],hits=g=>DL.HIT.map((h,i)=>({...h,n:foe(g,i),p:h.p+(Z.str[g.opp]-.5)*.2}));
+// 對手今天的投手：先發、後援，被驅逐或打到退場就輪到備用的
+const foeP=(g,x=0)=>{const p=staff(g.opp,g.k),f=(+g.fix||0)+x;return f?p[Math.min(5,1+f)]:p[g.inn>2?1:0]};
+function arm(g){const n=foeP(g),a=DL.ARMS[(g.opp+pens(g.opp).indexOf(n))%DL.ARMS.length],s=Z.str[g.opp]-.5;return{...a,n,v:a.v*(1+s*.18),c:a.c+s*.18}}
+// 換投手，投到第 i 局結束為止的局數和失分記在下來的人身上
+function relay(g,i){const o=g.ace;mark(g,o,0,0,0,0,0,0,i-(g.pi||0),g.th-(g.pr||0));g.pi=i;g.pr=g.th;g.ace=g.pen.shift();g.slp=0;return'換'+g.ace+'上來投'}
 function next(){const g=Z.G;save();if(walked(g)){g.walk=1;return finish()}if(g.outs>=3)return turn();g.half?batNow():fieldNow()}
 function turn(){const g=Z.G,r=(g.half?g.us:g.th)-g.from;g.ls[g.half?0:1].push(r);g.outs=0;g.bases=[0,0,0];g.same=g.rdy=0;
   if(!g.half){if(g.inn>=CFG.innings&&g.us>g.th)return finish();g.half=1;g.from=g.us;g.news=[r?'對手這局得 '+r+' 分':'對手沒有得分'];if(!g.fix&&g.inn===3)g.rage=0}
-  else{if(g.inn>=CFG.innings&&g.us!==g.th||!g.po&&g.inn>=CFG.extra)return finish();g.half=0;g.inn++;g.from=g.th;g.news=[r?'我們這局得 '+r+' 分':'我們沒有得分']}
+  else{if(g.inn>=CFG.innings&&g.us!==g.th||!g.po&&g.inn>=CFG.extra)return finish();g.half=0;g.inn++;g.from=g.th;g.news=[r?'我們這局得 '+r+' 分':'我們沒有得分'];if(g.inn%2&&g.pen.length)g.news.push(relay(g,g.inn-1))}
   next()}
 function side(s){opt.side=s;X.sideUI()}
 // 每個打席用複本打，中途離開時換人和驅逐才不會先算進去
-const men=g=>{const b=[...g.bench];return{line:[...g.line],bench:b,spare:b,gone:[...(g.gone||[])],sub:{...(g.sub||{})},used:[...g.used]}},back2=(g,S)=>{g.line=S.line;g.bench=S.bench};
+const men=g=>{const b=[...g.bench];return{line:[...g.line],bench:b,spare:b,at:{...g.at},pen:[...g.pen],out:g.out,max:CFG.out,rel,relF:relF(g),gone:[...(g.gone||[])],sub:{...(g.sub||{})},used:[...g.used]}},back2=(g,S)=>{for(const k of['line','bench','at','pen','out'])g[k]=S[k];g.cat=US.indexOf(g.line[g.at.C])};
 function batNow(){const g=Z.G,a=arm(g);side('bat');busy=0;
-  const[pw,gl]=CFG.bat[opt.dif];const ld=cl(g.us-g.th,-3,8);DL.sea({pw:pw*(1-ld*.012),gl:gl*(1+(Z.str[g.opp]-.5)*.2+ld*CFG.lead),inn:g.inn,us:g.us,opp:g.th,outs:g.outs,bases:[...g.bases],ord:g.ord,...men(g),rage:g.rage,hbp:g.hbp,slip:g.slip||0,dug:g.dug,n:g.n,arm:g.fix?{...a,n:foe(g,11),s:'臨時上場，控球很差',v:1.04,c:.42}:a,wild:foe(g,11),hits:hits(g),them:TEAMS[g.opp].r,trash:TEAMS[g.opp].t,tn:names(g),news:g.news},(S,A)=>{const t0=S.st;mark(g,A.who,t0.h||0,t0.hr?1:0,Math.max(0,S.us-g.us),t0.bp||0,0,0);back2(g,S);if(A.end==='rush')swap(g,A.who,g.line[g.ord%9]);
-    g.us=S.us;g.outs=S.outs;g.bases=S.bases;g.ord=S.ord;g.rage=S.rage;g.hbp=S.hbp;g.slip=S.slip;g.dug=S.dug;g.used=S.used;if(S.fixArm)g.fix=1;g.n++;g.news=[];const t=S.st;g.st.h+=t.h||0;g.st.win+=t.win||0;if(t.hr){g.st.hr++;g.hrs[A.who]=(g.hrs[A.who]||0)+1}next()})}
-// 衝投手丘被驅逐的人如果是捕手或投手，守備也要換人
-function swap(g,o,n){if(US[g.cat]===o)g.cat=US.indexOf(n);if((g.ace||ACE)===o){mark(g,o,0,0,0,0,0,0,g.inn-(g.pi||0),g.th-(g.pr||0));g.pi=g.inn;g.pr=g.th;g.ace=g.bench.at(-1)||g.line[8];g.slp=0}}
+  const[pw,gl]=CFG.bat[opt.dif];const ld=cl(g.us-g.th,-3,8);DL.sea({pw:pw*(1-ld*.012),gl:gl*(1+(Z.str[g.opp]-.5)*.2+ld*CFG.lead),inn:g.inn,us:g.us,opp:g.th,outs:g.outs,bases:[...g.bases],ord:g.ord,...men(g),rage:g.rage,hbp:g.hbp,slip:g.slip||0,dug:g.dug,n:g.n,arm:g.fix?{...a,s:'臨時上場，控球很差',v:1.04,c:.42}:a,wild:foeP(g,1),wild2:foeP(g,2),hits:hits(g),them:TEAMS[g.opp].r,trash:TEAMS[g.opp].t,tn:names(g),news:g.news},(S,A)=>{const t0=S.st;mark(g,A.who,t0.h||0,t0.hr?1:0,Math.max(0,S.us-g.us),t0.bp||0,0,0);back2(g,S);
+    g.us=S.us;g.outs=S.outs;g.bases=S.bases;g.ord=S.ord;g.rage=S.rage;g.hbp=S.hbp;g.slip=S.slip;g.dug=S.dug;g.used=S.used;if(S.fixArm)g.fix=S.fixArm.n===foeP(g,2)?(+g.fix||0)+2:(+g.fix||0)+1;g.n++;g.news=[];const t=S.st;g.st.h+=t.h||0;g.st.win+=t.win||0;if(t.hr){g.st.hr++;g.hrs[A.who]=(g.hrs[A.who]||0)+1}next()})}
 function fieldNow(){const g=Z.G,s=Z.str[g.opp],Q=CFG.quick;busy=0;
   while(!g.same&&!g.rdy&&g.outs<3){const q=Math.random(),w=foe(g,g.oo%9);if(q<Q.k){g.outs++;g.news.push(w+'被三振')}else if(q<Q.k+Q.bb){force(g);g.news.push(w+'保送')}else if(q<Q.k+Q.bb+Q.hr*2*s){adv(g,4);(g.fh||=[]).push(w);g.news.push(w+'全壘打')}else if(q<Q.k+Q.bb+(Q.hr+Q.b1)*2*s){adv(g,1);g.news.push(w+'一壘安打')}else break;g.oo++}
   if(g.outs>=3)return turn();g.rdy=1;save();const B=g.bases,any=B.some(x=>x),who=foe(g,g.oo%9);
   if(!g.same&&Math.random()<CFG.cat[any?1:0]){side('cat');
     return DL.sea({inn:g.inn,us:g.us,opp:g.th,outs:g.outs,bases:[...B],ord:g.oo,...men(g),cat:g.cat,hbp:g.hbp,n:g.n,arm:{n:g.ace||ACE,v:rnd(.97,1.08),c:.05},hits:hits(g),them:TEAMS[g.opp].r,tn:names(g),news:g.news},(S,A)=>{const c0=US[g.cat]||US[0];back2(g,S);glove(g,c0,S.pts);if(S.st.bp)mark(g,c0,0,0,0,S.st.bp,0,0);
-      g.th=S.opp;g.outs=S.outs;g.bases=S.bases;g.oo=S.ord;g.cat=S.cat;g.hbp=S.hbp;g.n++;g.news=[];g.rdy=0;g.same=A.nob&&S.outs<3?1:0;const t=S.st;g.st.win+=t.win||0;g.st.fn++;g.st.fp+=S.pts;g.st.great+=(t.cs||0)+(t.pk||0)+(t.tag||0)+(t.dp||0);next()})}
+      g.th=S.opp;g.outs=S.outs;g.bases=S.bases;g.oo=S.ord;g.hbp=S.hbp;g.n++;g.news=[];g.rdy=0;g.same=A.nob&&S.outs<3?1:0;const t=S.st;g.st.win+=t.win||0;g.st.fn++;g.st.fp+=S.pts;g.st.great+=(t.cs||0)+(t.pk||0)+(t.tag||0)+(t.dp||0);next()})}
   // 投手：手滑、驅逐和換投手跟著這場比賽走
   if(!g.same&&Math.random()<CFG.pit){side('pit');const a0=g.ace||ACE;
     return DL.sea({inn:g.inn,us:g.us,opp:g.th,outs:g.outs,bases:[...B],ord:g.oo,...men(g),me:a0,slip:g.slp||0,dug:g.dgp,rosin:g.rosin??DL.CFG.pit.rosin,ros:g.rosI===g.inn?1:0,fb:g.fb??3,n:g.n+1,arm:{n:a0,v:rnd(.97,1.08),c:.05},hits:hits(g),them:TEAMS[g.opp].r,tn:names(g),news:g.news},(S,A)=>{const t=S.st;back2(g,S);glove(g,a0,S.pts);if(t.bp)mark(g,a0,0,0,0,t.bp,0,0);
@@ -203,7 +225,7 @@ function fieldNow(){const g=Z.G,s=Z.str[g.opp],Q=CFG.quick;busy=0;
   g.same=0;const inn=Math.random()<CFG.inf;let k,pos;
   if(inn){opt.ipos=pick(Object.keys(X.IPOS));opt.side='in';const f=Object.keys(X.ITYPES).filter(k=>k!==g.last&&X.fits(k,B)&&!(g.outs>1&&/^(dp|bunt|pop)$/.test(k)));k=pick(f);pos=X.IPOS[opt.ipos].n}
   else{opt.pos=pick(Object.keys(X.POS));opt.side='out';k=pick(Object.keys(X.TYPES).filter(k=>k!==g.last));pos=X.POS[opt.pos].n}
-  g.last=k;save();X.sideUI();const f=g.fld,me=g.line[AT[inn?opt.ipos:opt.pos]];
+  g.last=k;save();X.sideUI();const f=g.fld,me=g.line[g.at[inn?opt.ipos:opt.pos]];
   const tip=inn?(g.outs>1?'兩出局，抓最有把握的那一個。':B[2]?'三壘有人，滾地球要想想傳本壘。':B[0]?'一壘有人，滾地球先想雙殺。':'穩穩接住，傳一壘。'):g.outs>1?'兩出局，球一打跑者就會跑。':B[2]?'三壘跑者可能趁高飛球回本壘。':B[1]?'一支安打就可能失分，準備傳本壘。':'先穩穩解決打者。';
   X.field({k,inn:g.inn,us:g.us,opp:g.th,outs:g.outs,bases:[...B],tn:names(g),fld:f},g.inn+' 局上'+(g.news.length?'，'+g.news.slice(-3).join('、'):''),'換你替'+me+'守'+pos+'，打者是'+who+'。'+tip,S=>{glove(g,me,S.pts);
     g.th=S.opp;g.outs=S.outs;g.bases=S.bases;g.oo++;g.n++;g.rdy=0;g.news=[];g.fld={n:S.n,err:S.err,errN:S.errN,mad:S.mad,madN:S.madN,rush:S.rush,rushN:S.rushN};g.st.fn++;g.st.fp+=S.pts;g.st.great+=S.st.sp+S.st.kill+S.st.dp;next()})}
@@ -246,6 +268,7 @@ const css=document.createElement('style');css.textContent=`
 #sea table{border-collapse:collapse;width:100%;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}#sea th{font-size:13px;text-align:right;color:#4c6577;padding:2px 5px}#sea td{padding:5px;text-align:right;border-top:2px solid #dfeaf0}#sea td:first-child,#sea th:first-child{text-align:left}#sea tr.me td{background:#fff0b8}#sea tr.cut td{border-top:3px solid var(--red)}#sea .ls td,#sea .ls th{text-align:center;min-width:26px}#sea .ls td:first-child{text-align:left}#sea .ls td:last-child{font-weight:900;font-size:20px}
 #sea h3{margin:4px 0 0;font-weight:900;font-size:18px}#sea p{font-size:15px;font-weight:500}
 .it{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;font-weight:700;border-top:2px solid #dfeaf0;padding:6px 0}.it i{width:32px;height:32px;border-radius:9px;border:3px solid var(--ink);display:grid;place-items:center;font-style:normal;font-size:16px}.it small{display:block;font-size:13px}.it button{min-height:44px;min-width:86px;border-radius:12px;border:3px solid var(--ink);background:var(--sun);font-weight:900;font-size:15px}.it button:disabled{opacity:.5}.it button.on{background:var(--ink);color:#fff}
+.ro{width:100%;border-collapse:collapse;font-size:15px}.ro td{border-top:2px solid #dfeaf0;padding:6px 4px;vertical-align:top;text-align:left}.ro td:first-child{font-weight:900;white-space:nowrap;width:4.5em}
 .tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}.tr div{text-align:center;font-weight:900;font-size:15px;line-height:1.3}.tr small{display:block;font-weight:500;font-size:12px}.tr svg{width:84px;height:84px}.tr .no{opacity:.4;filter:grayscale(1)}
 .sw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.sw button{aspect-ratio:1;border-radius:50%;border:3px solid var(--ink)}.sw button[aria-pressed=true]{outline:4px solid var(--sun);outline-offset:1px}
 #sea input,#sea select{font:inherit;font-weight:900;font-size:20px;min-height:52px;border:3px solid var(--ink);border-radius:13px;background:#fff;color:var(--ink);padding:0 12px;width:100%;min-width:0;user-select:text;-webkit-user-select:text}#sea label{font-weight:700;font-size:15px;display:grid;gap:5px}.nm{display:grid;grid-template-columns:1fr auto;gap:8px}.nm button{min-height:52px;border:3px solid var(--ink);border-radius:13px;background:var(--sun);font-weight:900;padding:0 14px}
@@ -282,11 +305,11 @@ const itemI=k=>{const t=ITEMS[k];return`<i style="background:${t.c?.[0]||({park:
 function tabs(){if(tab==='rank')return bracket()+table(0)+table(1)+'<p>紅線以上的前兩名進季後賽。</p>';
   if(tab==='shop')return`<p>獎金 <b>${money()}</b>。都只換外觀和台詞，不影響能力。</p>`+Object.entries(SLOT).map(([s,n])=>`<h3>${n}</h3>`+Object.keys(ITEMS).filter(k=>ITEMS[k].s===s&&(ITEMS[k].price||Z.own.includes(k))).sort((a,b)=>(ITEMS[a].price||1e6)-(ITEMS[b].price||1e6)).map(k=>{const t=ITEMS[k],has=Z.own.includes(k),u=Z.eq[s]===k;return`<div class="it">${itemI(k)}<span>${t.n}<small>${has?(t.win?TRO[t.win][0]+'獎品，':'')+(u?'使用中':'已擁有'):t.price+' 元'}</small></span>${has?`<button data-eq="${k}" class="${u?'on':''}">${u?'收起來':'使用'}</button>`:`<button data-buy="${k}" ${Z.money<t.price?'disabled':''}>購買</button>`}</div>`}).join('')).join('');
   if(tab==='tro')return`<div class="tr">${Object.entries(TRO).map(([k,[n,d]])=>{const q=Z.tro.filter(x=>x.k===k);return`<div class="${q.length?'':'no'}">${troI(k)}<br>${n}${q.length>1?' ×'+q.length:''}<small>${q.length?q.map(x=>'第 '+x.y+' 季'+(x.s?'，'+x.s:'')).join('、'):d}</small></div>`}).join('')}</div>`;
-  const s=Z.st,h=Object.entries(s.hr).sort((a,b)=>b[1]-a[1]).slice(0,3);return`<p>本季全壘打：${h.length?h.map(x=>x[0]+' '+x[1]+' 支').join('、'):'還沒有'}</p><p>守備平均：${s.fn?Math.round(s.fp/s.fn)+' 分（'+s.fn+' 次）':'還沒有'}</p><p>打贏的架：${s.br} 場</p><div class="seg"><span>難度</span><div id="seaD"></div></div><button class="big" data-draw>${BD.own?'修改隊徽':'畫隊徽'}</button><button class="big alt" data-edit>改隊名、顏色和帽子</button><button class="big alt" data-redo>重新建立球隊</button><button class="link" data-reset>放棄這個賽季，同一隊重新開始</button>`}
+  const s=Z.st,h=Object.entries(s.hr).sort((a,b)=>b[1]-a[1]).slice(0,3);const P=Object.keys(PZ).map(p=>`<tr><td>${PZ[p]}</td><td>${roster(0).filter(n=>posOf(0,n)===p).join('、')}</td></tr>`).join('');return`<h3>球員名單（22 人）</h3><table class="ro">${P}</table><p>每個位置排前面的是先發，投手輪流先發。湯圓平常當指定打擊，不守備。</p><p>本季全壘打：${h.length?h.map(x=>x[0]+' '+x[1]+' 支').join('、'):'還沒有'}</p><p>守備平均：${s.fn?Math.round(s.fp/s.fn)+' 分（'+s.fn+' 次）':'還沒有'}</p><p>打贏的架：${s.br} 場</p><div class="seg"><span>難度</span><div id="seaD"></div></div><button class="big" data-draw>${BD.own?'修改隊徽':'畫隊徽'}</button><button class="big alt" data-edit>改隊名、顏色和帽子</button><button class="big alt" data-redo>重新建立球隊</button><button class="link" data-reset>放棄這個賽季，同一隊重新開始</button>`}
 let draft=null,redo=0;// redo：重新建立球隊，按下開始才會蓋掉現在的賽季
 const first=()=>redo||!Z?.y;
 function render(){const H='<img class="hd" src="logo-season.webp" alt="賽季大追擊">';
-  if(view==='new'){const t=draft,edit=!first();el.innerHTML=H+`<div class="box"><h2>${edit?'修改球隊':'建立你的球隊'}</h2><div class="tm" id="seaV"></div><label>隊名（最多 6 個字）<span class="nm"><input id="seaN" maxlength="6" autocomplete="off" enterkeyhint="done"><button data-rand>隨機</button></span></label><label>球隊顏色<span class="sw">${COLS.map(c=>`<button data-col="${c}" style="background:${c}" aria-label="顏色" aria-pressed="${c===t.c}"></button>`).join('')}</span></label><label>帽子上的字母<select id="seaL">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l=>`<option${l===t.l?' selected':''}>${l}</option>`).join('')}</select></label>${edit?'':'<p>30 場例行賽，每場 3 局，分區前兩名進季後賽。每個打席和守備都能自己玩，也能交給隊友。被觸身球可以衝上去，但那個球員這場不能再打，剩 9 個人就不能再衝。隨時可以離開，下次從同一個打席接著打。</p>'}<button class="big" ${edit?'data-ok>儲存':'data-draw>下一步，畫隊徽'}</button></div><button class="link" data-${edit||redo?'hub':'exit'}>${edit||redo?'取消':'回首頁'}</button>`;
+  if(view==='new'){const t=draft,edit=!first();el.innerHTML=H+`<div class="box"><h2>${edit?'修改球隊':'建立你的球隊'}</h2><div class="tm" id="seaV"></div><label>隊名（最多 6 個字）<span class="nm"><input id="seaN" maxlength="6" autocomplete="off" enterkeyhint="done"><button data-rand>隨機</button></span></label><label>球隊顏色<span class="sw">${COLS.map(c=>`<button data-col="${c}" style="background:${c}" aria-label="顏色" aria-pressed="${c===t.c}"></button>`).join('')}</span></label><label>帽子上的字母<select id="seaL">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l=>`<option${l===t.l?' selected':''}>${l}</option>`).join('')}</select></label>${edit?'':'<p>30 場例行賽，每場 3 局，分區前兩名進季後賽。每個打席和守備都能自己玩，也能交給隊友。每隊 22 人，被驅逐就由同位置的替補上場。被觸身球可以衝上去，但那個球員這場不能再打，一場最多被驅逐 3 個人。隨時可以離開，下次從同一個打席接著打。</p>'}<button class="big" ${edit?'data-ok>儲存':'data-draw>下一步，畫隊徽'}</button></div><button class="link" data-${edit||redo?'hub':'exit'}>${edit||redo?'取消':'回首頁'}</button>`;
     $('seaN').value=t.n;const pv=()=>{$('seaV').innerHTML=`<svg width="60" height="47" viewBox="0 0 46 36"><path d="M5 25Q4 4 22 4T39 23Q46 26 44 31Q30 24 5 25Z" fill="${t.c}" stroke="#17324a" stroke-width="3"/><text x="21.500" y="20" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">${t.l}</text></svg><span></span>`;$('seaV').lastChild.textContent=clean(t.n)||'藍莓隊'};pv();$('seaN').oninput=e=>{t.n=e.target.value;pv()};$('seaL').onchange=e=>{t.l=e.target.value;pv()};return}
   if(view==='draw')return BD.ui(el,draft,first(),redo);
   if(view==='res'){const{g,m,w,t}=R,n=Math.max(g.ls[0].length,g.ls[1].length,3),row=(i,l,x)=>`<tr class="${i?'':'me'}"><td>${capI(i,26)} ${team(i).s}</td>${Array.from({length:n},(_,k)=>`<td>${l[k]??''}</td>`).join('')}<td>${x}</td></tr>`;
@@ -312,7 +335,7 @@ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   else if(d.eq){const t=ITEMS[d.eq];Z.eq[t.s]=Z.eq[t.s]===d.eq?'':d.eq;save();dress();re()}
   else if('seen'in d){Z.end.seen=1;save();tab='tro';render();el.scrollTop=0}else if('newy'in d){newSeason();tab='rank';render();el.scrollTop=0}
   else if('hub'in d){redo=0;view='hub';render();el.scrollTop=0}else if('play'in d)play();else if('exit'in d)close()});
-function play(){if(!Z.G){const s=mine();Z.G=newGame(s?s.a||s.b:oppOf(Z.g),s?1:0)}dress();next()}
+function play(){if(Z.G)grow(Z.G);else{const s=mine();Z.G=newGame(s?s.a||s.b:oppOf(Z.g),s?1:0)}dress();next()}
 // 回到選單：背景放投手練投
 function back(){au.hidden=true;X.enter('menu');side('bat')}
 function menu(){au.hidden=true;view=Z?.y?view==='res'?'res':'hub':'new';render();show('sea');el.scrollTop=0}
