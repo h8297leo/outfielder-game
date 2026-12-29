@@ -28,9 +28,9 @@ const TEAMS=[null,
  {n:'後山飛魚',s:'飛魚',p:'花東',f:'houshan',c:'#16b9e6',d:'#0b4f7c',l:'飛',r:['飛魚','曼波','釋迦','縱谷','稻浪','池上米','剝皮辣椒','洛神','海風','金針','山蘇','柴魚'],t:['我們連魚都會飛，球當然更快！','太平洋這麼大，找不到你的球','慢慢來，反正你也打不到','太陽先照到我們，你晚一步啦！']},
  {n:'漁翁島海豚',s:'海豚',p:'澎湖',f:'penghu',c:'#2b5cf0',d:'#12267c',l:'豚',r:['海豚','花火','仙人掌','黑糖糕','風茹茶','雙心','玄武岩','小管','海菜','丁香魚','沖天炮','石滬'],t:['啾啾啾，這是在笑你啦！','仙人掌會刺人，我的球也會','煙火是幫我們放的，謝謝','這裡風大，你的飛球回不了家']}];
 const RIVAL=1,DIV=['北區','南區'],COLS=['#1d62d8','#d92f2f','#f07c1a','#1f9d55','#7a3fd1','#e8559a','#119c9c','#2b2f38'],NAMES=['藍莓隊','野球魂','鐵支路','海線魂','夜市隊','甜不辣','鹽酥雞','芋圓隊','平交道','檳榔樹','大榕樹','紅豆餅','三合院','雞蛋糕'];
-/* 獎勵只換外觀和垃圾話，不影響能力。全部用獎金買，price 是價錢，沒有東西是送的 */
+/* 獎勵只換外觀和垃圾話，不影響能力。商店全部用獎金買，price 是價錢。win 是拿到那座獎盃才有，不賣 */
 const ITEMS={
- batBlack:{s:'bat',n:'黑檀木球棒',price:300,c:['#3a3032','#1d1719']},night:{s:'park',n:'夜間球場',price:900},glPink:{s:'glove',n:'粉紅手套',price:500,c:['#f58ab8','#c9578a']},hrConf:{s:'hr',n:'全壘打彩帶',price:400,e:['🎉','🎊','✨','🎈']},batGold:{s:'bat',n:'金色球棒',price:1500,c:['#ffcf3a','#c98f12']},glGold:{s:'glove',n:'黃金手套',price:2000,c:['#ffd24a','#c6921a']},
+ batBlack:{s:'bat',n:'黑檀木球棒',price:300,c:['#3a3032','#1d1719']},night:{s:'park',n:'夜間球場',price:900},glPink:{s:'glove',n:'粉紅手套',price:500,c:['#f58ab8','#c9578a']},hrConf:{s:'hr',n:'全壘打彩帶',price:400,e:['🎉','🎊','✨','🎈']},batGold:{s:'bat',n:'金色球棒',win:'brawl',c:['#ffcf3a','#c98f12']},glGold:{s:'glove',n:'黃金手套',price:2000,c:['#ffd24a','#c6921a']},
  batRed:{s:'bat',n:'火焰紅球棒',price:500,c:['#e2402c','#8f1f14']},batIce:{s:'bat',n:'冰藍球棒',price:600,c:['#9fdcf7','#4d9fc7']},glBlack:{s:'glove',n:'黑色手套',price:500,c:['#454a55','#24272e']},glRed:{s:'glove',n:'紅色手套',price:600,c:['#d8402f','#8e2218']},
  uni:{s:'uni',n:'彩色球衣',price:800},dusk:{s:'park',n:'夕陽球場',price:900},hrFood:{s:'hr',n:'全壘打小吃雨',price:700,e:['🧋','🍗','🍡','🍢','🥟']},hrCash:{s:'hr',n:'全壘打鈔票雨',price:1200,e:['💵','💰','🪙']},
  tkNight:{s:'talk',n:'夜市垃圾話',price:600},tkCold:{s:'talk',n:'冷笑話',price:600}};
@@ -38,10 +38,13 @@ const SLOT={bat:'球棒',glove:'手套',uni:'球衣',park:'球場',hr:'全壘打
 const TALK={
  tkNight:{hr:[['老闆，這顆外帶！','我只是來吃蚵仔煎的'],['這球飛到夜市攤位上了','零錢掉了誰撿到？']],hit:[['熱騰騰剛出爐的安打！','我手上還有油'],['射氣球都比這個難','老闆可以再一次嗎']],out:[['算你好運，下一攤再來','我排錯隊了'],['先讓你試吃一口','我以為這攤是套圈圈']],k:[['我在等打烊折扣','老闆，我沒有點這個'],['好球先寄放，等等來拿','我剛剛在看菜單']]},
  tkCold:{hr:[['這球為什麼飛？因為它不想理你','哈哈哈我先笑'],['球說它想出國，我就送它了','護照忘了帶']],hit:[['球跟我說：棒，極了！','這個笑話我想了三天'],['你投的叫球，我打的叫好球','等一下，我說反了']],out:[['我是先出去，不是出局','這個有好笑嗎'],['飛太高會累，讓它休息一下','我先冷靜，因為很冷']],k:[['三振？我只數到二','我數學不好'],['我沒揮棒，是怕你感冒','哈啾！']]}};
-const TRO={champ:['冠軍獎盃','拿下總冠軍','#ffc93a'],ring:['冠軍戒指','拿下總冠軍','#8fe0ff'],run:['亞軍獎盃','打進總決賽','#c9d3dc'],div:['分區冠軍','例行賽分區第一','#ff9d5c'],hr:['全壘打王','隊上有人全壘打最多','#ff5a45'],gold:['金手套獎','守備平均 '+CFG.gold.avg+' 分以上','#f2b21d'],brawl:['打架王','一季打贏 '+CFG.brawl+' 場架','#b07bff']};
+const TRO={champ:['冠軍獎盃','拿下總冠軍','#ffc93a'],run:['亞軍獎盃','打進總決賽','#c9d3dc'],div:['分區冠軍','例行賽分區第一','#ff9d5c'],hr:['全壘打王','隊上有人全壘打最多','#ff5a45'],gold:['金手套獎','守備平均 '+CFG.gold.avg+' 分以上','#f2b21d'],brawl:['打架王','一季打贏 '+CFG.brawl+' 場架，獎品是金色球棒','#b07bff']};
 
 /* ==================== 存檔和小工具 ==================== */
 let Z=store.get('season',null),on=false,keep=null,view='hub',tab='rank',R=null,busy=0;
+// 獎盃附的獎品；舊存檔的冠軍戒指已取消
+function prize(){for(const k in ITEMS)if(ITEMS[k].win&&!Z.own.includes(k)&&Z.tro.some(t=>t.k===ITEMS[k].win))Z.own.push(k)}
+if(Z?.tro){Z.tro=Z.tro.filter(t=>TRO[t.k]);if(Z.end)Z.end.got=Z.end.got.filter(k=>TRO[k]);prize()}
 const save=()=>store.set('season',Z),team=i=>i?TEAMS[i]:{...Z.team,s:Z.team.n.slice(0,4),t:[]},US=DL.US;
 // 各隊隊徽在 teams/ 裡，換圖只要換檔案；圖還沒載入或沒有檔案時先畫帽子
 const LG={};for(const t of TEAMS)if(t){const m=new Image();m.onload=()=>{LG[t.f]=1};m.src='teams/'+t.f+'.png'}
@@ -68,8 +71,8 @@ const need=()=>Z.po.r?CFG.final:CFG.semi,won=s=>s.w[0]>=need()?s.a:s.w[1]>=need(
 const play1=s=>{if(won(s)<0){const q=sim(s.a,s.b,1);s.w[q[0]>q[1]?0:1]++}};
 function rest(){const P=Z.po;for(;;){if(mine())return;for(const s of P.ser)while(won(s)<0)play1(s);const w=P.ser.map(won);if(P.r)return finale(w[0]);P.semi=P.ser;P.r=1;P.ser=[{a:w[0],b:w[1],w:[0,0]}]}}
 function finale(ch){const P=Z.po,f=P.ser[0],st=Z.st,got=[],top=Object.entries(st.hr).sort((a,b)=>b[1]-a[1])[0],lead=Math.round(rnd(7,11));
-  if(ch===0)got.push('champ','ring');else if(f.a===0||f.b===0)got.push('run');if(rank(0)[0]===0)got.push('div');if(top&&top[1]>=lead)got.push('hr');if(st.fn>=CFG.gold.n&&st.fp/st.fn>=CFG.gold.avg)got.push('gold');if(st.br>=CFG.brawl)got.push('brawl');
-  Z.tro.push(...got.map(k=>({k,y:Z.y,s:k==='hr'?top[0]+' '+top[1]+' 支':''})));Z.end={ch,got,place:rank(0).indexOf(0)+1,top,lead,seen:0}}
+  if(ch===0)got.push('champ');else if(f.a===0||f.b===0)got.push('run');if(rank(0)[0]===0)got.push('div');if(top&&top[1]>=lead)got.push('hr');if(st.fn>=CFG.gold.n&&st.fp/st.fn>=CFG.gold.avg)got.push('gold');if(st.br>=CFG.brawl)got.push('brawl');
+  Z.tro.push(...got.map(k=>({k,y:Z.y,s:k==='hr'?top[0]+' '+top[1]+' 支':''})));prize();Z.end={ch,got,place:rank(0).indexOf(0)+1,top,lead,seen:0}}
 
 /* ==================== 一場比賽 ==================== */
 const newGame=(o,po)=>({opp:o,po,inn:1,half:0,outs:0,bases:[0,0,0],us:0,th:0,from:0,ls:[[],[]],ord:0,oo:0,line:US.slice(0,9),bench:US.slice(9),cat:0,rage:0,fix:0,hbp:0,n:0,used:[],fld:{n:0,err:0,errN:-9},news:[],st:{h:0,hr:0,win:0,great:0,fn:0,fp:0},hrs:{}});
@@ -147,15 +150,15 @@ const css=document.createElement('style');css.textContent=`
 const el=document.createElement('div');el.id='sea';el.className='screen';el.hidden=true;$('pick').before(el);const au=document.createElement('div');au.id='seaA';au.hidden=true;au.innerHTML='<button data-a="0">這次交給隊友</button><button data-a="1">快轉這半局</button>';$('hud').before(au);
 au.onclick=e=>{const b=e.target.closest('button');if(b)auto(+b.dataset.a)};
 const rec=i=>{const r=Z.rec[i];return r.w+' 勝 '+r.l+' 敗'+(r.t?' '+r.t+' 和':'')},money=()=>Z.money.toLocaleString('en-US')+' 元';
-const cup=c=>`<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M14 14H5Q5 30 18 31M46 14H55Q55 30 42 31" fill="none" stroke="#17324a" stroke-width="4"/><path d="M14 8H46Q46 36 30 38Q14 36 14 8Z" fill="${c}" stroke="#17324a" stroke-width="4" stroke-linejoin="round"/><path d="M27 38H33V47H42V54H18V47H27Z" fill="${c}" stroke="#17324a" stroke-width="4" stroke-linejoin="round"/></svg>`,ringI='<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="37" r="16" fill="none" stroke="#17324a" stroke-width="11"/><circle cx="30" cy="37" r="16" fill="none" stroke="#ffc93a" stroke-width="5"/><path d="M20 12L25 5H35L40 12L30 24Z" fill="#8fe0ff" stroke="#17324a" stroke-width="3.500" stroke-linejoin="round"/></svg>';
-const troI=k=>k==='ring'?ringI:cup(TRO[k][2]);
+const cup=c=>`<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M14 14H5Q5 30 18 31M46 14H55Q55 30 42 31" fill="none" stroke="#17324a" stroke-width="4"/><path d="M14 8H46Q46 36 30 38Q14 36 14 8Z" fill="${c}" stroke="#17324a" stroke-width="4" stroke-linejoin="round"/><path d="M27 38H33V47H42V54H18V47H27Z" fill="${c}" stroke="#17324a" stroke-width="4" stroke-linejoin="round"/></svg>`;
+const troI=k=>cup(TRO[k][2]);
 function table(d){return`<h3>${DIV[d]}</h3><table><tr><th>球隊</th><th>勝</th><th>敗</th><th>和</th><th>得失分差</th></tr>${rank(d).map((i,n)=>{const r=Z.rec[i];return`<tr class="${i?'':'me'} ${n===2?'cut':''}"><td>${n+1}　${capI(i,26)} ${team(i).n}</td><td>${r.w}</td><td>${r.l}</td><td>${r.t}</td><td>${r.d>0?'+':''}${r.d}</td></tr>`}).join('')}</table>`}
 const series=s=>`<div class="vs"><span>${capI(s.a)}<br>${team(s.a).n}</span><b>${s.w[0]}：${s.w[1]}</b><span>${capI(s.b)}<br>${team(s.b).n}</span></div>`;
 const stage=n=>n%5?'':n===15||n===25?'強敵戰':'宿敵戰';
 function bracket(){const P=Z.po;if(!P)return'';return(P.semi||!P.r?`<h3>準決賽，三戰兩勝</h3>${(P.semi||P.ser).map(series).join('')}`:'')+(P.r?`<h3>總決賽，五戰三勝</h3>${series(P.ser[0])}`:'')}
 const itemI=k=>{const t=ITEMS[k];return`<i style="background:${t.c?.[0]||({park:k==='night'?'#25356e':'#ffb596',uni:Z.team.c,talk:'#fff'})[t.s]||'#fff'}">${t.e?.[0]||({park:k==='night'?'🌙':'🌇',talk:'💬'})[t.s]||''}</i>`};
 function tabs(){if(tab==='rank')return bracket()+table(0)+table(1)+'<p>紅線以上的前兩名進季後賽。</p>';
-  if(tab==='shop')return`<p>獎金 <b>${money()}</b>。都只換外觀和台詞，不影響能力。</p>`+Object.entries(SLOT).map(([s,n])=>`<h3>${n}</h3>`+Object.keys(ITEMS).filter(k=>ITEMS[k].s===s).sort((a,b)=>ITEMS[a].price-ITEMS[b].price).map(k=>{const t=ITEMS[k],has=Z.own.includes(k),u=Z.eq[s]===k;return`<div class="it">${itemI(k)}<span>${t.n}<small>${has?(u?'使用中':'已擁有'):t.price+' 元'}</small></span>${has?`<button data-eq="${k}" class="${u?'on':''}">${u?'收起來':'使用'}</button>`:`<button data-buy="${k}" ${Z.money<t.price?'disabled':''}>購買</button>`}</div>`}).join('')).join('');
+  if(tab==='shop')return`<p>獎金 <b>${money()}</b>。都只換外觀和台詞，不影響能力。</p>`+Object.entries(SLOT).map(([s,n])=>`<h3>${n}</h3>`+Object.keys(ITEMS).filter(k=>ITEMS[k].s===s&&(ITEMS[k].price||Z.own.includes(k))).sort((a,b)=>(ITEMS[a].price||1e6)-(ITEMS[b].price||1e6)).map(k=>{const t=ITEMS[k],has=Z.own.includes(k),u=Z.eq[s]===k;return`<div class="it">${itemI(k)}<span>${t.n}<small>${has?(t.win?TRO[t.win][0]+'獎品，':'')+(u?'使用中':'已擁有'):t.price+' 元'}</small></span>${has?`<button data-eq="${k}" class="${u?'on':''}">${u?'收起來':'使用'}</button>`:`<button data-buy="${k}" ${Z.money<t.price?'disabled':''}>購買</button>`}</div>`}).join('')).join('');
   if(tab==='tro')return`<div class="tr">${Object.entries(TRO).map(([k,[n,d]])=>{const q=Z.tro.filter(x=>x.k===k);return`<div class="${q.length?'':'no'}">${troI(k)}<br>${n}${q.length>1?' ×'+q.length:''}<small>${q.length?q.map(x=>'第 '+x.y+' 季'+(x.s?'，'+x.s:'')).join('、'):d}</small></div>`}).join('')}</div>`;
   const s=Z.st,h=Object.entries(s.hr).sort((a,b)=>b[1]-a[1]).slice(0,3);return`<p>本季全壘打：${h.length?h.map(x=>x[0]+' '+x[1]+' 支').join('、'):'還沒有'}</p><p>守備平均：${s.fn?Math.round(s.fp/s.fn)+' 分（'+s.fn+' 次）':'還沒有'}</p><p>打贏的架：${s.br} 場</p><div class="seg"><span>難度</span><div id="seaD"></div></div><button class="big alt" data-edit>改隊名、顏色和帽子</button><button class="link" data-reset>放棄這個賽季，重新開始</button>`}
 let draft=null;
@@ -165,7 +168,7 @@ function render(){const H='<img class="hd" src="logo-season.webp" alt="賽季大
   if(view==='res'){const{g,m,w,t}=R,n=Math.max(g.ls[0].length,g.ls[1].length,3),row=(i,l,x)=>`<tr class="${i?'':'me'}"><td>${capI(i,26)} ${team(i).s}</td>${Array.from({length:n},(_,k)=>`<td>${l[k]??''}</td>`).join('')}<td>${x}</td></tr>`;
     el.innerHTML=H+`<div class="box"><h2>${w?(g.walk?'再見安打，贏球！':'贏球！'):t?'平手':'輸球…'}</h2><table class="ls"><tr><th></th>${Array.from({length:n},(_,k)=>`<th>${k+1}</th>`).join('')}<th>總分</th></tr>${row(g.opp,g.ls[1],g.th)}${row(0,g.ls[0],g.us)}</table>${R.ser?`<span class="tag">系列賽 ${R.ser[0]} 勝 ${R.ser[1]} 敗${R.dec===0?(R.last?'，總冠軍！':'，晉級！'):R.dec>0?'，被淘汰了':''}</span>`:''}
     <h3>獎金 +${m.reduce((a,x)=>a+x[1],0)} 元</h3><p>${m.map(x=>x[0]+' '+x[1]).join('、')}</p>${R.others.length?`<h3>其他比賽</h3><p>${R.others.map(([p,s])=>team(p[0]).s+' '+s[0]+'：'+s[1]+' '+team(p[1]).s).join('　')}</p>`:''}</div><button class="big" data-hub>繼續</button>`;return}
-  if(Z.end&&!Z.end.seen){const e=Z.end;el.innerHTML=H+`<div class="box"><h2>${e.ch?'第 '+Z.y+' 季結束':'總冠軍！'}</h2><div class="vs one"><span>${big(e.ch,250)}<small>第 ${Z.y} 季總冠軍</small></span></div><p>你的例行賽成績是 ${rec(0)}，北區第 ${e.place} 名。${e.got.includes('run')?'打進總決賽，拿下亞軍。':e.ch&&Z.po.semi?.some(s=>s.a===0||s.b===0)?'打進了季後賽。':e.ch?'差一點點，明年再來。':''}${e.top?'全隊最多全壘打是'+e.top[0]+'的 '+e.top[1]+' 支（全聯盟第一是 '+Math.max(e.lead,e.top[1])+' 支）。':''}</p>${e.got.length?`<h3>這一季的獎盃</h3><div class="tr">${e.got.map(k=>`<div>${troI(k)}<br>${TRO[k][0]}</div>`).join('')}</div>`:'<p>這一季沒有拿到獎盃。</p>'}</div><button class="big" data-seen>收進獎盃室</button>`;return}
+  if(Z.end&&!Z.end.seen){const e=Z.end;el.innerHTML=H+`<div class="box"><h2>${e.ch?'第 '+Z.y+' 季結束':'總冠軍！'}</h2><div class="vs one"><span>${big(e.ch,250)}<small>第 ${Z.y} 季總冠軍</small></span></div><p>你的例行賽成績是 ${rec(0)}，北區第 ${e.place} 名。${e.got.includes('run')?'打進總決賽，拿下亞軍。':e.ch&&Z.po.semi?.some(s=>s.a===0||s.b===0)?'打進了季後賽。':e.ch?'差一點點，明年再來。':''}${e.top?'全隊最多全壘打是'+e.top[0]+'的 '+e.top[1]+' 支（全聯盟第一是 '+Math.max(e.lead,e.top[1])+' 支）。':''}</p>${e.got.length?`<h3>這一季的獎盃</h3><div class="tr">${e.got.map(k=>`<div>${troI(k)}<br>${TRO[k][0]}${k==='brawl'?'<small>獎品：金色球棒</small>':''}</div>`).join('')}</div>`:'<p>這一季沒有拿到獎盃。</p>'}</div><button class="big" data-seen>收進獎盃室</button>`;return}
   const n=Z.g+1,G=Z.G,s=mine(),o=G?G.opp:s?s.a||s.b:Z.end?0:oppOf(Z.g),tg=stage(n);
   el.innerHTML=H+`<div class="box"><div class="tm">${capI(0,54)}<span><span></span><small>第 ${Z.y} 季　${rec(0)}　北區第 ${rank(0).indexOf(0)+1}</small></span><em>${money()}</em></div>${Z.end?`<span class="tag">第 ${Z.y} 季冠軍是${team(Z.end.ch).n}</span><button class="big" data-newy>開始第 ${Z.y+1} 季</button>`:`
   <span class="tag ${s||tg?'y':''}">${s?(Z.po.r?'總決賽':'準決賽')+'第 '+(s.w[0]+s.w[1]+1)+' 戰，'+(s.a===0?s.w[0]+' 勝 '+s.w[1]:s.w[1]+' 勝 '+s.w[0])+' 敗':'第 '+n+' / '+CFG.games+' 場'+(tg?'　'+tg:'')}</span><div class="vs"><span>${capI(0,58)}<br><span class="un"></span><small>${rec(0)}</small></span><b>${G?G.us+'：'+G.th:'對'}</b><span>${big(o,170)}<small>${TEAMS[o].p}　${rec(o)}</small></span></div>${G?`<p style="text-align:center">打到 ${G.inn} 局${G.half?'下':'上'}，${['無人','一','兩'][G.outs]||'三'}出局，${X.basesT(G.bases)}</p>`:''}<button class="big" data-play>${G?'繼續比賽':'開打'}</button>`}</div>
@@ -179,7 +182,7 @@ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   else if('ok'in d){const t={n:clean($('seaN').value)||'藍莓隊',c:draft.c,l:draft.l};if(!Z?.y){Z={v:1,money:0,own:[],eq:{},tro:[],team:t};newSeason()}else Z.team=t;save();dress();view='hub';re();el.scrollTop=0}
   else if('edit'in d){draft={...Z.team};view='new';render();el.scrollTop=0}
   else if('reset'in d){if(!sure){sure=1;b.textContent='再按一次就會刪掉這一季的進度（獎盃和道具會留著）'}else{sure=0;Z.y--;newSeason();tab='rank';render()}}
-  else if(d.buy){const t=ITEMS[d.buy];if(!Z.own.includes(d.buy)&&Z.money>=t.price){Z.money-=t.price;Z.own.push(d.buy);Z.eq[t.s]=d.buy;save();dress();re()}}
+  else if(d.buy){const t=ITEMS[d.buy];if(t.price&&!Z.own.includes(d.buy)&&Z.money>=t.price){Z.money-=t.price;Z.own.push(d.buy);Z.eq[t.s]=d.buy;save();dress();re()}}
   else if(d.eq){const t=ITEMS[d.eq];Z.eq[t.s]=Z.eq[t.s]===d.eq?'':d.eq;save();dress();re()}
   else if('seen'in d){Z.end.seen=1;save();tab='tro';render();el.scrollTop=0}else if('newy'in d){newSeason();tab='rank';render();el.scrollTop=0}
   else if('hub'in d){view='hub';render();el.scrollTop=0}else if('play'in d)play();else if('exit'in d)close()});
