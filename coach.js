@@ -33,9 +33,9 @@ const LES={
     {...runTo,t:'按住畫面往<b>黃色箭頭</b>的方向拖，擋在球的前面',k:'按<b>方向鍵</b>或 <b>WASD</b>，跟著箭頭擋在球的前面',s:()=>w().PL.t>.3,e:()=>w().PL.live==='held'},
     {s:held,t:'接到了！點<b>一壘</b>，傳球抓打者',k:'接到了！點<b>一壘</b>或按 <b>1</b>，傳球抓打者',p:'#pad [data-n="1"]',key:/^Digit1$/,e:()=>w().PL.live!=='held'}]},
   {set(){X.tutor('cover',{pos:'SS',bases:[1,0,0]})},hi:'這球打向隊友，不用去追',fail:()=>w().PL.over>1&&!w().PL.recv,end:()=>w().PL.over>1.5,steps:[
-    {...runTo,t:'你去<b>補二壘</b>！往箭頭拖，踩住壘包等隊友傳球',k:'你去<b>補二壘</b>！按方向鍵跑過去，踩住壘包等隊友傳球',s:()=>X.coverGo()>0,go(){return!X.coverGo()||runTo.go()},e:()=>w().PL.live==='held'||w().PL.over>0},
+    {...runTo,t:'你去<b>補二壘</b>！往箭頭拖，踩住壘包等隊友傳球',k:'你去<b>補二壘</b>！按方向鍵跑過去，踩住壘包等隊友傳球',s:()=>{const y=X.coverYaw();return y!==null&&Math.abs(wrap(y-w().C.yaw))<.25},go(){return!X.coverGo()||runTo.go()},e:()=>w().PL.live==='held'||w().PL.over>0},
     {s:held,t:()=>`抓到一個了！再點<b>${X.BN[X.bestBase()]}</b>`,p:best,key:/^Digit[1-5]$/,e:()=>w().PL.live!=='held'}]}]},
- bat:{n:'打擊區大追擊',more:['壞球別揮，四顆壞球就<b>保送</b>。','比賽時投球前可以<b>挑釁</b>，打完還能<b>嗆聲</b>。','被觸身球砸到，可以選擇<b>衝上去</b>。'],L:[
+ bat:{n:'打擊區大追擊',more:['壞球別揮，四顆壞球就<b>保送</b>。','比賽時投球前可以<b>挑釁</b>，打完還能<b>嗆聲</b>。','壘上有人時，投手抬腳的瞬間按<b>盜壘</b>。','不服好球判決，可以<b>揍裁判</b>，但一定會被驅逐。','被觸身球砸到，可以選擇<b>衝上去</b>。'],L:[
   {set(){DL.begin('fast');dv().S.tut=[.24,.72];dv().S.ct=0},hi:'投手要投了，看球從哪裡進來',end:()=>dv().phase==='res'&&dv().ph>1.6,steps:[
     {s:()=>dv().phase==='fly'&&dv().P.t/dv().P.T>.36,t:'<b>拖曳畫面</b>，把黃圈移到紅圈上',k:'<b>移動滑鼠</b>，把黃圈移到紅圈上（方向鍵也可以）',key:MOVE,free:1,
       dir:()=>{const c=DL.cur,P=dv().P,x=P.px-c.x,y=P.pz-c.z,d=hyp(x,y)||1;return[x/d,y/d]},hold(){const[x,y]=X.stick();DL.cur.x+=x*1.15*DT;DL.cur.z+=y*1.15*DT},e:()=>hyp(DL.cur.x-dv().P.px,DL.cur.z-dv().P.pz)<.09},
