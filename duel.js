@@ -310,9 +310,11 @@ function stepUmp(){const u=A.u;u.t+=DT;u.cd-=DT;u.jab+=DT;u.ow=(u.ow||0)-DT;gaze
   if(ph>1.8)umpRep()}
 // 重播：先換人和改判，畫面停在好球帶和進壘點
 function umpRep(){const bad=umpBad(),u=A.u,L=['電視重播：'+(P.zone?'有進好球帶':'沒進好球帶')];go('urep');clear();snap=1;inc('uk');A.bad=bad;bonus(Math.min(12,u.n+(u.ko?3:0)),'揍裁判');if(!bad)bonus(-10,'亂揍');
+  // 賽季的「裁判收集者」：改判成功加 1 分，亂揍扣 1 分。只算例行賽
+  const uc=S.sea&&!S.po?'裁判收集 '+(bad?'+1':'-1'):'';if(uc)(S.uj||=[]).push([bat()?A.who:S.me,bad?1:-1]);
   if(bat()){W=null;if(bad){A.s--;A.b++;if(A.end==='k'){A.end='';S.outs--}if(A.b>=4&&game())A.end='bb'}if(game()){const o=A.who;A.who=relieve(o);L.push(o+'被驅逐，換'+A.who+'接著打')}}
   else{stand();W.zm=.2;W.g=[0,0,.95];W.pit=-.04;if(game()){const o=S.me;if(S.sea)seaSub();else S.me=S.spare.shift();S.slip=0;inc('ej');L.push(o+'被驅逐，換'+S.me+'上來投')}}
-  A.UL=L.slice(1);if(game()){S.uf=1;L.push('新主審看起來很怕你')}hud();toast(bad?'誤判！改判'+(bat()?'壞球':'好球'):'裁判沒看錯…',L,2600);cheer(bad?1:.4,bad?0:1)}
+  A.UL=L.slice(1);if(game()){S.uf=1;L.push('新主審看起來很怕你')}if(uc)L.push(uc);hud();toast(bad?'誤判！改判'+(bat()?'壞球':'好球'):'裁判沒看錯…',L,2600);cheer(bad?1:.4,bad?0:1)}
 function umpDone(){const bad=A.bad,L=A.UL;toast('');if(pit())return jcEnd(bad,1);if(!game()){A.pr=bad?[1,1,1]:[.2,.4,.2];return result(bad?'改判壞球！':'裁判沒看錯…',bad?'揍得有道理':'那球真的是好球')}
   if(A.end==='k')return finishPA('三振…',...L);if(A.end==='bb'){force();hud();return finishPA('改判保送！',...L)}ready()}
 function umpScene(){const u=A.u,q=ump;q.x=UP[0];q.y=UP[1];q.face=Math.atan2(W.x-q.x,-(W.y-q.y));q.G.scale.setScalar(1.15);
