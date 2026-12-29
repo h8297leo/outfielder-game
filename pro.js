@@ -172,7 +172,7 @@ function starG(g){const z=Z(),S=[...z.star.us],N={},f=n=>n===me()?n:N[n]||=S.shi
 // 全壘打大賽：慢速球 5 次機會
 function derby(){const z=Z(),q=z.star;if(q.at>=CFG.derby){z.G=null;const o=[z.star.th[0],z.star.th[1],z.star.us.find(n=>n!==z.star.foe)].map(n=>[n,T(CFG.derby,.34+gift(n,'p')*.3)]);q.dr=[[me(),q.hr],...o].sort((a,b)=>b[1]-a[1]||(b[0]===me())-(a[0]===me()));if(q.dr[0][0]===me())trophy('全壘打大賽冠軍');q.step=2;K.save();K.back();K.go('star');return show('car')}
   K.free();const g=z.G=K.newGame('star');g.derby=1;g.half=1;K.dress();K.side('bat');K.hero(0);K.save();q.play=1;
-  DL.sea({...K.common(g),ord:K.slot,outs:0,bases:[0,0,0],n:q.at,pw:1.14,gl:.8,rage:0,max:0,wo:0,arm:{n:'餵球阿伯',t:'慢慢投，隨便你打',v:.8,c:.95},news:[`全壘打大賽，第 ${q.at+1} / ${CFG.derby} 次，目前 ${q.hr} 支`]},S=>{q.at++;if(S.st.hr)q.hr++;K.save();derby()})}
+  DL.sea({...K.common(g),ord:K.slot,outs:0,bases:[0,0,0],n:q.at,pw:1.14,gl:.8,rage:0,max:0,wo:0,arm:{n:'餵球阿伯',s:'慢慢投，隨便你打',t:0,v:.8,c:.95},news:[`全壘打大賽，第 ${q.at+1} / ${CFG.derby} 次，目前 ${q.hr} 支`]},S=>{q.at++;if(S.st.hr)q.hr++;K.save();derby()})}
 function derbyAuto(){const q=Z().star;q.at++;if(Math.random()<.2+Z().ab.pow*.004)q.hr++;K.free();derby()}
 function starEnd(g,w,d){const z=Z(),t=g.t,v=t.h+t.hr*2+t.rbi+t.sp+t.bw*2,mvp=w&&v>=3;if(mvp)trophy('明星賽 MVP');z.star.res={us:g.us,th:g.th,w,d,mvp,n:mvp?me():pick(w?z.star.us.slice(0,6):z.star.th.slice(0,6))};z.star.step=4;for(const k of['bw','bl','uk','ukr','hbp','sm','odd'])add(z.tot,k,t[k]||0);hurt(t.bl*CFG.wear.bl);K.nicks();z.G=null;K.save();K.back();K.go('star');show('car');cheer(w?1:.3)}
 const trophy=n=>Z().tro.push({n,y:Z().py,p:1});
