@@ -592,7 +592,7 @@ function step(){SN?.tick();
     if(PL.outs>=3){if(PL.caught&&PL.o0===2)PL.noRun=1;PL.calm+=DT;if(PL.calm>.7)finish()}
     else if((PL.live==='held'||PL.live==='dead'||PL.live==='mate'&&!PL.mate.to)&&!PL.tag&&alive().every(r=>r.p===r.tg)){PL.calm+=DT;if(PL.calm>(PL.live!=='held'?.5:PL.b.inf?(PL.giveup?.2:.8):alive().length?1.9:.6))finish()}else PL.calm=0;
     if(PL.t>25||!alive().length&&PL.live==='loose')finish()}
-  if(PL.over){PL.over+=DT;if(PL.over>2.8){if(S.tut)return;if((PL.mad??PL.drop??PL.rush??PL.blame)!==undefined)return rageOn();toast('');(S.game?nextG:nextP)()}}
+  if(PL.over){PL.over+=DT;if(PL.over>2.8){if(S.tut)return;if((PL.mad??PL.drop??PL.rush??PL.blame)!==undefined)return rageOn();toast('');(S.game?nextG:nextP)();return view()}}// 已經換下一球了，這裡再跑 ui() 會把撲接鍵叫出來蓋在情況卡上
   if(PL)ui();view();
 }
 /* 第一人稱鏡頭：自動看球，接到後看內野，傳球時跟著球 */
@@ -676,6 +676,8 @@ function baseTags(play,W,H){const on=play&&inf()&&!RG,t=on?coverGo():0;let edge=
 
 /* ==================== 流程 ==================== */
 const st0=()=>({catch:0,sp:0,kill:0,dp:0}),base0=()=>({n:0,pts:0,st:st0(),sum:{run:0,cat:0,thr:0},low:{v:999}});
+// 內外野守備的按鍵和提示，換到打擊、捕手、投手時一定要收起來
+const FBTN=['act','kick','pad','comp','off','wind','rg','yell'];
 function show(id){for(const s of['start','rank','sea','menu','pick','help','pause','over'])if($(s))$(s).hidden=s!==id;$('hud').hidden=!!id;$('hlp').hidden=!!SN?.on||!CO;const u=duel(),d=dug()||u&&DL.brawl;$('hud').firstElementChild.style.visibility=d||u?'hidden':'';DG?.show(d&&!id);DL?.show(u&&!d&&!id);if(id)for(const x of['act','kick','pad','sit','stick','comp','off','wind','rg','yell','be','bt1','bt2','bt3','bt4'])$(x).hidden=true}
 function home(){CO?.stop();rageOff();paused=false;mode='menu';S=null;sit=0;joy=null;toast('');sideUI();if(SN?.on)return SN.menu();show('menu')}
 const snap=()=>{C.yaw=home0;C.pit=0;C.zoom=0;C.roll=0;C.h=1.7;C.c=0;C.lk=null};
@@ -914,7 +916,7 @@ function loop(t){if(off)return;requestAnimationFrame(loop);// 先排下一格，
  const e=(t-last)/1000||0;last=t;if(e<.2){slow+=((e>.024?1:0)-slow)*.02;if(slow>.7&&dpr>1){dpr=Math.max(1,dpr-.5);ren.setPixelRatio(dpr);size();slow=0}}acc+=Math.min(.1,e);try{while(acc>=DT){acc-=DT;step()}draw();CO?.draw()}catch(e){acc=0;if(!loop.e){loop.e=1;console.error(e)}}}
 window.game={get dug(){return DG},get duel(){return DL},get season(){return SN},get coach(){return CO},sideUI,bestIn,step,draw,act,doThrow,intercept,bestBase,target,startP,startG,home,opt,get s(){return{mode,S,PL,F,C,sit,cam,ren,frm,frmA}},move(x,y){joy=x===null?null:{x:90,y:600,dx:x,dy:y}},stop(){off=true}};
 const TOOLS={record,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,time:()=>time,
-  homer:()=>SN?.homer(),smack:k=>SN?.smack(k),waiting:()=>mode==='play'&&!paused&&(sit>0||duel()&&!DL.brawl&&DL.s.phase==='card'),enter(m){mode=m;paused=false;S=null;PL=null;sit=0;joy=null;keys={}},stick(){let x=joy?joy.dx:0,y=joy?joy.dy:0;if(keys.l)x--;if(keys.r)x++;if(keys.u)y++;if(keys.d)y--;const m=hyp(x,y);return m>1?[x/m,y/m]:[x,y]}};
+  homer:()=>SN?.homer(),smack:k=>SN?.smack(k),waiting:()=>mode==='play'&&!paused&&(sit>0||duel()&&!DL.brawl&&DL.s.phase==='card'),enter(m){for(const x of FBTN)$(x).hidden=true;mode=m;paused=false;S=null;PL=null;sit=0;joy=null;keys={}},stick(){let x=joy?joy.dx:0,y=joy?joy.dy:0;if(keys.l)x--;if(keys.r)x++;if(keys.u)y++;if(keys.d)y--;const m=hyp(x,y);return m>1?[x/m,y/m]:[x,y]}};
 DG=window.makeDugout?.(TOOLS);
 if(DG)DL=window.makeDuel?.({...TOOLS,DG,fly,BASE,HOMEP,POS,person,put,rpos,ball,trl,mitt:gl,hand:hd});
 for(const[k,o]of[['dug',DG],['bat',DL],['cat',DL],['pit',DL]])if(!o){document.querySelector(`[data-side=${k}]`).hidden=true;if(opt.side===k)opt.side='out'}
