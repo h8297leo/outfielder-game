@@ -263,14 +263,15 @@ const PK=window.makeParks?.({...X,RM:cast.RM});
 // k 是自己買的球場（只有主場看得到），f 是對手的隊；打客場時用對手的球場，在 parks.js
 function park(k,f){const P=PK?.set(f),l=P?P.l:k,n=l==='night',d=l==='dusk',w=l==='dawn';dome.material.color.set(P?'#ffffff':n?'#25356e':d?'#ffb596':'#ffffff');sun.intensity=n?1.35:L0.s;sun.color.copy(L0.sc);if(n)sun.color.set('#dfe8ff');if(d)sun.color.set('#ffb877');if(w)sun.color.set('#ffdca0');hemi.intensity=n?.95:d?1.35:L0.h;
   cast.RM.forEach((m,i)=>{const c=m.userData.c0??=m.color.clone(),t=PK?.trim(P,i);t?m.color.set(t):m.color.copy(c);if(n&&i!==5)m.color.multiply(new T.Color('#8794c9'));if(d)m.color.multiply(new T.Color('#ffd6bd'))});PK?.view.material.color.set('#ffffff')}
-const eq=s=>{const k=Z?.eq?.[s];return k&&ITEMS[k]};
+const eq0=s=>{const k=Z?.eq?.[s];return k&&ITEMS[k]};
 // 對手顏色和我們太像時，對手改穿深灰色，打架才分得出來
 const near=(a,b,m=.35)=>{const p=new T.Color(a),q=new T.Color(b);return Math.abs(p.r-q.r)+Math.abs(p.g-q.g)+Math.abs(p.b-q.b)<m};
-function dress(off){const tm=DL.cast.crew(),me=off?null:Z.team.c,U=!off&&eq('uni'),J=U?U.c?.[0]||'#'+new T.Color(me).lerp(new T.Color('#ffffff'),.55).getHexString():0,like=c=>near(c,me)||J&&near(c,J,.6),o0=!off&&Z.G?TEAMS[Z.G.opp].c:'#f0432f',o=!off&&like(o0)?['#454a55','#d8dde2','#f07c1a'].find(c=>!like(c)):o0,dk=o===o0&&!off&&Z.G?TEAMS[Z.G.opp].d:'#'+new T.Color(o).multiplyScalar(.45).getHexString(),K=(a,...b)=>me?[[a,me],...b]:[],W=J?[['#ffffff',J]]:[],P=DG.kit.PR,g=!off&&eq('glove')?.c,b=!off&&eq('bat')?.c,G=g?[['#e0873d',g[0]],['#b8642a',g[1]]]:[],foeC=off?[]:[['#f0432f',o],['#b32614',dk]];
+// V 是生涯模式的球隊：c 我們的顏色、l 帽子上的字、o 對手顏色、d 對手深色、aw 客場、f 球場、ph 時段
+function dress(off,V){const eq=V?()=>null:eq0,Z0=V?null:Z,tm=DL.cast.crew(),me=off?null:V?V.c:Z.team.c,U=!off&&eq('uni'),J=U?U.c?.[0]||'#'+new T.Color(me).lerp(new T.Color('#ffffff'),.55).getHexString():0,like=c=>near(c,me)||J&&near(c,J,.6),o0=!off&&V?V.o:!off&&Z.G?TEAMS[Z.G.opp].c:'#f0432f',o=!off&&like(o0)?['#454a55','#d8dde2','#f07c1a'].find(c=>!like(c)):o0,dk=o===o0&&!off&&Z0?.G?TEAMS[Z.G.opp].d:'#'+new T.Color(o).multiplyScalar(.45).getHexString(),K=(a,...b)=>me?[[a,me],...b]:[],W=J?[['#ffffff',J]]:[],P=DG.kit.PR,g=!off&&eq('glove')?.c,b=!off&&eq('bat')?.c,G=g?[['#e0873d',g[0]],['#b8642a',g[1]]]:[],foeC=off?[]:[['#f0432f',o],['#b32614',dk]];
   for(const p of[P[0],P[1]])paint(p,K('#1d62d8',...W));for(const p of[P[2],P[3]])paint(p,foeC);paint(tm[0].F[0].G,foeC);paint(tm[1].R[0].G,foeC);paint(tm[0].R[0].G,K('#1d62d8',...W));paint(tm[1].F[0].G,K('#1d62d8',...W));
   for(const q of[...cast.DEF,...cast.OUTF])paint(q.G,K('#ff5a45',...W));for(const q of cast.RUN)paint(q.G,off?[]:[['#2b5fb0',o]]);paint(cast.rig,[...K('#ff5a45'),...G]);paint(DL.cast.mitt,[...K('#1d62d8'),...G]);paint(DL.cast.hand,K('#1d62d8'));paint(DL.cast.club,[...K('#1d62d8'),...(b?[['#e8b266',b[0]],['#c98a3c',b[1]]]:[])]);
-  letters(off?'':Z.team.l);{const G=!off&&Z.G,o=G&&TEAMS[G.opp].c;G?X.fans(G.aw?2:1,G.aw?o:me,G.aw?me:o):X.fans(0);park(off||G?.aw?'':Z.eq.park,G?.aw?TEAMS[G.opp].f:'')}}
-const homer=()=>{const e=on&&eq('hr')?.e;if(!e)return;const d=document.createElement('div');d.className='rain';d.innerHTML=Array.from({length:36},()=>`<i style="left:${rnd(0,98).toFixed(1)}%;font-size:${rnd(20,42)|0}px;animation-delay:${rnd(0,1.4).toFixed(2)}s;animation-duration:${rnd(1.8,3.2).toFixed(2)}s">${pick(e)}</i>`).join('');document.body.append(d);setTimeout(()=>d.remove(),5000)};
+  letters(off?'':V?V.l:Z.team.l);if(V&&!off){X.fans(V.aw?2:1,V.aw?o:me,V.aw?me:o);park(V.ph||'',V.f||'')}else{const G=!off&&Z.G,o=G&&TEAMS[G.opp].c;G?X.fans(G.aw?2:1,G.aw?o:me,G.aw?me:o):X.fans(0);park(off||G?.aw?'':Z.eq.park,G?.aw?TEAMS[G.opp].f:'')}}
+const homer=()=>{const e=on&&eq0('hr')?.e;if(!e)return;const d=document.createElement('div');d.className='rain';d.innerHTML=Array.from({length:36},()=>`<i style="left:${rnd(0,98).toFixed(1)}%;font-size:${rnd(20,42)|0}px;animation-delay:${rnd(0,1.4).toFixed(2)}s;animation-duration:${rnd(1.8,3.2).toFixed(2)}s">${pick(e)}</i>`).join('');document.body.append(d);setTimeout(()=>d.remove(),5000)};
 const smack=k=>on&&TALK[Z?.eq?.talk]?.[k]||[];
 
 /* ==================== 畫面 ==================== */
@@ -356,7 +357,10 @@ function back(){au.hidden=true;X.enter('menu');side('bat')}
 function menu(){au.hidden=true;view=Z?.y?view==='res'?'res':'hub':'new';render();show('sea');el.scrollTop=0}
 function open(){on=true;keep={side:opt.side,pos:opt.pos,ipos:opt.ipos};R=null;view='hub';tab='rank';redo=0;if(!Z?.y)draft||={n:'藍莓隊',c:COLS[0],l:'C'};else dress();back();menu()}
 function close(){on=false;Object.assign(opt,keep);keep=null;dress(1);X.enter('menu');X.sideUI();show('start')}
-return{CFG,TEAMS,open,close,menu,homer,smack,auto,play,
+return{CFG,TEAMS,POOL,dress,
+  // 12 支職棒球隊，自己的球隊取代掉的那一隊換成自己的隊名和隊徽
+  clubs:()=>POOL.map(t=>Z?.lg?.o===t.f?{...t,own:1,n:Z.team.n,s:Z.team.n.slice(0,4),c:Z.team.c,l:Z.team.l,im:BD.own?.s,im2:BD.own?.n}:{...t,im:LG[t.f]&&'teams/'+t.f+'.png',im2:LG[t.f]&&'teams/'+t.f+'-name.png'}),
+  open,close,menu,homer,smack,auto,play,
   tick(){const v=on&&!busy&&X.waiting();if(au.hidden===v)au.hidden=!v},
   history,awards,get on(){return on},get keep(){return keep},get Z(){return Z},set Z(v){Z=v;seat()},board:BD,get view(){return view}};
 };
