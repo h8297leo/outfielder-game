@@ -486,9 +486,9 @@ let dm=0;function demo(){dm+=DT;const q=armQ,t=dm%3.6;q.x=0;q.y=18.4;q.face=0;q.
 
 /* ==================== 畫面 ==================== */
 const tv=V(0,0,0),q0=new T.Quaternion(),up0=V(0,1,0),look=V(0,0,0),cp=V(0,0,0),dir=V(0,1,0);let snap=1,lastV='';
-function hideAll(){frame.visible=false;for(const q of[...arm,hitter,mask])q.G.visible=false;if(teams)for(const t of teams)for(const q of[...t.F,...t.R])q.G.visible=false;for(const m of[dugout,junk,zone,pci,pci2,pcd,hint,spot,ball,trl,shd,mitt,hand,club,ringG])m.visible=false}
-function setBall(x,y,z,k=1,prev){ball.visible=true;ball.position.set(x,z,-y);const d=ball.position.distanceTo(cam.position),s=Math.max(1,d*.1)*k;ball.scale.setScalar(s);ball.rotation.x-=.3;ball.rotation.y+=.1;shd.visible=true;shd.position.set(x,.03,-y);shd.scale.setScalar(Math.max(.06,.06*s));
-  if(prev){tv.set(prev[0],prev[2],-prev[1]);const q=tv.distanceTo(ball.position);if(q>.15){trl.visible=true;trl.position.lerpVectors(tv,ball.position,.5);trl.lookAt(ball.position);trl.scale.set(.04*s,.04*s,q)}}}
+function hideAll(){frame.visible=false;for(const q of[...arm,hitter,mask,ump])q.G.visible=false;if(teams)for(const t of teams)for(const q of[...t.F,...t.R])q.G.visible=false;for(const m of[dugout,junk,zone,pci,pci2,pcd,hint,spot,ball,trl,shd,mitt,hand,club,ringG])m.visible=false}
+function setBall(x,y,z,k=1,prev){ball.visible=true;ball.position.set(x,z,-y);const d=ball.position.distanceTo(cam.position);ball.visible=d>.55;const s=Math.max(1,d*.1)*k;ball.scale.setScalar(s);ball.rotation.x-=.3;ball.rotation.y+=.1;shd.visible=true;shd.position.set(x,.03,-y);shd.scale.setScalar(Math.max(.06,.06*s));
+  if(prev&&d>.55){tv.set(prev[0],prev[2],-prev[1]);const q=tv.distanceTo(ball.position);if(q>.15){trl.visible=true;trl.position.lerpVectors(tv,ball.position,.5);trl.lookAt(ball.position);trl.scale.set(.04*s,.04*s,q)}}}
 function draw(){if(brawl)return DG.draw();const w=innerWidth,h=innerHeight,a=w/h,tall=a<.8,cat=!bat(),play=M==='play'&&S;hideAll();
   /* 鏡頭 */
   if(play&&pit()&&!W)stand();let v='plate',fv;if(play&&pit())v='top';else if(play&&(phase==='hit'||phase==='foul'))v='hit';else if(play&&(['pop','home','field'].includes(phase)))v='top';else if(play&&phase==='steal'&&W.th)v='throw';if(v!==lastV)snap=1;lastV=v;
@@ -532,6 +532,8 @@ function draw(){if(brawl)return DG.draw();const w=innerWidth,h=innerHeight,a=w/h
   else vis('comp',0);
   if(teams&&!pit())for(const t of teams)if(t.R[0].G.rotation.x&&v!=='top'){t.R[0].G.rotation.x=0;t.R[0].G.scale.setScalar(1.3)}
   if(v!=='top'&&teams)teams[1].R[0].G.scale.setScalar(1.3);
+  // 第一人稱跑動時會穿過別人，貼到鏡頭的人先不畫，免得整個畫面被擋住
+  if(v==='top'&&play)for(const q of[...arm,hitter,mask,ump,...teams.flatMap(t=>[...t.F,...t.R])])if(q.G.visible&&hyp(q.G.position.x-cp.x,q.G.position.z-cp.z)<.95)q.G.visible=false;
   /* 字幕 */
   $('lhit').style.opacity=flash;const so=play&&sayT>0&&(v==='plate'||pit()&&pitStill());vis('lsay',so);if(so){const e=$('lsay');txt(e,sayS);tv.set(0,pit()?2.9:4.2,pit()?.5:-18.4).project(cam);e.style.transform=`translate(${cl((tv.x*.5+.5)*w-e.offsetWidth/2,8,w-e.offsetWidth-8)|0}px,${cl((.5-tv.y*.5)*h-e.offsetHeight,118,h)|0}px)`}
   ren.render(S3,cam)}
