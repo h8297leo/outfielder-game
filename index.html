@@ -220,9 +220,10 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <li><b>投球</b>　投手自己投，手套自己接。你專心看壘上的跑者和打出去的球。</li>
 <li><b>抓盜壘</b>　接到球後選壘包，紅線在黃色區塊時按下去才傳得準。跑者沒起跑、只是離壘太遠時，傳回他原本的壘包牽制他。</li>
 <li><b>擋球</b>　球快落地時按「擋球」。漏掉的話跑者會往前。</li>
-<li><b>短打和軟弱滾地球</b>　拖曳畫面衝出去撿球，再點壘包傳球。抓前面的跑者分數比較高，但時間比較趕。</li>
+<li><b>跑動</b>　全部是捕手自己的視角。拖曳畫面跑動，往上推就是往前跑，跟著黃色箭頭走。鏡頭會自己看球。</li>
+<li><b>短打和軟弱滾地球</b>　衝出去，靠近球就會自動撿起來，再點壘包傳球。抓前面的跑者分數比較高，但時間比較趕。</li>
 <li><b>滿壘滾地球</b>　站在本壘的黃圈接球就是封殺，再快傳一壘就是雙殺。</li>
-<li><b>高飛球</b>　本壘附近的高飛球，跑到黃圈下面就會接住。</li>
+<li><b>高飛球</b>　本壘附近的高飛球，跟著箭頭跑到落點就會接住。</li>
 <li><b>本壘觸殺</b>　先跑到黃圈接回傳球，跑者靠近、按鍵變黃時按「觸殺」。</li>
 <li><b>故意砸他</b>　打者會上一壘。你可能被驅逐，也可能引發板凳清空。替補捕手有 3 人，用完就不能再砸。</li>
 <li><b>比賽</b>　守滿 9 局，每局處理 2 到 3 個打者，其他打席快速帶過。</li>
@@ -896,7 +897,7 @@ window.game={get dug(){return DG},get duel(){return DL},get season(){return SN},
 const TOOLS={record,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,time:()=>time,
   homer:()=>SN?.homer(),smack:k=>SN?.smack(k),waiting:()=>mode==='play'&&!paused&&(sit>0||duel()&&!DL.brawl&&DL.s.phase==='card'),enter(m){mode=m;paused=false;S=null;PL=null;sit=0;joy=null;keys={}},stick(){let x=joy?joy.dx:0,y=joy?joy.dy:0;if(keys.l)x--;if(keys.r)x++;if(keys.u)y++;if(keys.d)y--;const m=hyp(x,y);return m>1?[x/m,y/m]:[x,y]}};
 DG=window.makeDugout?.(TOOLS);
-if(DG)DL=window.makeDuel?.({...TOOLS,DG,fly,BASE,HOMEP,POS,person,put,rpos,ball,trl,mitt:gl});
+if(DG)DL=window.makeDuel?.({...TOOLS,DG,fly,BASE,HOMEP,POS,person,put,rpos,ball,trl,mitt:gl,hand:hd});
 for(const[k,o]of[['dug',DG],['bat',DL],['cat',DL]])if(!o){document.querySelector(`[data-side=${k}]`).hidden=true;if(opt.side===k)opt.side='out'}
 SN=window.makeSeason?.({...TOOLS,DG,DL,cast:{DEF,OUTF,RUN,rig,RM}});if(!SN)document.querySelector('[data-mode=sea]').disabled=true;
 if(!store.get('rank')){const b=store.get('best',{});for(const[k,q]of[['gb9','BAT'],['gd9','DUG']])if(b[k])store.set('rank',{...store.get('rank',{}),[q]:[{...b[k],l:'',d:'之前的最高分'}]})}
