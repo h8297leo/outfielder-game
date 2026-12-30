@@ -283,12 +283,13 @@ function resolve(b,o={}){const Q=b.P,B=S.bases,outs=S.outs,R={b,mv:[],outs:0,run
   const run=(i,j,fl)=>{const v=(i>5?7.5:6.4)*(S.gl||1),rc=i===4?.5:i===5?.9:i>5?.5:.3;return D2(Q[j],FP[i])-(fl?1:.85)<=v*(j*DT-rc)};
   const ld=b.land>0?b.land:Q.length-1;
   for(let j=14;j<=ld&&R.f<0;j++)if(Q[j][2]<2.5)for(let i=0;i<9;i++)if(run(i,j,1)){R.f=i;R.j=j;break}
+  const er=big()&&luck(rl('big')[2]);if(er&&R.f>=0){R.er=1;R.f=-1}/* 大球日：兩隊守備都容易失誤 */
   if(R.f>=0){const p=Q[R.j],d=hyp(p[0],p[1]);R.k='fly';R.outs=1;R.mv.push({f:0,t:1,out:1,at:R.j*DT});
     if(outs+1<3)B.forEach((x,i)=>{if(!x)return;const up=i===2?d>62:i===1?d>85&&!B[2]&&Math.random()<.5:0;R.mv.push({f:i+1,t:i+1+(up?1:0),tag:up?1:0,close:up&&i===2&&d<98?1:0})});else stay();return fin(R,o)}
   for(let j=ld;j<Q.length&&R.f<0;j++)if(Q[j][2]<1.5)for(let i=0;i<9;i++)if(run(i,j,0)){R.f=i;R.j=j;break}
   if(R.f<0){const p=Q.at(-1);let m=99;FP.forEach((f,i)=>{const t=.4+D2(p,f)/7.4;if(t<m){m=t;R.f=i}});R.j=Math.max(Q.length-1,m/DT|0)}
   const p=Q[Math.min(R.j,Q.length-1)],t=R.j*DT;
-  if(R.f<6&&t+.6+D2(p,B4[1])/33<4.05){const t2=t+.5+D2(p,B4[2])/33;R.k='ground';R.outs=1;R.to=1;
+  if(R.f<6&&t+.6+D2(p,B4[1])/33<4.05&&!(er&&(R.er=1))){const t2=t+.5+D2(p,B4[2])/33;R.k='ground';R.outs=1;R.to=1;
     if(B[0]&&outs<2&&o.go!==1&&t2<3.1&&Math.random()<.7){R.k='dp';R.outs=2;R.to=2;R.mv.push({f:0,t:1,out:1},{f:1,t:2,out:1});if(outs+2<3)for(const i of[1,2])if(B[i])R.mv.push({f:i+1,t:i+2});return fin(R,o)}
     R.mv.push({f:0,t:1,out:1});if(outs+1<3){const f=[B[0],B[0]&&B[1],B[0]&&B[1]&&B[2]];B.forEach((x,i)=>{if(x)R.mv.push({f:i+1,t:i+1+(f[i]||o.go===i+1||i<2&&!B[i+1]&&Math.random()<.6||i===2&&Math.random()<.45?1:0)})})}else stay();return fin(R,o)}
   let n=1;if(R.f>5||t>3)for(const k of[2,3])if(.4+3.6*k<t+.8+D2(p,B4[k])/31)n=k;R.k='hit';R.bases=n;R.to=Math.min(3,n+1);R.mv.push({f:0,t:n});
@@ -301,7 +302,7 @@ function inPlay(b,q){clear();const R=resolve(b,{plate:!bat(),go:A.run?.r||0});A.
 const LB={fly:'接殺出局',ground:'滾地球出局',dp:'雙殺…',hit:['','一壘安打！','二壘安打！','三壘安打！'],hr:'全壘打！！'};
 function hitDone(){const R=H.R;if(R.plate&&!H.pl){H.pl=1;return homePlay(R)}
   if(bat()&&!game()){A.pr=[A.dec[0]?1:.4,A.q,R.k==='hr'?1:R.k==='hit'?.65+.12*R.bases:R.k==='fly'?.25:.15];return result(R.k==='hit'?LB.hit[R.bases]:LB[R.k],PT[P.k].n+' '+P.km+' 公里')}
-  apply(R);A.R=R;A.end=R.k;if(R.sac=R.k==='fly'&&R.runs>0)A.sac=1;hud();const h=R.k==='hit'?LB.hit[R.bases]:R.k==='dp'&&!bat()?'雙殺！':R.k==='hr'?LB.hr:LB[R.k];finishPA(h,...(R.runs?[(bat()?'打回 ':'失 ')+R.runs+' 分']:[]),...(R.nr?['跑者回來了，今天只有全壘打算分']:[]),...(R.tagged?['本壘觸殺！']:[]))}
+  apply(R);A.R=R;A.end=R.k;if(R.sac=R.k==='fly'&&R.runs>0)A.sac=1;hud();const h=R.k==='hit'?LB.hit[R.bases]:R.k==='dp'&&!bat()?'雙殺！':R.k==='hr'?LB.hr:LB[R.k];finishPA(h,...(R.runs?[(bat()?'打回 ':'失 ')+R.runs+' 分']:[]),...(R.nr?['跑者回來了，今天只有全壘打算分']:[]),...(R.tagged?['本壘觸殺！']:[]),...(R.er?['球太大，'+(bat()?'對手':'隊友')+'沒抓穩']:[]))}
 
 /* ==================== 打席結算 ==================== */
 function finishPA(h,...L){clear();const e=A.end,R=A.R;let v;
@@ -623,7 +624,7 @@ function tick(){stepFx();ph+=DT;flash=Math.max(0,flash-DT*1.4);shake=Math.max(0,
   else if(phase==='steal'){W.t+=DT;P.t+=DT;W.bar=.5-.5*Math.cos((W.t+.12)*5.2);$('lbar').lastElementChild.style.left=W.bar*100+'%';if(W.go?W.t+W.rt>Math.max(W.run,W.th?W.arr+W.rt:0)+(W.th?.95:.25):W.t>Math.max(W.back+.35,W.th?W.arr+.95:0))stealEnd();else if(W.th&&!W.gl&&W.t>=W.arr){W.gl=1;sfx(W.wild?'drop':'glove')}}
   else if(phase==='evd'){P.t+=DT;if(ph>1.7)nextEv()}
   else if(phase==='field')stepField()
-  else if(phase==='pop'){W.t+=DT;walk(5.4);if(W.t>=W.T)popEnd(hyp(W.x-W.bx,W.y-W.by)<CFG.cat.popR[dif()]*(pit()?1.35:1))}
+  else if(phase==='pop'){W.t+=DT;walk(5.4);if(W.t>=W.T)popEnd(hyp(W.x-W.bx,W.y-W.by)<CFG.cat.popR[dif()]*(pit()?1.35:1)&&!(big()&&luck(rl('big')[0])))}
   else if(phase==='home'){W.t+=DT;if(W.ob){if(!W.pu&&W.t>1.25){W.pu=1;sfx('glove')}if(!W.tt&&W.t>=W.t0){W.tt=1;sfx('throw');toast('傳回本壘！',['站到黃圈裡接球'],900)}}W.cd-=DT;W.lu-=DT;if(W.end){W.end+=DT;gaze();if(W.end>1.1)homeEnd();return}walk(pit()?CFG.pit.run[dif()]:5);if(!W.has){const u=homeU();if(u>=1&&u<1.35&&hyp(W.x-W.bx,W.y-W.by)<1.5){W.has=W.got=1;sfx('glove');toast('接到了！',[],400)}}if(W.has)offLine();const[x,y]=homeRun(),d=hyp(x-W.x,y-W.y);$('lgo').classList.toggle('y',W.has&&d<CFG.cat.tag[dif()]);if(W.t>=W.run){W.end=.01;toast(FREE()&&W.has?'跑者踩到本壘':'安全得分…',[],1000)}}
   else if(phase==='res'&&ph>(game()?3:2.4)){toast('');endPA()}
   if(S?.fear>0&&phase==='res'&&ph<DT*1.5)S.fear--}
@@ -652,7 +653,7 @@ let dm=0;function demo(){dm+=DT;const q=armQ,t=dm%3.6;flip(q,1);q.x=0;q.y=18.4;q
 /* ==================== 畫面 ==================== */
 const tv=V(0,0,0),q0=new T.Quaternion(),up0=V(0,1,0),look=V(0,0,0),cp=V(0,0,0),dir=V(0,1,0);let snap=1,lastV='';
 function hideAll(){frame.visible=false;for(const q of[...arm,hitter,mask,ump,mate,...bench.flat()])q.G.visible=false;if(teams)for(const t of teams)for(const q of[...t.F,...t.R])q.G.visible=false;for(const m of[dugout,junk,zone,pci,pci2,pcd,hint,spot,ball,trl,shd,mitt,hand,hand2,club,ringG])m.visible=false}
-function setBall(x,y,z,k=1,prev){if(big())k*=2;ball.visible=true;ball.position.set(x,z,-y);const d=ball.position.distanceTo(cam.position);ball.visible=d>.55;const s=Math.max(1,d*.1)*k;ball.scale.setScalar(s);ball.rotation.x-=.3;ball.rotation.y+=.1;shd.visible=true;shd.position.set(x,.03,-y);shd.scale.setScalar(Math.max(.06,.06*s));
+function setBall(x,y,z,k=1,prev){if(big())k*=3;ball.visible=true;ball.position.set(x,z,-y);const d=ball.position.distanceTo(cam.position);ball.visible=d>.55;const s=Math.max(1,d*.1)*k;ball.scale.setScalar(s);ball.rotation.x-=.3;ball.rotation.y+=.1;shd.visible=true;shd.position.set(x,.03,-y);shd.scale.setScalar(Math.max(.06,.06*s));
   if(prev&&d>.55){tv.set(prev[0],prev[2],-prev[1]);const q=tv.distanceTo(ball.position);if(q>.15){trl.visible=true;trl.position.lerpVectors(tv,ball.position,.5);trl.lookAt(ball.position);trl.scale.set(.04*s,.04*s,q)}}}
 function draw(){if(gs)return gs.draw();if(brawl)return DG.draw();const w=innerWidth,h=innerHeight,a=w/h,tall=a<.8,cat=!bat(),play=M==='play'&&S;hideAll();
   /* 鏡頭 */

@@ -492,7 +492,7 @@ function judgeIn(){const b=PL.b,L=[],st=PL.first?cl(1-(PL.first-.4)/.9):0,got=PL
 
 /* ==================== 狀態 ==================== */
 let mode='menu',S=null,PL=null,paused=false,time=0,joy=null,keys={},sit=0;
-const F={x:0,y:95,vx:0,vy:0,st:'run',t:0,z:0,ph:0,ball:false,run:0},C={yaw:Math.PI,pit:0,h:1.7,roll:0,fov:66,c:0,gx:0,gy:0},BIGD={},D=()=>{const d=DIF[opt.dif];return S?.rl?.big?BIGD[opt.dif]??={...d,arm:d.arm*.85,reach:d.reach+.15}:d};/* 大球日傳球比較慢 */
+const F={x:0,y:95,vx:0,vy:0,st:'run',t:0,z:0,ph:0,ball:false,run:0},C={yaw:Math.PI,pit:0,h:1.7,roll:0,fov:66,c:0,gx:0,gy:0},BIGD={},D=()=>{const d=DIF[opt.dif];return S?.rl?.big?BIGD[opt.dif]??={...d,arm:d.arm*.85}:d};/* 大球日傳球比較慢 */
 let home0=Math.PI,frm=Math.PI,frmA=null;
 function placeF(p){const q=POS[p],a=q?q.a*Math.PI/180:0,I=IPOS[opt.ipos];Object.assign(F,{x:inf()?I.x:q.r*Math.sin(a),y:inf()?I.y:q.r*Math.cos(a),vx:0,vy:0,st:'run',t:0,z:0,ball:false,run:0});home0=Math.atan2(-F.x,-F.y);frmA=null}
 const run=(n,f)=>({o:n,p:n,tg:n,f,sp:D().run*(inf()?{easy:.94,mid:.97,pro:1}[opt.dif]:1)+rnd(-.35,.35),mg:rnd(...D().m),out:0,done:0,dir:0});
@@ -528,7 +528,11 @@ function runners(){
     if(r.p>=4){r.done=1;if(PL.outs<3)PL.runs++}}
 }
 const flying=()=>PL.i<=PL.b.end;
+/* 大球日：球太大，抓到了也可能彈出來，掉在腳邊要再撿一次。一球最多一次 */
+function fumble(){const b=PL.b,i=PL.i,p=b.P[Math.min(i,b.P.length-1)],a=rnd(0,6.28),d=rnd(1.9,2.9),z=Math.max(.6,Math.min(1.8,p[2]));PL.fb=1;b.P=b.P.slice(0,i+1);for(let j=1;j<=50;j++){const u=j/50,k=1-(1-u)*(1-u);b.P.push([p[0]+Math.sin(a)*d*k,p[1]+Math.cos(a)*d*k,Math.max(.1,Math.abs(Math.cos(u*7.8))*z*(1-u))])}
+  b.end=Math.min(b.end,i-1);b.land=Math.min(b.land,i-1);b.wall=b.hr=-1;PL.live='loose';PL.passed=0;if(PL.help)PL.help={...PL.help,j:i+150,p:b.P.at(-1)};F.st='down';F.t=.3;F.vx=F.vy=0;sfx('drop');toast('沒抓穩！',['球太大彈出來了，快撿'],900)}
 function secure(kind){
+  if(S?.rl?.big&&!PL.fb&&!(PL.b.hr>0)&&Math.random()<S.rl.big[flying()?0:1])return fumble();
   const fl=flying();F.ball=true;PL.live='held';PL.held=0;PL.kind=kind;PL.gotT=PL.t;sfx('glove');
   if(fl){PL.caught=true;if(S)S.st.catch++;const rob=PL.b.hr>0;if(rob||kind)S.st.sp++;
     toast(rob?'沒收全壘打！':kind==='dive'?'飛身撲接！':kind==='jump'?'跳接成功！':'接殺！');cheer(rob||kind?1:.5);
@@ -564,8 +568,8 @@ function finish(){if(PL.over)return;PL.over=.001;
   if(PL.outs>=3&&PL.noRun||S.rl?.hro&&!(PL.b.hr>0&&!PL.caught))PL.runs=0;if(PL.outs-PL.o0>=2)S.st.dp++;judge();
   const c=PL.outs-PL.o0,G=S.game;S.pts+=PL.sc.total;S.n++;for(const k of['run','cat','thr'])S.sum[k]+=PL.sc[k];
   const what=(G?S.inn+' 局的':'第 '+S.n+' 球，')+ALL[PL.b.key].n;if(PL.sc.total<S.low.v)S.low={v:PL.sc.total,what,run:PL.sc.run,cat:PL.sc.cat,thr:PL.sc.thr,need:PL.need,caught:PL.caught,why:PL.why};
-  if(G){/* 統計用：每個人從哪裡到哪裡（0 出局、4 得分），eu 是你的失誤，et 是漏接的隊友 */const wd=PL.wild==='暴傳！';S.play={mv:PL.R.map(r=>[r.o,r.out?0:r.done?4:Math.round(r.tg)]),runs:PL.runs,inf:!!PL.b.inf,ca:!!PL.caught,hr:PL.b.hr>0&&!PL.caught,eu:wd||PL.passed&&!PL.caught&&PL.need<.97?1:0,et:PL.drop};S.opp+=PL.runs;S.outs=PL.outs;S.bases=[0,0,0];for(const r of alive()){const n=Math.round(r.tg);if(n>0&&n<4)S.bases[n-1]=1}}
-  PL.mad=S.tut||S.rl?.pen?undefined:madBy();/* 禁止揍人日隊友不會來揍你 */if(S.rl?.big&&!PL.caught&&(PL.passed||PL.lost)&&Math.random()<.55){S.dzN=1;PL.lines.push('被大球砸暈，下一個打者會跑比較慢')}
+  if(G){/* 統計用：每個人從哪裡到哪裡（0 出局、4 得分），eu 是你的失誤，et 是漏接的隊友 */const wd=PL.wild==='暴傳！';S.play={mv:PL.R.map(r=>[r.o,r.out?0:r.done?4:Math.round(r.tg)]),runs:PL.runs,inf:!!PL.b.inf,ca:!!PL.caught,hr:PL.b.hr>0&&!PL.caught,eu:wd||PL.fb&&c<1||PL.passed&&!PL.caught&&PL.need<.97?1:0,et:PL.drop};S.opp+=PL.runs;S.outs=PL.outs;S.bases=[0,0,0];for(const r of alive()){const n=Math.round(r.tg);if(n>0&&n<4)S.bases[n-1]=1}}
+  PL.mad=S.tut||S.rl?.pen?undefined:madBy();/* 禁止揍人日隊友不會來揍你 */if(S.rl?.big&&!PL.caught&&(PL.passed||PL.lost||PL.fb)&&Math.random()<(PL.fb?.35:.55)){S.dzN=1;PL.lines.push('被大球砸暈，下一個打者會跑比較慢')}
   const head=PL.drop!==undefined&&PL.outs<3?'隊友漏接！':PL.b.hr>0&&!PL.caught?'全壘打…':c>=2?'雙殺！':G&&PL.outs>=3?(S.rl?.outs&&S.bk!==undefined?'換場！':'三出局！'):PL.wild?PL.wild:PL.kill?PL.kill:PL.runs?'失 '+PL.runs+' 分':PL.caught?'接殺！':PL.outs>PL.o0?'出局！':PL.sc.total>=75?'處理得漂亮！':PL.passed&&PL.b.inf?'穿過去了…':PL.b.inf?'安全上壘':'安打';
   if(PL.jl)PL.lines.push(PL.jl);if(PL.drop!==undefined)PL.lines.push('隊友漏接，不扣你的分');if(PL.rush!==undefined)PL.lines.push('你還沒到他就傳，不算你的錯');if(S.tut)PL.lines=[];toast(head,PL.lines,2700);hud()}
 
@@ -638,7 +642,7 @@ function view(){
 /* ==================== 隊友漏接（只在正式比賽）或你暴傳（練習也算），處理完給 5 秒衝過去揍他 ==================== */
 let RG=null;
 // 一場最多兩次，不會漏本壘的球，也不會在 9 局勝負關頭害你輸
-const willDrop=n=>!!S?.game&&n!==4&&S.err<2&&S.n>1&&S.n-S.errN>3&&!(S.inn>=9&&S.us-S.opp<2)&&Math.random()<(S.err||S.n<6?.1:.35);
+const willDrop=n=>!!S?.game&&n!==4&&S.err<(S.rl?.big?4:2)&&S.n>1&&S.n-S.errN>(S.rl?.big?1:3)&&!(S.inn>=9&&S.us-S.opp<2)&&Math.random()<(S.rl?.big?.25:S.err||S.n<6?.1:.35);
 function dropIt(i,x,y){PL.drop=i;S.err++;S.errN=S.n;PL.live='dead';PL.tag=null;PL.nc=1;PL.wb=[x+rnd(-1,1),y+rnd(-1.2,-.5),.05];sfx('drop');toast('隊友漏接！')}
 // 你失誤時換隊友衝過來：第一次一定來，之後一半機率、不連續兩球；比賽最多三次，練習兩次。回傳是誰
 function madBy(){const b=PL.b,wild=PL.blame!==undefined,miss=!PL.caught&&PL.b.hr<=0&&(PL.passed||PL.lost||(b.inf?b.cov&&PL.wild&&!PL.recv&&!wild:PL.need<.97));
@@ -922,8 +926,8 @@ function draw(){if(dug())return DG.draw();if(duel())return DL.draw();
   // 球
   let B=null,pv=null;if(PL&&L!=='wait'){if(L==='mate')B=[PL.mate.x,PL.mate.y,1.4];else if(L==='wild'||PL.nc&&L==='dead')B=PL.wb;else if((L==='throw'||L==='dead')&&PL.thr){const k=PL.thr,f=u=>{const b=bp(k.n);return[k.x+(b[0]-k.x)*u,k.y+(b[1]-k.y)*u,1.8-.5*u+4*k.h*u*(1-u)]},u=cl(k.t/k.T);if(k.t>=0){B=f(u);pv=u<1?f(Math.max(0,u-.07)):null}}else if(a){const P=PL.b.P;B=P[Math.min(PL.i,P.length-1)];pv=P[Math.max(0,Math.min(PL.i,P.length-1)-7)]}}
   ball.visible=!!B||L==='held';trl.visible=bsh.visible=false;$('off').hidden=true;
-  if(L==='held'){tv.copy(PK);gl.localToWorld(tv);const q=cl(PL.held/.1);if(q<1&&C.lb)ball.position.lerpVectors(C.lb,tv,q);else ball.position.copy(tv);ball.scale.setScalar(S?.rl?.big?1.5:1)}
-  else if(B){ball.position.set(B[0],Math.max(B[2],BR),-B[1]);const d=ball.position.distanceTo(cam.position),s=Math.max(1,d*.15)*(S?.rl?.big?2:1);ball.scale.setScalar(s);if(B[2]<.3)ball.position.y=BR*s;C.lb=ball.position.clone();if(pv&&!paused)ball.rotation.x-=.25;
+  if(L==='held'){tv.copy(PK);gl.localToWorld(tv);const q=cl(PL.held/.1);if(q<1&&C.lb)ball.position.lerpVectors(C.lb,tv,q);else ball.position.copy(tv);ball.scale.setScalar(S?.rl?.big?1.9:1)}
+  else if(B){ball.position.set(B[0],Math.max(B[2],BR),-B[1]);const d=ball.position.distanceTo(cam.position),s=Math.max(1,d*.15)*(S?.rl?.big?3:1);ball.scale.setScalar(s);if(B[2]<.3)ball.position.y=BR*s;C.lb=ball.position.clone();if(pv&&!paused)ball.rotation.x-=.25;
     if(pv&&d>1.5){tv.set(pv[0],Math.max(pv[2],BR*s),-pv[1]);const q=tv.distanceTo(ball.position);if(q>.3){trl.visible=true;trl.position.lerpVectors(tv,ball.position,.5);trl.lookAt(ball.position);trl.scale.set(BR*.8*s,BR*.8*s,q)}}
     bsh.visible=true;bsh.position.set(B[0],.03,-B[1]);bsh.scale.setScalar(Math.max(.1,BR*s*1.3));
     if(play&&a){tv.copy(ball.position).project(cam);const bh=tv.z>1;if(bh||Math.abs(tv.x)>.96||tv.y>.84||tv.y<-1){let x=bh?-tv.x:tv.x,y=bh?-1:tv.y;const o=$('off'),X=cl((x*.5+.5)*W,28,W-28),Y=cl((.5-y*.5)*H,104,H-190);o.hidden=false;o.style.left=X+'px';o.style.top=Y+'px';o.style.transform=`rotate(${Math.atan2(x*W,y*H)}rad)`}}}
