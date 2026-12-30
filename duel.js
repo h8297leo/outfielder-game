@@ -110,7 +110,7 @@ const base=()=>({n:0,pts:0,sum:[0,0,0],low:{v:999},outs:0,bases:[0,0,0],us:0,opp
 // 賽季的球隊和球場特色，在 traits.js；其他模式是 1 或 0
 const fx=(k,d=1)=>S?.fx?.[k]??d;
 // 賽季的特殊賽規則，在 special.js；其他模式都沒有
-const rl=k=>S?.rl?.[k],big=()=>rl('big'),dk=(s=bat()?1:0)=>S?.dzk?.[s]??1,armV=()=>CFG.cat.arm*(big()?.85:1),dzAt=i=>!!S.dzr&&S.rn?.[i]===S.dzr,
+const rl=k=>S?.rl?.[k],big=()=>rl('big'),dk=(s=bat()?1:0)=>S?.dzk?.[s]??1,armV=()=>CFG.cat.arm*(big()?.85:rl('rnd')?1.45:1),dzAt=i=>!!S.dzr&&S.rn?.[i]===S.dzr,
   // 大球日倒地的守備員（FP 的編號）。投手和捕手倒地時有人代替，所以不算少一個人
   dnI=()=>S?.dn??-1,gone=i=>i===dnI()&&i!==4&&i!==5,NBR=[1,3,3,2,3,0,7,6,7],lyP=i=>i===4?[2.3,17.2]:i===5?[1.7,-2.4]:FP[i];
 const outW=()=>S.bk!==undefined&&rl('outs')?(S.bk+S.outs)+'／'+rl('outs')+' 出局':['無人','一','兩'][S.outs]+'出局';
@@ -341,7 +341,15 @@ function koStep(){if(!P){if(ph>1.9){P=pathOf('fast',rnd(-.2,.2),rnd(.7,1.1),CFG.
   if(q<.25){sfx('glove');const r=adv(HBM());A.end='bb';hud();return finishPA('保送…',...lost(r))}
   const c=rnd(.05,.6),th=rnd(-16,40);sfx('bat');inPlay(fly((20+38*c)*(rl('pw')||1),(th>8?8+(th-8)*(rl('low')||1):th)*Math.PI/180,rnd(-42,42)*Math.PI/180,th<6?{g:1}:{}),c)}
 const DZN=['一壘手','二壘手','三壘手','游擊手','投手','捕手','左外野手','中外野手','右外野手'];
-function resolve(b,o={}){const R=resolve0(b,o);if(!rl('hro')||R.k==='hr')return R;delete R.plate;const B=[...S.bases],mv={},M=R.mv.filter(m=>!m.out);for(const m of R.mv)if(m.out&&m.f)B[m.f-1]=0;for(const m of M)mv[m.f]=m.t;
+/* 板球日：四個壘包一直線，守備接到球就砸跑者。踩到幾個壘包就得幾分（R.runs），出局前踩到的也算。hx 是被砸中的時間，tp 是球丟去哪 */
+const LEG=2.97;
+function pegR(R){if(R.k==='hr'){R.runs=4;return R}if(R.k==='fly')return R;if(R.rope){R.runs=R.bases;return R}const p=R.b.P[Math.min(R.j,R.b.P.length-1)],t=R.j*DT+.42,go=k=>.45+LEG*k,ball=k=>t+D2(p,rpos(Math.min(3.999,k)))/46;let n=0,out=0;
+  for(let k=1;k<5;k++){if(k>1&&go(k)+rnd(-.35,.5)>ball(k))break;if(go(k)>=ball(k)){out=1;break}n=k}
+  R.runs=n;R.to=1;if(!out){R.k='hit';R.outs=0;R.bases=n;R.tp=rpos(Math.min(3.999,n));R.mv=[{f:0,t:n}];return R}
+  let h=t;for(let i=0;i<8;i++)h=ball(cl((h-.45)/LEG,0,n+.98));h=Math.max(h,go(n)+.12);R.k='ground';R.outs=1;R.hx=h;R.tp=rpos(cl((h-.45)/LEG,0,3.999));R.mv=[{f:0,t:n+1,out:1}];return R}
+// 把踩到的壘包換成分數，壘上不留人
+function rpt(n,out){if(n>0){S[side()]+=n;if(S.sea)for(let i=0;i<n;i++)(S.sc||=[]).push([batN(),A.er?1:0,pit()?S.me:'',1])}S.r0=S[side()];S.bases=[0,0,0];if(S.rn)S.rn=[0,0,0];if(out!==undefined){A.bto=out?0:n;A.bo=out?1:0}}
+function resolve(b,o={}){const R=resolve0(b,o);if(rl('rnd'))return pegR(R);if(!rl('hro')||R.k==='hr')return R;delete R.plate;const B=[...S.bases],mv={},M=R.mv.filter(m=>!m.out);for(const m of R.mv)if(m.out&&m.f)B[m.f-1]=0;for(const m of M)mv[m.f]=m.t;
   const[h,x]=hold(B,mv);for(const m of M){m.t=h[m.f];m.tag=m.close=0}if(x){M.find(m=>m.f===3).out=1;R.outs++;R.fo=1}if(R.k==='hit'){R.bases=h[0];R.to=Math.min(3,h[0]+1)}return R}
 function resolve0(b,o={}){const Q=b.P,B=S.bases,outs=S.outs,R={b,mv:[],outs:0,runs:0,f:-1,j:Q.length-1,bases:0};
   const stay=()=>B.forEach((x,i)=>{if(x)R.mv.push({f:i+1,t:i+1})});
@@ -365,17 +373,17 @@ function resolve0(b,o={}){const Q=b.P,B=S.bases,outs=S.outs,R={b,mv:[],outs:0,ru
 // 沒人占用同一個壘；只有捕手模式會留下本壘攻防給玩家自己處理
 function fin(R,o){R.mv.sort((a,b)=>b.f-a.f);let lim=4;for(const m of R.mv){if(m.out)continue;if(m.t<4){m.t=Math.max(m.f,Math.min(m.t,lim));lim=m.t-1}}
   const c=R.mv.find(m=>m.close&&m.t===4);if(o.plate&&c&&S.outs+R.outs<3){R.plate=c;R.to=4}return R}
-function apply(R){if(S.outs+R.outs>=3&&R.outs&&R.k!=='hit'){S.outs=3;R.runs=0;return}S.outs+=R.outs;const B=[0,0,0];for(const m of R.mv){if(m.out)continue;if(m.t>=4)R.runs++;else if(m.t>0)B[m.t-1]=1}S.bases=B;if(rl('hro')){S.hrOn=R.k==='hr';if(R.fo)A.fo=1}if(S.sw)R.runs=0;/* 攻守對調：打出去的結果由 season.js 換算 *//* 再見安打只算到超前那一分，全壘打才全部算 */if(bat()&&game()&&R.k!=='hr'&&(S.sea?S.wo:S.inn>=CFG.innings))R.runs=Math.min(R.runs,Math.max(0,S.opp+1-S.us));S[side()]+=R.runs;sync(batN(),R.mv.filter(m=>m.out).map(m=>m.f))}
+function apply(R){if(rl('rnd')){S.outs+=R.outs;return rpt(R.runs,R.outs)}if(S.outs+R.outs>=3&&R.outs&&R.k!=='hit'){S.outs=3;R.runs=0;return}S.outs+=R.outs;const B=[0,0,0];for(const m of R.mv){if(m.out)continue;if(m.t>=4)R.runs++;else if(m.t>0)B[m.t-1]=1}S.bases=B;if(rl('hro')){S.hrOn=R.k==='hr';if(R.fo)A.fo=1}if(S.sw)R.runs=0;/* 攻守對調：打出去的結果由 season.js 換算 *//* 再見安打只算到超前那一分，全壘打才全部算 */if(bat()&&game()&&R.k!=='hr'&&(S.sea?S.wo:S.inn>=CFG.innings))R.runs=Math.min(R.runs,Math.max(0,S.opp+1-S.us));S[side()]+=R.runs;sync(batN(),R.mv.filter(m=>m.out).map(m=>m.f))}
 function inPlay(b,q){clear();const R=resolve(b,{plate:!bat()&&S.ko===undefined,go:A.run?.r||0});A.run=null;R.q=q;/* 球迷接殺日：我們的全壘打也可能被看台上的球迷接走，飛過去的時候就決定好 */if(R.k==='hr'&&bat()&&game()&&rl('fan')&&luck(rl('fan')[1]))R.fan=1;if(R.dz)S.dzF=R.df+1;H={R,b,t:0,pos:FP.map(p=>[...p])};go('hit');A.last='play';cheer(q*.7,!bat());if(R.fan){setTimeout0(1,()=>toast('飛進看台…',['球迷站起來搶了！'],1400));setTimeout0(Math.max(1.9,R.j*DT/1.15),()=>{sfx('glove');toast('球迷接殺！',['全壘打被看台上的球迷接走，出局'],2200);cheer(1,1)})}else if(R.k==='hr')setTimeout0(1.2,()=>{X.homer?.();toast('全壘打！！',[Math.round(hyp(b.P[b.hr][0],b.P[b.hr][1])*1.12)+' 公尺'],2200);cheer(1.2,!bat())})}
-const LB={fly:'接殺出局',ground:'滾地球出局',dp:'雙殺…',hit:['','一壘安打！','二壘安打！','三壘安打！'],hr:'全壘打！！'};
+const LB={fly:'接殺出局',ground:'滾地球出局',dp:'雙殺…',hit:['','一壘安打！','二壘安打！','三壘安打！','跑完四個壘包！'],hr:'全壘打！！'};
 function hitDone(){const R=H.R;if(R.plate&&!H.pl){H.pl=1;return homePlay(R)}
   if(bat()&&!game()){A.pr=[A.dec[0]?1:.4,A.q,R.k==='hr'?1:R.k==='hit'?.65+.12*R.bases:R.k==='fly'?.25:.15];return result(R.k==='hit'?LB.hit[R.bases]:LB[R.k],PT[P.k].n+' '+P.km+' 公里')}
   if(R.fan){R.k='fly';R.outs=1;R.runs=0;R.mv=S.bases.flatMap((x,i)=>x?[{f:i+1,t:i+1}]:[])}
-  apply(R);A.R=R;A.end=R.k;if(R.sac=R.k==='fly'&&R.runs>0)A.sac=A.sf=1;hud();const h=R.fan?'球迷接殺！':R.k==='hit'?LB.hit[R.bases]:R.k==='dp'&&!bat()?'雙殺！':R.k==='hr'?LB.hr:LB[R.k];finishPA(h,...(R.runs?[(bat()?'打回 ':'失 ')+R.runs+' 分']:[]),...(R.fan?['全壘打被看台上的球迷接走，出局']:[]),...(R.rope?['滾過白線，每個人進兩個壘包']:[]),...(R.tagged?['本壘觸殺！']:[]),...(R.dz?[(bat()?'對手的':'我們的')+R.dz+'被強襲球打暈，下一個打席都躺在地上']:R.er?['球太大，'+(bat()?'對手':'隊友')+'沒抓穩']:[]))}
+  apply(R);A.R=R;A.end=R.k;if(R.sac=R.k==='fly'&&R.runs>0)A.sac=A.sf=1;hud();const h=R.fan?'球迷接殺！':R.k==='hit'?LB.hit[R.bases]:R.k==='dp'&&!bat()?'雙殺！':R.k==='hr'?LB.hr:R.hx?'被砸中出局！':LB[R.k];finishPA(h,...(rl('rnd')?[R.runs?'踩到 '+R.runs+' 個壘包，'+(bat()?'得 ':'失 ')+R.runs+' 分':'沒有得分']:R.runs?[(bat()?'打回 ':'失 ')+R.runs+' 分']:[]),...(R.fan?['全壘打被看台上的球迷接走，出局']:[]),...(R.rope?['滾過白線，算兩個壘包']:[]),...(R.tagged?['本壘觸殺！']:[]),...(R.dz?[(bat()?'對手的':'我們的')+R.dz+'被強襲球打暈，下一個打席都躺在地上']:R.er?['球太大，'+(bat()?'對手':'隊友')+'沒抓穩']:[]))}
 
 /* ==================== 打席結算 ==================== */
-function finishPA(h,...L){L.push(...foL());clear();const e=A.end,R=A.R;let v;
-  if(bat()){const d=A.dec.length?A.dec.reduce((a,b)=>a+b,0)/A.dec.length:1,con=e==='bb'||e==='cs'?.65:e==='hbp'||e==='rush'?.6:A.q,out=e==='hr'?1:e==='wp'?.7:e==='hit'?[0,.75,.88,.95][R.bases]:e==='bb'?.7:e==='hbp'?.75:e==='rush'?.5:e==='fly'?(R.runs?.6:.15):e==='k'?0:e==='cs'?.4:.12;v=[d*30,con*30,out*40];
+function finishPA(h,...L){L.push(...foL());if(rl('rnd')&&S.bases.some(x=>x)){const n=S.bases.lastIndexOf(1)+1;rpt(n);L.push('踩到 '+n+' 個壘包，'+(bat()?'得 ':'失 ')+n+' 分');hud()}clear();const e=A.end,R=A.R;let v;
+  if(bat()){const d=A.dec.length?A.dec.reduce((a,b)=>a+b,0)/A.dec.length:1,con=e==='bb'||e==='cs'?.65:e==='hbp'||e==='rush'?.6:A.q,out=e==='hr'?1:e==='wp'?.7:e==='hit'?[0,.75,.88,.95,1][R.bases]:e==='bb'?.7:e==='hbp'?.75:e==='rush'?.5:e==='fly'?(R.runs?.6:.15):e==='k'?0:e==='cs'?.4:.12;v=[d*30,con*30,out*40];
     if(R?.runs&&e!=='hr')bonus(8*R.runs,'打點');if(e==='hr'&&R.runs>1)bonus(8*(R.runs-1),'打點');if(e==='rush'){bonus(Math.round(A.fight.perf*.5),'打架');inc('win',A.fight.win?1:0);inc('bp',brawlPt(A.fight))}
     if(e==='hit'||e==='hr')inc('h');if(e==='hr')inc('hr');if(e==='bb')inc('bb');if(e==='k')inc('k');if(R?.runs&&e!=='dp')inc('rbi',R.runs);A.lab=['選球','擊球','結果'];A.v=v.map(Math.round)}
   else{const a=A.vs.length?A.vs:[[20,10,10]];v=[0,1,2].map(i=>a.reduce((t,x)=>t+x[i],0)/a.length);A.lab=['接球','傳球','反應'];const x=S.opp-A.opp0;if(x>0){bonus(-6*x,'失分');if(S.sea)cheer(.8,1)}}
@@ -501,22 +509,23 @@ function plate(){let x,y;do{x=rnd(.1,1.6);y=rnd(.1,1.6)}while(x+y<1.6||x+y>2.5);
 // 拿著球時不會站到跑者的路線上，不然他會直接穿過你
 function offLine(){const k=(W.x+W.y)/1.414,m=1.05-k;if(m>0&&k>-1.05&&W.y-W.x>-1.6&&W.y-W.x<14){const v=Math.min(m,6*DT);W.x+=v*.707;W.y+=v*.707}}
 /* 短打、軟弱滾地球：跑去撿起來，選壘包傳。本壘封殺：踩著本壘接球，再傳一壘 */
-function buntPlay(){go('field');clear();const B=S.bases,bu=A.k==='bunt',a=rnd(-38,38)*Math.PI/180,d=bu?rnd(3.5,7.5):rnd(6,10.5),f=CFG.cat.first[dif()]-(A.h.r-.4)*.3;W={x:0,y:-.7,t:0,ax:Math.sin(a)*d,ay:Math.cos(a)*d,T:bu?1.3:1.6,m:0,has:0,arr:{1:f+(bu?.1:0),2:B[0]?f-(bu?.75:.55):0,3:B[0]&&B[1]?f-(bu?.75:.55):0},ball:[0,0,1]};toast(bu?'短打！':'軟弱滾地球！',['衝出去撿，選壘包傳'],1200)}
+function buntPlay(){go('field');clear();const B=S.bases,bu=A.k==='bunt',a=rnd(-38,38)*Math.PI/180,d=bu?rnd(3.5,7.5):rnd(6,10.5),f=(CFG.cat.first[dif()]-(A.h.r-.4)*.3)*(rl('rnd')?.85:1);W={x:0,y:-.7,t:0,ax:Math.sin(a)*d,ay:Math.cos(a)*d,T:bu?1.3:1.6,m:0,has:0,arr:{1:f+(bu?.1:0),2:B[0]?f-(bu?.75:.55):0,3:B[0]&&B[1]?f-(bu?.75:.55):0},ball:[0,0,1]};toast(bu?'短打！':'軟弱滾地球！',[rl('rnd')?'衝出去撿，拿球砸跑者':'衝出去撿，選壘包傳'],1200)}
 function forcePlay(){go('field');clear();const s=pick([-1,1]);W={force:1,x:0,y:-.8,t:0,T:2.1+.3,sx:s*rnd(8,15),sy:rnd(21,27),ax:rnd(-.9,.9),ay:rnd(.1,.9),m:0,has:0,arr:{1:CFG.cat.first[dif()]+.4,2:0,3:0},home:2.4+{easy:.8,mid:.6,pro:.45}[dif()],ball:[0,0,1]};toast('滿壘滾地球！',['踩著本壘接球，再傳一壘'],1300)}
-function padOn(){vis('lpad',1);if(pit())return pitPad();for(const b of $('lpad').children){const n=+b.dataset.n;b.disabled=n>0&&!W.arr[n];const q=n>0&&W.arr[n]&&W.t+.5+D2([W.x,W.y],B4[n])/armV()<W.arr[n];b.classList.toggle('y',dif()==='easy'&&n>0&&q&&![3,2,1].some(m=>m>n&&W.arr[m]&&W.t+.5+D2([W.x,W.y],B4[m])/armV()<W.arr[m]))}}
-function padThrow(n){if(phase!=='field'||!W.has||W.th||W.hold||n&&!W.arr[n])return;vis('lpad',0);if(!n){W.hold=W.t;return}W.th=W.t;W.n=n;W.fx0=W.x;W.fy0=W.y;W.at=W.t+.22+D2([W.x,W.y],B4[n])/armV()+(W.m>.75?.12:0);sfx('throw')}
+const padR=()=>{const r=rl('rnd');for(const b of $('lpad').children){const n=+b.dataset.n;if(n===1)txt(b,r?'砸他！':'一壘');if(!n)txt(b,r?'不丟':'不傳');b.hidden=r?n>1:n===4&&!pit()}};
+function padOn(){vis('lpad',1);if(pit()){pitPad();return padR()}padR();for(const b of $('lpad').children){const n=+b.dataset.n;b.disabled=n>0&&!W.arr[n];const q=n>0&&W.arr[n]&&W.t+.5+D2([W.x,W.y],B4[n])/armV()<W.arr[n];b.classList.toggle('y',dif()==='easy'&&n>0&&q&&![3,2,1].some(m=>m>n&&W.arr[m]&&W.t+.5+D2([W.x,W.y],B4[m])/armV()<W.arr[m]))}}
+function padThrow(n){if(phase!=='field'||!W.has||W.th||W.hold||n&&!W.arr[n])return;vis('lpad',0);if(!n){W.hold=W.t;return}W.th=W.t;W.n=n;W.fx0=W.x;W.fy0=W.y;let b=B4[n];if(rl('rnd')){const z=W.arr[1],f=s=>rpos(cl((s-.45)/(z-.45),0,1));let s=W.t+.3;for(let i=0;i<5;i++){b=f(s);s=W.t+.22+D2([W.x,W.y],b)/armV()}}W.tp=b;W.at=W.t+.22+D2([W.x,W.y],b)/armV()+(W.m>.75?.12:0);sfx('throw')}
 function stepField(){W.t+=DT;const t=W.t;if(!W.th)walk(pit()?CFG.pit.run[dif()]:W.force?4.6:6);else gaze();
   if(W.force){const g=[W.sx,W.sy];if(t<1.35){const u=cl(t/1);W.ball=[g[0]*u,g[1]*u,u<1?.15+Math.abs(Math.sin(u*9))*.4*(1-u):1.4];if(u>=1&&!W.pu){W.pu=1;sfx('glove')}}else{if(!W.tt){W.tt=1;sfx('throw')}const u=(t-1.35)/(W.T-1.35);W.ball=[mix(g[0],W.ax,u),mix(g[1],W.ay,u),Math.max(.15,1.4+3*u*(1-u))];if(!W.has&&u>=1){if(u<1.3&&hyp(W.x-W.ax,W.y-W.ay)<1.5){W.has=t;sfx('glove');const fo=()=>{W.fo=1;S.outs++;inc('fh');toast('本壘封殺！',['快傳一壘'],900);cheer(.6);hud();if(S.outs>=3)W.hold||=t};if(hyp(W.x,W.y)<1.9&&!askB(4,t<W.home,Math.abs(t-W.home),()=>{const v=W.jo;delete W.jo;if(v)fo()})&&t<W.home)fo()}else if(u>1.6)W.hold||=t}}}
   else{const u=cl(t/W.T),k=1-(1-u)*(1-u);if(!W.has)W.ball=W.fp?W.fp(t):[W.ax*k,W.ay*k,.1+Math.abs(Math.sin(u*9))*.35*(1-u)];if(!W.has&&t>(W.lo||.4)&&W.ball[2]<2.4&&hyp(W.x-W.ball[0],W.y-W.ball[1])<1.3){W.has=t;sfx('glove')}if(!W.has&&t>(W.lim||3.4))W.hold||=t}
   if(W.has&&!W.th&&!W.hold){W.ball=[W.x+.4,W.y+.1,1.4];padOn();if(t>Math.max(...[1,2,3,4].map(n=>W.arr[n]||0)))W.hold||=t}
-  if(W.th){const u=cl((t-W.th-.1)/(W.at-W.th-.1)),b=B4[W.n];W.ball=[mix(W.fx0,b[0],u),mix(W.fy0,b[1],u),1.6+4*u*(1-u)*1.1];if(u>=1&&!W.gl){W.gl=1;sfx('glove')}if(t>W.at+.45)fieldEnd()}else if(W.hold&&t>W.hold+.6)fieldEnd()}
+  if(W.th){const u=cl((t-W.th-.1)/(W.at-W.th-.1)),b=W.tp||B4[W.n];W.ball=[mix(W.fx0,b[0],u),mix(W.fy0,b[1],u),1.6+4*u*(1-u)*(rl('rnd')?.3:1.1)];if(u>=1&&!W.gl){W.gl=1;if(rl('rnd')&&W.at<W.arr[1]){sfx('bat');sfx('drop');burst(b[0],b[1],3,8,1.3);toast('砸中了！',[],900)}else sfx(rl('rnd')?'drop':'glove')}if(t>W.at+.45)fieldEnd()}else if(W.hold&&t>W.hold+.6)fieldEnd()}
 // 球一直沒撿到、沒接到，算一次失誤
 const miss=()=>{if(!W.has){inc('er');A.er=1}};
 function fieldEnd(){vis('lpad',0);if(W.th&&W.n&&W.has&&W.arr[W.n]&&askB(W.n,W.at<W.arr[W.n],Math.abs(W.at-W.arr[W.n]),fieldEnd))return;if(pit())return pitField();const B=S.bases,n=W.th?W.n:0,o=W.jo??(n&&W.at<W.arr[n]),sp=W.has?cl(1.5-((W.th||9)-W.has))*20:0;
   if(W.force){let h;if(!W.fo){if(!o||S.outs<2)S.opp++;h='沒守住本壘…'}const bo=o&&S.outs<3;if(bo){S.outs++;B[0]=0;if(W.fo)inc('dp')}miss();sync(batN(),[...(W.fo?[3]:[]),...(bo?[0]:[])],W.has?0:1);if(W.fo)h=o?'本壘雙殺！':'本壘封殺！';else if(o)h='抓到打者';if(o)cheer(1);return evDone([W.fo?40:W.has?20:0,o||S.outs>=3?40:n?18:8,sp],h,...(!W.has?['要站到黃圈裡接球']:n&&!o?['一壘慢了一點']:[]))}
   const a=[1,B[0]?1:0,B[1]&&(B[0]||!B[2])?1:B[2]];if(B[1]&&!B[0]&&B[2])a[1]=1;
   if(o){S.outs++;if(n===1)a[0]=0;else if(n===2)a[1]=0;else a[2]=0;inc('bu');cheer(.8)}S.bases=a;miss();sync(batN(),o?[n-1]:[]);
-  evDone([W.has?40:0,o?(n>1?40:34):n?14:0,sp],o?B4N[n]+(n>1?'封殺！':'出局！'):'安全上壘',...(!W.has?['沒撿到球']:!n?['沒有傳']:!o?['慢了一點']:n>1?['抓到前面的跑者']:[]))}
+  evDone([W.has?40:0,o?(n>1?40:34):n?14:0,sp],o?rl('rnd')?'砸中出局！':B4N[n]+(n>1?'封殺！':'出局！'):'安全上壘',...(!W.has?['沒撿到球']:!n?['沒有傳']:!o?['慢了一點']:n>1?['抓到前面的跑者']:[]))}
 const B4N=['','一壘','二壘','三壘'];
 function tagNow(){if(phase!=='home'||W.end||W.cd>0)return;W.cd=.4;W.lu=.25;const[x,y]=homeRun(),d=hyp(x-W.x,y-W.y);sfx('throw');if(!W.has)return toast('還沒接到球！',[],500);if(d<CFG.cat.tag[dif()]){W.end=.01;W.out=1;W.ft=W.t;shake=.15;sfx('glove');{const k=hyp(x-W.x,y-W.y)||1;burst(x+(x-W.x)/k*1.6,y+(y-W.y)/k*1.6,3,4,.5)}cheer(1);toast(FREE()?'碰到他了！':'觸殺出局！',[],1300)}else toast('太早了！',[],450)}
 function homeEnd(){if(W.has&&askB(4,W.out,.3,()=>{W.out=W.jo;homeEnd()}))return;if(W.wp)return wildEnd();const o=W.out,B=S.bases;if(o){S.outs++;inc('tag')}else S.opp++;if(W.sac)S.bases=[B[0],B[1],0];else{if(B[2]&&S.outs<3)S.opp++;S.bases=[1,B[0],0]}if(!W.got)inc('er');A.hit=!W.sac;A.sf=W.sac;sync(batN(),W.sac?(o?[0,3]:[0]):o?[2]:[],W.got?0:1);evDone([W.got?40:0,o?40:0,o?20:W.got?6:0],o?'本壘觸殺！':'跑者得分…',...(W.got?[]:['回傳球要先接到']))}
@@ -538,14 +547,14 @@ function drawDug(){const s=pit()?1:-1,d=DP(s),a=Math.atan2(-d[0],-(18.4-d[1]));d
 const stand=()=>W={x:0,y:18.1,yaw:Math.PI,pit:-.03,t:0,T:1,m:0,has:1,ball:[0,0,1],arr:{},g:[0,0,1.2],zm:.5};
 const pitStill=()=>!['field','home','pop','cov','line',...UPH].includes(phase);
 const zoomK=()=>pitStill()?(W.zm||.5)*(cam.aspect<.8?1:.95):1;
-const fst=()=>CFG.cat.first[dif()]-(A.h.r-.4)*.3+.15;
+const fst=()=>(CFG.cat.first[dif()]-(A.h.r-.4)*.3+.15)*(rl('rnd')?.85:1);
 const forced=f=>{const B=S.bases;return{1:f,2:B[0]?f-.5:0,3:B[0]&&B[1]?f-.5:0,4:!rl('hro')&&B[2]&&(B[0]&&B[1]||Math.random()<.55)?f-.4:0}};
 // 跑者推進：mv 是 {從哪:到哪}，0 是打者；out 是從哪出發的人出局。回傳失分
 function adv(mv,out){const B=S.bases,n=[0,0,0];let r=0;if(out!=null&&out>=0)S.outs++;if(rl('hro')){const b=[...B],m={...mv};if(out>0)b[out-1]=0;if(out===0)delete m[0];const[h,x]=hold(b,m);if(x&&S.outs<3){S.outs++;A.fo=1}S.bases=spots(h);sync(0 in mv||out===0?batN():0,[...(out>=0?[out]:[]),...(x?[3]:[])]);return 0}for(const f of[3,2,1,0]){if(f&&!B[f-1]||f===out)continue;const t=f in mv?mv[f]:f;if(t>=4)r++;else if(t)n[t-1]=1}if(S.outs<3)S.opp+=r;S.bases=n;sync(0 in mv||out===0?batN():0,out>=0?[out]:[]);return S.outs<3?r:0}
 const PALL={0:1,1:2,2:3,3:4},lost=r=>r?['失 '+r+' 分']:[];
 /* 一個打者：先看要不要牽制、會不會手滑，再處理打出去的球 */
 function pitTurn(){A.vs=[];A.hd=[];A.opp0=S.opp;const B=S.bases,l=[];if(!rl('slow')&&(B[0]&&!B[1]||B[1]&&!B[2])&&Math.random()<.38*fx('st'))l.push('ppk');if(S.n&&Math.random()<CFG.slip.pit*fx('wet')*(S.ros?CFG.slip.ros:1))l.push('slip');l.push(S.n&&Math.random()<(rl('fre')?.55:S.sea?CFG.ump.sea*fx('jd'):CFG.ump.pit)?'jdg':'post');if(rl('dodge')){l.length=0;if(S.bases.some(x=>x)&&!(S.bases[0]&&S.bases[1])&&!S.bases[2]&&luck(.2))l.push('ppk');l.push('dgb')}A.plan=S.only?[S.only]:l;nextEv()}
-function pitPick(){const B=S.bases,w={line:2.2*fx('ln'),grd:2,bun:(S.outs<2&&B.some(x=>x)?1.6:.3)*fx('bt'),cov:dnI()===0?0:2,pup:1.6,bak:B[1]&&!rl('hro')?3.5:0};if(big()){w.line*=1.9;w.pup*=.4}if(S.lk)w[S.lk]*=.25;return S.lk=wpick(w)}
+function pitPick(){const B=S.bases,w={line:2.2*fx('ln'),grd:2,bun:(S.outs<2&&B.some(x=>x)?1.6:.3)*fx('bt'),cov:dnI()===0||rl('rnd')?0:2,pup:1.6,bak:B[1]&&!rl('hro')?3.5:0};if(big()){w.line*=1.9;w.pup*=.4}if(S.lk)w[S.lk]*=.25;return S.lk=wpick(w)}
 /* 慢壘規則日：每一球都可以改投慢壘球。打者容易打成高飛球或軟弱滾地球，但是被等到就會變成強襲球，連續投越容易被等到 */
 let lobT=0,lobN=0;
 function lobSet(){if(!rl('slow')||!game()||$('lgo').hidden)return;A.lob=A.lob?0:1;txt($('lgo'),A.lob?'已選慢壘球':'慢壘球');sfx('throw')}
@@ -591,12 +600,12 @@ function stepLine(){W.t+=DT;const t=W.t;gaze();const s=W.ox>0?-1:1;if(W.d){const
     if(h){const r=adv(PALL);return evDone([4,0,4],'頭昏眼花…','爆速球要用閃的',...lost(r))}
     grdPlay(2)}}
 /* 投手前滾地球和短打，還有打到你身上掉在腳邊的球（m 是 2） */
-function grdPlay(m){const y=W.yaw;go('field');clear();stand();const a=rnd(-34,34)*Math.PI/180,d=m===1?rnd(6,10):rnd(9.5,13.5),f=fst();Object.assign(W,{has:0,g:null,yaw:y,T:m===1?1.4:1.25,ax:Math.sin(a)*d,ay:Math.cos(a)*d,arr:forced(m===2?f-.75:m?f+.1:f),lim:4.4});if(S.tut)[W.ax,W.ay]=[4,10.5];if(m===2){W.ax=rnd(-2,2);W.ay=rnd(14.5,15.8);W.fp=()=>[W.ax,W.ay,.12];W.lo=.15}toast(m===2?'球在腳邊，快撿！':m?'短打！':'投手前滾地球！',['撿起來，選壘包傳'],1200)}
+function grdPlay(m){const y=W.yaw;go('field');clear();stand();const a=rnd(-34,34)*Math.PI/180,d=m===1?rnd(6,10):rnd(9.5,13.5),f=fst();Object.assign(W,{has:0,g:null,yaw:y,T:m===1?1.4:1.25,ax:Math.sin(a)*d,ay:Math.cos(a)*d,arr:forced(m===2?f-.75:m?f+.1:f),lim:4.4});if(S.tut)[W.ax,W.ay]=[4,10.5];if(m===2){W.ax=rnd(-2,2);W.ay=rnd(14.5,15.8);W.fp=()=>[W.ax,W.ay,.12];W.lo=.15}toast(m===2?'球在腳邊，快撿！':m?'短打！':'投手前滾地球！',[rl('rnd')?'撿起來，拿球砸跑者':'撿起來，選壘包傳'],1200)}
 function pitPad(){for(const b of $('lpad').children){const n=+b.dataset.n;b.hidden=false;b.disabled=n>0&&!W.arr[n]}const ok=n=>W.arr[n]&&W.t+.5+D2([W.x,W.y],B4[n])/armV()<W.arr[n],h=dif()==='easy'?[4,3,2,1].find(ok)||0:-1;for(const b of $('lpad').children)b.classList.toggle('y',+b.dataset.n===h);$('lpad').classList.add('p')}
 function pitField(){const n=W.th?W.n:0,o=W.jo??(n&&W.at<W.arr[n]),B=S.bases,sp=W.has?cl(1.5-((W.th||9)-W.has))*20:0;
   if(W.bak){const f=W.f0,t=W.tn;S.opp+=W.in;A.opp0+=W.in;S.bases=[B[0],0,0];sync();A.hit=1;if(!W.has)inc('er');const mv=f?{0:2}:{0:0};mv[f]=o?t:!W.has||n?t:t-1;const r=adv(mv,o?f:-1);if(o){inc('bk');cheer(1)}return evDone([W.has?40:0,o?40:W.has&&!n?28:W.has?14:0,o?20:W.has?10:0],o?B4X[t]+'抓到了！':W.has&&!n?'撿到了，跑者不敢跑':'又多跑一個壘…',...(o?['隊友傳歪，你救回來']:W.has?n?['慢了一點']:[]:['球滾到本壘後面，要去撿']),...lost(r))}
   const mv={0:1};[1,2,3].forEach(i=>{if(B[i-1]&&W.arr[i+1])mv[i]=i+1});miss();const r=adv(mv,o?n-1:-1);if(o){inc('bu');cheer(.8)}
-  evDone([W.has?40:0,o?(n>1?40:34):n?14:0,sp],o?B4X[n]+(n===4?'抓到了，沒失分！':n>1?'封殺！':'出局！'):'安全上壘',...(!W.has?['沒撿到球']:!n?['沒有傳']:!o?['慢了一點']:[]),...lost(r))}
+  evDone([W.has?40:0,o?(n>1?40:34):n?14:0,sp],o?rl('rnd')?'砸中出局！':B4X[n]+(n===4?'抓到了，沒失分！':n>1?'封殺！':'出局！'):'安全上壘',...(!W.has?['沒撿到球']:!n?['沒有傳']:!o?['慢了一點']:[]),...lost(r))}
 const B4X=['','一壘','二壘','三壘','本壘'];
 /* 補一壘：一壘手去接球，你跑去踩壘包 */
 function covPlay(){const y=W.yaw;go('cov');clear();stand();Object.assign(W,{has:0,g:null,yaw:y,ax:rnd(14.5,17),ay:rnd(25,28.5),T:1.15,run1:fst()+CFG.pit.cov[dif()],tg:B4[1],tgT:'踩好壘包等傳球'});toast('打向一壘手！',['你去補一壘，踩住壘包'],1500)}
@@ -725,8 +734,8 @@ function stepHit(){const R=H.R,b=R.b,Q=b.P,sp=R.k==='hr'?1.15:1.3;H.t+=DT*sp;con
     // 隊友去補壘
     for(const[n,c0]of[[1,R.f===0?4:0],[2,R.f===3||R.f===2?1:3],[3,R.f===2?3:2]]){const c=gone(c0)||c0===R.df?NBR[c0]:c0;if(c===R.f||c===R.df||gone(c))continue;const g=B4[n],h=H.pos[c],d=D2(h,g);h[2]=d>.8&&t>.3?1:0;if(h[2]){h[0]+=(g[0]-h[0])/d*6*DT*sp;h[1]+=(g[1]-h[1])/d*6*DT*sp}}
     if(t>=tj&&!H.c){H.c=1;sfx('glove');if(R.k==='fly'){toast(R.f>5?'接殺！':'接殺！',[],900)}}
-    if(!H.th&&R.to&&t>tj+.4){H.th=t;sfx('throw')}}
-  const e=R.k==='hr'||R.rope?R.j*DT+1.9:R.plate?tj+.5:R.k==='fly'?tj+(R.runs||R.mv.some(m=>m.tag)?2.2:.7):R.k==='dp'?tj+2.1:R.k==='ground'?Math.max(4.1,tj+1.5):Math.min(9,Math.max(tj+1.3,.4+3.6*R.bases));if(t>e)hitDone()}
+    if(!H.th&&R.to&&t>tj+(R.hx?Math.max(.4,R.hx-tj-D2(p,R.tp)/46):.4)){H.th=t;sfx('throw')}if(R.hx&&!H.hx&&t>=R.hx){H.hx=1;sfx('bat');sfx('drop');burst(R.tp[0],R.tp[1],3,9,1.3);toast('被砸中了！',[],1000)}}
+  const e=R.k==='hr'||R.rope?R.j*DT+1.9:R.plate?tj+.5:R.k==='fly'?tj+(R.runs||R.mv.some(m=>m.tag)?2.2:.7):R.k==='dp'?tj+2.1:R.k==='ground'?R.hx?R.hx+1.1:Math.max(4.1,tj+1.5):rl('rnd')?Math.max(tj+1.3,1+LEG*R.bases):Math.min(9,Math.max(tj+1.3,.4+3.6*R.bases));if(t>e)hitDone()}
 /* 主選單背景：投手一直投、球一直飛出去 */
 let dm=0;function demo(){dm+=DT;const q=armQ,t=dm%3.6;flip(q,1);q.x=0;q.y=18.4;q.face=0;q.mood='normal';q.pose=t<.8?'guard':t<1.3?'lift':t<1.42?'wind':t<1.8?'pitch':'idle';pose(q,.2);if(t<DT){P=pathOf(pick(Object.keys(PT)),rnd(-.25,.25),rnd(.65,1.2),1.1);P.t=0;P.in=0}if(P&&t>1.45){P.t=t-1.45;if(P.t>P.T*1.02&&!P.in){P.in=1;burst(P.px,0,1,4,P.pz)}}}
 
@@ -757,7 +766,7 @@ function draw(){if(gs)return gs.draw();if(brawl)return DG.draw();const w=innerWi
   if(teams){const tm=teams[cat?1:0],h1=phase==='hit'&&play;let n=0;FP.forEach((p,i)=>{if(i===4||i===5&&!(h1&&!cat))return;const q=tm.F[n++],o=h1?H.pos[i]:p;if(i===5)return;const Q=h1?hitBall():null;if(play&&gone(i)){q.G.visible=false;return}if(h1&&H.dz&&i===H.R.df){q.G.visible=false;return X.lay(tm.F[12],o[0],o[1])}put(q,o[0],o[1],Q?Q[0]:0,Q?Q[1]:0,h1&&o[2]?1:0);if(play&&S.pail===i+1){pail.visible=q.G.visible;pail.position.set(o[0],2.25,-o[1]);pail.rotation.z=h1&&o[2]?Math.sin(H.t*14)*.12:0}});
     if(play&&dnI()>=0&&v!=='ko'&&!(h1&&H.dz))X.lay(tm.F[12],...lyP(dnI()));
     if(play&&S.sw&&!h1&&v!=='top')S.sw.b.forEach((x,i)=>{if(!x)return;const[a,b]=rpos(i+1);put(teams[cat?0:1].R[i],a+.6,b+(i?-.3:.9),0,0,0)});/* 攻守對調：壘上是守備隊的跑者 */
-    if(play){let k=0;if(h1){for(const m of H.R.mv){const q=tm.R[k++%4],wt=m.f===0?.45:m.tag?H.R.j*DT+.1:.15,pr=cl((m.go?.4:0)+(H.t-wt)*(H.R.k==='hr'?.38:.278),0,m.t-m.f),x=m.f+pr;if(m.out&&(pr>=m.t-m.f||H.R.k==='fly'&&H.t>H.R.j*DT)||x>=4)continue;const[a1,b1]=rpos(Math.min(3.999,x)),[c1,d1]=rpos(Math.min(3.9999,x+.02));put(q,a1+(m.f===0&&pr===0?-1:0),b1,c1,d1,pr>0&&pr<m.t-m.f?1:0)}}
+    if(play){let k=0;if(h1){for(const m of H.R.mv){const q=tm.R[k++%4],wt=m.f===0?.45:m.tag?H.R.j*DT+.1:.15,pr=cl((m.go?.4:0)+(H.t-wt)*(H.R.k==='hr'?.38:rl('rnd')?1/LEG:.278),0,m.t-m.f),x=m.f+pr;if(m.out&&(H.hx||pr>=m.t-m.f||H.R.k==='fly'&&H.t>H.R.j*DT)||x>=4)continue;const[a1,b1]=rpos(Math.min(3.999,x)),[c1,d1]=rpos(Math.min(3.9999,x+.02));put(q,a1+(m.f===0&&pr===0?-1:0),b1,c1,d1,pr>0&&pr<m.t-m.f?1:0)}}
       else if(v!=='top'||pit()&&pitStill())S.bases.forEach((x,i)=>{if(!x)return;if(A?.run?.r===i+1){const p=runX(),[a1,b1]=rpos(p),[c1,d1]=rpos(p+(W?.pk?-.02:.02));return put(tm.R[k++],a1,b1,c1,d1,phase==='stl'?W.t<W.tr?1:0:p>i+1.08?1:0)}let p=i+1,m=0;const q=P?.rs;if(q&&q.r===i+1&&['fly','steal'].includes(phase)){const t=phase==='steal'?W.t+W.rt:P.t;if(q.go){p=i+1+cl(t/CFG.cat.run[dif()]);m=p<i+2?1:0}else{const bk=phase==='steal'?cl((W.t-(W.th?Math.min(W.th+.2,W.back-.3):W.back-.3))/.4):0;p=i+1+.2*cl(t/.7)*(1-bk);m=t<.7||bk>0&&bk<1?1:0}}const[a1,b1]=rpos(p),[c1,d1]=rpos(p+.02);put(tm.R[k++],a1+(m?0:.6),b1+(i?-.3:.9),m?c1:0,m?d1:0,m)})}}
   if(teams&&v!=='top')for(const t of teams)for(const q of t.R)q.G.rotation.x=0;
   if(play&&cat&&!pit()&&P?.rs)coverDraw();
@@ -824,8 +833,8 @@ function topField(){const b=W.ball,u=W.t/W.T;if(W.bak)return bakDraw();ringG.vis
   teams[1].F.forEach((q,i)=>{if(i<4){const f=gone(i)?FP[NBR[i]]:FP[i],h=W.n===i+1&&W.th||i<3&&W.t>1?B4[Math.min(3,i+1)]:f;if(i<3&&!(gone(i)&&h===f))put(q,mix(f[0],h[0],cl(W.t-.6)),mix(f[1],h[1],cl(W.t-.6)),b[0],b[1],W.t>.6&&W.t<1.6?1:0)}});W.late?.()}
 // 打出去的球現在在哪：先照軌跡飛，守備員接到後拿在手上，再傳出去
 function hitBall(tr){const t=H.t,Q=H.b.P,i=Math.min(Q.length-1,t/DT|0);if(tr)H.pv=null;if(H.foul||!H.R||H.R.k==='hr'||H.R.rope){if(tr)H.pv=Q[Math.max(0,i-6)];return Q[i]}const R=H.R;if(i<R.j){if(tr&&i<Q.length-1)H.pv=Q[Math.max(0,i-6)];return Q[i]}
-  const p=H.pos[R.f];if(!H.th)return[p[0],p[1],1.5];const g=(a,b,t0)=>{const d=D2(a,b),u=cl((t-t0)/(d/33)),f=u=>[mix(a[0],b[0],u),mix(a[1],b[1],u),1.6+Math.min(6,d*.06)*4*u*(1-u)];if(tr&&u<1)H.pv=f(Math.max(0,u-.08));return[f(u),u,t0+d/33]};
-  const a=g(p,B4[R.to],H.th);if(R.k==='dp'&&a[1]>=1)return g(B4[2],B4[1],a[2]+.3)[0];return a[0]}
+  const p=H.pos[R.f];if(!H.th)return[p[0],p[1],1.5];const g=(a,b,t0)=>{const d=D2(a,b),V9=rl('rnd')?46:33,u=cl((t-t0)/(d/V9)),f=u=>[mix(a[0],b[0],u),mix(a[1],b[1],u),1.6+Math.min(6,d*.06)*4*u*(1-u)];if(tr&&u<1)H.pv=f(Math.max(0,u-.08));return[f(u),u,t0+d/V9]};
+  const a=g(p,R.tp||B4[R.to],H.th);if(R.k==='dp'&&a[1]>=1)return g(B4[2],B4[1],a[2]+.3)[0];return a[0]}
 
 /* ==================== 記分板與結算 ==================== */
 // 這個打席算不算 [打數, 安打]：保送、觸身球、高飛犧牲打、暴投再見、跑者出局換場都不算打數
@@ -833,7 +842,7 @@ const atBat=a=>{const h=a.end==='hit'||a.end==='hr'?1:0;return[h||['k','ground',
 const avg=t=>t[3]?t[4]>=t[3]?'1.000':(t[4]/t[3]).toFixed(3).slice(1):'.---';
 let hs='';function hud(){if(!S)return;const d=(n,m,c)=>Array.from({length:m},(_,i)=>`<i class="${i<n?c:''}"></i>`).join(''),g=game(),B=S.sw?S.sw.b:S.bases,O=S.sw?S.sw.o:S.outs,
   s=[S.tn?`${S.tn[0]} <b>${S.us}</b>　${S.tn[1]} <b>${S.opp}</b>`:g?`${S.inn} 局${bat()?'下':'上'}　我 <b>${S.us}</b>　敵 <b>${S.opp}</b>`:`第 ${Math.min(total(),S.n+1)} / ${total()} 球　<b>${S.pts}</b> 分`,g&&A?(S.tn?`<span>${S.inn}${half()}</span>`:'')+(bat()||rl('dodge')&&pit()?`<span>壞 ${d(A.b,3,'b')}</span><span>好 ${d(A.s,2,'s')}</span>`:'')+`<span>出局 ${S.bk!==undefined&&rl('outs')?`<b>${S.bk+S.outs}</b> / ${rl('outs')}`:d(O,2,'o')}</span>`:PRAC[opt.side][S.key]?.n||'',
-   '<path d="M29 7L49 27L29 47L9 27Z" fill="none" stroke="#17324a" stroke-width="3"/><rect x="24.5" y="42.5" width="9" height="9" fill="#17324a"/>'+[[49,27],[29,7],[9,27]].map(([x,y],i)=>B[i]?`<circle cx="${x}" cy="${y}" r="6" fill="${S.sw?S.sw.c:'#ff5a45'}" stroke="#17324a" stroke-width="2"/>`:'').join(''),
+   rl('rnd')?X.rdia(0):'<path d="M29 7L49 27L29 47L9 27Z" fill="none" stroke="#17324a" stroke-width="3"/><rect x="24.5" y="42.5" width="9" height="9" fill="#17324a"/>'+[[49,27],[29,7],[9,27]].map(([x,y],i)=>B[i]?`<circle cx="${x}" cy="${y}" r="6" fill="${S.sw?S.sw.c:'#ff5a45'}" stroke="#17324a" stroke-width="2"/>`:'').join(''),
    bat()?`${S.arm?LR(sP(),'投'):'投手'} <b>${S.arm?.n}</b>　火氣 ${d(S.rage,3,'on')}`+(g&&!rl('dodge')?`　手滑 ${d(S.slip||0,4,'on')}`:''):pit()&&g&&A?rl('dodge')?`${LR(sP(),'投')} <b>${S.me}</b>　對 <b>${A.who}</b>`:`${LR(sP(),'投')} <b>${S.me}</b>　手滑 ${d(S.slip||0,4,'on')}　止滑粉 <b>${S.rosin}</b>`:g&&A?`${LR(sB(),'打')} <b>${A.who}</b>　${A.h.s}`:'',
    // 打擊時最上面一行：棒次、名字、左右打，賽季再加上這季的安打、全壘打、打點
    bat()&&g&&A?`<span>${A.no} 棒</span><b>${A.who}</b><span>${LR(sB(),'打')}</span>`+(A.tot?`<u><i>打擊率 </i>${avg(A.tot)}<i>&ensp;${A.tot[0]} 安</i>&ensp;${A.tot[1]} 轟&ensp;${A.tot[2]} 打點</u>`:''):''];const k=s.join('|')+(phase==='card');if(k===hs)return;hs=k;$('lsc').innerHTML=s[0];$('lcn').innerHTML=s[1];$('lsb').querySelector('svg').innerHTML=s[2];$('lop').innerHTML=s[3];$('lbt').innerHTML=s[4];vis('lbt',!!s[4]);el.classList.toggle('who',!!s[4]);vis('lop',!!s[3]&&phase!=='card')}

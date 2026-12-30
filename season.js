@@ -184,7 +184,7 @@ const sgn=v=>v>0?{bw:1}:v<0?{bl:1}:0;
 function extra(g,h,S){const s=h?0:1;for(const[n,v]of S.uj||[])gx(g,0,n,v>0?{uo:1}:{ux:1,fn:CFG.money.fine});for(const[n,v]of S.bj||[])gx(g,0,n,sgn(v));for(const n of S.ejl||[])gx(g,0,n,{ej:1});for(const[n,ok]of S.sbl||[])gx(g,s,n,ok?{sb:1}:{cs:1});g.rn=[...S.rn]}
 // 我們的打席
 function logBat(g,S,A,a,rbi){const t=S.st,e=A.end,pit=A.pn||a.n,o=Math.max(0,S.outs-g.outs);extra(g,1,S);
-  const k=e==='hit'?['','1b','2b','3b'][A.R.bases]:e==='hr'?'hr':e==='k'?'k':e==='bb'||e==='cs'&&!A.nob?'bb':e==='hbp'||e==='rush'?'hb':e==='wp'||A.nob?'':A.sac?'sf':'out';
+  const k=e==='hit'?['','1b','2b','3b','hr'][A.R.bases]:e==='hr'?'hr':e==='k'?'k':e==='bb'||e==='cs'&&!A.nob?'bb':e==='hbp'||e==='rush'?'hb':e==='wp'||A.nob?'':A.sac?'sf':'out';
   if(k)pa(g,1,A.who,pit,k,o,rbi);else gx(g,1,pit,{o});runs(g,1,S.sc,pit);gx(g,0,A.who,sgn(t.bp));if(t.asl)gx(g,1,pit,{sl:t.asl});
   const c=S.sbl.filter(x=>!x[1]).length;if(c)gx(g,1,TEAMS[g.opp].r[0],{as:c})}
 // 守備時的打者：蹲捕和投球
@@ -193,7 +193,7 @@ function logDuel(g,S,A,p0){const t=S.st,e=A.end,cp=S.pout||[],res=A.sb===undefin
   let o=g.outs;for(const[n,,q]of cp){gx(g,0,n,{o:Math.max(0,q-o)});o=q}gx(g,0,cp.length?S.me:p0,{o:Math.max(0,S.outs-o)});
   if(k)pa(g,0,A.who,res,k,0,S.sc.filter(x=>x[3]&&!x[1]).length*(A.bo>1?0:1));runs(g,0,S.sc,p0);for(const n of S.gone)if(!g.gone?.includes(n))gx(g,1,n,{ej:1})}
 // 內野和外野守備：S.play 是 index.html 記下的結果
-function logField(g,S,me,who){const q=S.play,pit=g.ace||ACE,b=q.mv.find(m=>!m[0])?.[1]??0,o=Math.max(0,S.outs-g.outs),err=q.eu||q.et!==undefined?1:0,nm=f=>f?g.rn[f-1]:who,sc=q.mv.filter(m=>m[1]>3).sort((x,y)=>y[0]-x[0]).slice(0,q.runs).map(m=>[nm(m[0]),err]);
+function logField(g,S,me,who){const q=S.play,pit=g.ace||ACE,b=q.mv.find(m=>!m[0])?.[1]??0,o=Math.max(0,S.outs-g.outs),err=q.eu||q.et!==undefined?1:0,nm=f=>f?g.rn[f-1]:who,sc=q.pts!==undefined?Array.from({length:q.pts},()=>[who,err]):q.mv.filter(m=>m[1]>3).sort((x,y)=>y[0]-x[0]).slice(0,q.runs).map(m=>[nm(m[0]),err]);
   const k=q.hr?'hr':!b?(q.ca&&q.runs&&g.outs<2?'sf':'out'):q.inf&&err?'er':q.inf&&o&&!q.ca?'fc':['','1b','2b','3b','hr'][b];
   pa(g,0,who,pit,k,o,err||q.inf&&o>1?0:sc.length);runs(g,0,sc,pit);gx(g,0,me,{ch:1,e:q.eu});const d=['1B','2B','3B','SS'][q.et];if(d)gx(g,0,g.line[g.at[d]],{ch:1,e:1});
   const N=[0,0,0];for(const[f,t]of q.mv)if(t>0&&t<4)N[t-1]=nm(f);g.rn=N.map((n,i)=>S.bases[i]?n||'?':0)}
@@ -355,8 +355,9 @@ const newGame=(o,po,aw)=>({opp:o,po,aw,inn:1,half:aw,outs:0,bases:[0,0,0],us:0,t
 // 帶過的打席：w 是打者，回傳得分的人（給統計用）
 // 全壘打才得分日：三壘的人被擠回本壘就出局，其他人停在該停的壘包（規則在 duel.js 的 hold）
 const hrAdv=(g,mv,w)=>{const R=[w,...g.rn],[h,o]=DL.hold(g.bases,mv);g.bases=[0,0,0];g.rn=[0,0,0];for(const f in h)if(h[f]<4){g.bases[h[f]-1]=1;g.rn[h[f]-1]=R[f]}if(o){g.outs=Math.min(3,g.outs+1);gx(g,g.half?1:0,pitOf(g),{o:1});g.news.push(R[3]+'從三壘被擠回本壘出局')}return[]};
-const force=(g,w)=>{if(rl(g).hro&&g.bases.every(x=>x))return hrAdv(g,{0:1,1:2,2:3,3:4},w);const B=g.bases,R=g.rn,k=g.half?'us':'th',sc=[];if(B[0]&&B[1]&&B[2]){g[k]++;sc.push([R[2]]);R[2]=R[1];R[1]=R[0]}else if(B[0]&&B[1]){B[2]=1;R[2]=R[1];R[1]=R[0]}else if(B[0]){B[1]=1;R[1]=R[0]}B[0]=1;R[0]=w;return sc};
-const adv=(g,n,w)=>{if(n<4&&rl(g).hro)return hrAdv(g,n>1?{0:2,1:3,2:4,3:4}:{0:1,1:2,2:Math.random()<.5?4:3,3:4},w);const B=g.bases,R=g.rn,k=g.half?'us':'th',u0=g[k];let sc;if(n>3){g[k]+=1+B[0]+B[1]+B[2];g.bases=[0,0,0];g.rn=[0,0,0];sc=[R[2],R[1],R[0],w]}else if(n===2){g[k]+=B[2]+B[1];g.bases=[0,1,B[0]];g.rn=[0,w,R[0]];sc=[R[2],R[1]]}else{const h=B[1]&&Math.random()<.5;g[k]+=B[2]+(h?1:0);g.bases=[1,B[0],h?0:B[1]];g.rn=[w,R[0],h?0:R[1]];sc=[R[2],h?R[1]:0]}/* 再見安打只算到超前那一分 */const o=g.half?'th':'us';if(n<4&&!rl(g).swap&&walked(g))g[k]=g[o]+1;return sc.filter(Boolean).slice(0,g[k]-u0).map(x=>[x])};
+/* 板球日：踩到幾個壘包就得幾分，壘上不留人 */const rnAdd=(g,n,w)=>{g[g.half?'us':'th']+=n;return Array.from({length:n},()=>[w])};
+const force=(g,w)=>{if(rl(g).rnd)return rnAdd(g,1,w);if(rl(g).hro&&g.bases.every(x=>x))return hrAdv(g,{0:1,1:2,2:3,3:4},w);const B=g.bases,R=g.rn,k=g.half?'us':'th',sc=[];if(B[0]&&B[1]&&B[2]){g[k]++;sc.push([R[2]]);R[2]=R[1];R[1]=R[0]}else if(B[0]&&B[1]){B[2]=1;R[2]=R[1];R[1]=R[0]}else if(B[0]){B[1]=1;R[1]=R[0]}B[0]=1;R[0]=w;return sc};
+const adv=(g,n,w)=>{if(rl(g).rnd)return rnAdd(g,n,w);if(n<4&&rl(g).hro)return hrAdv(g,n>1?{0:2,1:3,2:4,3:4}:{0:1,1:2,2:Math.random()<.5?4:3,3:4},w);const B=g.bases,R=g.rn,k=g.half?'us':'th',u0=g[k];let sc;if(n>3){g[k]+=1+B[0]+B[1]+B[2];g.bases=[0,0,0];g.rn=[0,0,0];sc=[R[2],R[1],R[0],w]}else if(n===2){g[k]+=B[2]+B[1];g.bases=[0,1,B[0]];g.rn=[0,w,R[0]];sc=[R[2],R[1]]}else{const h=B[1]&&Math.random()<.5;g[k]+=B[2]+(h?1:0);g.bases=[1,B[0],h?0:B[1]];g.rn=[w,R[0],h?0:R[1]];sc=[R[2],h?R[1]:0]}/* 再見安打只算到超前那一分 */const o=g.half?'th':'us';if(n<4&&!rl(g).swap&&walked(g))g[k]=g[o]+1;return sc.filter(Boolean).slice(0,g[k]-u0).map(x=>[x])};
 const mark=(g,n,...v)=>plus(g.pl||={},n,v),glove=(g,n,p)=>mark(g,n,0,0,0,0,1,p);
 // 守備位置對應打線的第幾個，DH 是指定打擊
 const AT0={C:0,'1B':1,'2B':2,SS:3,'3B':4,LF:5,CF:6,RF:7,DH:8};
@@ -414,7 +415,7 @@ function fieldNow(){const g=Z.G,s=Z.str[g.opp],Q=odds(g),fp=g.pos;busy=0;if(fp)g
   if(inn){opt.ipos=fp||pick(Object.keys(X.IPOS).filter(k=>IDX[k]!==dn));opt.side='in';const f=Object.keys(X.ITYPES).filter(k=>k!==g.last&&X.fits(k,B)&&!(dn===4&&/^(cover|bunt)$/.test(k))&&!(g.outs>1&&/^(dp|bunt|pop)$/.test(k)));k=wpick(f,...ty);pos=X.IPOS[opt.ipos].n}
   else{opt.pos=fp||pick(Object.keys(X.PS()).filter(k=>IDX[k]!==dn));opt.side='out';k=wpick(Object.keys(X.TYPES).filter(k=>k!==g.last&&!(rl(g).rnd&&k==='carom')),...ty);pos=X.PS()[opt.pos].n}
   g.last=k;save();X.sideUI();const last1=xbk(g)?'再一個出局就換場':'兩出局',f=g.fld,/* 板球日多的四個人由板凳上場 */ex=inn?-1:Object.keys(X.PX).indexOf(opt.pos),me=ex<0?g.line[g.at[inn?opt.ipos:opt.pos]]:g.bench[ex]||g.line[g.at.DH];
-  const tip=inn?(g.outs>1?last1+'，抓最有把握的那一個。':B[2]&&!rl(g).hro?'三壘有人，滾地球要想想傳本壘。':B[0]?'一壘有人，滾地球先想雙殺。':'穩穩接住，傳一壘。'):g.outs>1?last1+'，球一打跑者就會跑。':rl(g).hro&&(B[2]||B[1])?'跑者最多只會跑到三壘，別讓球飛過牆。':B[2]?'三壘跑者可能趁高飛球回本壘。':B[1]?'一支安打就可能失分，準備傳本壘。':'先穩穩解決打者。';
+  const tip=rl(g).rnd?'接到球就拿去砸跑者，趁他還沒踩到下一個壘包。':inn?(g.outs>1?last1+'，抓最有把握的那一個。':B[2]&&!rl(g).hro?'三壘有人，滾地球要想想傳本壘。':B[0]?'一壘有人，滾地球先想雙殺。':'穩穩接住，傳一壘。'):g.outs>1?last1+'，球一打跑者就會跑。':rl(g).hro&&(B[2]||B[1])?'跑者最多只會跑到三壘，別讓球飛過牆。':B[2]?'三壘跑者可能趁高飛球回本壘。':B[1]?'一支安打就可能失分，準備傳本壘。':'先穩穩解決打者。';
   X.field({k,...spD(g),inn:g.inn,us:g.us,opp:g.th,outs:g.outs,bases:[...B],tn:names(g),hf:hf(g),fld:f},g.inn+' 局'+hf(g)+(g.news.length?'，'+g.news.slice(-3).join('、'):''),(fp&&rl(g).wind?'你是'+me+'，被吹來守'+pos+'，':fp?'你守'+pos+'（'+me+'），':'換你替'+me+'守'+pos+'，')+'打者是'+who+'。'+(dn!==undefined?DNN[dn]+'暈倒在地上，旁邊的人要幫忙補位。':sk.length?sk[0]+'。':'')+tip,S=>{g.tn=(g.tn||0)+1;glove(g,me,S.pts);logField(g,S,me,who);g.gp=S.play.ca&&k==='rob'?2:S.st.sp?1:0;if(S.opp>g.th)cheer(.8,1);spB(g,S);
     g.us=S.us;g.th=S.opp;g.outs=S.outs;g.bases=S.bases;g.oo++;g.n++;g.rdy=0;g.news=[];g.fld={n:S.n,err:S.err,errN:S.errN,mad:S.mad,madN:S.madN,rush:S.rush,rushN:S.rushN};g.st.fn++;g.st.fp+=S.pts;g.st.great+=S.st.sp+S.st.kill+S.st.dp;S.mob?mob(g,me):next()})}
 // 自由心證日亂判太多次，對手衝過來打。打輸的話下一個打者跑比較慢
