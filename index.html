@@ -510,13 +510,20 @@ const bp=n=>n===5?PL.cut:BASE[n===4&&!RO?0:n];
 /* ==================== 板球日的守備（RO）：四個壘包排成一直線，沒有人補壘，直接拿球砸跑者。打者踩到幾個壘包就得幾分，出局前踩到的也算 ==================== */
 const goer=()=>{const r=alive()[0];return r&&r.p!==r.tg?r:null},rAt=r=>rpos(Math.min(3.999,r.p));
 // 球丟得到第 n 個壘包還要幾秒，跑者用這個決定要不要再跑
-function pegT(n){const b=bp(n),t=p=>hyp(p[0]-b[0],p[1]-b[1])/D().arm,L=PL.live;if(L==='air'||L==='loose'){const q=intercept(),h=PL.b.inf&&PL.help,a=q.t+.75+t(q.p);return h?PL.passed?Math.max(0,h.j-PL.i)*DT+.9+t(h.p):Math.min(a,Math.max(0,h.j-PL.i)*DT+.9+t(h.p)):a}
+function pegT(n){const b=bp(n),t=p=>hyp(p[0]-b[0],p[1]-b[1])/D().arm,L=PL.live;if(L==='air'||L==='loose'){const q=intercept(),h=PL.b.inf?PL.help:PL.hl,a=q.t+.75+t(q.p);return h?PL.passed?Math.max(0,h.j-PL.i)*DT+.9+t(h.p):Math.min(a,Math.max(0,h.j-PL.i)*DT+.9+t(h.p)):a}
   if(L==='held')return .6+(F.st==='down'?.4:0)+t([F.x,F.y]);if(L==='mate')return .45+t([PL.mate.x,PL.mate.y]);if(L==='throw')return Math.max(0,PL.thr.T-PL.thr.t);return Math.max(.2,2-(PL.t-(PL.mt||0)))}
 function peg(x,y,ai){const r=goer();if(!r||PL.live==='throw')return;const v=D().arm,g=s=>rpos(Math.min(3.999,r.p+Math.sign(r.tg-r.p)*Math.min(Math.abs(r.tg-r.p),r.sp/PATHLEN*s)));let T=.3;for(let i=0;i<5;i++){const q=g(T+.16);T=Math.max(.08,hyp(q[0]-x,q[1]-y)/v)}
   const ok=Math.abs(r.tg-r.p)*PATHLEN/r.sp>T+.16;PL.thr={n:r.tg,x,y,t:-.16,T,h:Math.min(1.5,1.23*T*T),ai,sm:r};PL.live='throw';sfx('throw');if(ai)return;
   PL.good=ok?1:.4;PL.holdT=PL.held;PL.decs?.push([PL.good,PL.held]);const sp=hyp(F.vx,F.vy);F.ball=false;F.st='throw';F.t=.45;if(sp>4.5&&Math.random()<{easy:.1,mid:.25,pro:.4}[opt.dif])PL.thr.bad=1}
 function pegOut(r,s){r.out=1;PL.outs++;S.st.kill++;PL.kill=s;const n=Math.floor(r.p);toast(s,[n?'他已經踩到 '+n+' 個壘包，得 '+n+' 分':'一個壘包都沒踩到'],1500);cheer(1)}
-function pegHit(){const k=PL.thr,r=k.sm,[x,y]=rAt(r),d=hyp(x-k.x,y-k.y)||1;PL.live='dead';PL.mt=PL.t;PL.nc=1;const miss=k.bad||r.p===r.tg,q=miss?3:-1;PL.wb=[x+(x-k.x)/d*q,y+(y-k.y)/d*q,.1];if(!miss){sfx('bat');sfx('drop');return pegOut(r,'砸中出局！')}sfx('drop');toast(k.bad?'沒砸中！':'慢了一步！',[k.bad?'跑動中丟球，丟歪了':'他先踩到'+['','第一個','第二個','第三個','第四個'][Math.min(4,Math.round(r.p))]+'壘包了'],1100)}
+/* 跑者有時會閃掉，球滾到他後面，你或最近的隊友去撿回來再砸。PL.dg 是這球閃了幾次，PL.hl 是去撿球的隊友 */
+const DGR={easy:.2,mid:.35,pro:.5};
+function pegDodge(x,y,ux,uy){const b=PL.b,L=rnd(8,14);let ex=x+ux*L,ey=y+uy*L;const r=hyp(ex,ey-RC[0]);if(r>RC[1]-4){ex*=(RC[1]-4)/r;ey=RC[0]+(ey-RC[0])*(RC[1]-4)/r}
+  const l=b.P.at(-1);b.P=b.P.slice(0,PL.i+1);while(b.P.length<=PL.i)b.P.push(l);for(let j=1;j<=80;j++){const u=j/80,k=1-(1-u)*(1-u);b.P.push([x+(ex-x)*k,y+(ey-y)*k,Math.max(.1,Math.abs(Math.cos(u*8))*.9*(1-u))])}
+  b.end=b.land=PL.i-1;b.rope=b.wall=b.hr=-1;PL.dg=(PL.dg||0)+1;PL.live='loose';PL.passed=0;PL.ic=null;PL.thr=null;PL.nc=0;PL.lost=0;
+  const I=b.inf?ipos:dp;let m=99,h=null;I.forEach((q,i)=>{if(b.inf&&i===me()||i===S?.dn)return;const d=hyp(q[0]-ex,q[1]-ey);if(d<m){m=d;h=i}});const j=PL.i+Math.round(Math.max(1.4,.7+m/6.6)/DT);if(b.inf)PL.help={i:h,j,p:[ex,ey,.1]};else PL.hl={i:h,j,p:[ex,ey]};
+  sfx('drop');toast('他閃掉了！',['球滾走了，快去撿'],1100)}
+function pegHit(){const k=PL.thr,r=k.sm,[x,y]=rAt(r),d=hyp(x-k.x,y-k.y)||1;if(!k.bad&&r.p!==r.tg&&Math.random()<DGR[opt.dif]*.5**(PL.dg||0))return pegDodge(x,y,(x-k.x)/d,(y-k.y)/d);PL.live='dead';PL.mt=PL.t;PL.nc=1;const miss=k.bad||r.p===r.tg,q=miss?3:-1;PL.wb=[x+(x-k.x)/d*q,y+(y-k.y)/d*q,.1];if(!miss){sfx('bat');sfx('drop');return pegOut(r,'砸中出局！')}sfx('drop');toast(k.bad?'沒砸中！':'慢了一步！',[k.bad?'跑動中丟球，丟歪了':'他先踩到'+['','第一個','第二個','第三個','第四個'][Math.min(4,Math.round(r.p))]+'壘包了'],1100)}
 function stepPeg(){const L=PL.live,r=goer();if(L==='throw'){const k=PL.thr;k.t+=DT;if(k.t>=k.T)pegHit()}else if(L==='held'&&r&&PL.outs<3){const[x,y]=rAt(r);if(r.p>0&&hyp(x-F.x,y-F.y)<1.4)pegOut(r,'碰到他了！')}else if(L==='mate'&&r){const k=PL.mate;k.t+=DT;if(k.t>.45)peg(k.x,k.y,1)}}
 function intercept(){if(PL.ic&&PL.i>=PL.icT&&PL.i-PL.icT<8)return{t:PL.ic.t-(PL.i-PL.icT)*DT,p:PL.ic.p};
   const P=PL.b.P;let r=null;for(let j=Math.max(0,PL.i);j<P.length;j+=5){const p=P[j];if(p[2]<2.4&&(hyp(p[0]-F.x,p[1]-F.y)-1)/7.8<=(j-PL.i)*DT){r={t:(j-PL.i)*DT,p};break}}
@@ -617,7 +624,7 @@ function step(){SN?.tick();
   PL.t+=DT;const pre=PL.t<0;
   if(mode==='menu'){if(!pre){PL.live=PL.i<PL.b.land?'air':'loose';if(PL.i<PL.b.P.length-1)PL.i++;if(PL.i>PL.b.land+(PL.b.gr?110:50))newPlay(demo(),{})}return view()}
   if(!pre&&PL.live==='wait'){PL.live='air';sfx('bat')}
-  move(pre);if(!pre){stepKick();stepStars()}if(PL.b.inf)stepIn(pre);if(pre){ui();return view()}
+  move(pre);if(!pre){stepKick();stepStars()}if(PL.b.inf)stepIn(pre);else if(PL.hl&&live0()&&PL.i>=PL.hl.j&&!PL.over){PL.live='mate';sfx('glove');PL.mate={x:PL.hl.p[0],y:PL.hl.p[1],t:0,to:0,w:.4}}if(pre){ui();return view()}
   if(PL.live==='air'||PL.live==='loose'){
     const P=PL.b.P,A=P[Math.min(PL.i,P.length-1)];PL.i++;const B=P[Math.min(PL.i,P.length-1)],gone=PL.b.hr>0&&PL.i>PL.b.hr;
     if(!gone&&!PL.over){const dx=B[0]-A[0],dy=B[1]-A[1],q=dx*dx+dy*dy,k=q?cl(((F.x-A[0])*dx+(F.y-A[1])*dy)/q):0,d=hyp(A[0]+dx*k-F.x,A[1]+dy*k-F.y),z=A[2]+(B[2]-A[2])*k,dv=F.st==='dive',R=D().reach;
@@ -969,7 +976,7 @@ function draw(){dzS.visible=false;if(dug())return DG.draw();if(duel())return DL.
   const on=PL&&PL.t>0,fx=B?B[0]:F.x,fy=B?B[1]:F.y;
   for(let i=RO?9:3;i<7;i++)OUTF[i].G.visible=false;
   if(inf()){if(RO)Object.values(PX).forEach((q,i)=>{const r=q.a*Math.PI/180;put(OUTF[3+i],q.r*Math.sin(r),q.r*Math.cos(r),fx,fy,0)});const g=on&&mode==='play';ipos.forEach((p,i)=>{const q=i<6?DEF[i]:OUTF[i-6];if(i===IPOS[opt.ipos].i){q.G.visible=false;return}if(i===S?.dn&&mode==='play')return lay(q,p[0],p[1]);put(q,p[0],p[1],p[2]&&g?p[3]:fx,p[2]&&g?p[4]:fy,p[2]&&g&&!paused?1:0)})}
-  else{if(!RO)OUTF[2].G.visible=false;HOMEP.forEach((h,i)=>{const dn=mode==='play'?S?.dn:-1;if(i===dn)return lay(DEF[i],h[0]+(i===4?2.2:0),h[1]);const t=on&&mode==='play'&&!RO?(dn<3&&dnS(dn)===i?COVER[dn]:COVER[i]||PL.cut):h,dx=t[0]-dp[i][0],dy=t[1]-dp[i][1],d=hyp(dx,dy),m=d>.15&&!paused&&!PL?.kicks?.[i];if(!on){dp[i][0]=h[0];dp[i][1]=h[1]}else if(m){const v=Math.min(d,.11);dp[i][0]+=dx/d*v;dp[i][1]+=dy/d*v}put(DEF[i],dp[i][0],dp[i][1],F.x,F.y,on&&m?1:0)});
+  else{if(!RO)OUTF[2].G.visible=false;HOMEP.forEach((h,i)=>{const dn=mode==='play'?S?.dn:-1;if(i===dn)return lay(DEF[i],h[0]+(i===4?2.2:0),h[1]);const t=on&&mode==='play'&&!RO?(dn<3&&dnS(dn)===i?COVER[dn]:COVER[i]||PL.cut):PL?.hl?.i===i&&mode==='play'?PL.hl.p:h,dx=t[0]-dp[i][0],dy=t[1]-dp[i][1],d=hyp(dx,dy),m=d>.15&&!paused&&!PL?.kicks?.[i];if(!on){dp[i][0]=h[0];dp[i][1]=h[1]}else if(m){const v=Math.min(d,.11);dp[i][0]+=dx/d*v;dp[i][1]+=dy/d*v}put(DEF[i],dp[i][0],dp[i][1],F.x,F.y,on&&m?1:0)});
   let k=0;for(const p in PS())if(p!==opt.pos){const q=PS()[p],r=q.a*Math.PI/180;if(mode==='play'&&S?.dn===6+k+(['LF','CF','RF'].indexOf(p)>k?1:0)){lay(OUTF[k++],q.r*Math.sin(r),q.r*Math.cos(r));continue}put(OUTF[k++],q.r*Math.sin(r),q.r*Math.cos(r),fx,fy,0)}}
   RUN.forEach(r=>r.G.visible=false);if(PL)PL.R.forEach((r,i)=>{if(RO&&r.out&&PL.kill)return lay(RUN[i],...rAt(r));if(r.out||r.done||i>3)return;const[x,y]=rpos(r.p),n=rpos(Math.min(3.999,Math.max(0,r.p+(r.dir||1)*.02)));put(RUN[i],x+(r.bat&&r.p===0?1.3:0),y,n[0]+(r.bat&&r.p===0?1.3:0),n[1],r.dir?1:0)});
   if(RG){for(const q of RUN)q.G.visible=false;const q=DEF[RG.i],k=RG.k,z=RG.h?Math.sin(time*14)*.12*(1-k):RG.mad?0:Math.sin(time*40)*.02;put(q,RG.x,RG.y,F.x,F.y,RG.mv&&!paused?1:0);q.G.rotation.order='YXZ';q.G.rotation.x=-Math.sin(Math.min(1,k*1.3)*Math.PI*.5)*1.15+(RG.mad?RG.wind>0?-.22:RG.blow>0?.35:RG.mv?.18:0:0);q.G.rotation.z=z+k*k*(RG.spin||0)*.7;q.G.position.y=Math.sin(k*Math.PI)*.5}
