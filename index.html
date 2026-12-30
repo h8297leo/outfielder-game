@@ -829,6 +829,7 @@ const KM={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',Arr
 addEventListener('keydown',e=>{if(mode!=='play')return;if(e.code==='Escape'){if(!e.repeat)pauseT();return}if(paused)return;if(KM[e.code]){keys[KM[e.code]]=1;e.preventDefault()}if(e.repeat)return;if(dug()||duel()&&DL.brawl)return DG.key(e);if(duel())return DL.key(e);if(e.code==='Space'){e.preventDefault();sit>0?sit<4.6&&(sit=.01):act()}if(e.code==='KeyK')kick();if(/^Digit[1-5]$/.test(e.code))doThrow(+e.code[5])});
 addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0});
 addEventListener('blur',()=>{keys={};joy=null;stk()});document.addEventListener('contextmenu',e=>e.preventDefault());
+/* iPhone 按住拖曳時不要跳出系統的放大鏡。只擋球場和按下就生效的按鍵，其他按鍵靠 click，不能擋 */for(const n of['touchstart','touchmove'])document.addEventListener(n,e=>{if(e.cancelable&&e.target.closest?.('#c,#lgo,#lta,#lst,#lpt,#ldg,#act,#kick,#pad,.fb'))e.preventDefault()},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&!paused)pauseT()});
 function pauseT(){if(mode!=='play')return;paused=!paused;joy=null;keys={};stk();show(paused?'pause':'');$('reT').hidden=!!(SN?.on||CR?.on)||!CO;$('reT').textContent=CO?.on?'教學從頭來':S?.game||S?.key==='g'||duel()&&DL.s.S?.key==='g'||dug()&&DG.s.S?.key==='g'?'重看教學（這場會結束）':'重看教學';if(!paused&&(sit>0||duel()&&DL.s.phase==='card'))$('sit').hidden=false}
 $('rgS').onclick=()=>rageEnd(1);$('pz').onclick=pauseT;$('res').onclick=pauseT;$('goP').onclick=()=>show('pick');$('goG').onclick=startG;$('goH').onclick=()=>show('help');
