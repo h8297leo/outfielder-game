@@ -735,7 +735,7 @@ function gaze(){W.yaw??=0;W.pit??=0;let g,z=1.2;const cv=cvr();if(cv){g=cv;z=1.1
 /* 板球日換我們打：打出去後變成跑者的第一人稱。守備撿到球就砸過來，先看紅圈瞄哪裡再閃，閃掉後球滾走，他們要去撿回來重丟。
    踩到壘包會自動停下來，按「再跑！」才往下一個跑（作者定的：閃球和要不要多跑都由玩家決定）。u.k 是瞄的地方，u.mv 是正在做的閃法 */
 const RUN9={aim:{easy:.9,mid:.7,pro:.55},T:{easy:.8,mid:.66,pro:.54},wide:.08,on:[.03,.6],cd:.72,hold:1.3},NTH=['','第一個','第二個','第三個','第四個'];
-function runGo(){const p=cl((H.t-.45)/LEG,0,.98);H.u={p,tg:1,go:0,st:'bat',w:0,n:0,mv:'',mt:9,yaw:null,pit:0,fi:H.R.f,ball:H.b.P[0],hold:0};go('run');clear();el.classList.add('run');vis('ldg',1);vis('lgo',1);vis('ltip',1);runPad()}
+function rnGo(){const p=cl((H.t-.45)/LEG,0,.98);H.u={p,tg:1,go:0,st:'bat',w:0,n:0,mv:'',mt:9,yaw:null,pit:0,fi:H.R.f,ball:H.b.P[0],hold:0};go('run');clear();el.classList.add('run');vis('ldg',1);vis('lgo',1);vis('ltip',1);runPad()}
 const runPad=()=>{const u=H.u,b=$('lgo'),on=u.st!=='end'&&u.tg<4;txt(b,u.go?'會繼續跑':'再跑！');b.disabled=!on;b.classList.toggle('y',!!u.go);for(const x of $('ldg').children)x.classList.toggle('y',u.mt<RUN9.cd?x.dataset.m===u.mv:dif()==='easy'&&['aim','fly'].includes(u.st)&&u.p<u.tg&&SAFE[u.k]===x.dataset.m);
   const m=Math.ceil((u.tg-u.p)*22);txt($('ltip'),u.p<u.tg?NTH[u.tg]+'壘包，還有 '+m+' 公尺':u.tg<4?'站在壘包上很安全，要不要再跑？':'跑完了！')};
 function runDodge(m){const u=H?.u;if(!u||!m||u.st==='end'||u.mt<RUN9.cd)return;u.mv=m;u.mt=0;sfx('throw')}
@@ -760,7 +760,7 @@ function stepRun(){const u=H.u,R=H.R,Q=H.b.P,dt=DT*(u.st==='bat'?1.2:1),pos=H.po
   if(u.st==='end'&&!u.out&&!u.fin&&R.k!=='fly'){u.fin=1;const n=Math.round(u.p);Object.assign(R,{k:'hit',outs:0,runs:n,bases:n,hx:0,mv:[{f:0,t:n}]})}
   // 眼睛看著球，球太近時維持方向
   const a=u.ball[0]-x,c=u.ball[1]-y,d=hyp(a,c),w=Math.atan2(a,c);if(u.yaw===null)u.yaw=w;else if(d>1.6)u.yaw+=cl(wrap(w-u.yaw)*.13,-.13,.13);u.pit+=(cl(Math.atan2(u.ball[2]-1.55,Math.max(d,1.5)),-.35,.7)*(u.st==='fly'?.4:1)-u.pit)*.12;if(u.st!=='end')runPad()}
-function stepHit(){const R=H.R,b=R.b,Q=b.P,sp=R.k==='hr'?1.15:1.3;if(rl('rnd')&&bat()&&R.f>=0&&R.k!=='hr'&&!R.rope&&H.t>.85)return runGo();H.t+=DT*sp;const t=H.t,tj=R.j*DT;if(R.dz&&!H.dz&&t>=R.dt){H.dz=1;const p=Q[Math.min(Q.length-1,R.dt/DT|0)];burst(p[0],p[1],3,9,Math.max(.8,p[2]));sfx('bat');sfx('drop');shake=.3;toast('打暈了！',[(bat()?'對手的':'我們的')+R.dz+'被強襲球打中'],1300)}
+function stepHit(){const R=H.R,b=R.b,Q=b.P,sp=R.k==='hr'?1.15:1.3;if(rl('rnd')&&bat()&&R.f>=0&&R.k!=='hr'&&!R.rope&&H.t>.85)return rnGo();H.t+=DT*sp;const t=H.t,tj=R.j*DT;if(R.dz&&!H.dz&&t>=R.dt){H.dz=1;const p=Q[Math.min(Q.length-1,R.dt/DT|0)];burst(p[0],p[1],3,9,Math.max(.8,p[2]));sfx('bat');sfx('drop');shake=.3;toast('打暈了！',[(bat()?'對手的':'我們的')+R.dz+'被強襲球打中'],1300)}
   if(R.dz&&!H.dz){const p=Q[Math.min(Q.length-1,R.dt/DT|0)],f=FP[R.df],h=H.pos[R.df],k=cl((t-.15)/Math.max(.15,R.dt-.15));h[0]=mix(f[0],p[0],k);h[1]=mix(f[1],p[1],k)}
   if(R.f>=0){const p=Q[Math.min(R.j,Q.length-1)],f=FP[R.f],k=cl((t-.25)/Math.max(.2,tj-.25)),h=H.pos[R.f];h[0]=mix(f[0],p[0],k);h[1]=mix(f[1],p[1],k);h[2]=k>0&&k<1?1:0;
     // 隊友去補壘
