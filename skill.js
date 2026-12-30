@@ -63,5 +63,7 @@ function odds(s){const a=Z().ab;gr();return{h:cl((.17+a.bat*.0022+((s.h||0)+3)/(
 function innings(n){const L={po:0,pk:0,pbb:0,ph:0};for(let i=0;i<n*3;){const r=duel('',Z().me.n);if(r==='bb')L.pbb++;else if(r==='k'||r==='out'){i++;L.po++;if(r==='k')L.pk++}else L.ph++}return L}
 // 場上輪到你打或守的時候，對手也看三圍：投手的球速和準度、打者難不難纏
 const arm=n=>{const P=npc(n),L=lv();return{v:1+(P.pow-L)*.0015,c:(P.ctl-L)*.0015}},bat=n=>(npc(n).bat-lv())*.001;
-return{CFG,KS,init,gr,play,bump,season,best,ready,npc,lv,duel,odds,innings,arm,bat};
+// 自己選球路時的本事：0 是同階段的平均，大約 -1 到 1；km 是直球大概的球速
+const mound=()=>{gr();const a=Z().ab,L=lv(),f=k=>cl((a[k]-L)/42,-1,1);return{p:f('pow'),c:f('ctl'),s:f('spin'),km:HS()?120+(Z().y||1)*5:143}};
+return{CFG,mound,KS,init,gr,play,bump,season,best,ready,npc,lv,duel,odds,innings,arm,bat};
 };

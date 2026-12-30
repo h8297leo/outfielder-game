@@ -17,6 +17,7 @@ const CFG={
   gain:{sb:['spd',2],sx:['spd',.5],win:['cap',.8],sp:['dive',1.5],good:['dive',.4],ln:['dive',.75],sm:['talk',.65],hbp:['fake',1.5],act:['fake',1],bw:['fist',3],bl:['fist',1.2]},
   trust:{base:22,cap:38,start:36},         // 教練信任：起始、揪團仔起始、多少以上固定先發
   play:{P:[.42,2,5],C:[.34,1,4],F:[.26,1,4]},// 每個打者輪到你守的機率、每局最多幾次、一場最多幾次
+  own:3,                                   // 投手一場最多自己投幾個打者
   auto:{out:.68,bb:.09,b1:.16,b2:.05},     // 隊友和對手打席的結果，剩下是全壘打
   riot:.7,                                 // 自己選坐板凳時，兩邊板凳衝出來的機率
   rounds:3,tryout:52                       // 選秀幾輪、測試會平均幾分及格
@@ -231,7 +232,10 @@ function next(){const g=Z.G;for(let z=0;z<400;z++){if(walked(g)||g.over)return f
     if(g.half){if(!g.in&&g.inn>=g.N-1){// 後段代打上場
         g.in=1;const i=g.line.indexOf(g.old);g.line[i]=Z.me.n;g.ord+=(slot-g.ord%9+9)%9;if(g.pos==='P')g.pit=Z.me.n;g.news.push(coach()+'：「'+Z.me.n+'，去代打！」')}
       if(isMe(g)&&g.ord%9===slot){save();return batNow()}sim(g)}
-    else{if(!g.in&&!g.sat){g.sat=1;save();return sit()}const[pr,mh,mg]=CFG.play[g.pos]||CFG.play.F;if(isMe(g)&&g.hc<mh&&g.cnt<mg&&(Math.random()<pr||g.outs===2&&!g.hc&&g.inn>1&&g.cnt<g.inn-1)){g.hc++;g.cnt++;save();return fieldNow()}sim(g)}}}
+    else{if(!g.in&&!g.sat){g.sat=1;save();return sit()}const[pr,mh,mg]=CFG.play[g.pos]||CFG.play.F;if(isMe(g)&&g.pos==='P'&&g.pit===Z.me.n&&(g.own=key(g))){g.ow=(g.ow||0)+1;g.owi=g.inn;save();return fieldNow()}if(isMe(g)&&g.hc<mh&&g.cnt<mg&&(Math.random()<pr||g.outs===2&&!g.hc&&g.inn>1&&g.cnt<g.inn-1)){g.hc++;g.cnt++;save();return fieldNow()}sim(g)}}}
+// 關鍵打席自己投：得點圈有人、強打者、最後一局，一場最多 CFG.own 次、同一局最多一次
+function key(g){if((g.ow||0)>=CFG.own||g.owi===g.inn||Z.stage==='try')return 0;const B=g.bases,H=oppHits(g).map((h,i)=>[h.p+h.c,i]).sort((a,b)=>b[0]-a[0]).slice(0,2),s=H.some(h=>h[1]===g.oo%9),l=g.inn>=g.N&&Math.abs(g.us-g.th)<4;
+  return(B[1]||B[2])&&Math.random()<.6?'得點圈有人':l&&(!g.ow||Math.random()<.5)?'最後一局':s&&Math.random()<.45?'碰到強打者':0}
 function turn(g){g.ls[g.half?0:1].push((g.half?g.us:g.th)-g.from);const b=bot(g);g.outs=0;g.bases=[0,0,0];g.hc=0;if(b?g.inn>=g.N&&(g.us!==g.th||g.pk||g.inn>=g.N+1&&!g.po):g.inn>=g.N&&(g.aw?g.us<g.th:g.th<g.us)&&false)return 1;if(!b&&g.inn>=g.N&&(g.aw?g.th>g.us:g.us>g.th))return 1;if(b)g.inn++;g.half=g.half?0:1;g.from=g.half?g.us:g.th;g.news=[];return 0}
 function side(s){opt.side=s;X.sideUI()}
 const oppHits=g=>DL.HIT.map((h,i)=>({...h,n:crewG(g)[i],p:h.p+(g.str-.6)*.25+SK.bat(crewG(g)[i])})),armOf=g=>{const a=DL.ARMS[(g.opp+12+(g.inn>3?1:0))%DL.ARMS.length];const n=crewG(g)[9+(g.inn>3?1:0)],q=SK.arm(n);return{...a,n,v:a.v*(.86+g.str*.16)*(g.slow||1)*q.v,c:a.c-.05+g.str*.08+q.c}};
@@ -257,7 +261,7 @@ function batNow(){const g=Z.G;side('bat');hero(0);busy=0;cheer(.4);const pw=X.by
 // 自己站上壘包：看投手抬腳的瞬間要不要跑
 function steal(){const g=Z.G,b=g.on;g.on=0;side('bat');busy=0;DL.sea({...common(g),ord:g.ord,rage:g.rage,arm:g.fix||armOf(g),stl:b,wo:0},(S,A)=>{if(A.st){g.outs=S.outs;g.bases=S.bases;if(A.st===1){g.t.sb++;if(!g.pk)plus(mi(),Z.me.n,0,0,0,0,0,0,0,0,0,0,0,1);g.news=['你盜上'+['','二壘','三壘'][b]]}else if(S.st.sx){g.t.sx++;g.news=['你盜壘出局']}}if(A.st===1&&b===1&&!g.bases[2]&&g.outs<3){g.on=2;save();return steal()}next()})}
 function fieldNow(){const g=Z.G,b=crewG(g)[g.oo%9],p=g.pos;busy=0;hero(0);const done=(S,A)=>{const o=g.th,o1=g.outs,pt=(A&&DL.split(S,A))?.[0]??S.pts;tally(g,mine(S,A),A);g.t.fn++;g.t.fp+=pt;if(pt>=75)g.t.good++;if(!g.pk)plus(mi(),Z.me.n,0,0,0,0,1,Math.min(100,pt));if(g.bx)P0.foe(g,S,A,b,g.th-o,g.outs-o1);g.oo++;if(g.th>o)cheer(.8,1)};
-  if(p==='P'){side('pit');return DL.sea({...common(g),me:Z.me.n,ord:g.oo,slip:g.slp||0,dug:g.dgp,rosin:g.rosin??3,ros:g.ros===g.inn?1:0,fb:g.fb??3,n:g.n+1,arm:{n:Z.me.n,v:rnd(.97,1.08),c:.05}},(S,A)=>{const o1=g.outs;done(S,A);if(A.nob)g.oo--;else{const e=A.end;hurl(g,e==='k'||e==='bb'?e:e==='hbp'?'hb':!A.bto?'out':A.er?'er':A.hit||!A.bo?'h':'out',g.outs-o1)}Object.assign(g,{slp:S.slip,dgp:S.dug,rosin:S.rosin,fb:S.fb});if(S.ros)g.ros=g.inn;if(S.me!==Z.me.n)out(g);next()})}
+  const why=g.own;g.own=0;if(p==='P'){side('pit');return DL.sea({...common(g),...(why?{own:{...SK.mound(),w:why},news:[...g.news,why+'，這個打者你自己投']}:{}),me:Z.me.n,ord:g.oo,slip:g.slp||0,dug:g.dgp,rosin:g.rosin??3,ros:g.ros===g.inn?1:0,fb:g.fb??3,n:g.n+1,arm:{n:Z.me.n,v:rnd(.97,1.08),c:.05}},(S,A)=>{const o1=g.outs;done(S,A);if(A.nob)g.oo--;else{const e=A.end;hurl(g,e==='k'||e==='bb'?e:e==='hbp'?'hb':!A.bto?'out':A.er?'er':A.hit||!A.bo?'h':'out',g.outs-o1)}Object.assign(g,{slp:S.slip,dgp:S.dug,rosin:S.rosin,fb:S.fb});if(S.ros)g.ros=g.inn;if(S.me!==Z.me.n)out(g);next()})}
   if(p==='C'){side('cat');return DL.sea({...common(g),cn:Z.me.n,cat:0,ord:g.oo,arm:{n:g.pit,v:rnd(.95,1.06),c:.05}},(S,A)=>{done(S,A);if(A.nob)g.oo--;g.t.sp+=(S.st.cs||0)+(S.st.tag||0)+(S.st.dp||0);if(S.out)out(g,S.line[g.at.C]);next()})}
   const inn=!/F$/.test(p),B=g.bases;opt[inn?'ipos':'pos']=p;opt.side=inn?'in':'out';const all=Object.keys(inn?X.ITYPES:X.TYPES).filter(k=>k!==g.last&&(!inn||X.fits(k,B)&&!(g.outs>1&&/^(dp|bunt|pop)$/.test(k)))),k=pick(all);g.last=k;X.sideUI();
   X.field({k,inn:g.inn,us:g.us,opp:g.th,outs:g.outs,bases:[...B],tn:tn(g),hf:bot(g)?'下':'上',fld:g.fld},g.inn+' 局'+(bot(g)?'下':'上')+(g.news.length?'，'+g.news.join('、'):''),'你守'+PN[p]+'，打者是'+b+'。'+(g.outs>1?'兩出局，抓最有把握的。':B.some(x=>x)?'壘上有人，先想好傳哪裡。':'先穩穩接住。'),S=>{const f={n:S.n,err:S.err,errN:S.errN,mad:S.mad,madN:S.madN,rush:S.rush,rushN:S.rushN};done({...S,st:{},hbp:g.hbp,uf:g.uf,used:g.used});g.fld=f;g.t.sp+=S.st.sp+S.st.kill+S.st.dp;next()})}
