@@ -252,6 +252,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <script src="dugout.js"></script>
 <script src="duel.js"></script>
 <script src="parks.js"></script>
+<script src="traits.js"></script>
 <script src="season.js"></script>
 <script src="coach.js"></script>
 <script>
@@ -294,13 +295,17 @@ const TYPES={
  rob:{n:'沒收全壘打',d:'退到牆邊，看準起跳',th:[36,42],wall:[3.08,3.5],ic:'M4 27Q60 -20 92 8M92 30V10'},
  carom:{n:'牆邊反彈球',d:'追不到就去等反彈',th:[19,24],wall:[.7,2.5],ic:'M4 27Q50 -6 92 16Q80 18 72 27M92 30V10'}
 };
+/* 球場對球的影響，只有賽季打客場時由 season.js 設定，內容在 traits.js；平常是空的，球路和原本一樣 */
+const EN={};
+function setEnv(e={}){for(const k in EN)delete EN[k];Object.assign(EN,e);S3.fog=e.fog?new T.Fog('#dcebe8',45,300):null}
 function fly(v,th,az,o={},mode){
   const c=Math.cos(th);let x=0,y=0,z=1,vx=v*c*Math.sin(az),vy=v*c*Math.cos(az),vz=v*Math.sin(th),roll=false;
-  const P=[[x,y,z]],W=o.wind||[0,0],out={P,land:-1,hr:-1,wall:-1,zw:null};let bad=o.bad;
+  const P=[[x,y,z]],W=o.wind||EN.w||[0,0],wall=EN.wall||.36,out={P,land:-1,hr:-1,wall:-1,zw:null};let bad=o.bad,peb=o.peb;
   for(let i=1;i<1100;i++){
-    if(!roll){const rx=vx-W[0],ry=vy-W[1],s=hyp(rx,ry,vz),k=.0055*s,h=hyp(vx,vy)||1,cu=out.land<0?(o.curve||0):0;
+    if(!roll){const rx=vx-W[0]-(EN.wob?EN.wob*Math.sin(i*DT*4):0),ry=vy-W[1],s=hyp(rx,ry,vz),k=.0055*(EN.air||1)*s,h=hyp(vx,vy)||1,cu=out.land<0?(o.curve||0):0;
       vx+=(-k*rx+cu*vy/h)*DT;vy+=(-k*ry-cu*vx/h)*DT;vz+=(-k*vz-9.8)*DT;
-    }else{const h=hyp(vx,vy);if(h<.15){vx=vy=0}else{const q=Math.max(0,h-3.2*DT)/h;vx*=q;vy*=q}}
+    }else{const h=hyp(vx,vy);if(h<.15){vx=vy=0}else{const q=Math.max(0,h-3.2*(EN.gr||1)*DT)/h;vx*=q;vy*=q}}
+    if(peb&&hyp(x,y)>peb.r&&z<.6){const h=hyp(vx,vy)||1,s=peb.s;peb=0;roll=false;vz=2.1;const nx=vy/h,ny=-vx/h;vx+=nx*s;vy+=ny*s}// 踢到小石頭
     x+=vx*DT;y+=vy*DT;if(!roll)z+=vz*DT;
     if(z<=.05&&vz<0&&!roll){z=.05;if(out.land<0){out.land=i;if(mode==='wall'){out.zw=-1;return out}if(mode==='land'){P.push([x,y,z]);return out}}
       const f=o.g?.86:.68;vx*=f;vy*=f;vz=-vz*(o.e&&!out.b1?o.e:.44);out.b1=1;
@@ -309,7 +314,7 @@ function fly(v,th,az,o={},mode){
     const r=hyp(x,y),F=fence(x,y);
     if(mode!=='land'&&out.hr<0&&r>=F-.12&&y>0){
       if(out.zw===null)out.zw=z;if(mode==='wall')return out;
-      if(z>WH&&out.land<0)out.hr=i;else{if(out.wall<0)out.wall=i;const ux=x/r,uy=y/r,vr=vx*ux+vy*uy;x=ux*(F-.14);y=uy*(F-.14);if(vr>0){vx=(vx-vr*ux)*.7-ux*vr*.36;vy=(vy-vr*uy)*.7-uy*vr*.36}if(out.land<0)out.land=i}
+      if(z>WH&&out.land<0)out.hr=i;else{if(out.wall<0)out.wall=i;const ux=x/r,uy=y/r,vr=vx*ux+vy*uy;x=ux*(F-.14);y=uy*(F-.14);if(vr>0){vx=(vx-vr*ux)*.7-ux*vr*wall;vy=(vy-vr*uy)*.7-uy*vr*wall}if(out.land<0)out.land=i}
     }
     P.push([x,y,z]);
     if(out.hr>0&&i>out.hr+60)break;
@@ -383,7 +388,7 @@ function makeIn(key,F,B){
     else if(Math.abs(az)>43.5*D)continue;
     else if(key==='iline'){high=Math.random()<.4;const h=high?rnd(2.7,3.4):rnd(.9,2),v=rnd(33,39),q=a0+(high?rnd(-1,1):sgn()*rnd(.5,3.2))/R;if(Math.abs(q)>43.5*D)continue;let lo=-2*D,hi=16*D;
       for(let k=0;k<13;k++){const t=(lo+hi)/2,p=fly(v,t,q,{},'land').P,e=p.find(p=>hyp(p[0],p[1])>=R);!e||e[2]<h?lo=t:hi=t}b=fly(v,hi,q,{});if(hyp(b.P[b.land][0],b.P[b.land][1])<R+2)continue}
-    else{const T=key==='slow'?rnd(2.6,3.2):key==='hop'?rnd(2.1,2.5):key==='hot'?rnd(.95,1.15)*(R>37?1.12:1):key==='side'?rnd(1.6,1.95):rnd(1.4,1.8);if(key==='hop')o.e=.66;b=gnd(tx,ty,T,(key==='hop'?rnd(-34,-28):rnd(-5,-2))*D,o)}
+    else{const T=key==='slow'?rnd(2.6,3.2):key==='hop'?rnd(2.1,2.5):key==='hot'?rnd(.95,1.15)*(R>37?1.12:1):key==='side'?rnd(1.6,1.95):rnd(1.4,1.8);if(key==='hop')o.e=.66;else if(EN.peb&&Math.random()<EN.peb)o.peb={r:R*rnd(.55,.8),s:sgn()*rnd(.8,1.6)};b=gnd(tx,ty,T*(EN.gt||1),(key==='hop'?rnd(-34,-28):rnd(-5,-2))*D,o)}
     // 只出追得到的球：反應 0.35 秒加上撲接要構得到
     if(m<0&&key!=='pop'&&!b.P.some((p,j)=>p[2]<3.5&&hyp(p[0]-F.x,p[1]-F.y)-D0()-.8<=7.2*Math.max(0,j*DT-.35)))continue;
     break}
@@ -751,10 +756,10 @@ function ui(){
   const m=dia();if(m!==hk){hk=m;$('mini').innerHTML=m}
   if(PL.outs!==PL.ho){PL.ho=PL.outs;hud()}
   // 落點箭頭
-  let g=null;if(mv&&D().aid&&PL.live!=='wait'&&PL.t>aidT()){if(PL.live==='air'&&PL.b.key!=='ground'&&!PL.b.gr&&PL.b.key!=='iline')g=target();else g=intercept().p}
+  let g=null;if(mv&&D().aid&&PL.live!=='wait'&&PL.t>aidT()+(EN.aid||0)){if(PL.live==='air'&&PL.b.key!=='ground'&&!PL.b.gr&&PL.b.key!=='iline')g=target();else g=intercept().p}
   const cg=coverGo();if(cg)g=bp(cg);
   if(g){const dx=g[0]-F.x,dy=g[1]-F.y,d=hyp(dx,dy),on=d<1.1;$('comp').hidden=false;$('comp').firstElementChild.style.display=on?'none':'';$('comp').firstElementChild.style.transform=`rotate(${wrap(Math.atan2(dx,dy)-C.yaw)}rad)`;const t=cg?(on?'踩好壘包等傳球':''):on?'站好等球':Math.round(d)+' 公尺';if($('comp').lastElementChild.textContent!==t)$('comp').lastElementChild.textContent=t}else $('comp').hidden=true;
-  const w=PL.b.o.wind;$('wind').hidden=!w||!!PL.over||S.key==='mix'&&PL.t<0;if(w)$('wind').firstElementChild.style.transform=`rotate(${wrap(Math.atan2(w[0],w[1])-C.yaw)}rad)`;
+  const w=PL.b.o.wind||(PL.b.gr||PL.b.key==='ground'||PL.b.key==='iline'?0:EN.w);$('wind').hidden=!w||!!PL.over||S.key==='mix'&&PL.t<0;if(w)$('wind').firstElementChild.style.transform=`rotate(${wrap(Math.atan2(w[0],w[1])-C.yaw)}rad)`;
 }
 function target(){const b=PL.b;if(b.hr>0)return b.P[Math.max(0,b.hr-5)];return b.P[Math.max(0,b.land-6)]}
 const jumpy=()=>PL.b.inf?PL.live==='air'&&!!PL.b.high:PL.live==='air'&&hyp(F.x,F.y)>fence(F.x,F.y)-9&&(PL.b.hr>0||PL.b.wall>0);
@@ -915,7 +920,7 @@ function draw(){if(dug())return DG.draw();if(duel())return DL.draw();
     bsh.visible=true;bsh.position.set(B[0],.03,-B[1]);bsh.scale.setScalar(Math.max(.1,BR*s*1.3));
     if(play&&a){tv.copy(ball.position).project(cam);const bh=tv.z>1;if(bh||Math.abs(tv.x)>.96||tv.y>.84||tv.y<-1){let x=bh?-tv.x:tv.x,y=bh?-1:tv.y;const o=$('off'),X=cl((x*.5+.5)*W,28,W-28),Y=cl((.5-y*.5)*H,104,H-190);o.hidden=false;o.style.left=X+'px';o.style.top=Y+'px';o.style.transform=`rotate(${Math.atan2(x*W,y*H)}rad)`}}}
   // 落點
-  const mk=play&&L==='air'&&PL.b.key!=='ground'&&!PL.b.gr&&PL.b.key!=='iline'&&D().aid&&PL.t>aidT();ringM.visible=spot.visible=beam.visible=!!mk;if(mk){const p=target(),t=Math.max(0,(PL.b.hr>0?PL.b.hr:PL.b.land)-PL.i)*DT;ringM.position.set(p[0],.035,-p[1]);ringM.scale.setScalar(1.1+t*1.3);spot.position.set(p[0],.03,-p[1]);beam.position.set(p[0],1.6,-p[1]);beam.visible=hyp(p[0]-F.x,p[1]-F.y)>5}
+  const mk=play&&L==='air'&&PL.b.key!=='ground'&&!PL.b.gr&&PL.b.key!=='iline'&&D().aid&&PL.t>aidT()+(EN.aid||0);ringM.visible=spot.visible=beam.visible=!!mk;if(mk){const p=target(),t=Math.max(0,(PL.b.hr>0?PL.b.hr:PL.b.land)-PL.i)*DT;ringM.position.set(p[0],.035,-p[1]);ringM.scale.setScalar(1.1+t*1.3);spot.position.set(p[0],.03,-p[1]);beam.position.set(p[0],1.6,-p[1]);beam.visible=hyp(p[0]-F.x,p[1]-F.y)>5}
   {const n=play?coverGo():0;if(n){const p=bp(n),d=hyp(p[0]-F.x,p[1]-F.y);ringM.visible=spot.visible=true;beam.visible=d>4;ringM.position.set(p[0],.16,-p[1]);ringM.scale.setScalar(1.5);spot.position.set(p[0],.15,-p[1]);beam.position.set(p[0],1.6,-p[1])}}
   glare.visible=!!(play&&PL.b.key==='sun'&&a);if(glare.visible){const p=PL.b.P[Math.floor(PL.b.land*.6)];tv.set(p[0]-PL.x0,p[2]-1.7,-(p[1]-PL.y0)).normalize();glare.position.copy(cam.position).addScaledVector(tv,200);glare.scale.setScalar(100)}
   // 其他球員
@@ -942,7 +947,7 @@ function loop(t){if(off)return;requestAnimationFrame(loop);// 先排下一格，
 window.game={get dug(){return DG},get duel(){return DL},get season(){return SN},get coach(){return CO},sideUI,bestIn,step,draw,act,doThrow,intercept,bestBase,target,startP,startG,home,opt,get s(){return{mode,S,PL,F,C,sit,cam,ren,frm,frmA}},move(x,y){joy=x===null?null:{x:90,y:600,dx:x,dy:y}},stop(){off=true}};
 // 看台觀眾穿 c 的顏色，夾一點 o 的球迷；沒給就換回原本的觀眾
 let fanK='';function fans(sd,c,o){side=sd;const k=c?c+o:'';if(k===fanK)return;fanK=k;CM.forEach((m,i)=>{m.userData.m0??=m.map;if(m.map!==m.userData.m0)m.map.dispose();const f=i?.68:.8,l=c&&'#'+new T.Color(c).lerp(new T.Color('#ffffff'),.45).getHexString();m.map=c?crowd(f,[c,c,c,l,l,'#ffffff','#ffffff',c,l,o]):m.userData.m0;m.needsUpdate=true})}
-const TOOLS={fans,record,honors,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,time:()=>time,
+const TOOLS={env:setEnv,fans,record,honors,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,time:()=>time,
   homer:()=>SN?.homer(),smack:k=>SN?.smack(k),waiting:()=>mode==='play'&&!paused&&(sit>0||duel()&&!DL.brawl&&DL.s.phase==='card'),enter(m){for(const x of FBTN)$(x).hidden=true;mode=m;paused=false;S=null;PL=null;sit=0;joy=null;keys={};stk()},stick(){let x=joy?joy.dx:0,y=joy?joy.dy:0;if(keys.l)x--;if(keys.r)x++;if(keys.u)y++;if(keys.d)y--;const m=hyp(x,y);return m>1?[x/m,y/m]:[x,y]}};
 DG=window.makeDugout?.(TOOLS);
 if(DG)DL=window.makeDuel?.({...TOOLS,DG,fly,BASE,HOMEP,POS,person,put,rpos,ball,trl,mitt:gl,hand:hd});

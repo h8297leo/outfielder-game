@@ -217,7 +217,8 @@ const TOTAL=()=>S.key==='g'?sum(CFG.phases.flatMap(p=>p.per)):S.key==='see'?8:S.
 function begin(key){M0='play';S={key,ii:0,q:[],...base()};Object.defineProperty(S,'hp',{get(){return this.men.map(sum)}});// 球隊血量＝全隊相加
   X.enter('play');show('');toast('');if(key==='g')inning();else nextP()}
 // 打者和捕手模式借用這裡的打架：傳入兩隊名字，打完用 cb 回報
-function guest({us,them,final,names},cb){tn=names||TN;guestCb=cb;MATES=us;FOES=them;M0='play';S={key:'guest',ii:0,q:[],...base()};Object.defineProperty(S,'hp',{get(){return this.men.map(sum)}});X.enter('play');root.visible=true;
+function guest({us,them,final,names,hp=1},cb){tn=names||TN;guestCb=cb;MATES=us;FOES=them;M0='play';S={key:'guest',ii:0,q:[],...base()};if(hp!==1)S.men[1]=S.men[1].map(h=>Math.round(h*hp));// 血量比較多的球隊，賽季才有
+  Object.defineProperty(S,'hp',{get(){return this.men.map(sum)}});X.enter('play');root.visible=true;
   E={ev:{n:'清空板凳',k:'rush',why:'',final:final?1:0},who:them[0],j:0};hs='';rush();hud()}
 function guestEnd(perf){const h=S.hp,cb=guestCb;guestCb=null;clear();toast('');M0='menu';phase='';S=null;B=null;[MATES,FOES]=NAMES;tn=TN;hs='';cb({perf:Math.round(perf),win:h[0]>h[1],tie:h[0]===h[1],hp:h[0]/MAX})}
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
@@ -361,14 +362,14 @@ function stepF(auto){const b=B,f=CFG.foe[D()];b.t+=DT;b.ct-=DT;const goT=1.3,gon
   const all=[...b.G,u];for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const p=all[i],q=all[j];if(p.by===q||q.by===p||dn(p)||dn(q))continue;const x=q.x-p.x,y=q.y-p.y,d=hyp(x,y)||.01;if(d<1.4){const s=(1.4-d)*(d<.95?.5:.09)/d;p.x-=x*s;p.y-=y*s;q.x+=x*s;q.y+=y*s}}
   all.forEach((q,i)=>{const F=q.face;if(q.spin)q.face+=(1-q.spin/.36)*Math.PI*2;pose(q,.3);q.face=F;gear(q);
     const s=bangs[i],w=q.st==='wind'&&q.team===1&&q.tg?.me,h=q.st==='held'&&!q.team,o=q.st==='out',z=q.st==='stun'&&q.t0>.8;s.visible=o||z||!auto&&!b.end&&(w||h);if(s.visible){s.material=o||z?M.dizzy[(X.time()*7+i|0)%3]:w?M.bang:M.sos;s.position.set(q.x,o?1.35:z?2.7:3.6,-q.y);if(o||z)s.scale.set(1.5,.95,1);else s.scale.setScalar(w?1.5:1.35)}
-    if(i<b.G.length){const[bg,fg]=bars[i],v=b.men[q.team][q.k]/CFG.hpEach,on=!auto&&q.st!=='out';bg.visible=on;fg.visible=on&&v>0;if(on){const W=q.me?1.5:.95,H=q.me?.27:.15,y=(q.st==='down'?1.5:2.95)+q.z;bg.position.set(q.x,y,-q.y);bg.scale.set(W+.12,H+.12,1);fg.position.copy(bg.position);fg.center.set(W/2/(W*v),.5);fg.scale.set(W*v,H,1)}}});
+    if(i<b.G.length){const[bg,fg]=bars[i],v=Math.min(1,b.men[q.team][q.k]/CFG.hpEach),on=!auto&&q.st!=='out';bg.visible=on;fg.visible=on&&v>0;if(on){const W=q.me?1.5:.95,H=q.me?.27:.15,y=(q.st==='down'?1.5:2.95)+q.z;bg.position.set(q.x,y,-q.y);bg.scale.set(W+.12,H+.12,1);fg.position.copy(bg.position);fg.center.set(W/2/(W*v),.5);fg.scale.set(W*v,H,1)}}});
   if(auto){cw.w=innerWidth<innerHeight?11:20;cw.x=0;cw.y=AC[1]+(innerWidth<innerHeight?1:0)}
   else{mark.visible=arrow.visible=m.st!=='out';mark.position.set(m.x,.05,-m.y);arrow.position.set(m.x,3.6+Math.sin(X.time()*6)*.12,-m.y);focus(cl(mix(AC[0],m.x,.7),-5,5),mix(AC[1],m.y,.55),innerWidth<innerHeight?10:17,0);
     const r=rescue(),p=$('fpush'),it=!r&&m.it;p.classList.toggle('j',!!r);p.classList.toggle('it',!!it);txt(p.firstElementChild,r?'拉開':it?ITEM[it].use:'揮拳');txt(p.lastElementChild,it?'剩 '+m.use+' 次':r?'救隊友':'攻擊');$('fblk').style.setProperty('--s',Math.round(m.sta*100)+'%');$('fblk').classList.toggle('on',m.st==='block');txt($('fclk'),b.t<goT?'準備！':b.end?'':String(Math.max(1,Math.ceil(b.T+goT-b.t))))}}
 function bound(q){const x=q.x-AC[0],y=q.y-AC[1],r=hyp(x,y);if(r>AR){q.x=AC[0]+x/r*AR;q.y=AC[1]+y/r*AR}}
 
 /* ==================== 結算與畫面更新 ==================== */
-let hs='';function hud(){if(!S)return;const g=S.key==='g',h=S.hp.map(v=>Math.ceil(v)),bar=(n,v,c)=>`<div class="hp"><span>${n}</span><u><i style="width:${v/MAX*100}%;background:${c}"></i></u><em>${v}</em></div>`,
+let hs='';function hud(){if(!S)return;const g=S.key==='g',h=S.hp.map(v=>Math.ceil(v)),bar=(n,v,c)=>`<div class="hp"><span>${n}</span><u><i style="width:${Math.min(100,v/MAX*100)}%;background:${c}"></i></u><em>${v}</em></div>`,
   s=bar(tn[0],h[0],'#1d62d8')+bar(tn[1],h[1],'#f0432f')+`<div id="dln"><span>${g?Math.min(9,S.ii+1)+' 局':S.key==='guest'?'清空板凳！血多的贏':`${Math.min(TOTAL(),S.n+1)} / ${TOTAL()}`}${S.key==='guest'?'':`　${S.pts} 分`}</span><span>怒氣 ${Math.round(S.rage)}</span>${g?`<span>警告${[0,1].map(i=>`<s class="${i<S.warn?'on':''}"></s>`).join('')}</span>`:''}</div>`;if(s!==hs){hs=s;const e=$('dhp');if(e.children.length!==3||!!e.querySelector('s')!==g)e.innerHTML=s;else{const t=document.createElement('div');t.innerHTML=s;[0,1].forEach(i=>{e.children[i].querySelector('i').style.width=h[i]/MAX*100+'%';e.children[i].querySelector('em').textContent=h[i]});e.children[2].innerHTML=t.children[2].innerHTML}}}
 function over(){const g=S.key==='g',s=CFG.score,win=g&&!S.ej&&S.hp[0]>0&&S.hp[0]>S.hp[1],tie=g&&!S.ej&&S.hp[0]===S.hp[1],left=g?Math.max(0,TOTAL()-S.n):0,ex=win?s.win+left*s.early:0,n=Math.max(1,S.n),avg=S.pts/n,tot=Math.max(0,S.pts+ex);
   let gr=avg>=85?'S':avg>=70?'A':avg>=50?'B':'C';if(g&&!win&&gr<'B'||g&&!win&&gr==='S')gr='B';if(S.ej)gr='C';
