@@ -443,11 +443,12 @@ const undo2=[],NC=c=>new T.Color(c).multiplyScalar(1.6),INK='#17324a',SKN=['#ffc
   // 我們和對手的球具顏色不一樣：手套、手套深色、帽子和頭盔、鞋子、球棒、握把
   NEON=[['#fff23a','#ffb300','#37e6ff','#37e6ff','#8dff5a','#4fd62f'],['#ff8a1e','#ff5a00','#ff4fd0','#ff4fd0','#8dff5a','#4fd62f']].map(l=>l.map(NC)),
   halo=new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide});halo.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.045;')};
-const nLn=new T.Group();for(const s of[-1,1]){const l=new T.Mesh(new T.PlaneGeometry(27.4,.24),new T.MeshBasicMaterial({color:'#8ff5ff'}));l.rotation.set(-Math.PI/2,0,s*Math.PI/4);l.position.set(s*9.7,.014,-29.1);nLn.add(l)}nLn.visible=false;X.S3.add(nLn);
-function night(v){while(undo2.length)undo2.pop()();nLn.visible=!!v;if(!v)return;
+// 平常的球場沒有畫投手板，螢光球日才放一塊會亮的
+const rubber=new T.Mesh(new T.BoxGeometry(1.1,.1,.3),new T.MeshBasicMaterial({color:NC('#ffe93a')}));rubber.position.set(0,.05,-18.1);rubber.visible=false;X.S3.add(rubber);
+function night(v){while(undo2.length)undo2.pop()();rubber.visible=!!v;if(!v)return;
   const seen=new Set(),set=(o,k,x)=>{const p=o[k];o[k]=x;undo2.push(()=>o[k]=p)},eqv=(d,i,c)=>Math.abs(d[i]-c.r)+Math.abs(d[i+1]-c.g)+Math.abs(d[i+2]-c.b)<.01;
   const g=eq('glove')?.c,b=eq('bat')?.c,K=l=>l.map(c=>new T.Color(c)),GL=K(['#e0873d',...(g?[g[0]]:[])]),GD=K(['#b8642a',...(g?[g[1]]:[])]),BT=K(['#e8b266',...(b?[b[0]]:[])]),BD2=K(['#c98a3c',...(b?[b[1]]:[])]),SK=K(SKN),IK=new T.Color(INK),CP=K(['#ff5a45','#1d62d8','#b32614']);
-  /* t：0 我們、1 對手（只留球具，身體整個拿掉）、2 其他東西、3 整個都是球具。kind 是 person（守備畫面的小人）或 guy（近看的角色） */
+  /* t：0 我們、1 對手（兩隊都只留球具，身體整個拿掉）、2 其他東西、3 整個都是球具。kind 是 person（守備畫面的小人）或 guy（近看的角色） */
   function gear(m,t,kind){const G=m.geometry,a=G.attributes.color;if(!a||seen.has(G))return;seen.add(G);const now=a.array,was=now.slice(),c0=G.userData.c0||was,P=G.attributes.position.array,N=NEON[t===1?1:0],part=m.parent?.name||'',line=m.material.side===T.BackSide,on=new Uint8Array(now.length/3);
     for(let i=0,k=0;i<now.length;i+=3,k++){const y=P[i+1],ink=eqv(c0,i,IK);let n=null;
       if(GL.some(c=>eqv(was,i,c)||eqv(c0,i,c)))n=N[0];else if(GD.some(c=>eqv(was,i,c)||eqv(c0,i,c)))n=N[1];else if(BT.some(c=>eqv(was,i,c)||eqv(c0,i,c)))n=N[4];else if(BD2.some(c=>eqv(was,i,c)||eqv(c0,i,c)))n=N[5];
@@ -456,19 +457,19 @@ function night(v){while(undo2.length)undo2.pop()();nLn.visible=!!v;if(!v)return;
       else if(kind==='guy')n=part==='C'?N[2]:/^L/.test(part)&&ink?N[3]:/^A/.test(part)&&SK.some(c=>eqv(c0,i,c))?N[0]:null;
       if(n){on[k]=1;const q=line?.45:1;now[i]=n.r*q;now[i+1]=n.g*q;now[i+2]=n.b*q}else{const q=line||t===2?.025:.14;now[i]*=q;now[i+1]*=q;now[i+2]*=q}}
     a.needsUpdate=true;undo2.push(()=>{a.array.set(was);a.needsUpdate=true});
-    if(t===1&&kind){const I=G.index,o=[];for(let i=0;i<I.count;i+=3)if(on[I.getX(i)])o.push(I.getX(i),I.getX(i+1),I.getX(i+2));G.setIndex(o);undo2.push(()=>G.setIndex(I))}}
-  const all=(o,t,kind)=>o.traverse(m=>{if(m.isMesh)gear(m,t,kind)}),PR=DG.kit.PR,tm=DL.cast.crew(),foeB=new Set();
-  all(PR[0],0,'guy');all(PR[1],0,'guy');for(const p of[PR[2],PR[3]]){all(p,1,'guy');p.traverse(m=>m.geometry&&foeB.add(m.geometry))}
+    if(kind){const I=G.index,o=[];for(let i=0;i<I.count;i+=3)if(on[I.getX(i)])o.push(I.getX(i),I.getX(i+1),I.getX(i+2));G.setIndex(o);undo2.push(()=>G.setIndex(I))}}
+  const all=(o,t,kind)=>o.traverse(m=>{if(m.isMesh)gear(m,t,kind)}),PR=DG.kit.PR,tm=DL.cast.crew(),bodyB=new Set();
+  PR.slice(0,4).forEach((p,i)=>{all(p,i>1?1:0,'guy');p.traverse(m=>m.geometry&&bodyB.add(m.geometry))});
   for(const q of[...cast.DEF,...cast.OUTF,...tm[1].F,...tm[0].R])all(q.G,0,'person');for(const q of[...cast.RUN,...tm[0].F,...tm[1].R])all(q.G,1,'person');
   {const h=new T.Group();for(const k of['bat','mask'])all(DG.kit.tool(k,h),3)}
-  // 描邊換成會發光的，看起來比原本大一圈；對手的臉也不畫
+  // 描邊換成會發光的，看起來比原本大一圈；兩隊的臉都不畫
   const keepG=new Set(),safe=new Set([cast.RM[1]]),keep=new Set([...cast.lines,...cast.bases,...cast.glow,cast.ball,DL.cast.ball,...DL.cast.over]),deep=new T.Color('#04060d'),mats=new Set();
   for(const o of keep)o.traverse(m=>{if(m.geometry)keepG.add(m.geometry);if(m.material&&!m.material.vertexColors)safe.add(m.material)});
   for(const l of cast.lines){const c=l.material.color.clone();l.material.color.set('#8ff5ff');undo2.push(()=>l.material.color.copy(c));const y=l.scale.y;if(l.geometry.parameters.width>9){l.scale.y=1.8;undo2.push(()=>l.scale.y=y)}}
   for(const q of cast.bases){const c=q.material.color.clone();q.material.color.copy(NC('#ffe93a'));q.scale.setScalar(1.35);undo2.push(()=>{q.material.color.copy(c);q.scale.setScalar(1)})}
-  (function go(o){if(keep.has(o)||o===nLn)return;const m=o.material,a=m&&o.geometry?.attributes.color;
+  (function go(o){if(keep.has(o)||o===rubber)return;const m=o.material,a=m&&o.geometry?.attributes.color;
     if(a&&keepG.has(o.geometry)){}else if(a){const got=seen.has(o.geometry);if(!got&&m.vertexColors)gear(o,2);if(got&&m.side===T.BackSide&&!m.vertexColors)set(o,'material',halo)}
-    else if(o.name==='F'){if(o.parent?.children.some(x=>x.name==='C'&&x.children.some(y=>foeB.has(y.geometry))))set(o,'visible',false)}
+    else if(o.name==='F'){if(o.parent?.children.some(x=>x.name==='C'&&x.children.some(y=>bodyB.has(y.geometry))))set(o,'visible',false)}
     else if(m?.color&&!safe.has(m)&&!mats.has(m)&&m.depthTest!==false){mats.add(m);const c=m.color.clone();m.color.multiply(deep).addScalar(0);undo2.push(()=>m.color.copy(c))}
     for(const c of o.children)go(c)})(X.S3)}
 function dress(off){night(0);const tm=DL.cast.crew(),bw=!off&&Z.G&&blown(Z.G),me=off?null:bw?TEAMS[Z.G.opp].c:Z.team.c,U=!off&&!bw&&eq('uni'),J=U?U.c?.[0]||'#'+new T.Color(me).lerp(new T.Color('#ffffff'),.55).getHexString():0,like=c=>near(c,me)||J&&near(c,J,.6),o0=bw?Z.team.c:!off&&Z.G?TEAMS[Z.G.opp].c:'#f0432f',o=!off&&like(o0)?['#454a55','#d8dde2','#f07c1a'].find(c=>!like(c)):o0,dk=o===o0&&!off&&Z.G&&!bw?TEAMS[Z.G.opp].d:'#'+new T.Color(o).multiplyScalar(.45).getHexString(),K=(a,...b)=>me?[[a,me],...b]:[],W=J?[['#ffffff',J]]:[],P=DG.kit.PR,g=!off&&eq('glove')?.c,b=!off&&eq('bat')?.c,G=g?[['#e0873d',g[0]],['#b8642a',g[1]]]:[],foeC=off?[]:[['#f0432f',o],['#b32614',dk]];
