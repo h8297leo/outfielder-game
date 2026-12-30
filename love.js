@@ -59,7 +59,11 @@ const EX={mgr:0,chr:0,riv:0,cls:0,sen:0,jun:0,rep:'前任{n}寫了一篇〈我�
 
 /* ==================== 狀態 ==================== */
 // st：0 單身、1 交往、2 說好要結婚、3 結婚。w 對象、n 名字、f 臉、hp 感情、no 放鴿子次數、e 正在發生的事、pl 這一季在第幾場後有事
-const L=()=>{const z=K.Z,l=z.love||={};if(l.st===undefined)Object.assign(l,{st:0,w:'',n:'',hp:0,no:0,nt:0,kn:0,d:0,e:null,ex:[],met:{},ids:[],pl:[],y:0,off:0,rage:0,see:0});return l};
+// 每一種身分的髮型和配件（號碼是 career.js 的 FP.hair 和 ACC）。學長學弟是男生，其他是女生
+const LOOK={rep:[[12,13]],chk:[[15,17]],mas:[[16,9,14]],mgr:[[12,13],[9]],chr:[[16,15]],riv:[[15,12]],cls:[[13,14]],sen:[[14,13]],jun:[[17,16]]},look=(w,j)=>/學長|學弟/.test(j||'')?K.nice('m'):K.nice('f',...LOOK[w]);
+const L=()=>{const z=K.Z,l=z.love||={};if(l.st===undefined)Object.assign(l,{st:0,w:'',n:'',hp:0,no:0,nt:0,kn:0,d:0,e:null,ex:[],met:{},ids:[],pl:[],y:0,off:0,rage:0,see:0});
+  // 舊存檔的對象是亂捏的臉，換成新的
+  for(const q of[l,l.c,l.pal])if(q?.w&&q.f&&!q.f.g)q.f=look(q.w,q.j);return l};
 const any=()=>mates().length?pick(mates()).n:'隊友',team=()=>{const a=K.Z.T.map((_,i)=>i).filter(i=>i!==mi());return pick(a)};
 const fill=(s,x={})=>{const l=L(),e={...l.e?.x,...x};return s.replaceAll('{n}',e.n||l.n).replaceAll('{j}',e.j||l.j||'').replaceAll('{m}',e.m||'隊友').replaceAll('{t}',e.t??'對手').replaceAll('{p}',e.p||'吃火鍋')};
 const ctx=()=>({m:any(),t:HS()?'隔壁學校':nm(team()),p:pick(HS()?PLACE2:PLACE)});
@@ -71,7 +75,7 @@ function plan(){const z=K.Z,l=L(),y=HS()?'h'+z.y:z.py;if(l.y===y)return;l.y=y;l.
 // 球季中每次回到球隊時檢查
 function tick(){const z=K.Z,l=L();plan();l.free=0;if(l.e||z.G||!HS()&&z.ph!=='reg'||!l.pl.length||z.g<l.pl[0])return;while(l.pl.length&&z.g>=l.pl[0])l.pl.shift();
   if(HS()&&z.y===3&&l.st&&l.w==='sen'&&!l.stay){l.stay=1;return put('stay')}if(l.pal){if(z.py<2)return;return put('back',{x:{n:l.pal.n}})}
-  if(!l.st){if(l.off||l.e)return;const w=K.shuf(Object.keys(WHO).filter(w=>!!WHO[w].hs===HS()&&(!WHO[w].g||WHO[w].g.includes(z.y)))).sort((a,b)=>(l.met[a]||0)-(l.met[b]||0))[0];if((l.met[w]||0)>1&&Math.random()<.5)return;l.met[w]=(l.met[w]||0)+1;const f=K.randFace(),t=w==='mas'?team():undefined,N=WHO[w].N.filter(n=>!l.ex.some(x=>x.n===n)&&n!==z.me.n&&!mates().some(m=>m.n===n)&&!z.ros?.some(r=>r.includes(n)));l.c={w,n:pick(N.length?N:['小'+WHO[w].N[0]]),f,t,j:[].concat(WHO[w].j).at(Math.random()<.5?0:-1)};return put('meet',{x:{n:l.c.n,j:l.c.j,...(t!==undefined?{t:nm(t)}:{})}})}
+  if(!l.st){if(l.off||l.e)return;const w=K.shuf(Object.keys(WHO).filter(w=>!!WHO[w].hs===HS()&&(!WHO[w].g||WHO[w].g.includes(z.y)))).sort((a,b)=>(l.met[a]||0)-(l.met[b]||0))[0];if((l.met[w]||0)>1&&Math.random()<.5)return;l.met[w]=(l.met[w]||0)+1;const t=w==='mas'?team():undefined,N=WHO[w].N.filter(n=>!l.ex.some(x=>x.n===n)&&n!==z.me.n&&!mates().some(m=>m.n===n)&&!z.ros?.some(r=>r.includes(n)));l.c={w,n:pick(N.length?N:['小'+WHO[w].N[0]]),t,j:[].concat(WHO[w].j).at(Math.random()<.5?0:-1)};l.c.f=look(w,l.c.j);return put('meet',{x:{n:l.c.n,j:l.c.j,...(t!==undefined?{t:nm(t)}:{})}})}
   if(!HS()&&l.st===1&&z.age>=CFG.wed&&l.hp>=CFG.prop&&l.d>=CFG.dates&&!(l.wait>z.py))return put('prop');
   const k=l.todo.shift()||'ev';if(k!=='ev')return put(k,k==='clash'?{h:pick(['s','d','m']),v:Math.random()*CL.length|0}:{v:Math.random()*(HS()?SQH:SQ).length|0});const D=HS()?EVH:l.st===3&&Math.random()<.7?WED:EV,ok=Object.keys(D).filter(i=>!D[i][2]||D[i][2]===l.w);let A=ok.filter(i=>!l.ids.includes(i));if(!A.length){l.ids=l.ids.filter(i=>!ok.includes(i));A=ok}const i=pick(A);l.ids.push(i);put('ev',{i})}
 const data=e=>e.k==='ev'?EV[e.i]||WED[e.i]||EVH[e.i]:null;
@@ -142,4 +146,4 @@ function speech(){const l=L(),z=K.Z,o=[];if(l.st){const k=l.first&&!/棒球/.tes
 function click(d,has){const l=L();if(!has('lvx'))sure=0;
   if(has('lv')){sfx('throw');if(d.lv==='date'){if(!l.due||K.Z.slot<1)return 1;l.due=0;K.Z.slot--;l.d++;set(9);put('date',{x:{p:l.pp}});l.e.r=fill(pick(['你和{n}去{p}，你贏了一個比你還大的娃娃，遊覽車放不下。','你和{n}去{p}，老闆認出你，問你什麼時候要退休。','你和{n}去{p}，{m}也剛好在，坐到你們中間。']));K.save();K.go('love')}else choose(+d.lv)}
   else if(has('lvn'))next();else if(has('lvq')){l.off=1;l.e=null;K.save();K.go(home())}else if(has('lvo')){l.off=0;K.save();K.render()}else if(has('lvx')){if(!sure){sure=1;K.render()}else{sure=0;news('你跟'+l.n+'分手了，火氣很大');split();K.save();K.render()}}else return;return 1}
-return{CFG,WHO,EV,WED,EVH,L,tick,grad,home,offS,seasonS,offB,gameOn,hr,after,text,speech,click,paint,put,plan,on:()=>!!K.Z?.love?.e}};
+return{CFG,WHO,EV,WED,EVH,L,tick,grad,home,offS,seasonS,offB,gameOn,hr,after,text,speech,look,click,paint,put,plan,on:()=>!!K.Z?.love?.e}};
