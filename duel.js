@@ -764,8 +764,8 @@ return{CFG,PRAC,atBat,split,cur,pci,batR,handB,handP,LR,step,draw,begin,ptr,pres
   get brawl(){return!!brawl},
   // 沒有在打席裡也能開打，例如位置大風吹放水被抓到
   rumble(us,them,tn,cb){opt.side='bat';X.enter('play');$('sit').hidden=true;S={key:'g',...base(),tn};A=P=H=W=null;M='play';phase='rum';crew();fight(us,them,r=>{S=null;M='menu';phase='';cb(r)})},
-  host,free,on(v){if(gs){gs.drop?.();gs=null}on=v;own.visible=v;if(v)crew();clear();hideAll();M='menu';S=null;P=null;brawl=null;timers=[];sayT=0;flash=0;setArm();if(v){DG.on(false);root.visible=true}},
+  host,free,drop(){if(gs){const s=gs;free();s.drop?.()}},on(v){if(gs){gs.drop?.();gs=null}on=v;own.visible=v;if(v)crew();clear();hideAll();M='menu';S=null;P=null;brawl=null;timers=[];sayT=0;flash=0;setArm();if(v){DG.on(false);root.visible=true}},
   show(v){gs?.show(v);el.hidden=!v||!!gs;drag=null},
   key(e){if(gs)return gs.key?.(e);if(e.code==='Space'||e.code==='KeyJ'){e.preventDefault();press()}const n=+(/^Digit([1-5])$/.exec(e.code)||[])[1];if(n&&phase==='ask')choose(n-1);else if(n&&n<4&&phase==='steal'){if(n===W.r||n===W.r+1)stealThrow(n)}else if(phase==='field'){if(n&&n<(pit()?5:4))padThrow(n);else if(n)padThrow(0)}if(e.code==='KeyT'||e.code==='KeyF')taunt();if(e.code==='KeyR')stealGo()},
-  get s(){return{M,S,phase,ph,A,P,H,W,swing}},force(k){A.k=k}};
+  get s(){return{M,S,phase:gs?gs.phase||'':phase,ph,A,P,H,W,swing}},force(k){A.k=k}};
 };
