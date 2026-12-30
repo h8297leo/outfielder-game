@@ -245,9 +245,11 @@ function homes(from=0){const H=(Z.home||[]).slice(0,from),opp=g=>oppOf(g),L=shuf
   for(const g of L){const o=opp(g),d=D[o]||0;let x=d>0?0:d<0?1:q[1]>q[0]?1:q[0]>q[1]?0:Math.random()*2|0;if(!q[x])x=1-x;q[x]--;H[g]=x;D[o]=d+(x?1:-1)}Z.home=H}
 // 季後賽：準決賽由分區第一、總決賽由例行賽戰績較好的隊有主場優勢。三戰兩勝是主客主，五戰三勝是主主客客主
 function atHome(){const s=mine();if(!s)return Z.home?.[Z.g]??1;const a=s.a===0?s.b:s.a,hi=Z.po.r?pct(Z.rec[0])-pct(Z.rec[a])||Z.rec[0].d-Z.rec[a].d||(s.a===0?1:-1):s.a===0?1:-1,x=(Z.po.r?[1,1,0,0,1]:[1,0,1])[s.w[0]+s.w[1]];return hi>0?x:1-x}
-// 開季抽 4 種特殊賽，去年抽過的不再出現。Z.sp 是 {第幾場: 編號}；這個功能以前開始的賽季沒有，等下一季才抽
+// 開季抽 4 種特殊賽，去年抽過的不再出現。Z.sp 是 {第幾場: 編號}；這個功能以前開始的賽季由 fill4() 補抽
 const SP=window.SPECIALS||{at:[]};
 function draw4(){const old=Object.values(Z.sp||{}),all=Object.keys(SP).filter(k=>+k).map(Number),L=[...shuf(all.filter(k=>!old.includes(k))),...shuf(all.filter(k=>old.includes(k)))];return{sp:Object.fromEntries(SP.at.slice(0,L.length).map((n,i)=>[n,L[i]]))}}
+// 進行中的舊賽季補抽：只補還沒開打的場次，正在打的那一場和打完的都不變
+function fill4(){if(!Z?.y||Z.sp||Z.po||Z.end||RZ)return;const n0=Z.g+(Z.G?1:0),e=Object.entries(draw4().sp).filter(([n])=>+n>n0);if(e.length){Z.sp=Object.fromEntries(e);save()}}
 function newSeason(){history();if(!Z.lg){deal();seat()}const str=TEAMS.map((t,i)=>i===0?.5:i===RIVAL?.58:+rnd(.36,.6).toFixed(2));Object.assign(Z,{y:(Z.y||0)+1,g:0,str,sched:schedule(str),rec:str.map(()=>({w:0,l:0,t:0,d:0})),G:null,po:null,end:null,st:{hr:{},fn:0,fp:0,br:0,last:[]},pl:str.map(()=>({})),fpl:null,bp:1,pit:0,ab:0,late:0,home:null,...draw4()});sx0();homes();save()}
 const pct=r=>(r.w+r.t/2)/Math.max(1,r.w+r.l+r.t),rank=d=>[0,1,2,3,4,5].map(i=>i+d*6).sort((a,b)=>pct(Z.rec[b])-pct(Z.rec[a])||Z.rec[b].d-Z.rec[a].d||a-b);
 const oppOf=g=>{const p=Z.sched[g].find(p=>p.includes(0));return p[0]||p[1]};
@@ -631,7 +633,7 @@ function stats(close){SX.open({title:'第 '+Z.y+' 季數據',back:'回賽季',cl
 // 回到選單：背景放投手練投
 function back(){swT.hidden=true;au.hidden=true;X.env?.();X.enter('menu');side('bat')}
 function menu(){au.hidden=true;X.env?.();view=Z?.y?view==='res'?'res':'hub':'new';render();show('sea');el.scrollTop=0}
-function open(){on=true;keep={side:opt.side,pos:opt.pos,ipos:opt.ipos};R=null;view='hub';tab='rank';redo=0;if(!Z?.y)draft||={n:'藍莓隊',c:COLS[0],l:'C'};else dress();back();menu()}
+function open(){on=true;keep={side:opt.side,pos:opt.pos,ipos:opt.ipos};R=null;view='hub';tab='rank';redo=0;fill4();if(!Z?.y)draft||={n:'藍莓隊',c:COLS[0],l:'C'};else dress();back();menu()}
 function close(){pracEnd();on=false;swT.hidden=true;X.env?.();Object.assign(opt,keep);keep=null;dress(1);X.enter('menu');X.sideUI();show('start')}
 return{CFG,TEAMS,open,close,menu,homer,smack,auto,play,
   tick(){badge();const v=on&&!busy&&X.waiting(),dv=v&&!!rl(Z.G||{}).dbl&&(Z.G.db?.[0]??1)>0;if(dbK.hidden===dv){dbK.hidden=!dv;au.classList.toggle('d',dv)}if(dv){const t=Z.G.dbu?'已加倍，再按取消':'加倍！（剩 '+(Z.G.db?.[0]??rl(Z.G).dbl)+' 次）';if(dbK.textContent!==t){dbK.textContent=t;dbK.classList.toggle('on',!!Z.G.dbu)}}if(au.hidden===v)au.hidden=!v},
