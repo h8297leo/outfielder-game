@@ -373,7 +373,7 @@ function resolve0(b,o={}){const Q=b.P,B=S.bases,outs=S.outs,R={b,mv:[],outs:0,ru
   if((R.f<6||R.f>8)&&t+.6+D2(p,B4[1])/33<4.05&&!(er&&(R.er=1))){const t2=t+.5+D2(p,B4[2])/33;R.k='ground';R.outs=1;R.to=1;
     if(B[0]&&outs<2&&o.go!==1&&t2<3.1&&Math.random()<.7){R.k='dp';R.outs=2;R.to=2;R.mv.push({f:0,t:1,out:1},{f:1,t:2,out:1});if(outs+2<3)for(const i of[1,2])if(B[i])R.mv.push({f:i+1,t:i+2});return fin(R,o)}
     R.mv.push({f:0,t:1,out:1});if(outs+1<3){const f=[B[0],B[0]&&B[1],B[0]&&B[1]&&B[2]];B.forEach((x,i)=>{if(x)R.mv.push({f:i+1,t:i+1+(f[i]||o.go===i+1||i<2&&!B[i+1]&&Math.random()<.6||i===2&&Math.random()<.45?1:0)})})}else stay();return fin(R,o)}
-  let n=1;if(R.f>5||t>3)for(const k of[2,3])if(.4+3.6*k<t+.8+D2(p,B4[k])/31)n=k;R.k='hit';R.bases=n;R.to=Math.min(3,n+1);R.mv.push({f:0,t:n});
+  let n=1;/* 外野手跑越遠、球越過越深，停下來轉身傳球就越慢：打到兩個外野手中間或全壘打牆前就是二壘安打 */const w=R.f>5?.9+.08*D2(p,FP[R.f])+(hyp(p[0],p[1])>hyp(...FP[R.f])-4?1:0):.8;if(R.f>5||t>3)for(const k of[2,3])if(.4+3.6*k<t+w+D2(p,B4[k])/31-(k>2?1.7:0))n=k;R.k='hit';R.bases=n;R.to=Math.min(3,n+1);R.mv.push({f:0,t:n});
   B.forEach((x,i)=>{if(!x)return;let to=i+1+n,c=0;if(n===1&&i===1){if(R.f>5&&(outs===2||t>2.2||Math.random()<.5)){to=4;c=1}}else if(n===1&&i===0&&t>3.4&&!B[1]&&Math.random()<.35)to=3;else if(n===2&&i===0&&(outs===2||Math.random()<.4)){to=4;c=1}if(o.go===i+1)to++;R.mv.push({f:i+1,go:o.go===i+1?1:0,t:Math.min(4,to),close:c&&to>=4?1:0})});return fin(R,o)}
 // 沒人占用同一個壘；只有捕手模式會留下本壘攻防給玩家自己處理
 function fin(R,o){R.mv.sort((a,b)=>b.f-a.f);let lim=4;for(const m of R.mv){if(m.out)continue;if(m.t<4){m.t=Math.max(m.f,Math.min(m.t,lim));lim=m.t-1}}
