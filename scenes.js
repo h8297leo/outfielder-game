@@ -6,12 +6,14 @@ const{T,V,cam,ren,S3,rnd,pick,cl,mix,hyp,DT,opt,$,toast,cheer,sfx,noise,sun,dome
 /* ==================== 可以調整的數值 ==================== */
 const CFG={
   // 球迷接球：T 球飛幾秒、hint 飛到幾成才看得到落點、r 手伸出去接得到的範圍、win 按「接」的時間誤差、v 移動速度、push 被旁邊的人擠開的力道
-  fan:{T:{foul:2.9,hr:3.5},hint:{easy:.42,mid:.55,pro:.66},r:{easy:.42,mid:.32,pro:.26},win:{easy:.17,mid:.12,pro:.09},v:2.6,push:3.2},
+  fan:{T:{foul:2.9,hr:3.5},hint:{easy:.42,mid:.55,pro:.66},r:{easy:.42,mid:.32,pro:.26},win:{easy:.17,mid:.12,pro:.09},v:2.6,push:3.2,body:.62,reach:1.05}, // body 站著的人擋住多寬、reach 踢得到多遠
+
   // 躲避球：T 對手丟過來幾秒、ramp 每多一個壞球就變快多少、hot 這局每丟一分就變快多少、hint 幾成時出現虛線圈、wide 丟偏的機率、fake 對手做假動作的機率、win 揮棒時間誤差
   // 你丟球時：charge 蓄滿幾秒、ai 打者閃開的機率（球越快越低）、fool 假動作騙到的機率、swing 打者揮棒的機率、aiHit 揮棒打到的機率
   // 板球：T 對手投過來幾秒、on 會打到柱子的機率、slow 慢球機率、win 揮棒時間誤差、ai 對手打到球的機率、run 跑一趟幾秒
   // rope 界線幾公尺、fld 守備的人站多遠、v 守備跑多快、catch 接殺機率、wait 撿到球到丟出去、slowArm 和 arm 傳球多快、var 你打擊時傳回來的誤差
   cricket:{T:{easy:1.25,mid:1.05,pro:.88},on:.6,slow:.2,win:{easy:.2,mid:.155,pro:.12},ai:{easy:.84,mid:.93,pro:.99},run:1.65,rope:60,fld:[21,24,22,25,47,50,47],v:5,catch:.78,wait:.7,slowArm:24,arm:34,var:.3},
+  judge:4, // 壘間判決有幾秒可以想
   dodge:{ramp:.86,hot:.96,T:{easy:1.15,mid:.94,pro:.8},hint:{easy:.12,mid:.3,pro:.46},wide:.08,fake:.22,win:{easy:.12,mid:.085,pro:.065},charge:.85,ai:{easy:.62,mid:.74,pro:.82},fool:.65,swing:.2,aiHit:.4}
 };
 const dif=()=>opt.dif,css=document.createElement('style');css.textContent=`
@@ -22,6 +24,7 @@ const dif=()=>opt.dif,css=document.createElement('style');css.textContent=`
 @media(orientation:portrait){#scn.pad p{bottom:calc(204px + var(--sb))}}
 #scn button.red{background:var(--red);color:#fff}#shd{position:fixed;z-index:1;left:10px;top:calc(8px + var(--st));width:min(330px,calc(100% - 122px));padding:6px 10px;font-weight:700;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums;pointer-events:none}#shd b{font-size:19px;font-weight:900}#shd .d{display:inline-flex;gap:3px;margin:0 6px 0 3px;vertical-align:-1px}#shd .d i{width:11px;height:11px;border-radius:50%;background:#cfdbe2}#shd .g .on{background:#2fae5a}#shd .y .on{background:#f0a500}#shd .r .on{background:var(--red)}
 #spd{position:fixed;z-index:1;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(26px + var(--sb));pointer-events:none}#spd button{pointer-events:auto;touch-action:none;border:3px solid var(--ink);background:var(--paper);box-shadow:0 4px 0 var(--ink);font-weight:900;font-size:18px}#spd.x{width:204px;height:168px}#spd.x button{position:absolute;width:68px;height:56px;border-radius:15px}#spd.x [data-m=up]{left:68px;top:0}#spd.x [data-m=left]{left:0;top:56px}#spd.x [data-m=right]{left:136px;top:56px}#spd.x [data-m=down]{left:68px;top:112px}#spd button.on{background:var(--sun)}#spd.f button{height:72px;padding:0 18px;border-radius:18px;background:#bfe6fb}
+#jd{position:fixed;z-index:4;left:12px;right:12px;margin:auto;width:min(440px,calc(100% - 24px));bottom:calc(20px + var(--sb));padding:10px 14px 14px;text-align:center}#jd>b{display:block;font-size:23px;font-weight:900;line-height:1.25}#jd span{font-weight:700;font-size:15px}#jd u{display:block;height:10px;margin:6px 0 10px;border:3px solid var(--ink);border-radius:8px;overflow:hidden}#jd i{display:block;height:100%;background:var(--red)}#jd div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#jd button{min-height:64px;border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);font-weight:900;font-size:24px;background:#bfe6fb;touch-action:none}#jd button:first-child{background:var(--red);color:#fff}@media(orientation:landscape) and (max-height:560px){#jd{bottom:calc(8px + var(--sb));padding:6px 12px 10px}#jd button{min-height:50px}}
 #ckb{position:fixed;z-index:1;left:0;right:0;margin:auto;width:min(330px,calc(100% - 40px));top:calc(120px + var(--st));background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:5px 10px 8px;font-weight:900;font-size:15px;pointer-events:none}#ckb u{display:block;position:relative;height:14px;margin-top:3px;border-radius:7px;background:#cfdbe2;overflow:hidden}#ckb i{position:absolute;inset:0 auto 0 0}#ckb s{position:absolute;top:0;bottom:0;width:4px;background:var(--ink)}@media(orientation:landscape) and (max-height:560px){#ckb{top:calc(8px + var(--st));left:auto;right:130px;width:260px;margin:0}}
 #mnu{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(108px + var(--st)) 14px calc(20px + var(--sb));text-align:center}#mnu[hidden]{display:none}#mnu h2{color:#fff;font-size:32px;line-height:1.15;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}#mnu p{background:var(--ink);color:#fff;border-radius:9px;padding:3px 12px;font-weight:700;font-size:15px}#mnu>u{width:min(420px,100%);height:14px;border:3px solid var(--ink);border-radius:8px;background:var(--paper);overflow:hidden}#mnu>u i{display:block;height:100%;background:var(--red)}
 #mnu div{margin-top:auto;width:min(420px,100%);display:grid;gap:11px}#mnu button{padding:9px 14px 11px;border:4px solid var(--ink);border-radius:18px;background:var(--paper);box-shadow:0 5px 0 var(--ink);touch-action:none;text-align:center}#mnu button:active{transform:translateY(4px);box-shadow:none}#mnu b{display:block;font-size:23px;font-weight:900;line-height:1.25}#mnu span{display:block;font-size:14px;font-weight:700}#mnu em{display:block;height:12px;margin-top:6px;border:2px solid var(--ink);border-radius:7px;background:#dfeaf0;overflow:hidden}#mnu em i{display:block;height:100%;background:var(--sun)}#mnu .on{background:var(--sun)}#mnu .on em i{background:var(--red)}#mnu .no{opacity:.4}
@@ -32,27 +35,31 @@ const mat=(c,o=1)=>X.flat({color:c,transparent:true,opacity:o,depthTest:false,de
 const ball=X.ball.clone(true),ring=new T.Mesh(new T.RingGeometry(.84,1,40),mat('#ffd23e')),mark=new T.Mesh(new T.RingGeometry(.8,1,40),mat('#ff5a45')),hands=[X.mitt.clone(true)];ring.renderOrder=20;mark.renderOrder=21;root.add(ball,ring,mark,...hands);
 const near=[0,1,2,3].map(i=>guy(i%2,i));near.forEach(q=>q.G.visible=false);
 const tv=V(0,0,0);let sc=null;
-const finish=v=>{const s=sc;sc=null;el.hidden=true;root.visible=false;for(const q of near)q.G.visible=false;toast('');DL.free();s.cb(v)};
+const finish=v=>{const s=sc;sc=null;el.hidden=pad.hidden=true;root.visible=false;for(const q of near)q.G.visible=false;toast('');DL.free();s.cb(v)};
 
 /* ==================== 球迷接殺日 ====================
    座標跟場地一樣。c 是你的座位，r 是面向本壘時的右手邊，px 是你往右移了幾公尺，tx 是球會落在哪。
    k 是 foul 界外球或 hr 全壘打 */
 function fan(o,cb){const C=CFG.fan,k=o.k,a=(k==='hr'?rnd(-36,36):pick([-1,1])*rnd(58,72))*Math.PI/180,ux=Math.sin(a),uy=Math.cos(a),R=X.fence(ux,uy)+4.2,h=5.65;
   sc={cb,k,t:0,T:C.T[k],c:[ux*R,uy*R],f:[-ux,-uy],r:[-uy,ux],h,px:0,vx:0,tx:pick([-1,1])*rnd(.7,2.1),tz:rnd(2.05,2.6),cv:rnd(-9,9),hi:k==='hr'?30:24,wind:0,nx:rnd(.9,1.3),at:0,done:0,snap:1,
-    nb:[-1.25,1.2,-2.5,2.45].map((x,i)=>({x,q:near[i]}))};
-  el.hidden=false;tip.textContent='左右移動到紅圈，球到的時候按「接！」';btn.textContent='接！';sfx('bat');cheer(.8,k==='hr');
-  DL.host({step,draw,show:v=>{el.hidden=!v||!sc},ptr,press,key:e=>{if(e.code==='Space'||e.code==='KeyJ'){e.preventDefault();press()}},drop(){sc=null;el.hidden=true;root.visible=false;for(const q of near)q.G.visible=false}});
+    nb:[-1.25,1.2,-2.5,2.45].map((x,i)=>({x,q:near[i],k:0})),pad:fanKick,kd:0};
+  pad.className='f';pad.innerHTML='<button data-m="kick">踢開</button>';pad.hidden=false;
+  el.hidden=false;tip.textContent='移到紅圈，擋路就踢開，球到按「接！」';btn.textContent='接！';sfx('bat');cheer(.8,k==='hr');
+  DL.host({step,draw,show:v=>{el.hidden=pad.hidden=!v||!sc},ptr,press,key:e=>{if(e.code==='Space'||e.code==='KeyJ'){e.preventDefault();press()}if(e.code==='KeyK'||e.code==='KeyF')fanKick()},drop(){sc=null;el.hidden=pad.hidden=true;root.visible=false;for(const q of near)q.G.visible=false}});
   toast(k==='hr'?'全壘打往看台飛！':'界外球飛進看台！',['你是球迷，接到就算出局'],1700)}
 // 世界座標：x 是往右幾公尺，f 是往前幾公尺，z 是離地板的高度
 const pt=(x,f,z)=>[sc.c[0]+sc.r[0]*x+sc.f[0]*f,sc.c[1]+sc.r[1]*x+sc.f[1]*f,sc.h+z];
 function at(u){const e=pt(sc.tx,1.6,sc.tz),w=4*u*(1-u),s=Math.sin(u*Math.PI)*sc.cv;return[mix(0,e[0],u)+sc.r[0]*s,mix(0,e[1],u)+sc.r[1]*s,mix(1,e[2],u)+w*sc.hi]}
+// 擋路的球迷：站著的人過不去，踢開才能走。只踢得到身邊的人，兩邊都有人就踢你要去的那一邊
+const inWay=s=>{const l=s.nb.filter(n=>!n.k&&Math.abs(n.x-s.px)<CFG.fan.reach),d=Math.sign(s.mv||s.tx-s.px);return l.find(n=>Math.sign(n.x-s.px)===d)||l[0]};
+function fanKick(){const s=sc;if(!s||s.done||s.at||s.t<.3||s.kd>0)return;s.kd=.35;sfx('throw');const n=inWay(s);if(!n)return toast('旁邊沒有人',[],500);n.k=s.t;n.s=Math.sign(n.x-s.px)||1;sfx('bat');cheer(.4);toast(pick(['踢開！','讓開！','借過！']),[],600)}
 function press(){if(!sc||sc.at||sc.done||sc.t<.5)return;sc.at=sc.t;sfx('throw')}
 function ptr(t,e){if(e.pointerType==='mouse'){if(t==='down')press();if(t==='move')sc.mx=(e.clientX/innerWidth-.5)*2;return}return true}
 function step(){const s=sc,C=CFG.fan;if(!s)return;s.t+=DT;const u=s.t/s.T;
   let v=X.stick()[0]*C.v;if(!v&&s.mx!==undefined&&matchMedia('(pointer:fine)').matches)v=cl((s.mx*2.4-s.px)*4,-1,1)*C.v;
   // 旁邊的人也想接，會把你擠開
-  if(!s.done&&s.t>s.nx&&u<.9){s.nx=s.t+rnd(.75,1.25);s.wind=pick([-1,1])*rnd(.7,1)*C.push;s.bump=.35;sfx('drop')}
-  s.bump=(s.bump||0)-DT;s.wind*=.93;if(!s.at)s.px=cl(s.px+(v+s.wind)*DT,-2.6,2.6);
+  if(!s.done&&s.t>s.nx&&u<.9){s.nx=s.t+rnd(.75,1.25);const l=s.nb.filter(n=>!n.k&&Math.abs(n.x-s.px)<C.reach);if(l.length){s.wind=-Math.sign(pick(l).x-s.px)*rnd(.7,1)*C.push;s.bump=.35;sfx('drop')}}
+  s.bump=(s.bump||0)-DT;s.wind*=.93;s.kd-=DT;s.mv=Math.abs(v)>.3?v:0;if(!s.at){const lo=Math.max(-2.6,...s.nb.filter(n=>!n.k&&n.x<s.px).map(n=>n.x+C.body)),hi=Math.min(2.6,...s.nb.filter(n=>!n.k&&n.x>s.px).map(n=>n.x-C.body));s.px=cl(s.px+(v+s.wind)*DT,Math.min(lo,s.px),Math.max(hi,s.px))}{const b=pad.firstChild;if(b)b.classList.toggle('on',!s.done&&!!inWay(s)&&Math.sign(inWay(s).x-s.px)===Math.sign(s.tx-s.px)&&Math.abs(s.tx-s.px)>C.r[dif()])}
   if(!s.done&&(s.at?s.t>=Math.max(s.T,s.at)+.02||s.at<s.T-.35&&s.t>s.T:s.t>s.T+C.win[dif()])){const e=s.at?Math.abs(s.at-s.T):9,d=Math.abs(s.px-s.tx),ok=e<=C.win[dif()]&&d<=C.r[dif()];s.done=s.t;s.ok=ok;sfx(ok?'glove':'drop');cheer(ok?1.2:.4,!ok);
     toast(ok?'接到了！':'沒接到…',[ok?'打者出局！':!s.at?'要按「接！」':d>C.r[dif()]?'站的位置差 '+(d-C.r[dif()]+.1).toFixed(1)+' 公尺':s.at<s.T?'太早伸手':'太晚伸手',...(ok?[]:[s.k==='hr'?'全壘打照算':'只是界外球，打者繼續打'])],1900);tip.hidden=true}
   if(s.done&&s.t>s.done+1.7){tip.hidden=false;finish(s.ok)}}
@@ -61,7 +68,7 @@ function draw(){const s=sc;if(!s)return;const tall=cam.aspect<.8,u=s.t/s.T,b=at(
   tv.set(b[0],b[2],-b[1]).sub(cam.position);const up=Math.min(.75,Math.atan2(tv.y,Math.hypot(tv.x,tv.z))),fw=[s.f[0],s.f[1]],ya=cl(Math.atan2(tv.x*s.r[0]-tv.z*s.r[1],tv.x*fw[0]-tv.z*fw[1]),-.3,.3)*(u>.8?cl((1-u)*5):1),p=u>.75||s.done?mix(up,.16,cl((u-.75)/.15)):up;s.yaw=s.snap?ya:s.yaw+(ya-s.yaw)*.15;s.pit=s.snap?p:s.pit+(p-s.pit)*.16;s.snap=0;
   const cx=fw[0]*Math.cos(s.yaw)+s.r[0]*Math.sin(s.yaw),cy=fw[1]*Math.cos(s.yaw)+s.r[1]*Math.sin(s.yaw);tv.set(cam.position.x+cx*Math.cos(s.pit),cam.position.y+Math.sin(s.pit),cam.position.z-cy*Math.cos(s.pit));cam.up.set(0,1,0);cam.lookAt(tv);const fv=tall?70:56;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}cam.updateMatrixWorld();dome.position.copy(cam.position);sun.target.position.set(s.c[0],s.h,-s.c[1]);
   // 旁邊的球迷：球快到時一起跳起來搶
-  for(const n of s.nb){const q=n.q,g=pt(n.x+(s.bump>0&&Math.sign(s.wind)!==Math.sign(n.x)?Math.sign(-n.x)*.35:0),1.9,0);q.x=g[0];q.y=g[1];q.z=0;q.face=Math.atan2(s.f[0],-s.f[1]);q.pose=s.done?(s.ok?'jump':'sad'):u>.72?'up':u>.3?'wave':'idle';q.mood=s.done&&s.ok?'happy':'shout';q.G.scale.setScalar(1.15);pose(q,.25);q.G.position.y=s.h-.55}
+  for(const n of s.nb){const q=n.q;if(n.k){const w=Math.min(1,(s.t-n.k)/.35),g=pt(n.x+n.s*.9*w,1.9,0);q.x=g[0];q.y=g[1];q.z=0;q.pose='fall';q.mood='dizzy';pose(q,.3);q.G.position.y=s.h-.55-.35*w;continue}const g=pt(n.x+(s.bump>0&&Math.sign(s.wind)!==Math.sign(n.x)?Math.sign(-n.x)*.35:0),1.9,0);q.x=g[0];q.y=g[1];q.z=0;q.face=Math.atan2(s.f[0],-s.f[1]);q.pose=s.done?(s.ok?'jump':'sad'):u>.72?'up':u>.3?'wave':'idle';q.mood=s.done&&s.ok?'happy':'shout';q.G.scale.setScalar(1.15);pose(q,.25);q.G.position.y=s.h-.55}
   // 球：漏接就掉到旁邊
   let q=b;if(s.done){const w=s.t-s.done;q=s.ok?0:pt(s.tx+w*1.5*Math.sign(s.tx-s.px||1),1.6+w*.6,Math.max(.1,s.tz+1.2*w-4.9*w*w))}ball.visible=!!q;if(q){ball.position.set(q[0],q[2],-q[1]);const d=ball.position.distanceTo(cam.position);ball.scale.setScalar(Math.max(1.2,d*.11));ball.rotation.x-=.3}
   // 落點晚一點才出現，圈圈跟著球縮小
@@ -82,6 +89,15 @@ function menu(o,cb){const s=sc={cb,t:0,v:o.list.map(()=>rnd(1,2.4)),add:o.list.m
     draw(){const tall=cam.aspect<.8,a=Math.sin(s.t*.35)*.25;cam.position.set(0,1.9,-2);tv.set(Math.sin(a)*10,tall?1.6:2.4,-2-Math.cos(a)*10);cam.up.set(0,1,0);cam.lookAt(tv);const fv=tall?66:50;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}cam.updateMatrixWorld();dome.position.copy(cam.position);root.visible=false;
       near.forEach((q,i)=>{q.x=(i-1.5)*(tall?1.15:1.9);q.y=7.5+(i%2)*.8;q.z=0;q.face=0;q.pose=['jump','wave','dance','jump'][i];q.mood='shout';q.G.scale.setScalar(1.15);pose(q,.25)});ren.render(S3,cam)},
     show(v){mnu.hidden=!v||!sc},ptr:()=>false,key(e){const n=+(/^Digit([1-3])$/.exec(e.code)||[])[1];if(n)yell(n-1)},drop(){sc=null;hide()}});toast('')}
+/* ==================== 自由心證日的壘間判決 ====================
+   球到壘包就停下來，讓玩家喊出局或安全。o.n 是地點，o.ang 對手火氣，o.m 差幾秒，o.out 是真正的結果（時間到就照實判），o.b 可以換按鈕文字 */
+const jdE=document.createElement('div');jdE.id='jd';jdE.className='box';jdE.hidden=true;$('hud').before(jdE);let jdO=null;
+function judge(o,cb){if(jdO)return cb(o.out);jdO={...o,cb,t:0};const b=o.b||[['出局！',''],['安全','']];jdE.innerHTML='<b></b><span></span><u><i></i></u><div><button data-v="1"></button><button data-v="0"></button></div>';txt(jdE.children[0],o.h||o.n+'，你來判！');txt(jdE.children[1],o.s||(o.m<.15?'幾乎同時到，看不清楚':o.out?'球先到':'跑者先到')+'　對手火氣 '+Math.round((o.ang||0)*100)+'%');[...jdE.querySelectorAll('button')].forEach((x,i)=>{x.textContent=b[i][0]});jdE.hidden=false;sfx('glove')}
+const jdGo=v=>{if(!jdO||jdO.t<.3)return;const o=jdO;jdO=null;jdE.hidden=true;o.cb(!!v)};
+// 每格呼叫：out 是離開比賽，off 是暫停。回傳 true 表示停在判決，其他東西先不要動
+function jd(out,off){if(!jdO)return false;if(out){jdO=null;jdE.hidden=true;return false}if(jdE.hidden!==!!off)jdE.hidden=!!off;if(off)return true;jdO.t+=DT;const T=CFG.judge;jdE.querySelector('i').style.width=cl(1-jdO.t/T)*100+'%';if(jdO.t>=T)jdGo(jdO.def??jdO.out);return true}
+jdE.onpointerdown=e=>{const b=e.target.closest('button');e.stopPropagation();if(b){e.preventDefault();X.snd();jdGo(+b.dataset.v)}};
+addEventListener('keydown',e=>{if(!jdO||jdE.hidden||e.code==='Escape')return;e.stopImmediatePropagation();e.preventDefault();if(e.code==='Digit1')jdGo(1);if(e.code==='Digit2')jdGo(0)},true);
 /* ==================== 躲避球日和板球日共用 ====================
    card 是開場的說明卡（跟其他模式一樣五秒後自動開始，也能交給隊友），box 是左上角的比分，ctl 是右下角的大按鈕和左下角的小按鈕 */
 const hudB=document.createElement('div'),pad=document.createElement('div');hudB.id='shd';hudB.className='box';hudB.hidden=true;pad.id='spd';pad.hidden=true;$('hud').before(hudB,pad);
@@ -224,5 +240,5 @@ function cDraw(s){const me=s.o.bat,tall=cam.aspect<.8,b=me?mine:his,p=me?his:pal
   ren.render(S3,cam)}
 pad.onpointerdown=e=>{const b=e.target.closest('button');if(!b||!sc||sc.ph==='card')return;e.preventDefault();X.snd();sc.pad?sc.pad(b.dataset.m):b.dataset.m==='fake'?dFake(sc):dMove(sc,b.dataset.m)};
 btn.onpointerdown=e=>{e.preventDefault();X.snd();if(!sc)return;if(sc.o){try{btn.setPointerCapture(e.pointerId)}catch{}sc.btn?sc.btn():sc.o.bat?dSwing(sc):dHold(sc)}else press()};btn.onpointerup=btn.onpointercancel=()=>{if(sc?.hold)dThrow(sc)};addEventListener('keyup',e=>{if((e.code==='Space'||e.code==='KeyJ')&&sc?.hold)dThrow(sc)});
-return{CFG,fan,menu,dodge,cricket,get s(){return sc}};
+return{CFG,judge,jd,get jo(){return jdO},fan,menu,dodge,cricket,get s(){return sc}};
 };
