@@ -11,7 +11,10 @@ const CFG={
 const dif=()=>opt.dif,css=document.createElement('style');css.textContent=`
 #scn{position:fixed;inset:0;pointer-events:none;z-index:1}#scn button{pointer-events:auto;position:absolute;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(30px + var(--sb));width:122px;height:122px;border-radius:50%;border:5px solid var(--ink);box-shadow:0 6px 0 var(--ink);background:var(--sun);font-weight:900;font-size:30px;touch-action:none}#scn button:active{transform:translateY(4px);box-shadow:none}
 #scn p{position:absolute;left:12px;right:12px;margin:auto;width:fit-content;bottom:calc(172px + var(--sb));background:var(--ink);color:#fff;border-radius:9px;padding:3px 12px;font-weight:700;font-size:15px;text-align:center}
-@media(orientation:landscape) and (max-height:560px){#scn:not([hidden])~#toast{top:calc(6px + var(--st))}#scn:not([hidden])~#toast b{font-size:32px}#scn button{width:104px;height:104px}#scn p{bottom:calc(14px + var(--sb))}}`;document.head.append(css);
+@media(orientation:landscape) and (max-height:560px){#scn:not([hidden])~#toast{top:calc(6px + var(--st))}#scn:not([hidden])~#toast b{font-size:32px}#scn button{width:104px;height:104px}#scn p{bottom:calc(14px + var(--sb))}}
+#mnu{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(108px + var(--st)) 14px calc(20px + var(--sb));text-align:center}#mnu[hidden]{display:none}#mnu h2{color:#fff;font-size:32px;line-height:1.15;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}#mnu p{background:var(--ink);color:#fff;border-radius:9px;padding:3px 12px;font-weight:700;font-size:15px}#mnu>u{width:min(420px,100%);height:14px;border:3px solid var(--ink);border-radius:8px;background:var(--paper);overflow:hidden}#mnu>u i{display:block;height:100%;background:var(--red)}
+#mnu div{margin-top:auto;width:min(420px,100%);display:grid;gap:11px}#mnu button{padding:9px 14px 11px;border:4px solid var(--ink);border-radius:18px;background:var(--paper);box-shadow:0 5px 0 var(--ink);touch-action:none;text-align:center}#mnu button:active{transform:translateY(4px);box-shadow:none}#mnu b{display:block;font-size:23px;font-weight:900;line-height:1.25}#mnu span{display:block;font-size:14px;font-weight:700}#mnu em{display:block;height:12px;margin-top:6px;border:2px solid var(--ink);border-radius:7px;background:#dfeaf0;overflow:hidden}#mnu em i{display:block;height:100%;background:var(--sun)}#mnu .on{background:var(--sun)}#mnu .on em i{background:var(--red)}#mnu .no{opacity:.4}
+@media(orientation:landscape){#mnu{padding-top:calc(12px + var(--st))}#mnu div{grid-template-columns:repeat(3,1fr);width:min(900px,100%)}}`;document.head.append(css);
 const el=document.createElement('div');el.id='scn';el.hidden=true;el.innerHTML='<p></p><button></button>';$('hud').before(el);const tip=el.firstChild,btn=el.lastChild;
 const root=new T.Group();root.visible=false;S3.add(root);
 const mat=(c,o=1)=>X.flat({color:c,transparent:true,opacity:o,depthTest:false,depthWrite:false,side:T.DoubleSide});
@@ -54,6 +57,20 @@ function draw(){const s=sc;if(!s)return;const tall=cam.aspect<.8,u=s.t/s.T,b=at(
   const H=CFG.fan.hint[dif()],m=pt(s.tx,1.6,s.tz);mark.visible=!s.done&&u>H;ring.visible=mark.visible;for(const o of[mark,ring]){o.position.set(m[0],m[2],-m[1]);o.quaternion.copy(cam.quaternion)}mark.scale.setScalar(CFG.fan.r[dif()]*.62);ring.scale.setScalar(CFG.fan.r[dif()]*.62*(1+3*cl(1-u)/(1-H)));
   const g=hands[0],k=s.at?cl((s.t-s.at)/.09):0,lo=pt(s.px+.12*(1-k),mix(.1,1.5,k),mix(.95,s.tz,k));g.visible=true;g.position.set(lo[0],lo[2],-lo[1]);g.quaternion.copy(cam.quaternion);g.rotateX(mix(-.7,-.15,k));g.scale.setScalar(mix(1.9,2.6,k));if(s.ok){ball.visible=true;ball.position.copy(g.position);ball.scale.setScalar(1.7);tv.set(0,.02,.2).applyQuaternion(g.quaternion);ball.position.add(tv)}
   ren.render(S3,cam)}
+/* ==================== 觀眾點菜 ====================
+   o.list 是三種規則 {n,d}，連點其中一個幫它加油，五秒後聲音越大的越容易選中 */
+const mnu=document.createElement('div');mnu.id='mnu';mnu.hidden=true;$('hud').before(mnu);
+function menu(o,cb){const s=sc={cb,t:0,v:o.list.map(()=>rnd(1,2.4)),add:o.list.map(()=>0),w:o.list.map(()=>rnd(0,6)),pick:-1};
+  mnu.innerHTML=`<h2>${o.inn} 局，觀眾點菜！</h2><p>連點你想要的，幫它加油</p><u><i></i></u><div>${o.list.map((x,i)=>`<button data-i="${i}"><b>${x.n}</b><span>${x.d}</span><em><i></i></em></button>`).join('')}</div>`;mnu.hidden=false;cheer(.8);
+  const yell=i=>{if(s.pick>=0||!o.list[i])return;s.add[i]+=.34;sfx('glove');if(s.add[i]*3%1<.34)cheer(.25)};
+  mnu.onpointerdown=e=>{const b=e.target.closest('button');if(b){e.preventDefault();X.snd();yell(+b.dataset.i)}};
+  const hide=()=>{mnu.hidden=true;for(const q of near)q.G.visible=false};
+  DL.host({step(){s.t+=DT;const B=mnu.querySelectorAll('button');mnu.querySelector('u i').style.width=cl(1-s.t/5)*100+'%';if(s.pick<0){s.now=s.v.map((v,i)=>v*(1+.25*Math.sin(s.t*3+s.w[i]))*cl(s.t+.3)+s.add[i]);s.now.forEach((v,i)=>B[i].querySelector('em i').style.width=cl(v/7)*100+'%');
+      if(s.t>=5){const p=s.v.map((v,i)=>(v+s.add[i])**2);let q=rnd(0,p.reduce((a,b)=>a+b,0));s.pick=Math.max(0,p.findIndex(x=>(q-=x)<0));B.forEach((b,i)=>b.classList.add(i===s.pick?'on':'no'));mnu.querySelector('h2').textContent='就決定是'+o.list[s.pick].n+'！';mnu.querySelector('p').textContent=o.list[s.pick].d;cheer(1.3)}}
+      else if(s.t>7){hide();sc=null;DL.free();cb(s.pick)}},
+    draw(){const tall=cam.aspect<.8,a=Math.sin(s.t*.35)*.25;cam.position.set(0,1.9,-2);tv.set(Math.sin(a)*10,tall?1.6:2.4,-2-Math.cos(a)*10);cam.up.set(0,1,0);cam.lookAt(tv);const fv=tall?66:50;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}cam.updateMatrixWorld();dome.position.copy(cam.position);root.visible=false;
+      near.forEach((q,i)=>{q.x=(i-1.5)*(tall?1.15:1.9);q.y=7.5+(i%2)*.8;q.z=0;q.face=0;q.pose=['jump','wave','dance','jump'][i];q.mood='shout';q.G.scale.setScalar(1.15);pose(q,.25)});ren.render(S3,cam)},
+    show(v){mnu.hidden=!v||!sc},ptr:()=>false,key(e){const n=+(/^Digit([1-3])$/.exec(e.code)||[])[1];if(n)yell(n-1)},drop(){sc=null;hide()}});toast('')}
 btn.onpointerdown=e=>{e.preventDefault();X.snd();press()};
-return{CFG,fan,get s(){return sc}};
+return{CFG,fan,menu,get s(){return sc}};
 };
