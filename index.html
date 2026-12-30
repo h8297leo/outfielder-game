@@ -260,6 +260,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <script src="cup.js"></script>
 <script src="pro.js"></script>
 <script src="coach.js"></script>
+<script src="home.js"></script>
 <script>
 if(!window.THREE)document.getElementById('load').textContent='3D 元件沒有載入，請確認網路後重新整理。';
 else setTimeout(()=>{
@@ -965,6 +966,7 @@ if(!store.get('rank')){const b=store.get('best',{});for(const[k,q]of[['gb9','BAT
 CO=window.makeCoach?.({...TOOLS,DG,DL,startG,startP,coverGo,coverYaw,bp,intercept,target,bestBase,BN,world:()=>({PL,F,C,S,frm,frmA}),paused:()=>paused,resync(){frmA=null},lob:(x,y,key)=>Object.assign(solve(x,y,rnd(...TYPES[key].th)*Math.PI/180,{}),{key,o:{}}),
   tutor(key,ctx){mode='play';paused=false;joy=null;keys={};stk();S={game:0,tut:1,inf:inf(),key,order:[key],...base0()};newPlay(key,{outs:0,...ctx});snap();show('');hud();toast('')}});
 $('hlp').onclick=()=>{if(CO?.on)return;pauseT()};$('reT').onclick=$('goT').onclick=()=>{const k=opt.side;home();CO?.run(k)};
+window.makeHome?.(TOOLS);// 加到主畫面的教學，在 home.js
 home();show('start');$('load').remove();
 const boot=d=>{if(d?.g){const s=JSON.parse(d.g);if(!s.k)return;CO?.stop();S=s;mode='play';opt.side=S.inf?'in':'out';sideUI();show('');ask()}};
 window.claude?.hot?.snapshot?.(()=>mode==='play'&&S?.game&&S.snap?{g:S.snap}:{});
