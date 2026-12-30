@@ -14,7 +14,7 @@ const CUP=[
  {n:'粉紅豹旗',s:'粉紅豹旗',c:'#e86a9c',t:'冠軍可以拿到一面粉紅色的大旗子',w:'旗子很漂亮，{m}直接拿去當棉被。',m:'沒有旗子，不過吉祥物讓你們抱了一下。',l:'你們只帶回一個粉紅色的橡皮擦。'}];
 const Z=()=>K.Z,GAMES=CUP.length*CFG.rounds,P=()=>Z().cp;
 const draw=()=>shuf(K.SC.map((_,i)=>i).filter(i=>i!==Z().sc)).slice(0,CFG.rounds);
-const fresh=(c,me,res)=>({y:Z().y,c,r:0,pl:1,sz:CFG.teams,op:draw(),me,log:[],res,show:null});
+const fresh=(c,me,res)=>({y:Z().y,c,r:0,pl:1,sz:CFG.teams,op:K.ST.cup(draw(),c),me,log:[],res,show:null});
 // 新學年抽籤；舊存檔打到一半的學年，從下一個盃開始接
 function ready(){const z=Z();if(z.stage!=='hs'||z.G||P()?.y===z.y)return;const c=Math.min(CUP.length-1,Math.ceil(z.g/CFG.rounds));if(z.g){z.g=c*CFG.rounds;news('學校改成打三大盃賽，接下來是'+CUP[c].n)}z.cp=fresh(c,c*3,[]);K.save()}
 const end=()=>P().c>=CUP.length,up=()=>P().pl===1;
@@ -45,7 +45,7 @@ function sim(){const z=Z(),a=z.ab,s=z.st,o=opp(),p=P(),me=z.me.n,up0=K.starts(),
   z.g++;for(const k in K.st0()){add(z.st,k,L[k]||0);add(z.tot,k,L[k]||0)}K.grow({...L,won:w?1:0},CFG.grow);K.trust(w?2:0);K.day();
   const q={n:z.g,cn:CUP[p.c].s,r:rname(),o,us,th,w:w?1:0,txt:`${L.ab||0} 打數 ${L.h||0} 安打${L.hr?'，'+L.hr+' 支全壘打':''}${rb?'，'+rb+' 分打點':''}${L.sb?'，盜壘成功':''}${own?'，上場投球丟 '+th+' 分':''}${ev.length?'，'+ev.join('，'):''}`};q.end=done(us,th,w,0);return q}
 // 一直打到輪到自己的那一場、該練拳了，或是這一盃結束
-function skip(){const z=Z(),L=[];do L.push(sim());while(!L.at(-1).end&&!z.wk&&!end()&&!mine());K.nicks();K.mods();K.R={L};K.save()}
+function skip(){const z=Z(),L=[];do L.push(sim());while(!L.at(-1).end&&!z.wk&&!end()&&!mine());K.nicks();K.mods();K.R={L};K.ST.skipped();K.save()}
 
 /* ==================== 畫面 ==================== */
 const road=(L,r,open)=>`<div class="rd5">${Array.from({length:CFG.rounds},(_,i)=>{const g=L[i];return`<span class="${g?g.w?'w':'x':open&&i===r?'on':''}"><b>${g?g.w?'贏':'輸':i+1}</b>${g?g.us+'：'+g.th:open&&i===r?'下一場':''}</span>`}).join('')}</div>`;
