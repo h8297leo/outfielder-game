@@ -2,10 +2,10 @@
    每個事件是 [代號, 什麼時候, 題目, [選項, 結果, 效果]…]。看過的不會再出現，全部看完才重來。
    文字：{m} 隨機隊友、{o} 對手球員、{c} 教練。
    效果：on 現在打擊那一隊多一個人上壘、out 多一人出局、rage 對手投手變火大、slow 對手投手球變慢、fight 打架、
-   tr 教練信任、fr 幾個隊友變熟、an 幾個隊友不爽、ab 隱藏特性、odd 怪事、eat 吃東西、mo 錢（萬）、wear 身體耗損、bump 頭上腫包、eye 黑眼圈、pun 練拳 */
+   tr 教練信任、fr 幾個隊友變熟、an 幾個隊友不爽、ab 隱藏特性（三圍加 1，其他加 2，見 career.js 的 bump）、odd 怪事、eat 吃東西、mo 錢（萬）、wear 身體耗損、bump 頭上腫包、eye 黑眼圈、pun 練拳 */
 window.makeEvents=function(K){
 const{X,V,HD,ops,fc,add,news}=K,{pick,cl,show,sfx,cheer,DG}=X;
-const CFG={hs:[2,5,8,12],pro:[2,8,16,24],game:{hs:2,pro:1,pk:1},ab:2,late:.5};// 第幾場後有事件、一場比賽幾件事
+const CFG={hs:[2,5,8,12],pro:[2,8,16,24],game:{hs:2,pro:1,pk:1},late:.5};// 第幾場後有事件、一場比賽幾件事
 
 /* ==================== 比賽進行中 ==================== */
 // 時候：b 我們打擊、f 我們守備、a 都可以；加 h 只有高中、加 p 只有職棒
@@ -103,7 +103,7 @@ const fill=(s,e)=>s.replaceAll('{m}',e.x.m).replaceAll('{o}',e.x.o).replaceAll('
 /* ==================== 效果 ==================== */
 function apply(e,f,g){const z=Z(),M=K.shuf(z.mates);
   if(f.tr)K.trust(f.tr);if(f.fr){const L=[z.mates.find(m=>m.n===e.x.m),...M].filter((m,i,a)=>m&&a.indexOf(m)===i).slice(0,f.fr);for(const m of L)K.buddy(m,1)}if(f.an){const m=z.mates.find(m=>m.n===e.x.m);if(m)m.a=Math.min(6,m.a+f.an)}
-  if(f.ab){z.ab[f.ab]=Math.min(100,z.ab[f.ab]+CFG.ab);z.used[f.ab]=(z.used[f.ab]||0)+CFG.ab}if(f.pun){const k=pick(['s','d','m']);z.punch[k]=Math.min(100,z.punch[k]+f.pun*2)}
+  if(f.ab)K.bump(f.ab);if(f.pun){const k=pick(['s','d','m']);z.punch[k]=Math.min(100,z.punch[k]+f.pun*2)}
   if(f.odd)g?g.t.odd+=f.odd:add(z.tot,'odd',f.odd);if(f.eat)g?g.t.eat+=1:add(z.tot,'eat');if(f.bump)z.fx.bump=2;if(f.eye)z.fx.eye=2;
   if(!HS()){if(f.mo)z.money=Math.max(0,(z.money||0)+f.mo);if(f.wear)z.wear=cl((z.wear||0)+f.wear,0,100)}
   if(g){if(f.on){const b=g.bases;if(!b[0])b[0]=1;else if(!b[1])b[1]=1;else if(!b[2])b[2]=1}if(f.out)g.outs++;if(f.rage)g.rage=Math.min(3,(g.rage||0)+1);if(f.slow)g.slow=(g.slow||1)*.92}

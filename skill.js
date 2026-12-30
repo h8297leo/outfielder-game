@@ -1,0 +1,67 @@
+/* 生涯的棒球三圍：打擊是力量、球棒控制、動態視力；投球是力量、控球、轉速控制。力量投打共用，所以總共五項。
+   career.js 呼叫 makeSkill(K)。管三件事：玩家怎麼成長、其他球員的三圍、三圍怎麼影響自動計算的打席。
+   畫面上絕對不顯示這些數值。
+   作者定的：玩家起始平均 30，其他先發高中畢業平均 60、職棒巔峰平均 80；玩家看自己的表現起伏，不會被拉向 80；
+   有人可能全 100，也有人可能畢業就先發，但不能大家都加滿。
+   存在存檔的 gr：{y 哪一年, b 年初的能力, r 今年累積的表現分, e 今年事件加的} */
+window.makeSkill=function(K){
+const{X,add}=K,{cl}=X,KS=['pow','bat','eye','ctl','spin'],HIT=['pow','bat','eye'],PIT=['pow','ctl','spin'],R=Math.random;
+
+/* ==================== 可以調整的數值 ==================== */
+const CFG={
+  start:{avg:30,own:44,oth:23},             // 三圍起始平均、開局選到的那項、同一組的另外兩項
+  // 每做一件事的表現分；ab 是出局的打數、in 是投一局、out 是打成滾地球或飛球出局；all 和 ph 是抓到一個出局、被打一支安打，投球三項都算
+  w:{hr:2,rbi:.3,h:1.35,ab:-.25,bb:3,k:-.6,dg:1.2,pk:.25,in:.38,pbb:-.7,out:.12,all:.09,ph:-.22,two:.4},
+  foc:[1.15,.95],                             // 投球主打的那項、另外兩項乘多少
+  hs:{gain:1,one:20,sum:55,at:65},       // 高中：倍率、單項一年最多、五項合計最多。(100 − 能力) ÷ at，越高越難長
+  pro:{gain:1.9,one:13,need:{pow:6,bat:7,eye:7.5,ctl:6,spin:6},fade:.12,base:20}, // 職棒：表現分要超過 need 才會長；每年退 (能力 − base) × fade
+  elite:{pow:45,powP:38,bat:36,eye:49,ctl:27,spin:29,up:4,from:70,age:34},        // 神級球季：表現分到多少那項不退步，能力 from 以上再多加 up，到幾歲為止
+  ready:70,                                 // 三圍平均多少，職棒第一季直接先發
+  npc:{hs:[50,55,60],bench:8,var:18,pro:75,pvar:16} // 其他球員：高中三年的平均、板凳少多少、個人差異；職棒所有年齡的平均、個人差異
+};
+const Z=()=>K.Z,HS=()=>['hs','iv','draft','try','signed'].includes(Z().stage),avg=(a,L)=>L.reduce((s,k)=>s+a[k],0)/L.length;
+
+/* ==================== 玩家 ==================== */
+// 開局：選到三圍其中一項的人那項比較高，同一組的另外兩項比較低，兩組平均都是 30
+function init(tr){const S=CFG.start,o={};for(const k of KS)o[k]=S.avg;for(const G of[HIT,PIT])if(G.includes(tr))for(const k of G)o[k]=k===tr?S.own:S.oth;if(tr==='bat'||tr==='eye')o.ctl=o.spin=(S.avg*3-o.pow)/2;if(tr==='ctl'||tr==='spin')o.bat=o.eye=(S.avg*3-o.pow)/2;return o}
+// 舊存檔沒有控球和轉速，從起始平均開始；已經練到的都保留
+function gr(){const z=Z(),y=HS()?'h'+z.y:'p'+z.py,a=z.ab;for(const k of KS)if(!(a[k]>=0))a[k]=CFG.start.avg;if(z.gr?.y!==y){const old=!z.gr&&!HS()&&z.sx?.[z.T.findIndex(t=>t.f===z.club)]?.[z.me.n];z.gr={y,b:{},r:{},e:{}};for(const k of KS){z.gr.b[k]=a[k];z.gr.r[k]=z.gr.e[k]=0}
+  // 職棒打到一半的舊存檔：這一季已經打完的成績也算進來
+  if(old)play({...old,po:old.o})}return z.gr}
+// 一場的成績換成表現分。t 的代號和 career.js 的 st0() 一樣
+function raw(t){const w=CFG.w,v=k=>t[k]||0,F=Z().foc,D=v('po')*w.all+v('ph')*w.ph,f=(k,x)=>(x+=D)>0&&F?x*CFG.foc[F===k?0:1]:x;
+  const ph=v('hr')*w.hr+v('rbi')*w.rbi,pp=f('pow',v('pk')*w.pk);
+  // 又投又打的那場，力量以比較好的那邊為主，另一邊只算一部分，不然會長得太快
+  return{pow:ph>0&&pp>0?Math.max(ph,pp)+Math.min(ph,pp)*w.two:ph+pp,bat:v('h')*w.h+(v('ab')-v('h'))*w.ab,eye:v('bb')*w.bb+v('k')*w.k+v('dg')*w.dg,ctl:f('ctl',v('po')/3*w.in+v('pbb')*w.pbb),spin:f('spin',(v('po')-v('pk'))*w.out)}}
+// 高中每場打完就更新；職棒先記著，季末 season() 再一次算
+function play(t,q=1){const g=gr(),r=raw(t);for(const k of KS)g.r[k]+=r[k]*q;if(HS())apply()}
+function apply(){const z=Z(),g=gr(),C=CFG.hs,d={};let s=0;for(const k of KS)s+=d[k]=Math.min(C.one,Math.max(0,g.r[k])*C.gain*(100-g.b[k])/C.at+g.e[k]);const f=Math.min(1,C.sum/(s||1));for(const k of KS)z.ab[k]=cl(g.b[k]+d[k]*f,0,100)}
+// 突發事件和板凳選擇題：三圍加 1，算進今年的上限
+function bump(k){if(!KS.includes(k))return 0;const z=Z(),g=gr();g.e[k]++;if(HS())apply();else z.ab[k]=Math.min(100,z.ab[k]+1);return 1}
+// 職棒一季結束：成績夠好才會進步，沒上場就一直退。old 是年紀大的退步
+function season(old){const z=Z(),g=gr(),C=CFG.pro,E=CFG.elite,top=[];for(const k of KS){const x=z.ab[k],r=g.r[k],hi=z.age<=E.age&&r>=(k==='pow'&&z.me.pos==='P'?E.powP:E[k]),up=Math.min(Math.max(0,C.one-g.e[k]),Math.max(0,r-C.need[k])*C.gain*(100-x)/CFG.hs.at);
+    z.ab[k]=cl(x+up-(hi?0:Math.max(0,x-C.base)*C.fade)+(hi&&x>=E.from?E.up:0)-old,6,100);if(hi)top.push(k)}return top}
+const best=()=>{gr();return Math.max(avg(Z().ab,HIT),avg(Z().ab,PIT))},ready=()=>best()>=CFG.ready;
+
+/* ==================== 其他球員 ==================== */
+// 現在這個階段大家的平均
+const lv=()=>HS()?CFG.npc.hs[cl((Z().y||1)-1,0,2)]:CFG.npc.pro;
+const curve=a=>a<27?60+(a-19)*2.5:a<=32?80:80-(a-32)*2;
+const h=(...a)=>K.hash(Z().id+a.join('/'));
+// 職棒用原本就有的天分（p 長打、c 巧打），強打者在排行榜和場上是同一批人。每過一季大一歲，太老就當成換了新人
+const flat=()=>Object.fromEntries(KS.map(k=>[k,lv()]));
+function npc(n){if(!n)return flat();if(n===Z().me.n){gr();return Z().ab}const N=CFG.npc,o={};if(HS()){const m=lv()-(K.mates0().find(m=>m.n===n)?.p==='B'?N.bench:0);for(const k of KS)o[k]=cl(m+(h(n,k)-.5)*2*N.var,5,99);return o}
+  const m=curve(20+(h(n,'age')*17+(Z().py||1)|0)%17);for(const k of KS)o[k]=cl(m+(h('v',n,{pow:'p',bat:'c'}[k]||k)-.5)*2*N.pvar,5,99);return o}
+
+/* ==================== 自動計算的打席 ==================== */
+// b 打者、p 投手的名字，adj 是球隊強弱讓出局變多多少。大家都是平均值的時候，和以前的固定機率一樣
+function duel(b,p,adj=0){const B=npc(b),P=npc(p),L=lv(),bb=cl(.09+(B.eye-L)*.0008-(P.ctl-L)*.001,.02,.2),hit=cl(.23-adj+(B.bat-L)*.0014-(P.spin-L)*.0016,.08,.42),out=1-bb-hit,q=R();
+  if(q<bb)return'bb';if(q<bb+hit){const u=R(),hr=cl(.087+(B.pow-L)*.002,.01,.35);return u<hr?'hr':u<hr+.217?'d2':'h'}return R()<cl(.2+(P.pow-L)*.003,.05,.45)/out?'k':'out'}
+// 高中你沒有自己打的打席：能力一半、今年的手感一半
+function odds(s){const a=Z().ab;gr();return{h:cl((.17+a.bat*.0022+((s.h||0)+3)/((s.ab||0)+12))/2,.1,.45),hr:cl((.05+a.pow*.0028+((s.hr||0)+1.5)/((s.h||0)+8))/2,.02,.5),bb:.06+a.eye*.0009,k:cl(.3-a.eye*.0016,.05,.4)}}
+// 你自己投 n 局的紀錄，只算人次不算失分
+function innings(n){const L={po:0,pk:0,pbb:0,ph:0};for(let i=0;i<n*3;){const r=duel('',Z().me.n);if(r==='bb')L.pbb++;else if(r==='k'||r==='out'){i++;L.po++;if(r==='k')L.pk++}else L.ph++}return L}
+// 場上輪到你打或守的時候，對手也看三圍：投手的球速和準度、打者難不難纏
+const arm=n=>{const P=npc(n),L=lv();return{v:1+(P.pow-L)*.0015,c:(P.ctl-L)*.0015}},bat=n=>(npc(n).bat-lv())*.001;
+return{CFG,KS,init,gr,play,bump,season,best,ready,npc,lv,duel,odds,innings,arm,bat};
+};

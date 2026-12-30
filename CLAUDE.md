@@ -44,6 +44,7 @@ GitHub 的 `main` 是唯一的最新版。電腦或其他地方的副本都只�
 | `duel.js` | 打者（`bat`）、捕手（`cat`）、投手（`pit`），賽季用 `DL.sea()` 呼叫 |
 | `season.js` | 賽季：隊伍、賽程、名單、換人、獎盃、商店、自己畫隊徽、存檔 |
 | `career.js` | 生涯：捏臉、開局、高中三年、隊友恩怨、練拳、選秀、測試會、存檔 |
+| `skill.js` | 生涯的棒球三圍：玩家怎麼成長、其他球員的三圍、自動計算的打席。由 `career.js` 建立，存在存檔的 `gr` |
 | `cup.js` | 生涯高中的三大盃賽：賽程、名次、自動打的場、頒獎畫面。由 `career.js` 建立，存在存檔的 `cp` |
 | `pro.js` | 生涯的職棒階段：30 場球季、季後賽、明星賽、合約、花錢、變老、名人堂。由 `career.js` 建立，兩邊共用同一份存檔 |
 | `love.js` | 生涯的感情線（高中到職棒）：對象、事件、約會、婚禮、退休爆料，文字都在最上面。由 `pro.js` 建立，存在存檔的 `love` |
@@ -56,7 +57,7 @@ GitHub 的 `main` 是唯一的最新版。電腦或其他地方的副本都只�
 | `logo-source/` | logo 和隊徽的原始檔與製作程式，遊戲不會載入，用法見裡面的 README |
 
 - 每個模組是 `window.makeXxx(X)`，`index.html` 建好場景後把共用工具 `TOOLS` 傳進去。
-- 可以調的數值在 `dugout.js`、`duel.js`、`season.js`、`career.js` 最上面的 `CFG`。外野球種在 `index.html` 的 `TYPES`，內野在 `ITYPES`，難度在 `DIF`。讀難度用 `X.byD(三級的表)`，不要直接用 `opt.dif`，因為生涯沒有難度可選。
+- 可以調的數值在 `dugout.js`、`duel.js`、`season.js`、`career.js`、`skill.js` 最上面的 `CFG`。外野球種在 `index.html` 的 `TYPES`，內野在 `ITYPES`，難度在 `DIF`。讀難度用 `X.byD(三級的表)`，不要直接用 `opt.dif`，因為生涯沒有難度可選。
 - 場地座標：本壘是 (0,0)，+y 往中外野，+x 往右外野，單位公尺。three.js 座標是 (x, 高, -y)。
 - `opt.side` 是目前的模式：`out` 外野、`in` 內野、`bat` 打者、`cat` 捕手、`pit` 投手、`dug` 休息室。
 - 生涯的特性加成放在 `index.html` 的 `MO`（其他檔案是 `X.mo`），打擊、守備、打架都會讀它。離開生涯時一定要清空，不然會影響其他模式。
