@@ -467,18 +467,18 @@ const stT={value:0},sticks=(()=>{const g=new T.BoxGeometry(.3,1.9,.3);g.translat
 function night(v){while(undo2.length)undo2.pop()();rubber.visible=paths.visible=sticks.visible=!!v;if(!v)return;
   const seen=new Set(),set=(o,k,x)=>{const p=o[k];o[k]=x;undo2.push(()=>o[k]=p)},eqv=(d,i,c)=>Math.abs(d[i]-c.r)+Math.abs(d[i+1]-c.g)+Math.abs(d[i+2]-c.b)<.01;
   const g=eq('glove')?.c,b=eq('bat')?.c,K=l=>l.map(c=>new T.Color(c)),GL=K(['#e0873d',...(g?[g[0]]:[])]),GD=K(['#b8642a',...(g?[g[1]]:[])]),BT=K(['#e8b266',...(b?[b[0]]:[])]),BD2=K(['#c98a3c',...(b?[b[1]]:[])]),SK=K(SKN),IK=new T.Color(INK),CP=K(['#ff5a45','#1d62d8','#b32614']);
-  /* t：0 我們、1 對手（兩隊都只留球具，身體整個拿掉）、2 其他東西、3 整個都是球具。kind 是 person（守備畫面的小人）或 guy（近看的角色） */
+  /* t：0 我們、1 對手（兩隊的身體都是實心的，只是暗到看不到，會擋住後面的人和球具）、2 其他東西、3 整個都是球具、4 裁判（全暗）。kind 是 person（守備畫面的小人）或 guy（近看的角色） */
   function gear(m,t,kind){const G=m.geometry,a=G.attributes.color;if(!a||seen.has(G))return;seen.add(G);const now=a.array,was=now.slice(),c0=G.userData.c0||was,P=G.attributes.position.array,N=NEON[t===1?1:0],part=m.parent?.name||'',line=m.material.side===T.BackSide,on=new Uint8Array(now.length/3);
     for(let i=0,k=0;i<now.length;i+=3,k++){const y=P[i+1],ink=eqv(c0,i,IK);let n=null;
       if(GL.some(c=>eqv(was,i,c)||eqv(c0,i,c)))n=N[0];else if(GD.some(c=>eqv(was,i,c)||eqv(c0,i,c)))n=N[1];else if(BT.some(c=>eqv(was,i,c)||eqv(c0,i,c)))n=N[4];else if(BD2.some(c=>eqv(was,i,c)||eqv(c0,i,c)))n=N[5];
-      else if(t===3)n=N[2];
+      else if(t===3)n=N[2];else if(t===4)n=null;
       else if(kind==='person')n=y>1.768&&!SK.some(c=>eqv(c0,i,c))&&(ink||CP.some(c=>eqv(c0,i,c)))?N[2]:ink&&y<0?N[3]:null;
       else if(kind==='guy')n=part==='C'?N[2]:/^L/.test(part)&&ink?N[3]:/^A/.test(part)&&SK.some(c=>eqv(c0,i,c))?N[0]:null;
-      if(n){on[k]=1;const q=line?.45:1;now[i]=n.r*q;now[i+1]=n.g*q;now[i+2]=n.b*q}else{const q=line||t===2?.025:.14;now[i]*=q;now[i+1]*=q;now[i+2]*=q}}
+      if(n){on[k]=1;const q=line?.45:1;now[i]=n.r*q;now[i+1]=n.g*q;now[i+2]=n.b*q}else{const q=kind?.002:.025;now[i]*=q;now[i+1]*=q;now[i+2]*=q}}
     a.needsUpdate=true;undo2.push(()=>{a.array.set(was);a.needsUpdate=true});
-    if(kind){const I=G.index,o=[];for(let i=0;i<I.count;i+=3)if(on[I.getX(i)])o.push(I.getX(i),I.getX(i+1),I.getX(i+2));G.setIndex(o);undo2.push(()=>G.setIndex(I))}}
+    /* 描邊只留會發光的部分，身體照樣整個畫 */if(kind&&line){const I=G.index,o=[];for(let i=0;i<I.count;i+=3)if(on[I.getX(i)])o.push(I.getX(i),I.getX(i+1),I.getX(i+2));G.setIndex(o);undo2.push(()=>G.setIndex(I))}}
   const all=(o,t,kind)=>o.traverse(m=>{if(m.isMesh)gear(m,t,kind)}),PR=DG.kit.PR,tm=DL.cast.crew(),bodyB=new Set();
-  PR.slice(0,4).forEach((p,i)=>{all(p,i>1?1:0,'guy');p.traverse(m=>m.geometry&&bodyB.add(m.geometry))});
+  PR.forEach((p,i)=>{all(p,i>3?4:i>1?1:0,'guy');p.traverse(m=>m.geometry&&bodyB.add(m.geometry))});
   for(const q of[...cast.DEF,...cast.OUTF,...tm[1].F,...tm[0].R])all(q.G,0,'person');for(const q of[...cast.RUN,...tm[0].F,...tm[1].R])all(q.G,1,'person');
   {const h=new T.Group();for(const k of['bat','mask'])all(DG.kit.tool(k,h),3)}
   // 描邊換成會發光的，看起來比原本大一圈；兩隊的臉都不畫
