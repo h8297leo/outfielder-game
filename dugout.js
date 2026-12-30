@@ -215,7 +215,7 @@ const KEYS=k=>Object.keys(EV).filter(e=>EV[e].k===k&&!EV[e].final),DUR=6.2;
 
 /* ==================== 流程 ==================== */
 let M0='menu',S=null,phase='',ph=0,E=null,B=null,busy=0,guestCb=null;const NAMES=[MATES,FOES];
-const D=()=>opt.dif;
+const byD=X.byD,D=X.dif;
 function clear(){for(const i of['dcap','dcard','dbot','fpush','fdod','fblk','fclk'])vis(i,0);says[0].hidden=says[1].hidden=true;hideAll()}
 function to(p){phase=p;ph=0;clear()}
 const full=()=>[0,1].map(()=>Array(CFG.men).fill(CFG.hpEach)),sum=a=>a.reduce((x,y)=>x+y,0),MAX=CFG.men*CFG.hpEach;
@@ -248,7 +248,7 @@ const PRAC={mix:{n:'混合練習',d:'看事件、嘴炮、打架隨機出現，�
 const up=()=>{const a=FOES.filter((n,i)=>S.men[1][i]>0);return a.length?a:FOES};
 function event(k){to('event');let id;if(k==='final')id='final';else{const a=KEYS(k),f=a.filter(e=>!S.used.includes(e));id=pick(f.length?f:a);if(!f.length)S.used=S.used.filter(e=>!a.includes(e));S.used.push(id)}
   const g=Object.keys(S.grudge).filter(n=>up().includes(n)),old=S.key==='g'&&stage()===2&&g.length&&(k==='final'||Math.random()<.75),who=old?g.sort((a,b)=>S.grudge[b]-S.grudge[a])[0]:pick(up()),dl=D(),lv=S.key==='g'?stage():1;
-  E={id,ev:EV[id],who,old,t:0,loop:0,lim:CFG.think[dl][lv],left:CFG.think[dl][lv],j:0,quiet:dl==='pro'?lv>0:dl==='mid'&&lv>1,c:{o:pool[1][0],o2:pool[1][1],m:pool[0][1],u:pool[2][0],say:null}};E.c.quiet=E.quiet&&k!=='final';
+  E={id,ev:EV[id],who,old,t:0,loop:0,lim:byD(CFG.think)[lv],left:byD(CFG.think)[lv],j:0,quiet:dl==='pro'?lv>0:dl==='mid'&&lv>1,c:{o:pool[1][0],o2:pool[1][1],m:pool[0][1],u:pool[2][0],say:null}};E.c.quiet=E.quiet&&k!=='final';
   view='dug';snapC=1;$('dcap').innerHTML='';const s=document.createElement('small');s.textContent=(S.key==='g'?S.ii+1+' 局　':'')+`第 ${S.key==='g'?S.ei:S.n+1} 個事件`+(old?'　上次的'+who+'又來了':'');$('dcap').append(s,E.ev.n);vis('dcap',1);bot('dch');hud();for(const p of pool)for(const q of p)q.on=0}
 // 底部面板只顯示需要的部分
 function bot(...ids){for(const i of['dtip','dtime','dch','dbeat','dop','dbr'])vis(i,ids.includes(i)||i==='dtip'||i==='dtime'&&!ids.includes('dbr'));vis('dbot',1);$('dtime').firstElementChild.style.width='100%'}
@@ -279,7 +279,7 @@ function stepB(){const i=$('dbr').firstElementChild,l=$('dbr').lastElementChild;
   E.bt+=DT;E.br=2.1-E.bt/1.5*1.1;i.style.transform=`scale(${Math.max(.4,E.br)})`;txt(l,E.b.length%2?'吐氣…':'吸氣…');if(E.br<.55){E.b.push(5);E.wait=.7;E.wt='太慢了'}for(const p of pool)for(const q of p)if(q.on&&q.G.visible)pose(q)}
 /* 嘴炮 */
 function banter(){to('banter');E.ko=0;E.r=0;E.p=0;view='dug';snapC=1;ask()}
-function ask(){const l=TALK.fresh(E.old&&!E.r?OLD:LINES);E.l=l;E.bl=E.lt=CFG.reply[D()];E.pick=null;E.op=shuf([1,2,3]);bot('dop','dbeat');$('dop').innerHTML='';E.op.forEach((i,n)=>{const b=document.createElement('button');b.textContent=l[i];b.dataset.i=n;$('dop').append(b)});txt($('dtip'),E.who+'在嗆你！紅線到黃色時選最好的一句')}
+function ask(){const l=TALK.fresh(E.old&&!E.r?OLD:LINES);E.l=l;E.bl=E.lt=byD(CFG.reply);E.pick=null;E.op=shuf([1,2,3]);bot('dop','dbeat');$('dop').innerHTML='';E.op.forEach((i,n)=>{const b=document.createElement('button');b.textContent=l[i];b.dataset.i=n;$('dop').append(b)});txt($('dtip'),E.who+'在嗆你！紅線到黃色時選最好的一句')}
 function reply(n){if(phase!=='banter'||E.pick||E.lt-E.bl<.35)return;const i=n<0?0:E.op[n],on=i&&Math.abs(E.beat-.5)<.12;E.pick={i,on,t:0};let p=i===1?17:i===2?9:0;if(on&&i<3)p+=8;E.p+=p;
   if(i===1){S.st.best++;S.rage=cl(S.rage+12+(on?6:0),0,100);E.ko=one(1,FOES.indexOf(E.who),CFG.dmg.best+(on?CFG.dmg.bestTime:0));if(E.ko)S.st.out++;shake=.25;cheer(.6);const q=pool[1][0];burst(q.x,q.y,3,6,2)}else if(i===2){E.ko=one(1,FOES.indexOf(E.who),CFG.dmg.ok+(on?CFG.dmg.bestTime:0));if(E.ko)S.st.out++}else{if(one(0,mine(),CFG.dmg.bad))E.L=[...(E.L||[]),'你被嗆到暈倒了'];noise(200,1,.7,.03,.4)}
   [...$('dop').children].forEach((b,k)=>{b.disabled=true;b.className=E.op[k]===1?'best':k===n?'':'off'});txt($('dtip'),E.ko?E.who+'被你嗆暈了！':i===1?(on?'神回覆，時機也剛好！':'神回覆！'):i===2?'普通，黃色那句更好':i?'反而被笑了，黃色那句更好':'沒接上話…')}
@@ -318,7 +318,7 @@ function free(q){if(q.by){if(q.by.hold===q)q.by.hold=null;if(q.by.st==='hold')q.
 function stun(q,t){free(q);if(q.st!=='stun'||t>q.t){q.st='stun';q.t=q.t0=t}q.spin=0;q.vx=q.vy=0;q.cd=Math.max(q.cd,t+rnd(.1,.5))}
 function down(q,from,v=6,t=1.25){free(q);const d=dst(q,from)||1;q.st='down';q.t=t;q.spin=0;q.vx=(q.x-from.x)/d*v;q.vy=(q.y-from.y)/d*v;q.cap=0;q.cd=rnd(.6,1.4);lookAt(q,from.x,from.y);burst(q.x,q.y,3,4,1.3);if(live())noise(320,1.2,q.me||from.me?1.2:.4,.001,.12)}
 // 攻擊者決定基本傷害，球具再加倍
-function strike(q,o,k='fist',from=q){const C=CFG.dmg,f=CFG.foe[D()],m=CFG.mult[k]||1;if(dn(o)||o.inv>0)return;
+function strike(q,o,k='fist',from=q){const C=CFG.dmg,f=byD(CFG.foe),m=CFG.mult[k]||1;if(dn(o)||o.inv>0)return;
   if(o.st==='block'){if(o.bt<CFG.block.parry){B.par++;S.st.par++;toast('完美格擋！',['對手暈頭轉向'],900);shake=.2;noise(2100,4,1,.001,.2);burst(o.x,o.y,0,6,1.6);if(k!=='ball'||dst(q,o)<3.2)stun(q,CFG.stun.parry);return}
     o.sta-=CFG.block.hit*m;burst(o.x,o.y,2,2,1.4);noise(260,2,.8,.001,.1);if(o.sta>0)return dmg(o,m*C.foeMe*f.d*CFG.block.cut,1);toast('防禦被打破！',[],800)}
   // 只有球棒會把人打飛，其他都在原地停一下
@@ -346,7 +346,7 @@ function dodge(){if(phase!=='fight'||B.end)return;const m=B.me;if(!['free','push
 const punch=q=>{q.pz=q.pz==='punchR'?'punchL':'punchR'};
 function hit(q,o){punch(q);if(dst(q,o)>2.1||dn(o)||o.by===q)return;if(o.st==='dodge'){stun(q,CFG.stun.dodge);if(o.me)dodged();return}
   if(!o.me&&!q.me&&Math.random()<.3){burst(o.x,o.y,2,0);return}strike(q,o)}
-function stepF(auto){const b=B,f=CFG.foe[D()];b.t+=DT;b.ct-=DT;const goT=1.3,gone=[0,1].map(t=>b.men[t].every(h=>h<=0));
+function stepF(auto){const b=B,f=byD(CFG.foe);b.t+=DT;b.ct-=DT;const goT=1.3,gone=[0,1].map(t=>b.men[t].every(h=>h<=0));
   if(!b.end&&(b.t>b.T+goT||gone[0]||gone[1])){b.end=.01;if(!auto){toast(gone[1]?'對手全暈倒了！':gone[0]?'我們全暈倒了…':'裁判把兩隊分開！',[],1500);noise(2600,8,1,.02,.7);for(const i of['fpush','fdod','fblk'])vis(i,0)}}
   if(b.end){b.end+=DT;if(b.end>1.7){if(auto)return sim(16,0);S.rage=0;const p=50*cl((b.ko*4+b.out*6+b.dodge*6+b.par*7+b.res*8-b.hurt*3)/(Math.min(b.T,b.t+4)*2)),L=E.L=E.L||[];L.push(`打中 ${b.ko}・擊暈 ${b.out}・閃過 ${b.dodge}・格擋 ${b.par}・救隊友 ${b.res}・被打倒 ${b.hurt}`);if(b.ump){E.j+=CFG.score.ump*b.ump;L.push('打到裁判 '+CFG.score.ump*b.ump)}const h=p>=40?'打得漂亮！':p>=22?'互有來回':'被壓著打…';return result(h,S.key==='fight'?p*2:p)}}
   stepP();

@@ -255,6 +255,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <script src="season.js"></script>
 <script src="career.js"></script>
 <script src="love.js"></script>
+<script src="events.js"></script>
 <script src="pro.js"></script>
 <script src="coach.js"></script>
 <script>
@@ -284,6 +285,9 @@ const DIF={easy:{n:'新手',reach:1.5,aid:1,run:6.9,arm:38,m:[-.95,-.1],hint:1},
 const POS={LF:{n:'左外野',r:85,a:-27},CF:{n:'中外野',r:95,a:0},RF:{n:'右外野',r:85,a:27}};
 const saveOpt=()=>store.set('opt',{...opt,...SN?.keep,...CR?.keep,...CO?.keep});let SN=null,CR=null;// SN 是賽季模式，在 season.js；CR 是生涯模式，在 career.js
 const MO={};// 生涯主角的特性加成，由 career.js 填；空的就是沒有加成
+// 難度：積分和賽季用玩家選的三級；生涯沒有難度可選，用 MO.lv（0 是新手、1 是一般、2 是職棒，可以有小數）在三級之間內插
+const mid3=(a,b,k)=>typeof a==='number'?a+(b-a)*k:Array.isArray(a)?a.map((x,i)=>mid3(x,b[i],k)):typeof a==='object'?Object.fromEntries(Object.keys(a).map(i=>[i,mid3(a[i],b[i],k)])):a;
+const byD=o=>MO.lv==null?o[opt.dif]:MO.lv<1?mid3(o.easy,o.mid,MO.lv):mid3(o.mid,o.pro,Math.min(1,MO.lv-1)),dif=()=>MO.lv==null?opt.dif:MO.lv<.3?'easy':MO.lv<1.7?'mid':'pro';
 const opt=Object.assign({side:'out',ipos:'SS',pos:'LF',dif:'easy',mute:false},store.get('opt',{}));
 // 每種球：u 往內野、w 往右的落點偏移，th 仰角
 const TYPES={
@@ -366,7 +370,7 @@ const ITYPES={
  cover:{n:'補位',d:'隊友接球，你去踩壘包',ic:'M4 27Q20 16 34 27M44 24Q60 4 80 20M74 22H94V28H74Z'}
 };
 const ALL={...TYPES,...ITYPES},me=()=>IPOS[opt.ipos].i,demo=()=>pick(inf()?['front','pop','side']:['fly','slice','deep']);
-const aidT=()=>opt.dif==='easy'?.2:PL.b.inf?.4:.9,live0=()=>PL.live==='air'||PL.live==='loose';
+const aidT=()=>dif()==='easy'?.2:PL.b.inf?.4:.9,live0=()=>PL.live==='air'||PL.live==='loose';
 const tipIn=k=>!inf()?TYPES[k].d:k==='cover'?['隊友接球，你回一壘接傳球','你補二壘，接球再傳一壘','你補三壘，封殺二壘跑者','你補二壘，接球再傳一壘'][me()]:k==='bunt'&&me()===1?'一壘手往前衝，你去補一壘':k==='bunt'&&me()===3?'投手處理球，你去補二壘':ITYPES[k].d;
 // 每種球需要的壘上情況，補位和雙殺要有人被逼進壘
 const basesIn=k=>k==='dp'?[[1,0,0],[1,1,0],[1,0,1]]:k==='cover'?(me()===0?[[0,0,0],[0,1,0],[0,0,1]]:me()===2?[[1,1,0]]:[[1,0,0],[1,0,1]]):k==='bunt'?(me()===3?[[1,0,0]]:[[1,0,0],[0,0,0],[0,1,0]]):k==='pop'?[[0,0,0],[1,0,0],[1,1,0]]:[[0,0,0],[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,0,1]];
@@ -392,7 +396,7 @@ function makeIn(key,F,B){
     if(m<0&&key!=='pop'&&!b.P.some((p,j)=>p[2]<3.5&&hyp(p[0]-F.x,p[1]-F.y)-D0()-.8<=7.2*Math.max(0,j*DT-.35)))continue;
     break}
   Object.assign(b,{key,inf:1,gr:key!=='pop'&&key!=='iline',cov,m,high});b.o??={};return b}
-const D0=()=>DIF[opt.dif].reach;
+const D0=()=>byD(DIF).reach;
 // 誰補哪個壘。x 是正在處理球的隊友
 function assign(x,cov){const u=new Set([me(),x]),A={},bunt=PL.b.key==='bunt',L={1:bunt&&me()===0?[1,4]:[0,4,1],2:me()===0||x===0?[3,1]:[1,3],3:[2,3,4],4:[5]};for(const n of[1,2,3,4]){if(n===cov)continue;const i=L[n].find(i=>!u.has(i));if(i!==undefined){A[n]=i;u.add(i)}}return A}
 function setupIn(B){const b=PL.b;PL.decs=[];PL.asg=assign(b.m,b.cov);PL.ifr=b.key==='pop'&&B[0]&&B[1]&&PL.outs<2;ipos.forEach((p,i)=>{p[0]=IHOME[i][0];p[1]=IHOME[i][1];p[2]=0});
@@ -426,7 +430,7 @@ function throwIn(n){if(PL.giveup||PL.auto===n)return;const b=bestIn(),good=n===b
   const d=dist([F.x,F.y],n);if(d<4){if(d<1&&!heading(n))return;if(!PL.auto)dec();PL.auto=n;PL.autoT=PL.held;return}
   dec();PL.auto=0;const sp=hyp(F.vx,F.vy);F.ball=false;F.st='throw';F.t=.45;hitThrow(n,F.x,F.y,0);
   // 全速跑動中出手會傳偏，站穩就不會
-  if(sp>4.5&&Math.random()<{easy:.1,mid:.25,pro:.4}[opt.dif])PL.thr.bad=1}
+  if(sp>4.5&&Math.random()<byD({easy:.1,mid:.25,pro:.4}))PL.thr.bad=1}
 function looseIn(n,s){PL.wild=s;PL.live='wild';PL.wt=1.7;const b=bp(n),k=PL.thr,d=hyp(b[0]-k.x,b[1]-k.y)||1;PL.wv=[(b[0]-k.x)/d*9,(b[1]-k.y)/d*9];PL.wb=[b[0],b[1],.1];PL.nc=1;toast(s)}
 function arriveIn(){const k=PL.thr,n=k.n,i=PL.asg[n],mine=dist([F.x,F.y],n)<2.1&&F.st!=='down'&&!F.ball,mate=i!==undefined&&(k.ai||!mine),far=mate?Math.max(0,dist(ipos[i],n)-1.2)/7:0;
   if(k.bad){PL.blame=i;return looseIn(n,'暴傳！')}// 自己傳歪，也可以怪隊友
@@ -462,7 +466,7 @@ function coverGo(){const b=PL?.b;return b?.inf&&b.cov&&PL.t>.2&&!PL.over&&!PL.re
 // 補位時先轉成正對壘包的方向，往前推就是直直跑過去；快到了、或球快傳到了，才轉回去看球
 function coverYaw(){const n=coverGo();if(!n)return null;const b=bp(n),x=b[0]-F.x,y=b[1]-F.y,d=hyp(x,y),k=PL.live==='throw'&&PL.thr;return d<1.7||k&&d<5&&k.T-k.t<.4?null:Math.atan2(x,y)}
 function lookIn(){const L=PL.live,to=p=>Math.atan2(p[0]-F.x,p[1]-F.y);
-  if(L==='held'){if(PL.held<.22&&!PL.recv)return[C.yaw,-.24,0];const h=D().hint?bestIn().n:5,n=PL.auto||(h<5?h:dist([F.x,F.y],1)<9?2:1);return[dist([F.x,F.y],n)>1?to(bp(n)):C.yaw,-.04,0]}
+  if(L==='held'){if(PL.held<.22&&!PL.recv)return[C.yaw,-.24,0];const h=D().hint>.6?bestIn().n:5,n=PL.auto||(h<5?h:dist([F.x,F.y],1)<9?2:1);return[dist([F.x,F.y],n)>1?to(bp(n)):C.yaw,-.04,0]}
   if(L==='mate')return[to([PL.mate.x,PL.mate.y]),0,0];
   if(L==='wild'||PL.nc)return[to(PL.wb),-.05,0];
   if(PL.thr){const k=PL.thr;if(k.ai&&(PL.recvMe||dist([F.x,F.y],k.n)<2))return[to([k.x,k.y]),0,0];return[to(bp(k.n)),0,k.t>0&&!k.ai?.4:.2]}return[home0,0,0]}
@@ -483,10 +487,10 @@ function judgeIn(){const b=PL.b,L=[],st=PL.first?cl(1-(PL.first-.4)/.9):0,got=PL
 
 /* ==================== 狀態 ==================== */
 let mode='menu',S=null,PL=null,paused=false,time=0,joy=null,keys={},sit=0;
-const F={x:0,y:95,vx:0,vy:0,st:'run',t:0,z:0,ph:0,ball:false,run:0},C={yaw:Math.PI,pit:0,h:1.7,roll:0,fov:66,c:0,gx:0,gy:0},D=()=>DIF[opt.dif];
+const F={x:0,y:95,vx:0,vy:0,st:'run',t:0,z:0,ph:0,ball:false,run:0},C={yaw:Math.PI,pit:0,h:1.7,roll:0,fov:66,c:0,gx:0,gy:0},D=()=>byD(DIF);
 let home0=Math.PI,frm=Math.PI,frmA=null;
 function placeF(p){const q=POS[p],a=q?q.a*Math.PI/180:0,I=IPOS[opt.ipos];Object.assign(F,{x:inf()?I.x:q.r*Math.sin(a),y:inf()?I.y:q.r*Math.cos(a),vx:0,vy:0,st:'run',t:0,z:0,ball:false,run:0});home0=Math.atan2(-F.x,-F.y);frmA=null}
-const run=(n,f)=>({o:n,p:n,tg:n,f,sp:D().run*(inf()?{easy:.94,mid:.97,pro:1}[opt.dif]:1)+rnd(-.35,.35),mg:rnd(...D().m),out:0,done:0,dir:0});
+const run=(n,f)=>({o:n,p:n,tg:n,f,sp:D().run*(inf()?byD({easy:.94,mid:.97,pro:1}):1)+rnd(-.35,.35),mg:rnd(...D().m),out:0,done:0,dir:0});
 function newPlay(key,ctx){leg=0;for(const x of stars)x.visible=false;upright();placeF(ctx.pos||opt.pos);
   const b=ctx.ball?ctx.ball(F):inf()?makeIn(key,F,ctx.bases||[0,0,0]):makeBall(key,F),gr=key==='ground'||!!b.gr,outs=ctx.outs||0,L=b.P[b.end];
   PL={b,i:0,t:-.9,live:'wait',caught:false,go:gr||outs===2,outs,o0:outs,runs:0,R:[],held:0,calm:0,thr:null,tag:null,over:0,ic:null,icT:-1,
@@ -653,7 +657,7 @@ function boom(x,y,z){stars.forEach((s,i)=>{const a=i/stars.length*6.28;s.visible
 function stepMad(R,dx,dy,d){R.mv=0;R.blow=Math.max(0,R.blow-DT);if(R.end||R.won)return;R.rest-=DT;
   if(R.wind>0){R.wind-=DT;if(R.wind<=0){R.hit++;R.blow=.24;R.rest=.85;F.vx=-dx/d*7;F.vy=-dy/d*7;C.roll=sgn()*.3;C.pit=.3;sfx('bat');sfx('drop');toast(pick(['碰！','好痛！','哎唷！']),[],500);boom(F.x+dx/d*1.5,1.75,-(F.y+dy/d*1.5));$('yell').textContent=pick(YELL)}}
   else if(d>2.9){const v=Math.min(R.sp,Math.max(6.5,(d-2.6)*6))*DT;R.x-=dx/d*v;R.y-=dy/d*v;R.mv=1}
-  else if(R.rest<=0&&R.t>.2)R.wind={easy:.8,mid:.65,pro:.5}[opt.dif];
+  else if(R.rest<=0&&R.t>.2)R.wind=byD({easy:.8,mid:.65,pro:.5});
   const on=R.wind>0,b=$('act');b.classList.toggle('now',on);const l=on?'現在！':'反擊';if(b.textContent!==l)b.textContent=l}
 function stepStars(){for(const s of stars)if(s.visible){const v=s.userData.v;s.position.x+=v[0]*DT;s.position.y+=v[1]*DT;s.position.z+=v[2]*DT;v[1]-=9*DT;s.rotation.z+=.15;s.quaternion.copy(cam.quaternion);if((s.userData.t-=DT)<0)s.visible=false}}
 function stepRage(){const R=RG;$('rg').hidden=$('act').hidden=false;R.cd-=DT;R.jab-=DT;R.k=Math.max(0,R.k-DT*1.5);
@@ -751,7 +755,7 @@ function ui(){
   const has=PL.live==='held'&&!PL.over&&PL.outs<3&&alive().length>0&&!PL.giveup,mv=!PL.over&&(PL.live==='air'||PL.live==='loose'||PL.live==='wait')&&!PL.b.cov,B=PL.b.P[Math.min(PL.i,PL.b.P.length-1)];
   $('pad').hidden=!has;$('act').hidden=!mv;$('kick').hidden=!mv||!PL.kq&&kickee()<0;$('kick').classList.toggle('q',!!PL.kq);
   const j=jumpy();$('act').classList.toggle('j',j);const lb=j?'跳接':'撲接';if($('act').textContent!==lb)$('act').textContent=lb;
-  if(has){const h=D().hint?bestBase():0;for(const b of $('pad').querySelectorAll('button'))b.classList.toggle('hint',+b.dataset.n===h)}
+  if(has){const h=D().hint>.6?bestBase():0;for(const b of $('pad').querySelectorAll('button'))b.classList.toggle('hint',+b.dataset.n===h)}
   const m=dia();if(m!==hk){hk=m;$('mini').innerHTML=m}
   if(PL.outs!==PL.ho){PL.ho=PL.outs;hud()}
   // 落點箭頭
@@ -944,10 +948,10 @@ addEventListener('resize',size);size();
 let last=0,acc=0,slow=0,off=false;
 function loop(t){if(off)return;requestAnimationFrame(loop);// 先排下一格，這一格出錯也不會停住
  const e=(t-last)/1000||0;last=t;if($('c').clientWidth!==cw||$('c').clientHeight!==ch)size();if(e<.2){slow+=((e>.024?1:0)-slow)*.02;if(slow>.7&&dpr>1){dpr=Math.max(1,dpr-.5);ren.setPixelRatio(dpr);size();slow=0}}acc+=Math.min(.1,e);try{while(acc>=DT){acc-=DT;step()}draw();CO?.draw()}catch(e){acc=0;if(!loop.e){loop.e=1;console.error(e)}}}
-window.game={get dug(){return DG},get duel(){return DL},get season(){return SN},get career(){return CR},get coach(){return CO},sideUI,bestIn,step,draw,act,doThrow,intercept,bestBase,target,startP,startG,home,opt,get s(){return{mode,S,PL,F,C,sit,cam,ren,frm,frmA}},move(x,y){joy=x===null?null:{x:90,y:600,dx:x,dy:y}},stop(){off=true}};
+window.game={mo:MO,byD,get dug(){return DG},get duel(){return DL},get season(){return SN},get career(){return CR},get coach(){return CO},sideUI,bestIn,step,draw,act,doThrow,intercept,bestBase,target,startP,startG,home,opt,get s(){return{mode,S,PL,F,C,sit,cam,ren,frm,frmA}},move(x,y){joy=x===null?null:{x:90,y:600,dx:x,dy:y}},stop(){off=true}};
 // 看台觀眾穿 c 的顏色，夾一點 o 的球迷；沒給就換回原本的觀眾
 let fanK='';function fans(sd,c,o){side=sd;const k=c?c+o:'';if(k===fanK)return;fanK=k;CM.forEach((m,i)=>{m.userData.m0??=m.map;if(m.map!==m.userData.m0)m.map.dispose();const f=i?.68:.8,l=c&&'#'+new T.Color(c).lerp(new T.Color('#ffffff'),.45).getHexString();m.map=c?crowd(f,[c,c,c,l,l,'#ffffff','#ffffff',c,l,o]):m.userData.m0;m.needsUpdate=true})}
-const TOOLS={mo:MO,fans,record,honors,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,time:()=>time,
+const TOOLS={mo:MO,byD,dif,fans,record,honors,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,time:()=>time,
   homer:()=>SN?.homer(),smack:k=>[...(SN?.smack(k)||[]),...(MO.say?.[k]||[])],waiting:()=>mode==='play'&&!paused&&(sit>0||duel()&&!DL.brawl&&DL.s.phase==='card'),enter(m){for(const x of FBTN)$(x).hidden=true;mode=m;paused=false;S=null;PL=null;sit=0;joy=null;keys={};stk()},stick(){let x=joy?joy.dx:0,y=joy?joy.dy:0;if(keys.l)x--;if(keys.r)x++;if(keys.u)y++;if(keys.d)y--;const m=hyp(x,y);return m>1?[x/m,y/m]:[x,y]}};
 DG=window.makeDugout?.(TOOLS);
 if(DG)DL=window.makeDuel?.({...TOOLS,DG,fly,BASE,HOMEP,POS,person,put,rpos,ball,trl,mitt:gl,hand:hd});
