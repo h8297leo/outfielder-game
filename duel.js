@@ -744,7 +744,7 @@ const tv=V(0,0,0),q0=new T.Quaternion(),up0=V(0,1,0),look=V(0,0,0),cp=V(0,0,0),d
 /* 強迫取分日：戴水桶的對手野手，頭上一個倒扣的水桶，跑得比較慢 */
 const pail=new T.Group();bake([[new T.CylinderGeometry(.27,.36,.62,16),'#8fa3b5'],[at(new T.TorusGeometry(.36,.035,6,20).rotateX(Math.PI/2),0,-.31,0),'#c9d8e2']],.03,pail);pail.visible=false;S3.add(pail);
 function hideAll(){frame.visible=pail.visible=false;for(const q of[...arm,hitter,mask,ump,mate,...bench.flat()])q.G.visible=false;if(teams)for(const t of teams)for(const q of[...t.F,...t.R])q.G.visible=false;for(const m of[dugout,junk,zone,pci,pci2,pcd,hint,spot,ball,trl,shd,mitt,hand,hand2,club,ringG])m.visible=false}
-function setBall(x,y,z,k=1,prev){if(big())k*=3;else if(rl('glow'))k*=1.4;ball.visible=true;ball.position.set(x,z,-y);const d=ball.position.distanceTo(cam.position);ball.visible=d>.55;const s=Math.max(1,d*.1)*k;ball.scale.setScalar(s);ball.rotation.x-=.3;ball.rotation.y+=.1;shd.visible=true;shd.position.set(x,.03,-y);shd.scale.setScalar(Math.max(.06,.06*s));
+function setBall(x,y,z,k=1,prev){if(big())k*=3;else if(rl('glow'))k*=1.4;else k*=X.SKIN.bk;ball.visible=true;ball.position.set(x,z,-y);const d=ball.position.distanceTo(cam.position);ball.visible=d>.55;const s=Math.max(1,d*.1)*k;ball.scale.setScalar(s);ball.rotation.x-=.3;ball.rotation.y+=.1;shd.visible=true;shd.position.set(x,.03,-y);shd.scale.setScalar(Math.max(.06,.06*s));
   if(prev&&d>.55){tv.set(prev[0],prev[2],-prev[1]);const q=tv.distanceTo(ball.position);if(q>.15){trl.visible=true;trl.position.lerpVectors(tv,ball.position,.5);trl.lookAt(ball.position);trl.scale.set(.04*s,.04*s,q)}}}
 function draw(){if(gs)return gs.draw();if(brawl)return DG.draw();const w=innerWidth,h=innerHeight,a=w/h,tall=a<.8,cat=!bat(),play=M==='play'&&S;hideAll();
   /* 鏡頭 */
@@ -865,7 +865,7 @@ function ptr(t,e){if(gs)return gs.ptr?gs.ptr(t,e):true;const f=$('c').clientHeig
   else if(t==='move'){if(e.pointerType==='mouse'){if(M!=='play'||lastV!=='plate'||!bat())return;tv.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2,.5).unproject(cam).sub(cam.position);const k=(cam.position.z-(bat()?0:.45))/-tv.z;cur.x=cam.position.x+tv.x*k;cur.z=cam.position.y+tv.y*k;return}
     if(drag?.id===e.pointerId){cur.x+=(e.clientX-drag.x)*s*1.3;cur.z-=(e.clientY-drag.y)*s*1.3;drag.x=e.clientX;drag.y=e.clientY}}
   else if(drag?.id===e.pointerId)drag=null}
-return{CFG,hold,PRAC,atBat,split,cur,pci,batR,handB,handP,LR,step,draw,begin,ptr,press,taunt,stealGo,choose,sea,cast:{arm,hitter,mask,mitt,hand,club,crew,ball,over:[zone,ringG,shd,trl]},US,ARMS,HIT,WO,throwTo:n=>phase==='steal'?stealThrow(n):padThrow(n),
+return{CFG,hold,PRAC,atBat,split,cur,pci,batR,handB,handP,LR,step,draw,begin,ptr,press,taunt,stealGo,choose,sea,cast:{pail,mates:[mate,...bench.map(b=>b[0])],arm,hitter,mask,mitt,hand,club,crew,ball,over:[zone,ringG,shd,trl]},US,ARMS,HIT,WO,throwTo:n=>phase==='steal'?stealThrow(n):padThrow(n),
   get brawl(){return!!brawl},
   // 沒有在打席裡也能開打，例如位置大風吹放水被抓到
   rumble(us,them,tn,cb,o){opt.side='bat';X.enter('play');$('sit').hidden=true;S={key:'g',...base(),tn,rl:o||0};A=P=H=W=null;M='play';phase='rum';crew();fight(us,them,r=>{S=null;M='menu';phase='';cb(r)})},
