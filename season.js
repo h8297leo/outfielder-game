@@ -267,7 +267,7 @@ const fxOf=g=>({...club(g.opp).fx,wet:parkOf(g).wet||1}),windT=([x,y])=>{const a
    g.pt 是贏一局得一分的積分，g.pnl 是先動手被扣的分，g.dz 是你現在頭暈，g.dzr 是頭暈的跑者 */
 const spOf=g=>SP[g.sp],rl=g=>spOf(g)?.rl||{},lastI=g=>rl(g).inn||CFG.innings,xbk=g=>rl(g).outs&&g.inn===1?rl(g).outs-3:0,early5=g=>rl(g).pt&&g.inn<rl(g).pt;
 const bank=g=>{const m=xbk(g);g.bk||=0;while(m&&g.outs>0&&g.bk<m){g.outs--;g.bk++}},spq=(g,Q)=>{const q=spOf(g)?.q;if(q)for(const k in q)if(Q[k])Q[k]*=q[k];return Q};
-const outT=g=>xbk(g)?`${(g.bk||0)+g.outs} 出局（滿 ${rl(g).outs} 個換場）`:['無人出局','一出局','兩出局'][g.outs]||'三出局';
+const outT=g=>xbk(g)?`${(g.bk||0)+g.outs}／${rl(g).outs} 出局`:['無人出局','一出局','兩出局'][g.outs]||'三出局';
 // 強迫取分日：半局開始就有人在壘上，是打線的前幾棒
 function onBase(g){const r=rl(g);if(!r.run)return;const n=g.inn>=r.load?3:2,w=[1,2,3].map(k=>g.half?g.line[(g.ord-k+18)%9]:foe(g,(g.oo-k+18)%9));g.bases=[1,1,n>2?1:0];g.rn=w.map((x,i)=>i<n?x:0);g.ue=w.slice(0,n)}
 // 禁止揍人日：先動手的隊扣一分。扣的分不算在半局得分和投手失分裡
@@ -332,7 +332,7 @@ function fieldNow(){const g=Z.G,s=Z.str[g.opp],Q=odds(g),fp=g.pos;busy=0;if(fp)g
     return DL.sea({inn:g.inn,us:g.us,opp:g.th,outs:g.outs,bases:[...B],ord:g.oo,...men(g),me:a0,slip:g.slp||0,dug:g.dgp,uf:g.uf||0,rosin:g.rosin??DL.CFG.pit.rosin,ros:g.rosI===g.inn?1:0,fb:g.fb??3,n:g.n+1,arm:{n:a0,v:rnd(.97,1.08),c:.05},hits:hits(g),them:TEAMS[g.opp].r,tn:names(g),po:g.po,fine:CFG.money.fine,news:g.news},(S,A)=>{g.tn=(g.tn||0)+1;const t=S.st,sp=DL.split(S,A),b0=sp?A.st0.bp||0:t.bp||0,s0=sp?A.st0:t;logDuel(g,S,A,a0);gx(g,0,a0,{ch:sp?A.sb:Math.max(1,A.vs.length),e:s0.er,sl:s0.sl,...sgn(b0)});if(sp)gx(g,0,S.me,{ch:A.vs.length-A.sb,e:(t.er||0)-(s0.er||0),sl:(t.sl||0)-(s0.sl||0),...sgn((t.bp||0)-b0)});back2(g,S);/* 中途被驅逐，後面的守備和打架算替補的 */glove(g,a0,sp?sp[0]:S.pts);if(sp)glove(g,S.me,sp[1]);if(b0)mark(g,a0,0,0,0,b0,0,0);if((t.bp||0)-b0)mark(g,S.me,0,0,0,t.bp-b0,0,0);
       for(const[n,r,o]of S.pout||[]){const i=g.inn-1+((g.bk||0)+o)/3+(rl(g).inn&&g.inn>1?2:0);mark(g,n,0,0,0,0,0,0,i-(g.pi||0),r-(g.pr||0));g.pi=i;g.pr=r}
       Object.assign(g,{us:S.us,th:S.opp,outs:S.outs,bases:S.bases,oo:S.ord,ace:S.me,slp:S.slip,dgp:S.dug,uf:S.uf||0,rosin:S.rosin,fb:S.fb,gone:S.gone,sub:S.sub,news:[],rdy:0,same:A.nob&&S.outs<3?1:0});if(S.ros)g.rosI=g.inn;g.n++;g.st.win+=t.win||0;g.st.fn++;g.st.fp+=S.pts;g.st.great+=(t.cov||0)+(t.pk||0)+(t.bk||0)+(t.ln||0);next()})}
-  g.same=0;const inn=fp?!!X.IPOS[fp]:Math.random()<CFG.inf,ty=[club(g.opp).ty,parkOf(g).ty],sk=sky(g,!inn);let k,pos;
+  g.same=0;const inn=fp?!!X.IPOS[fp]:Math.random()<CFG.inf,ty=[club(g.opp).ty,parkOf(g).ty,spOf(g)?.ty],sk=sky(g,!inn);let k,pos;
   if(inn){opt.ipos=fp||pick(Object.keys(X.IPOS));opt.side='in';const f=Object.keys(X.ITYPES).filter(k=>k!==g.last&&X.fits(k,B)&&!(g.outs>1&&/^(dp|bunt|pop)$/.test(k)));k=wpick(f,...ty);pos=X.IPOS[opt.ipos].n}
   else{opt.pos=fp||pick(Object.keys(X.POS));opt.side='out';k=wpick(Object.keys(X.TYPES).filter(k=>k!==g.last),...ty);pos=X.POS[opt.pos].n}
   g.last=k;save();X.sideUI();const last1=xbk(g)?'再一個出局就換場':'兩出局',f=g.fld,me=g.line[g.at[inn?opt.ipos:opt.pos]];

@@ -105,7 +105,7 @@ const base=()=>({n:0,pts:0,sum:[0,0,0],low:{v:999},outs:0,bases:[0,0,0],us:0,opp
 const fx=(k,d=1)=>S?.fx?.[k]??d;
 // 賽季的特殊賽規則，在 special.js；其他模式都沒有
 const rl=k=>S?.rl?.[k],big=()=>rl('big'),armV=()=>CFG.cat.arm*(big()?.85:1),dzAt=i=>!!S.dzr&&S.rn?.[i]===S.dzr;
-const outW=()=>S.bk!==undefined&&rl('outs')?(S.bk+S.outs)+' 出局（滿 '+rl('outs')+' 個換場）':['無人','一','兩'][S.outs]+'出局';
+const outW=()=>S.bk!==undefined&&rl('outs')?(S.bk+S.outs)+'／'+rl('outs')+' 出局':['無人','一','兩'][S.outs]+'出局';
 // 禁止揍人日：先動手的隊扣一分，us 是 1 表示我們先動手。回傳要告訴玩家的話
 function pen(us){if(!rl('pen'))return[];const k=us?'us':'opp';S[k]--;S.pn[us?0:1]++;if(k===side())S.r0--;hud();return[(us?'我們':'對手')+'先動手，扣 1 分']}
 let ev='';const EVK={hr:'hr',h:'hit',k:'k',sk:'k',cs:'cs',sb:'sb',sl:'slip',hbp:'slip',riot:'riot'};
@@ -227,7 +227,7 @@ function batRiot(mv,sl){const o=S.bench[0],a0=P.an;A.run=null;hud();riotGo(o);A.
 /* 禁止揍人日：有人氣到頭上冒煙。w 是 0 我們的隊友，2 秒內按「拉住他」就沒事；1 是對手，他們的隊友一半機會拉住他。每隊一場最多 2 次 */
 const HOT=['hot','hotd'];
 function hotTry(){if(!rl('pen')||A.hot||A.end||!game()||!bat()&&!pit()||pit()&&S.fb<1)return false;const ok=left()>0,w=ok&&S.hot[0]<2&&luck(.13)?0:bat()&&ok&&S.hot[1]<2&&luck(.09)?1:-1;if(w<0)return false;
-  A.hot=1;S.hot[w]++;const o=w?pick(foes().slice(1,9)):bat()?S.bench[0]:pick(S.line.filter((n,i)=>i!==S.at.DH&&i!==S.at.C));H={hot:1,w,o,go:w?luck(.5):0,x:w?2.4:-2.4,y:bat()?8.5:10};go('hot');clear();P=null;
+  A.hot=1;S.hot[w]++;const o=w?pick(foes().slice(1,9)):bat()?S.bench[0]:pick(S.line.filter((n,i)=>i!==S.at.DH&&i!==S.at.C));H={hot:1,w,o,go:w?luck(.5):0,x:cam.aspect<.8?(w?1.35:-1.35):Math.min(4.8,cam.aspect*2.6),y:bat()?8.5:10};go('hot');clear();P=null;
   toast(o+(w?'氣到冒煙了！':'頭上冒煙了！'),[w?'他先動手，對手就扣 1 分':'快拉住他，先動手會扣 1 分'],1900);if(!w){vis('lgo',1);txt($('lgo'),'拉住他');$('lgo').classList.add('y')}return true}
 function hotHold(){if(phase!=='hot'||H.w)return;H.ok=1;sfx('glove');toast('拉住了！',[H.o+'：「好啦，我冷靜」'],1300);vis('lgo',0);go('hotd')}
 function stepHot(){if(phase==='hotd'){if(ph>1.3){H=null;ready()}return}if((H.sm=(H.sm||0)-DT)<=0){H.sm=.16;burst(H.x+rnd(-.15,.15),H.y,1,0,2.9)}
