@@ -5,7 +5,7 @@
    tr 教練信任、fr 幾個隊友變熟、an 幾個隊友不爽、ab 隱藏特性、odd 怪事、eat 吃東西、mo 錢（萬）、wear 身體耗損、bump 頭上腫包、eye 黑眼圈、pun 練拳 */
 window.makeEvents=function(K){
 const{X,V,HD,ops,fc,add,news}=K,{pick,cl,show,sfx,cheer,DG}=X;
-const CFG={hs:[2,5,8],pro:[2,8,16,24],game:{hs:2,pro:1,pk:1},ab:2,late:.5};// 第幾場後有事件、一場比賽幾件事
+const CFG={hs:[2,5,8,12],pro:[2,8,16,24],game:{hs:2,pro:1,pk:1},ab:2,late:.5};// 第幾場後有事件、一場比賽幾件事
 
 /* ==================== 比賽進行中 ==================== */
 // 時候：b 我們打擊、f 我們守備、a 都可以；加 h 只有高中、加 p 只有職棒

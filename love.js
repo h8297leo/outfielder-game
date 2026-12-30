@@ -67,7 +67,7 @@ const put=(k,o={})=>{const l=L();l.e={k,...o,x:{...ctx(),...o.x}};K.save()};
 const set=(d)=>{const l=L();l.hp=cl(l.hp+d,0,100)};
 
 /* ==================== 什麼時候發生 ==================== */
-function plan(){const z=K.Z,l=L(),y=HS()?'h'+z.y:z.py;if(l.y===y)return;l.y=y;l.kn1=0;l.pl=(HS()?[1,4,7]:[4,12,21]).slice(0,CFG.per).map(b=>b+(Math.random()*(HS()?2:5)|0)).filter(g=>g>=z.g);l.todo=K.shuf([z.py<3||Math.random()<.6?'see':'ev',z.py<3||Math.random()<.6?'clash':'ev','ev'])}
+function plan(){const z=K.Z,l=L(),y=HS()?'h'+z.y:z.py;if(l.y===y)return;l.y=y;l.kn1=0;l.pl=(HS()?[2,6,11]:[4,12,21]).slice(0,CFG.per).map(b=>b+(Math.random()*(HS()?2:5)|0)).filter(g=>g>=z.g);l.todo=K.shuf([z.py<3||Math.random()<.6?'see':'ev',z.py<3||Math.random()<.6?'clash':'ev','ev'])}
 // 球季中每次回到球隊時檢查
 function tick(){const z=K.Z,l=L();plan();l.free=0;if(l.e||z.G||!HS()&&z.ph!=='reg'||!l.pl.length||z.g<l.pl[0])return;while(l.pl.length&&z.g>=l.pl[0])l.pl.shift();
   if(HS()&&z.y===3&&l.st&&l.w==='sen'&&!l.stay){l.stay=1;return put('stay')}if(l.pal){if(z.py<2)return;return put('back',{x:{n:l.pal.n}})}
