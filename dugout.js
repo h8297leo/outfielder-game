@@ -29,6 +29,7 @@ const CFG={
   dmg:{miss:3,reckless:4,wrongTalk:1,breath:1,me:2.6,mate:.45,foe:1.6,foeMe:3.2,held:1.1,final:1.2,best:8,bestTime:3,ok:3,bad:7},
   // 防禦：受傷倍數、按下後幾秒內被打算完美格擋、每秒耗耐力、每擋一下耗耐力、每秒回復、移動速度
   block:{cut:.2,parry:.24,drain:.3,hit:.16,regen:.28,speed:2.1},
+  mad:{d:1.15,w:.9,cd:.88,cut:.9},   // 位置大風吹那天的對手：傷害、出手前搖、間隔的倍數，cut 是我們打他們的傷害剩幾成
   foe:{easy:{d:.75,w:.75,cd:1.35},mid:{d:1,w:.58,cd:1},pro:{d:1.25,w:.44,cd:.8}}
 };
 const TN=['藍莓隊','番茄隊'];let tn=TN;let FOES=['大茄','阿醬','薯條','披薩','起司','羅勒'],MATES=['小藍','優格','鬆餅','布丁','奶昔','果凍'];
@@ -217,7 +218,8 @@ const TOTAL=()=>S.key==='g'?sum(CFG.phases.flatMap(p=>p.per)):S.key==='see'?8:S.
 function begin(key){M0='play';S={key,ii:0,q:[],...base()};Object.defineProperty(S,'hp',{get(){return this.men.map(sum)}});// 球隊血量＝全隊相加
   X.enter('play');show('');toast('');if(key==='g')inning();else nextP()}
 // 打者和捕手模式借用這裡的打架：傳入兩隊名字，打完用 cb 回報
-function guest({us,them,final,names,hp=1,tough=1},cb){tn=names||TN;guestCb=cb;MATES=us;FOES=them;M0='play';S={key:'guest',ii:0,q:[],...base()};if(tough!==1){S.cap=CFG.hpEach*tough;S.men=S.men.map(m=>m.map(()=>S.cap))}/* 自由心證日比較難打倒 */if(hp!==1)S.men[1]=S.men[1].map(h=>Math.round(h*hp));// 血量比較多的球隊，賽季才有
+const foeC=()=>{const f=CFG.foe[D()],m=S?.mad&&CFG.mad;return m?{d:f.d*m.d,w:f.w*m.w,cd:f.cd*m.cd}:f};
+function guest({us,them,final,names,hp=1,tough=1,mad=0},cb){tn=names||TN;guestCb=cb;MATES=us;FOES=them;M0='play';S={key:'guest',ii:0,q:[],...base()};S.mad=mad;if(tough!==1){S.cap=CFG.hpEach*tough;S.men=S.men.map(m=>m.map(()=>S.cap))}/* 自由心證日比較難打倒 */if(hp!==1)S.men[1]=S.men[1].map(h=>Math.round(h*hp));// 血量比較多的球隊，賽季才有
   Object.defineProperty(S,'hp',{get(){return this.men.map(sum)}});X.enter('play');root.visible=true;
   E={ev:{n:'清空板凳',k:'rush',why:'',final:final?1:0},who:them[0],j:0};hs='';rush();hud()}
 function guestEnd(perf){const h=S.hp,cb=guestCb,mx=(S.cap||CFG.hpEach)*CFG.men,ko=[MATES,FOES].map((l,i)=>l.filter((n,j)=>S.men[i][j]<=0));guestCb=null;clear();toast('');M0='menu';phase='';S=null;B=null;[MATES,FOES]=NAMES;tn=TN;hs='';cb({perf:Math.round(perf),win:h[0]>h[1],tie:h[0]===h[1],hp:h[0]/mx,ko})}
@@ -308,7 +310,7 @@ function free(q){if(q.by){if(q.by.hold===q)q.by.hold=null;if(q.by.st==='hold')q.
 function stun(q,t){free(q);if(q.st!=='stun'||t>q.t){q.st='stun';q.t=q.t0=t}q.spin=0;q.vx=q.vy=0;q.cd=Math.max(q.cd,t+rnd(.1,.5))}
 function down(q,from,v=6,t=1.25){free(q);const d=dst(q,from)||1;q.st='down';q.t=t;q.spin=0;q.vx=(q.x-from.x)/d*v;q.vy=(q.y-from.y)/d*v;q.cap=0;q.cd=rnd(.6,1.4);lookAt(q,from.x,from.y);burst(q.x,q.y,3,4,1.3);if(live())noise(320,1.2,q.me||from.me?1.2:.4,.001,.12)}
 // 攻擊者決定基本傷害，球具再加倍
-function strike(q,o,k='fist',from=q){const C=CFG.dmg,f=CFG.foe[D()],m=CFG.mult[k]||1;if(dn(o)||o.inv>0)return;
+function strike(q,o,k='fist',from=q){const C=CFG.dmg,f=foeC(),m=(CFG.mult[k]||1)*(S?.mad&&!q.team?CFG.mad.cut:1);if(dn(o)||o.inv>0)return;
   if(o.st==='block'){if(o.bt<CFG.block.parry){B.par++;S.st.par++;toast('完美格擋！',['對手暈頭轉向'],900);shake=.2;noise(2100,4,1,.001,.2);burst(o.x,o.y,0,6,1.6);if(k!=='ball'||dst(q,o)<3.2)stun(q,CFG.stun.parry);return}
     o.sta-=CFG.block.hit*m;burst(o.x,o.y,2,2,1.4);noise(260,2,.8,.001,.1);if(o.sta>0)return dmg(o,m*C.foeMe*f.d*CFG.block.cut,1);toast('防禦被打破！',[],800)}
   // 只有球棒會把人打飛，其他都在原地停一下
@@ -336,7 +338,7 @@ function dodge(){if(phase!=='fight'||B.end)return;const m=B.me;if(!['free','push
 const punch=q=>{q.pz=q.pz==='punchR'?'punchL':'punchR'};
 function hit(q,o){punch(q);if(dst(q,o)>2.1||dn(o)||o.by===q)return;if(o.st==='dodge'){stun(q,CFG.stun.dodge);if(o.me)dodged();return}
   if(!o.me&&!q.me&&Math.random()<.3){burst(o.x,o.y,2,0);return}strike(q,o)}
-function stepF(auto){const b=B,f=CFG.foe[D()];b.t+=DT;b.ct-=DT;const goT=1.3,gone=[0,1].map(t=>b.men[t].every(h=>h<=0));
+function stepF(auto){const b=B,f=foeC();b.t+=DT;b.ct-=DT;const goT=1.3,gone=[0,1].map(t=>b.men[t].every(h=>h<=0));
   if(!b.end&&(b.t>b.T+goT||gone[0]||gone[1])){b.end=.01;if(!auto){toast(gone[1]?'對手全暈倒了！':gone[0]?'我們全暈倒了…':'裁判把兩隊分開！',[],1500);noise(2600,8,1,.02,.7);for(const i of['fpush','fdod','fblk'])vis(i,0)}}
   if(b.end){b.end+=DT;if(b.end>1.7){if(auto)return sim(16,0);S.rage=0;const p=50*cl((b.ko*4+b.out*6+b.dodge*6+b.par*7+b.res*8-b.hurt*3)/(Math.min(b.T,b.t+4)*2)),L=E.L=E.L||[];L.push(`打中 ${b.ko}・擊暈 ${b.out}・閃過 ${b.dodge}・格擋 ${b.par}・救隊友 ${b.res}・被打倒 ${b.hurt}`);if(b.ump){E.j+=CFG.score.ump*b.ump;L.push('打到裁判 '+CFG.score.ump*b.ump)}const h=p>=40?'打得漂亮！':p>=22?'互有來回':'被壓著打…';return result(h,S.key==='fight'?p*2:p)}}
   stepP();

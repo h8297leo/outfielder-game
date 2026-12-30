@@ -980,7 +980,7 @@ const TOOLS={lay,env:setEnv,round:setRound,PS,PX,fans,record,honors,POS,saveOpt,
 DG=window.makeDugout?.(TOOLS);
 if(DG)DL=window.makeDuel?.({...TOOLS,DG,fly,BASE,HOMEP,POS,person,put,rpos,ball,trl,mitt:gl,hand:hd});
 for(const[k,o]of[['dug',DG],['bat',DL],['cat',DL],['pit',DL]])if(!o){document.querySelector(`[data-side=${k}]`).hidden=true;if(opt.side===k)opt.side='out'}
-SX=window.makeStats?.(TOOLS);const scenes=DL&&window.makeScenes?.({...TOOLS,ball,mitt:gl,fence,DG,DL});if(scenes)DL.judge=scenes.judge;SN=window.makeSeason?.({...TOOLS,SX,scenes,ball,DG,DL,cast:{DEF,OUTF,RUN,rig,RM,ball,bases:BG,lines:LN,glow:[ringM,spot,beam,trl]}});if(!SN)document.querySelector('[data-mode=sea]').disabled=true;
+SX=window.makeStats?.(TOOLS);const scenes=DL&&window.makeScenes?.({...TOOLS,ball,mitt:gl,fence,DG,DL});if(scenes)DL.judge=scenes.judge;SN=window.makeSeason?.({...TOOLS,SX,scenes,ball,DG,DL,cast:{DEF,OUTF,RUN,rig,RM,ball,bases:BG,lines:LN,ground:GR.m,glow:[ringM,spot,beam,trl]}});if(!SN)document.querySelector('[data-mode=sea]').disabled=true;
 if(!store.get('rank')){const b=store.get('best',{});for(const[k,q]of[['gb9','BAT'],['gd9','DUG']])if(b[k])store.set('rank',{...store.get('rank',{}),[q]:[{...b[k],l:'',d:'之前的最高分'}]})}
 // 新手教學，在 coach.js
 CO=window.makeCoach?.({...TOOLS,DG,DL,startG,startP,coverGo,coverYaw,bp,intercept,target,bestBase,BN,world:()=>({PL,F,C,S,frm,frmA}),paused:()=>paused,resync(){frmA=null},lob:(x,y,key)=>Object.assign(solve(x,y,rnd(...TYPES[key].th)*Math.PI/180,{}),{key,o:{}}),

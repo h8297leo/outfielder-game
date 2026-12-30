@@ -330,7 +330,7 @@ function rushed(){fight([A.who,...S.line.filter(n=>n!==A.who)].slice(0,6),[A.arm
   const st=stays(r,0,A.who),sub=st?A.who:A.rb=relieve(A.who);force();A.end='rush';A.fight=r;const L=[st?A.who+'沒倒下，自己上一壘':A.who+bye()+'，換'+sub+'上一壘',...(A.sl||[]).slice(1)];if(r.win&&!stays(r,1,A.arm0)){S.slip=0;S.arm=S.fixArm={...WILD,n:(S.wild===A.arm0&&S.wild2)||S.wild||WILD.n};L.push('投手也打到退場，換上'+S.arm.n)}L.push(...ptL(r));S.rage=0;setArm();hud();finishPA(r.win?'打贏了！':r.tie?'打成平手':'打輸了…',...L)})}
 // 打架積分：打贏 3 分、贏的時候剩一半以上血量加 1 分、打輸扣 1 分
 const brawlPt=r=>r.win?r.hp>=.5?4:3:r.tie?0:-1,ptL=r=>S.sea?['打架積分 '+(brawlPt(r)>0?'+':'')+brawlPt(r)]:[];
-function fight(us,them,cb){hideAll();clear();toast('');brawl=cb;own.visible=false;DG.guest({us,them,names:S.tn,hp:fx('hp'),tough:rl('fre')?CFG.free.tough:1},r=>{brawl=null;own.visible=true;hideAll();DG.kit.root.visible=true;X.enter('play',1);show('');cb(r)});show('')}
+function fight(us,them,cb){hideAll();clear();toast('');brawl=cb;own.visible=false;DG.guest({us,them,names:S.tn,hp:fx('hp'),tough:rl('fre')?CFG.free.tough:1,mad:rl('wind')?1:0},r=>{brawl=null;own.visible=true;hideAll();DG.kit.root.visible=true;X.enter('play',1);show('');cb(r)});show('')}
 
 /* ==================== 打出去的球：九個守備員各自去追，誰最快誰處理 ==================== */
 const D2=(p,b)=>hyp(p[0]-b[0],p[1]-b[1]),B4=[BASE[0],BASE[1],BASE[2],BASE[3],BASE[0]];
@@ -859,7 +859,7 @@ function ptr(t,e){if(gs)return gs.ptr?gs.ptr(t,e):true;const f=$('c').clientHeig
 return{CFG,hold,PRAC,atBat,split,cur,pci,batR,handB,handP,LR,step,draw,begin,ptr,press,taunt,stealGo,choose,sea,cast:{arm,hitter,mask,mitt,hand,club,crew,ball,over:[zone,ringG,shd,trl]},US,ARMS,HIT,WO,throwTo:n=>phase==='steal'?stealThrow(n):padThrow(n),
   get brawl(){return!!brawl},
   // 沒有在打席裡也能開打，例如位置大風吹放水被抓到
-  rumble(us,them,tn,cb){opt.side='bat';X.enter('play');$('sit').hidden=true;S={key:'g',...base(),tn};A=P=H=W=null;M='play';phase='rum';crew();fight(us,them,r=>{S=null;M='menu';phase='';cb(r)})},
+  rumble(us,them,tn,cb,o){opt.side='bat';X.enter('play');$('sit').hidden=true;S={key:'g',...base(),tn,rl:o||0};A=P=H=W=null;M='play';phase='rum';crew();fight(us,them,r=>{S=null;M='menu';phase='';cb(r)})},
   round,set judge(f){JF=f},host,free,drop(){if(gs){const s=gs;free();s.drop?.()}},on(v){if(gs){gs.drop?.();gs=null}on=v;own.visible=v;if(v)crew();clear();hideAll();M='menu';S=null;P=null;brawl=null;timers=[];sayT=0;flash=0;setArm();if(v){DG.on(false);root.visible=true}},
   show(v){gs?.show(v);el.hidden=!v||!!gs;drag=null},
   key(e){if(gs)return gs.key?.(e);if(e.code==='Space'||e.code==='KeyJ'){e.preventDefault();press()}const n=+(/^Digit([1-5])$/.exec(e.code)||[])[1];if(n&&phase==='ask')choose(n-1);else if(n&&n<4&&phase==='steal'){if(n===W.r||n===W.r+1)stealThrow(n)}else if(phase==='field'){if(n&&n<(pit()?5:4))padThrow(n);else if(n)padThrow(0)}if(e.code==='KeyT'||e.code==='KeyF')taunt();if(e.code==='KeyR')stealGo()},
