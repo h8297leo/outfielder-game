@@ -56,7 +56,7 @@ function npc(n){if(!n)return flat();if(n===Z().me.n){gr();return Z().ab}const N=
 /* ==================== 自動計算的打席 ==================== */
 // b 打者、p 投手的名字，adj 是球隊強弱讓出局變多多少。大家都是平均值的時候，和以前的固定機率一樣
 function duel(b,p,adj=0){const B=npc(b),P=npc(p),L=lv(),bb=cl(.09+(B.eye-L)*.0008-(P.ctl-L)*.001,.02,.2),hit=cl(.23-adj+(B.bat-L)*.0014-(P.spin-L)*.0016,.08,.42),out=1-bb-hit,q=R();
-  if(q<bb)return'bb';if(q<bb+hit){const u=R(),hr=cl(.087+(B.pow-L)*.002,.01,.35);return u<hr?'hr':u<hr+.217?'d2':'h'}return R()<cl(.2+(P.pow-L)*.003,.05,.45)/out?'k':'out'}
+  if(q<bb)return'bb';if(q<bb+hit){const u=R(),hr=cl(.087+(B.pow-L)*.002,.01,.35);return u<hr?'hr':u<hr+.217?'d2':u<hr+.217+(b?K.d3(b):0)?'d3':'h'}return R()<cl(.2+(P.pow-L)*.003,.05,.45)/out?'k':'out'}
 // 高中你沒有自己打的打席：能力一半、今年的手感一半
 function odds(s){const a=Z().ab;gr();return{h:cl((.17+a.bat*.0022+((s.h||0)+3)/((s.ab||0)+12))/2,.1,.45),hr:cl((.05+a.pow*.0028+((s.hr||0)+1.5)/((s.h||0)+8))/2,.02,.5),bb:.06+a.eye*.0009,k:cl(.3-a.eye*.0016,.05,.4)}}
 // 你自己投 n 局的紀錄，只算人次不算失分

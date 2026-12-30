@@ -32,7 +32,7 @@ function done(us,th,w,me){const p=P();p.log.push({r:rname(),o:opp(),us,th,w:w?1:
 /* ==================== 不是自己打的場 ==================== */
 const T=(n,p)=>{let k=0;while(n-->0)if(Math.random()<p)k++;return k};
 function sim(){const z=Z(),a=z.ab,s=z.st,o=opp(),p=P(),me=z.me.n,up0=K.starts(),L={g:1,pa:up0?pick([2,3,3,3]):1},c=(k,n=1)=>L[k]=(L[k]||0)+n,ev=[];
-  const O=K.SK.odds(s);for(let i=0;i<L.pa;i++){if(Math.random()<O.bb){c('bb');continue}c('ab');if(Math.random()<O.h){c('h');if(Math.random()<O.hr){c('hr');c('rbi',pick([1,1,2]))}else{if(Math.random()<.22)c('d2');if(Math.random()<.35)c('rbi')}}else if(Math.random()<O.k)c('k')}
+  const O=K.SK.odds(s);for(let i=0;i<L.pa;i++){if(Math.random()<O.bb){c('bb');continue}c('ab');if(Math.random()<O.h){c('h');if(Math.random()<O.hr){c('hr');c('rbi',pick([1,1,2]))}else{const q=Math.random();if(q<.22)c('d2');else if(q<.22+K.d3(me))c('d3');if(Math.random()<.35)c('rbi')}}else if(Math.random()<O.k)c('k')}
   if((L.h||0)-(L.hr||0)+(L.bb||0)&&Math.random()<.08+a.spd*.005)c(Math.random()<.6+a.spd*.003?'sb':'sx');
   if(Math.random()<.02+Math.min(.22,(s.bw+s.bl)/Math.max(1,s.g)*.3)){const f=(K.fightN('s')+K.fightN('d')+K.fightN('m'))/300,ok=Math.random()<cl(.35+f*.6,.3,.9);c(ok?'bw':'bl');if(!ok)z.fx.eye=2;ev.push(ok?'打贏一場架':'打架打輸了')}
   const ab=(a.pow+a.bat+a.spd+a.eye+a.dive+a.cap)/600,W=CFG.win,w=Math.random()<cl(W.base+ab*W.ab+z.y*W.y-(up()?p.r:0)*W.r+((L.h||0)-1)*.04,W.min,W.max),rb=L.rbi||0;

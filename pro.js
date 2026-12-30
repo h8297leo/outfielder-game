@@ -81,7 +81,7 @@ function plan(b=Math.floor(Z().g/CFG.every)*CFG.every){const z=Z(),L=[0,1,2].map
 // 特性決定底子，你這一季自己打出來的成績決定另一半
 function odds(){const z=Z(),a=z.ab,s=z.st,w=1-z.wear*.0012-Math.max(0,z.age-33)*.008,h0=(.2+a.bat*.0013)*w,p0=(.05+a.pow*.0028)*w,h1=(s.h+h0*12)/(s.ab+12),p1=(s.hr+p0*8)/(s.h+8);
   return{h:cl((h0+h1)/2,.12,.43),hr:cl((p0+p1)/2,.02,.5),bb:.06+a.eye*.0009,k:.36-a.eye*.0016}}
-function roll(){const o=odds();if(Math.random()<o.bb)return'bb';if(Math.random()<o.h)return Math.random()<o.hr?'hr':Math.random()<.22?'d2':'h';return Math.random()<o.k?'k':'out'}
+function roll(){const o=odds();if(Math.random()<o.bb)return'bb';if(Math.random()<o.h)return Math.random()<o.hr?'hr':(q=>q<.22?'d2':q<.22+K.d3(me())?'d3':'h')(Math.random());return Math.random()<o.k?'k':'out'}
 const fightP=()=>cl(.3+(K.fightN('s')+K.fightN('d')+K.fightN('m'))/300*.6,.3,.9);
 
 /* ==================== 一場自己打的比賽：每個人的紀錄 ==================== */
@@ -91,10 +91,10 @@ function gameOn(g){const z=Z();g.bx=[{},{}];g.po=z.ph==='po'?1:0;g.ms=(z.ts[mi()
 const hot0=i=>ros(i).find(n=>Z().fe[n]?.a>=3);
 const G1=(g,s,n,o)=>SX.add(g.bx[s],n,o),foeP=g=>g.fix?.n||K.crewG(g)[9+(g.inn>3?1:0)];
 function plus(i,n,v){const g=Z().G;if(!g?.bx)return;const s=i===mi()?0:1,u=v[8]||0,o={bp:v[3],uo:u>0?u:0,ux:u<0?-u:0};if(s||n!==me())Object.assign(o,{h:v[0],hr:v[1],rbi:v[2],fc:v[4],fs:v[5],ab:v[9],sb:v[11]});G1(g,s,n,o)}
-const KEY={三振:'k',保送:'bb',二壘安打:'d2'};
+const KEY={三振:'k',保送:'bb',二壘安打:'d2',三壘安打:'d3'};
 function sim(g,h,n,w,runs,outs){const s=h?0:1,k=KEY[w],hit=/安打|全壘打/.test(w);G1(g,s,n,{pa:1,[k||'x']:k?1:0});G1(g,1-s,h?foeP(g):g.pit,{bf:1,o:outs,pr:runs,er:runs,pk:k==='k'?1:0,pbb:k==='bb'?1:0,ph:hit?1:0})}
-function autoBat(g){const r=roll(),t=g.t,a=g.us,o=g.outs;t.pa++;if(r==='bb'){t.bb++;K.force(g,'us')}else{t.ab++;if(r==='k'||r==='out'){g.outs++;if(r==='k')t.k++}else{t.h++;if(r==='hr')t.hr++;if(r==='d2')G1(g,0,me(),{d2:1});K.adv(g,{h:1,d2:2,hr:4}[r],'us')}}
-  const q=g.us-a;t.rbi+=q;G1(g,1,foeP(g),{bf:1,o:g.outs-o,pr:q,er:q,pk:r==='k'?1:0,pbb:r==='bb'?1:0,ph:/^(h|d2|hr)$/.test(r)?1:0});g.news.push(me()+{bb:'保送',k:'三振',out:'出局',h:'一壘安打',d2:'二壘安打',hr:'全壘打'}[r]);g.news=g.news.slice(-3);g.ord++}
+function autoBat(g){const r=roll(),t=g.t,a=g.us,o=g.outs;t.pa++;if(r==='bb'){t.bb++;K.force(g,'us')}else{t.ab++;if(r==='k'||r==='out'){g.outs++;if(r==='k')t.k++}else{t.h++;if(r==='hr')t.hr++;if(r==='d2'||r==='d3'){G1(g,0,me(),{[r]:1});add(t,r)}K.adv(g,{h:1,d2:2,d3:3,hr:4}[r],'us')}}
+  const q=g.us-a;t.rbi+=q;G1(g,1,foeP(g),{bf:1,o:g.outs-o,pr:q,er:q,pk:r==='k'?1:0,pbb:r==='bb'?1:0,ph:/^(h|d2|d3|hr)$/.test(r)?1:0});g.news.push(me()+{bb:'保送',k:'三振',out:'出局',h:'一壘安打',d2:'二壘安打',d3:'三壘安打',hr:'全壘打'}[r]);g.news=g.news.slice(-3);g.ord++}
 function bat(g,S,A,runs,outs,su){const e=A.end,b=A.R?.bases,hit=e==='hit'||e==='hr';if(!su&&e==='hr')LV.hr(g);if(!su&&e==='hit')G1(g,0,me(),{d2:b===2?1:0,d3:b===3?1:0});if(!su&&A.sac)G1(g,0,me(),{sf:1});G1(g,1,foeP(g),{bf:A.nob?0:1,o:Math.max(0,outs),pr:Math.max(0,runs),er:Math.max(0,runs),ph:hit?1:0,pk:e==='k'?1:0,pbb:e==='bb'?1:0,phb:e==='hbp'||e==='rush'?1:0})}
 function foe(g,S,A,n,runs,outs){let k,err=0;if(A){const e=A.end;if(e==='hbp'&&S.st.hbp)g.t.hbp=Math.max(0,g.t.hbp-S.st.hbp);k=A.nob?'':e==='k'?'k':e==='bb'?'bb':e==='hbp'?'hb':!A.bto?'out':A.er?'er':A.hit||!A.bo?['','1b','2b','3b','hr'][A.bto]:'out';err=A.er?1:0}
   else{const q=S.play,b=q?.mv.find(m=>!m[0])?.[1]??0;err=q&&(q.eu||q.et!==undefined)?1:0;k=!q?'out':q.hr?'hr':!b?'out':q.inf&&err?'er':q.inf&&outs>0&&!q.ca?'out':['','1b','2b','3b','hr'][b];if(q?.eu)G1(g,0,me(),{e:1})}
@@ -110,9 +110,10 @@ const fieldQ=n=>cl(58+gift(n,'g')*28+rnd(-20,20),0,100);
 
 /* ==================== 模擬的比賽 ==================== */
 // i 隊打一場得 R 分：打者的紀錄。mine 是你自己已經算好的那一行
+const ext=(n,p)=>{const q=Math.random();return{d2:q<p?1:0,d3:q>=p&&q<p+K.d3(n)?1:0}};
 function box(i,R,mine){const D={},A=(n,o)=>SX.add(D,n,o),b=nine(i),bs=mine?b.filter(n=>n!==me()):b,pw=n=>.35+gift(n,'p')**4*2.6,ct=n=>.85+gift(n,'c')**2*.45;let left=R;if(mine){A(me(),mine);left-=mine.rbi||0}
-  while(left>0){if(Math.random()<.3){const k=Math.min(left,pick([1,1,1,2,2,3]));A(lot(bs,pw),{h:1,hr:1,rbi:k});left-=k}else{A(lot(bs,ct),{h:1,rbi:1,d2:Math.random()<.3?1:0});left--}}
-  for(let k=pick([0,1,1,2,3]);k-->0;)A(lot(bs,ct),{h:1,d2:Math.random()<.15?1:0});
+  while(left>0){if(Math.random()<.3){const k=Math.min(left,pick([1,1,1,2,2,3]));A(lot(bs,pw),{h:1,hr:1,rbi:k});left-=k}else{const n=lot(bs,ct);A(n,{h:1,rbi:1,...ext(n,.3)});left--}}
+  for(let k=pick([0,1,1,2,3]);k-->0;){const n=lot(bs,ct);A(n,{h:1,...ext(n,.15)})}
   bs.forEach((n,k)=>{const q=D[n]?.h||0,ab=Math.max(q,k<4?3:2),bb=T(ab,.08),hb=T(ab,.015);A(n,{g:1,ab,bb,hb,k:T(ab-q,.33),pa:ab+bb+hb})});
   const on=[];let r=R;for(const n in D){const h=Math.min(r,D[n].hr||0);if(h)A(n,{r:h});r-=h}for(const n in D)for(let x=(D[n].h||0)-(D[n].hr||0)+(D[n].bb||0)+(D[n].hb||0);x-->0;)on.push(n);while(r-->0)A(on.length?on.splice(Math.random()*on.length|0,1)[0]:pick(b),{r:1});
   if(Math.random()<.5)A(lot(bs,n=>.05+gift(n,'s')**4*2),Math.random()<.72?{sb:1}:{cs:1});const q=Math.random();if(q<.16)A(lot(bs,n=>.2+gift(n,'f')**3*2),q<.1?{bw:1,bp:pick([3,4])}:{bl:1,bp:-1});if(Math.random()<.05)A(lot(bs,n=>.1+gift(n,'u')**5*3),Math.random()<.75?{uo:1}:{ux:1,ej:1,fn:CFG.fine});
@@ -132,7 +133,7 @@ function match(i,j){const[a,b]=score(i,j),A=box(i,a),B=box(j,b);bank(i,A);bank(j
 function others(o){const z=Z(),L=K.shuf(z.T.map((_,i)=>i).filter(i=>i!==mi()&&i!==o));for(let i=0;i<L.length;i+=2)match(L[i],L[i+1])}
 // 你沒有自己操作的一場
 function mySim(){const z=Z(),o=z.sch[z.g],s=z.st,n=Math.max(1,s.g),up0=K.starts(),L={g:1,pa:up0?pick([2,3,3,3,4]):1},a=z.ab,ev=[];let w=0;const c=k=>L[k]=(L[k]||0)+1;
-  for(let i=0;i<L.pa;i++){const r=roll();if(r==='bb')c('bb');else{c('ab');if(r==='k')c('k');else if(r!=='out'){c('h');if(r==='hr'){c('hr');L.rbi=(L.rbi||0)+pick([1,1,2])}else{if(r==='d2')c('d2');if(Math.random()<.3)c('rbi')}}}}
+  for(let i=0;i<L.pa;i++){const r=roll();if(r==='bb')c('bb');else{c('ab');if(r==='k')c('k');else if(r!=='out'){c('h');if(r==='hr'){c('hr');L.rbi=(L.rbi||0)+pick([1,1,2])}else{if(r==='d2'||r==='d3')c(r);if(Math.random()<.3)c('rbi')}}}}
   const on=(L.h||0)-(L.hr||0)+(L.bb||0);if(on&&Math.random()<.05+a.spd*.004+Math.min(.3,(s.sb+s.sx)/n*.4))c(Math.random()<.58+a.spd*.003?'sb':'cs');
   let[us,th]=score(mi(),o);us=Math.max(us+T(1,((L.h||0)-.8)*.3),L.rbi||0);if(us===th)us+=Math.random()<.5?1:0;w=Math.sign(us-th);
   if(Math.random()<.015+Math.min(.3,(s.bw+s.bl)/n*.35)){if(Math.random()<fightP()){c('bw');L.bp=3;z.wear+=CFG.wear.bw;ev.push('打贏一場架')}else{c('bl');L.bp=-1;hurt(CFG.wear.bl);ev.push('打架打輸了')}}
@@ -248,7 +249,7 @@ NICK.push(['uncle','國民阿伯','打到 40 歲還沒退休',()=>Z().age>=40],[
 const css=document.createElement('style');css.textContent=`#car .mo{justify-self:start;background:var(--sun);border:3px solid var(--ink);border-radius:12px;padding:3px 12px;font-weight:900;font-size:17px}#car .tb.t6{grid-template-columns:repeat(3,1fr)}#car .kd{width:100%;border:3px solid var(--ink);border-radius:14px}#car .rp{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;border-top:2px solid #dfeaf0;padding:8px 0;font-weight:700;font-size:15px;align-items:baseline}#car .rp:first-child{border:0}#car .rp b{font-weight:900;font-size:19px;font-variant-numeric:tabular-nums}#car .rp span{grid-column:1/-1}#car .rp.w b{color:#137a3c}
 #car .ag{display:grid;gap:4px;font-weight:700;font-size:15px}#car .ag i{display:block;height:18px;border:3px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden}#car .ag i::after{content:'';display:block;height:100%;width:var(--w);background:var(--red)}#car tr.my td{background:#fff0b8}#car .yt{overflow-x:auto}#car .yt td{white-space:nowrap;font-size:14px;padding:5px 6px}#car .yt td:last-child{font-size:14px}
 @media(orientation:landscape) and (max-height:560px){#car .tb.t6{grid-template-columns:repeat(6,1fr)}}`;document.head.append(css);
-const {seg,ops,fc}=K,A3=()=>`${Z().age} 歲`,ST=(q,ip=3)=>`<div class="st"><div>打擊率<b>${SX.r3(SX.F.avg(q))}</b></div><div>安打<b>${g3(q,'h')}</b></div><div>全壘打<b>${g3(q,'hr')}</b></div><div>二壘安打<b>${g3(q,'d2')}</b></div><div>打點<b>${g3(q,'rbi')}</b></div><div>盜壘<b>${g3(q,'sb')}</b></div><div>守備率<b>${SX.r3(SX.F.fp(q))}</b></div><div>打贏架<b>${g3(q,'bw')}</b></div></div>${g3(q,'o')?`<b class="stp">投球</b><div class="st"><div>防禦率<b>${q.eo===0?'－':SX.r2(g3(q,'er')*ip*3/(q.eo||q.o))}</b></div><div>勝投<b>${g3(q,'w')}</b></div><div>敗投<b>${g3(q,'l')}</b></div><div>救援<b>${g3(q,'sv')}</b></div><div>局數<b>${SX.ip(q.o)}</b></div><div>三振<b>${g3(q,'pk')}</b></div><div>保送<b>${g3(q,'pbb')}</b></div><div>被安打<b>${g3(q,'ph')}</b></div></div>`:''}`;
+const {seg,ops,fc}=K,A3=()=>`${Z().age} 歲`,ST=(q,ip=3)=>`<div class="st"><div>打擊率<b>${SX.r3(SX.F.avg(q))}</b></div><div>安打<b>${g3(q,'h')}</b></div><div>全壘打<b>${g3(q,'hr')}</b></div><div>二壘安打<b>${g3(q,'d2')}</b></div><div>打點<b>${g3(q,'rbi')}</b></div><div>盜壘<b>${g3(q,'sb')}</b></div><div>守備率<b>${SX.r3(SX.F.fp(q))}</b></div><div>打贏架<b>${g3(q,'bw')}</b></div>${g3(q,'d3')?`<div>三壘安打<b>${g3(q,'d3')}</b></div>`:''}</div>${g3(q,'o')?`<b class="stp">投球</b><div class="st"><div>防禦率<b>${q.eo===0?'－':SX.r2(g3(q,'er')*ip*3/(q.eo||q.o))}</b></div><div>勝投<b>${g3(q,'w')}</b></div><div>敗投<b>${g3(q,'l')}</b></div><div>救援<b>${g3(q,'sv')}</b></div><div>局數<b>${SX.ip(q.o)}</b></div><div>三振<b>${g3(q,'pk')}</b></div><div>保送<b>${g3(q,'pbb')}</b></div><div>被安打<b>${g3(q,'ph')}</b></div></div>`:''}`;
 const lg=i=>K.logo(K.club(Z().T[i].f)),nm=i=>Z().T[i].n,rec=i=>{const r=Z().rec[i];return`${r.w} 勝 ${r.l} 敗${r.t?' '+r.t+' 和':''}`};
 const table=()=>[0,1].map(d=>`<h3>${DIV[d]}</h3><table><tr><th>球隊</th><th>勝</th><th>敗</th><th>和</th><th>勝率</th></tr>${rank(d).map((i,k)=>`<tr class="${i===mi()?'my':''}"><td>${k+1} ${Z().T[i].s}</td><td>${Z().rec[i].w}</td><td>${Z().rec[i].l}</td><td>${Z().rec[i].t}</td><td style="font-size:15px">${SX.r3(rate(i))}</td></tr>`).join('')}</table>`).join('')+'<p>兩區前 2 名進季後賽，準決賽 3 戰 2 勝，總決賽 5 戰 3 勝。</p>';
 const years=()=>Z().pp.length?`<div class="yt"><table><tr><th>球季</th><th>球隊</th><th>打擊率</th><th>全壘打</th><th>打點</th><th>結果</th></tr>${Z().pp.slice().reverse().map(x=>`<tr><td>${x.y}（${x.age} 歲）</td><td>${Z().T.find(t=>t.f===x.f).s}</td><td>${SX.r3(SX.F.avg(x.L))}</td><td>${g3(x.L,'hr')}</td><td>${g3(x.L,'rbi')}</td><td>${['第 '+x.rk+' 名','四強','亞軍','總冠軍'][x.r]}</td></tr>`).join('')}</table></div>`:'';

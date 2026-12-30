@@ -5,7 +5,7 @@
    tr 教練信任、fr 幾個隊友變熟、an 幾個隊友不爽、ab 隱藏特性（三圍加 1，其他加 2，見 career.js 的 bump）、odd 怪事、eat 吃東西、mo 錢（萬）、wear 身體耗損、bump 頭上腫包、eye 黑眼圈、pun 練拳 */
 window.makeEvents=function(K){
 const{X,V,HD,ops,fc,add,news}=K,{pick,cl,show,sfx,cheer,DG}=X;
-const CFG={hs:[2,5,8,12],pro:[2,8,16,24],game:{hs:2,pro:1,pk:1},late:.5};// 第幾場後有事件、一場比賽幾件事
+const CFG={hs:[2,5,8,12],pro:[2,8,16,24],game:.75};// 第幾場後有事件、一場比賽平均幾件事（作者定的：4 場 3 件）
 
 /* ==================== 比賽進行中 ==================== */
 // 時候：b 我們打擊、f 我們守備、a 都可以；加 h 只有高中、加 p 只有職棒
@@ -94,7 +94,7 @@ const mk=(id,g)=>({id,x:{m:pick(Z().mates.filter(m=>!g||g.line.includes(m.n)||g.
 function tick(){const z=Z(),b=B(),y=HS()?'h'+z.y:z.py;if(b.y!==y){b.y=y;b.pl=(HS()?CFG.hs:CFG.pro).map(n=>n+(Math.random()*(HS()?2:4)|0)).filter(n=>n>=z.g)}
   if(b.e||z.G||z.love?.e||!HS()&&z.ph!=='reg'||!b.pl.length||z.g<b.pl[0])return;while(b.pl.length&&z.g>=b.pl[0])b.pl.shift();b.e=mk(HS()?draw('h',HSB.map(x=>x[0])):draw('p',PROB.map(x=>x[0])));K.save()}
 // 比賽開始時先決定第幾個半局後會有事
-function gameOn(g){const n=CFG.game[g.pk?'pk':HS()?'hs':'pro'],H=(g.N||5)*2-1,L=[];if(g.pk&&Math.random()<CFG.late)return;for(let i=0;i<n;i++)L.push(1+Math.floor((i+Math.random())*(H-1)/n));g.evs=L}
+function gameOn(g){const n=Math.floor(CFG.game+Math.random()),H=(g.N||5)*2-1,L=[];for(let i=0;i<n;i++)L.push(1+Math.floor((i+Math.random())*(H-1)/n));g.evs=L}
 // 換局或輪到隊友時檢查，回傳 1 表示要停下來
 function game(g){if(g.ff||g.ej||g.ev||g.star||!g.evs?.length||g.outs>1)return 0;const h=g.ls[0].length+g.ls[1].length;if(h<g.evs[0])return 0;const s=g.half?'b':'f',L=GAME.filter(x=>(x[1][0]==='a'||x[1][0]===s)&&(!x[1][1]||x[1][1]===(HS()&&!g.pk?'h':HS()?'-':'p')));g.evs.shift();const c=K.ST.clash(g);g.ev=mk(c?c.id:draw('g',L.map(x=>x[0])),g);if(c)Object.assign(g.ev.x,c.x);K.save();open('gev');return 1}
 const open=v=>{K.back();K.view=v;K.render(1);show('car')};
