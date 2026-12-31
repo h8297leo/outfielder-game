@@ -148,7 +148,7 @@ function hurt(n){Z().wear=cl((Z().wear||0)+n,0,100)}
 
 /* ==================== 自己打的一場結束 ==================== */
 function finish(){const z=Z(),g=z.G,t=g.t,w=g.us>g.th,d=g.us===g.th,hm=g.aw?1:0;if(g.ls[hm].length<g.ls[1-hm].length)g.ls[hm].push(K.walked(g)&&(g.aw?g.th:g.us)!==g.from?(g.aw?g.th:g.us)-g.from:'x');t.won=w?1:0;if(g.star)return starEnd(g,w,d);
-  closeG(g);if(t.pg){const q=g.bx[0][me()]||{};t.pw=q.w||0;t.pl=q.l||0;for(const k of['gs','cg','sho','sv'])t[k]=q[k]||0}if(!g.po)K.SK.play(t);t.g=1;t.w=w?1:0;t.l=!w&&!d?1:0;t.t=d?1:0;for(const k in K.st0())add(z.tot,k,t[k]||0);
+  closeG(g);if(t.pg){const q=g.bx[0][me()]||{};t.pw=q.w||0;t.pl=q.l||0;for(const k of['gs','cg','sho','sv'])t[k]=q[k]||0}if(!g.po){K.SK.play(t);K.hillPro(t)}t.g=1;t.w=w?1:0;t.l=!w&&!d?1:0;t.t=d?1:0;for(const k in K.st0())add(z.tot,k,t[k]||0);
   const f=t.ej*CFG.fine+(t.uk-t.ukr)*CFG.fine2;if(f)pay(f);hurt(t.bl*CFG.wear.bl+t.bw*CFG.wear.bw+t.hbp*CFG.wear.hbp+(g.pos==='P'&&g.first?CFG.wear.pit:0));
   if(z.age>=40&&t.k&&Math.random()<.35){hurt(CFG.wear.back);news('你揮空閃到腰，隊友扶你下場，還幫你貼藥布')}else if(z.age>=CFG.old&&t.sb+t.h>1&&Math.random()<.4)news('對手喊：「阿伯，慢慢跑，等你！」');
   K.trust(w?3:0);K.trust(t.h*1.2+t.hr*2+(t.fn&&t.fp/t.fn>=70?2:0)-t.ej*5);
