@@ -946,7 +946,7 @@ function ptr(t,e){if(gs)return gs.ptr?gs.ptr(t,e):true;const f=$('c').clientHeig
   else if(t==='move'){if(e.pointerType==='mouse'){if(M!=='play'||lastV!=='plate'||!bat())return;tv.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2,.5).unproject(cam).sub(cam.position);const k=(cam.position.z-(bat()?0:.45))/-tv.z;cur.x=cam.position.x+tv.x*k;cur.z=cam.position.y+tv.y*k;return}
     if(drag?.id===e.pointerId){cur.x+=(e.clientX-drag.x)*s*1.3;cur.z-=(e.clientY-drag.y)*s*1.3;drag.x=e.clientX;drag.y=e.clientY}}
   else if(drag?.id===e.pointerId)drag=null}
-return{CFG,hold,PRAC,atBat,split,cur,pci,batR,handB,handP,LR,step,draw,begin,ptr,press,taunt,stealGo,choose,sea,cast:{pail,mates:[mate,...bench.map(b=>b[0])],arm,hitter,mask,mitt,hand,club,crew,ball,over:[zone,ringG,shd,trl]},US,ARMS,HIT,WO,ptN,REP,isF,throwTo:n=>phase==='steal'?stealThrow(n):padThrow(n),
+return{CFG,hold,PRAC,atBat,split,cur,pci,batR,handB,handP,LR,step,draw,begin,ptr,press,taunt,stealGo,choose,sea,cast:{pail,mates:[mate,...bench.map(b=>b[0])],arm,hitter,mask,mitt,hand,club,crew,ball,over:[zone,ringG,shd,trl]},US,ARMS,HIT,UMPS,WO,ptN,REP,isF,throwTo:n=>phase==='steal'?stealThrow(n):padThrow(n),
   get brawl(){return!!brawl},ownBat,ownHit,resolve,
   // 沒有在打席裡也能開打，例如位置大風吹放水被抓到
   rumble(us,them,tn,cb,o){opt.side='bat';X.enter('play');$('sit').hidden=true;S={key:'g',...base(),tn,rl:o||0};A=P=H=W=null;M='play';phase='rum';crew();fight(us,them,r=>{S=null;M='menu';phase='';cb(r)})},
