@@ -191,7 +191,7 @@ function talkPick(k){const v=bt.o[k],z=Z(),b=z.ab.talk*.12+(z.own.mouth?5:0);if(
   if(bt.me>=100){z.star.lose=bt.foe;bt=null;z.star.step=3;K.save();return K.go('star')}talkQ();K.render()}
 
 /* ==================== 一季結束 ==================== */
-const arr=q=>[g3(q,'h'),g3(q,'hr'),g3(q,'rbi'),g3(q,'bp'),g3(q,'fc'),g3(q,'fs'),g3(q,'o')/3,g3(q,'pr'),g3(q,'uo')-g3(q,'ux'),g3(q,'ab'),g3(q,'h'),g3(q,'sb')];
+const arr=q=>[g3(q,'h'),g3(q,'hr'),g3(q,'rbi'),g3(q,'bp'),g3(q,'fc'),g3(q,'fs'),g3(q,'o')/3,g3(q,'pr'),g3(q,'uo')-g3(q,'ux'),g3(q,'ab'),g3(q,'h'),g3(q,'sb'),g3(q,'w'),g3(q,'pk'),g3(q,'sv')];
 const rows=()=>(Z().sx||[]).map(D=>Object.fromEntries(Object.entries(D).map(([n,q])=>[n,arr(q)])));
 const perf=q=>cl((g3(q,'h')+g3(q,'hr')*3+g3(q,'rbi')*1.6+g3(q,'sb')*1.2+g3(q,'bp')*.8+g3(q,'w')*3+Math.max(0,g3(q,'o')*.35-g3(q,'pr')*.7))*.37+(g3(q,'fc')?q.fs/q.fc*.1:0),0,100);
 function book(q){const z=Z(),L=line();SX.add(z.car,'me',L);z.pp.push({y:z.py,age:z.age,f:z.club,L:{...L},pf:Math.round(perf(L)),...q})}

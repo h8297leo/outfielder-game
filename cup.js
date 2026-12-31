@@ -41,7 +41,7 @@ function sim(){const z=Z(),a=z.ab,s=z.st,o=opp(),p=P(),me=z.me.n,up0=K.starts(),
   // 聯盟個人成績：自己、隊友、對手和其他學校
   const M=z.mates.filter(m=>m.p!=='P'&&m.p!=='B').map(m=>m.n),i=K.mi();K.plus(i,me,L.h||0,L.hr||0,rb,L.bw?3:L.bl?-1:0,0,0,0,0,0,0,0,L.sb||0);for(let k=0;k<(L.ab||0);k++)K.bats(i,me,k<(L.h||0)?1:0);
   for(let k=us-rb;k-->0;){const n=pick(M),h=Math.random()<.17?1:0;K.plus(i,n,1,h,1);K.bats(i,n,1)}for(let k=0;k<12;k++)K.bats(i,pick(M),0);
-  const own=up0&&z.me.pos==='P'&&Math.random()<.4,ps=z.mates.filter(m=>m.p==='P');K.plus(i,own?me:ps[z.g%ps.length].n,0,0,0,0,0,0,K.CFG.innings,th);K.credit(o,th,us);K.league(o);if(own){const q=K.SK.innings(K.CFG.innings);q.ph=Math.max(q.ph,th-q.pbb);Object.assign(L,q,{pg:1,gs:1,cg:1,sho:th?0:1,bf:q.po+q.ph+q.pbb,phr:Math.min(T(q.ph,.09),th),pr:th,er:th,eo:q.po,[w?'pw':'pl']:1})}
+  const own=up0&&z.me.pos==='P'&&Math.random()<.4,ps=z.mates.filter(m=>m.p==='P');if(!own)K.arm1(i,ps[z.g%ps.length].n,K.CFG.innings*3,th,w?1:0,0);K.credit(o,th,us);K.league(o);if(own){const q=K.SK.innings(K.CFG.innings);q.ph=Math.max(q.ph,th-q.pbb);Object.assign(L,q,{pg:1,gs:1,cg:1,sho:th?0:1,bf:q.po+q.ph+q.pbb,phr:Math.min(T(q.ph,.09),th),pr:th,er:th,eo:q.po,[w?'pw':'pl']:1});K.plus(i,me,0,0,0,0,0,0,K.CFG.innings,th,0,0,0,0,w?1:0,L.pk,0)}
   z.g++;for(const k in K.st0()){add(z.st,k,L[k]||0);add(z.tot,k,L[k]||0)}K.grow({...L,won:w?1:0},CFG.grow);K.trust(w?2:0);K.day();
   const q={n:z.g,cn:CUP[p.c].s,r:rname(),o,us,th,w:w?1:0,txt:`${L.ab||0} 打數 ${L.h||0} 安打${L.hr?'，'+L.hr+' 支全壘打':''}${rb?'，'+rb+' 分打點':''}${L.sb?'，盜壘成功':''}${own?'，先發投 '+K.CFG.innings+' 局、'+L.pk+' 次三振、丟 '+th+' 分':''}${ev.length?'，'+ev.join('，'):''}`};q.end=done(us,th,w,0);return q}
 // 一直打到輪到自己的那一場、該練拳了，或是這一盃結束
