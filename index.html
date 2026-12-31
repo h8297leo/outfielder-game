@@ -971,10 +971,10 @@ function draw(){dzS.visible=false;if(dug())return DG.draw();if(duel())return DL.
   // 預判球快到身邊就伸手套
   let want=0;if(PL&&a&&mode==='play'){for(let j=0;j<=26;j+=2){const p=PL.b.P[Math.min(PL.i+j,PL.b.P.length-1)],t=j*DT,d=hyp(p[0]-F.x-F.vx*t,p[1]-F.y-F.vy*t);if(d<D().reach*(MO.reach||1)+.5&&p[2]<3.6){want=1;tv.set(p[0]-F.vx*t,p[2],-(p[1]-F.vy*t));cam.worldToLocal(tv);if(tv.z<-.1){C.gx=cl(tv.x/-tv.z*.55,-.13,.15);C.gy=cl(tv.y/-tv.z*.5-.05,-.26,.06)}break}}if(F.st==='dive')want=1}
   if(L==='held')want=PL.held<.6?1:.35;if(PL?.b.inf&&L==='throw'&&PL.thr.ai&&PL.recvMe)want=1;C.c+=(want-C.c)*.2;const c=C.c,th=F.st==='throw'?Math.sin(cl(1-F.t/.45)*Math.PI):0,wide=cl(cam.aspect/.5,.85,1.6);
-  rig.position.copy(cam.position);rig.quaternion.copy(cam.quaternion);rig.visible=mode!=='over'&&(C.zoom||0)<.35;
+  rig.position.copy(cam.position);rig.quaternion.copy(cam.quaternion);const lh=MO.hand<0?-1:1;rig.scale.x=lh;/* 生涯選左投：手套戴右手，左手傳球 */rig.visible=mode!=='over'&&(C.zoom||0)<.35;
   const jig=L==='held'?Math.exp(-PL.held*9)*Math.sin(PL.held*30)*.035:0;
-  gl.position.lerpVectors(PO.g0[0],PO.g1[0],c);gl.position.x=gl.position.x*(1+(wide-1)*(1-c))+C.gx*c;gl.position.y+=C.gy*c+bob*.02+Math.sin(time*2)*.004-jig-th*.15;gl.quaternion.slerpQuaternions(PO.g0[1],PO.g1[1],c);
-  hd.position.lerpVectors(PO.h0[0],PO.h1[0],c*.8);hd.position.x=hd.position.x*(1+(wide-1)*(1-c))+C.gx*c;hd.position.y+=C.gy*c-bob*.02+Math.sin(time*2+1)*.004;hd.quaternion.slerpQuaternions(PO.h0[1],PO.h1[1],c*.8);if(th){hd.position.lerp(PO.hT[0],th);hd.quaternion.slerp(PO.hT[1],th)}
+  gl.position.lerpVectors(PO.g0[0],PO.g1[0],c);gl.position.x=gl.position.x*(1+(wide-1)*(1-c))+C.gx*c*lh;gl.position.y+=C.gy*c+bob*.02+Math.sin(time*2)*.004-jig-th*.15;gl.quaternion.slerpQuaternions(PO.g0[1],PO.g1[1],c);
+  hd.position.lerpVectors(PO.h0[0],PO.h1[0],c*.8);hd.position.x=hd.position.x*(1+(wide-1)*(1-c))+C.gx*c*lh;hd.position.y+=C.gy*c-bob*.02+Math.sin(time*2+1)*.004;hd.quaternion.slerpQuaternions(PO.h0[1],PO.h1[1],c*.8);if(th){hd.position.lerp(PO.hT[0],th);hd.quaternion.slerp(PO.hT[1],th)}
   hd.visible=!RG;fist.visible=!!RG;if(RG){const j=RG.jab>0?Math.sin(cl(1-RG.jab/.26)*Math.PI):0;fist.position.set(mix(.2,.03,j),mix(-.27,-.07,j)+bob*.02,mix(-.5,-.85,j));fist.rotation.set(mix(-.5,.1,j),mix(.25,0,j),0)}
   // 隊友的拳頭：先舉到肩後，再打到你面前
   fist2.visible=!!(RG?.mad&&(RG.wind>0||RG.blow>0));if(fist2.visible){const dx=F.x-RG.x,dy=F.y-RG.y,d=hyp(dx,dy)||1,ux=dx/d,uy=dy/d,q=RG.blow>0?1-Math.abs(RG.blow/.24*2-1):0,f=mix(.15,d-.75,q),sd=mix(.62,.12,q);fist2.scale.setScalar(mix(3.2,2.4,q));fist2.position.set(RG.x+ux*f+uy*sd,mix(2.15+Math.sin(time*45)*.03,1.62,q),-(RG.y+uy*f-ux*sd));tv.copy(fist2.position).multiplyScalar(2).sub(cam.position);fist2.lookAt(tv)}
