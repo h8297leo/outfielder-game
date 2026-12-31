@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>野球大追擊官網</title>
+<meta name="claude:search" content="第一人稱卡通棒球網頁遊戲「野球大追擊」的介紹頁，版面像手機的應用程式商店：上面是球場大圖、圖示和遊玩按鈕，往下是可以左右滑的遊戲畫面、玩法介紹、特殊日、12 支球隊、更新內容和常見問題。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="第一人稱卡通棒球遊戲。投球、打擊、蹲捕、守備都自己來，隊友漏接還能衝過去揍他。免費，打開網頁就能玩。">
+<meta name="theme-color" content="#58b9ec">
+<meta property="og:title" content="野球大追擊">
+<meta property="og:description" content="第一人稱卡通棒球遊戲，免費，打開網頁就能玩">
+<meta property="og:image" content="https://h8297leo.github.io/outfielder-game/share.jpg">
+<meta property="og:url" content="https://h8297leo.github.io/outfielder-game/about/">
+<link rel="icon" type="image/png" sizes="48x48" href="../favicon-48.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=3">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1a1c20;--sub:#62666e;--line:#e2e3e7;--soft:#f3f4f7;--go:#0a66e0;--goT:#fff;--g:max(20px,calc((100vw - 1120px)/2),env(safe-area-inset-left,0px))}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111214;--ink:#f4f5f7;--sub:#a3a7b0;--line:#303238;--soft:#1d1f23;--go:#3d8dff;--goT:#06142b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111214;--ink:#f4f5f7;--sub:#a3a7b0;--line:#303238;--soft:#1d1f23;--go:#3d8dff;--goT:#06142b}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}
+ul{list-style:none}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--go)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--go);outline-offset:3px}
+[hidden]{display:none!important}
+.play{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 30px;border-radius:99px;background:var(--go);color:var(--goT);font-weight:700;font-size:17px;text-decoration:none;white-space:nowrap}
+.play:hover{filter:brightness(1.08)}
+
+/* 上方列：手機捲過大按鈕之後，遊玩才出現 */
+#bar{position:sticky;top:0;z-index:5;height:calc(60px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) var(--g) 0;display:flex;align-items:center;gap:12px;background:var(--bg);border-bottom:1px solid var(--line)}
+#bar img{width:36px;height:36px;border-radius:9px}
+#bar b{font-weight:700;margin-right:auto;white-space:nowrap}
+#bar nav{display:flex;gap:22px}
+#bar nav a{color:var(--ink);text-decoration:none;font-size:15px;line-height:44px}
+#bar nav a:hover{color:var(--go)}
+#bar .play{padding:0 22px;font-size:16px}
+@media(max-width:720px){#bar nav{display:none}#bar .play{opacity:0;visibility:hidden;transition:opacity .2s}#bar.on .play{opacity:1;visibility:visible}}
+
+#art{height:clamp(170px,min(36vw,46vh),440px);background:#7fd0f5}
+#art img{width:100%;height:100%;object-fit:cover;object-position:30% 62%}
+#app{padding:0 var(--g);display:flex;gap:clamp(16px,3vw,32px);align-items:flex-start;margin-top:-32px}
+#app>div{padding-top:46px}
+#app>img{width:clamp(116px,17vw,196px);aspect-ratio:1;border-radius:22.5%;border:4px solid var(--bg);background:var(--bg);flex:none}
+#app h1{font-weight:900;font-size:clamp(27px,4.6vw,46px);line-height:1.15;white-space:nowrap}
+#app .t{color:var(--sub);font-size:clamp(15px,1.7vw,19px);line-height:1.4;margin:4px 0 14px}
+#app .r{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#app .r span{color:var(--sub);font-size:14px;line-height:1.35}
+@media(max-width:560px){#app{align-items:center;padding-top:20px;margin-top:0}#app>div{padding:0}#art{height:230px}#app>img{border:0;border-radius:26px}}
+
+#facts{margin:28px var(--g) 0;padding:16px 0;border-block:1px solid var(--line);display:flex;overflow-x:auto;scrollbar-width:none}
+#facts::-webkit-scrollbar{display:none}
+#facts div{flex:1 0 104px;display:flex;flex-direction:column;align-items:center;text-align:center;border-left:1px solid var(--line);padding:0 8px}
+#facts div:first-child{border:0}
+#facts dt{color:var(--sub);font-size:13px}
+#facts dd{font-weight:700;font-size:23px;line-height:1.5;white-space:nowrap}
+#facts small{color:var(--sub);font-size:13px}
+
+section{padding-top:clamp(36px,5vw,60px)}
+.h{padding:0 var(--g);display:flex;align-items:center;gap:12px;margin-bottom:16px}
+h2{font-weight:900;font-size:clamp(23px,2.6vw,30px);line-height:1.25;margin-right:auto}
+.lead{padding:0 var(--g);margin:-8px 0 18px;color:var(--sub);text-wrap:pretty}
+.in{padding:0 var(--g)}
+.seg{display:flex;background:var(--soft);border-radius:99px;padding:3px}
+.seg button{border:0;background:none;border-radius:99px;min-height:44px;padding:0 18px;font-weight:500;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--bg);font-weight:700;box-shadow:0 1px 4px #0003}
+.ar{display:none;gap:8px}
+.ar button{width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.ar button:disabled{opacity:.35;cursor:default}
+.ar svg{width:18px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover) and (min-width:721px){.ar{display:flex}}
+.row{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px var(--g) 14px;scroll-padding-left:var(--g);scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.row>*{flex:none;scroll-snap-align:start}
+
+/* 遊戲畫面：色塊、一句話、下面接實際畫面 */
+.shot{border-radius:26px;overflow:hidden;background:var(--c);color:var(--t,#fff);display:flex;flex-direction:column}
+.shot figcaption{font-weight:900;text-align:center;line-height:1.3}
+.shot img{width:100%;background:#0002}
+#ph .shot{width:min(68vw,272px);padding:22px 20px 0}
+#ph figcaption{font-size:21px;margin-bottom:18px}
+#ph .shot img{aspect-ratio:600/1160;object-fit:cover;object-position:top;border-radius:22px 22px 0 0}
+#pc .shot{width:min(86vw,680px);padding:20px 24px 0}
+#pc figcaption{font-size:clamp(18px,2.2vw,24px);margin-bottom:16px}
+#pc .shot img{aspect-ratio:1200/750;border-radius:14px 14px 0 0}
+
+#about .in{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(24px,5vw,72px)}
+#about p+p{margin-top:12px}
+#about .soon{align-self:start;background:var(--soft);border-radius:22px;padding:20px 22px}
+#about .soon img{width:min(230px,80%);margin:0 auto 10px;filter:grayscale(1);opacity:.7}
+#about .soon p{font-size:15px;color:var(--sub);margin:0;text-align:center}
+@media(max-width:760px){#about .in{grid-template-columns:minmax(0,1fr)}}
+
+#modes ul{padding:0 var(--g);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:36px}
+#modes li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+#modes li>img{width:112px;height:84px;object-fit:contain}
+#modes .top{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,48px);background:#1f63c9;color:#fff;border:0;border-radius:26px;padding:clamp(20px,3vw,34px);margin-bottom:16px}
+#modes .top>img{width:100%;height:auto}
+#modes .top h3{font-size:clamp(20px,2.2vw,26px)}#modes .top p{color:#e4eeff;font-size:16px}
+h3{font-weight:700;font-size:18px;line-height:1.4}
+#modes p,.ev p,#days li p{color:var(--sub);font-size:15px;line-height:1.55}
+@media(max-width:980px){#modes ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:660px){#modes ul,#modes .top{grid-template-columns:minmax(0,1fr)}#modes .top>img{width:min(280px,100%);margin:auto}}
+
+.ev{width:min(82vw,420px)}
+.ev>img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:20px;margin-bottom:10px;background:#000}
+.ev .gl{object-position:50% 34%}
+#more{padding:0 var(--g);margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:36px}
+#more li{padding:12px 0;border-top:1px solid var(--line)}
+
+#teams li{width:172px;text-align:center}
+#teams img{height:132px;margin:0 auto 8px;object-fit:contain}
+#teams p{font-size:14px;line-height:1.5;color:var(--sub)}
+
+#new ol{list-style:none;margin:0;padding:0}
+#new li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 24px;padding:16px 0;border-top:1px solid var(--line)}
+#new time{color:var(--sub)}
+@media(max-width:600px){#new li{grid-template-columns:minmax(0,1fr)}}
+
+#faq details{border-top:1px solid var(--line)}
+#faq summary{min-height:56px;display:flex;align-items:center;gap:12px;font-weight:700;cursor:pointer;list-style:none}
+#faq summary::-webkit-details-marker{display:none}
+#faq summary::after{content:"";width:9px;height:9px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 auto;flex:none}
+#faq details[open] summary::after{transform:rotate(225deg);margin-top:4px}
+#faq p{padding:0 0 18px;max-width:70ch;color:var(--sub)}
+
+#info dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}
+#info dl div{display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-top:1px solid var(--line)}
+#info dt{color:var(--sub);flex:none}
+#info dd{text-align:right}
+@media(max-width:760px){#info dl{grid-template-columns:minmax(0,1fr)}}
+
+footer{margin-top:clamp(48px,7vw,84px);background:#58b9ec;color:#0e2a40;text-align:center;padding:clamp(28px,5vw,56px) 20px calc(32px + env(safe-area-inset-bottom,0px))}
+footer img{width:min(620px,100%);margin:0 auto 22px}
+footer .play{background:#17324a;color:#fff;min-height:54px;padding:0 48px;font-size:19px}
+footer p{font-size:14px;margin-top:18px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="bar"><img src="img/icon.webp" alt=""><b>野球大追擊</b><nav aria-label="頁面內容"><a href="#modes">玩法</a><a href="#days">特殊日</a><a href="#teams">球隊</a><a href="#new">更新</a><a href="#faq">常見問題</a></nav><a class="play" href="https://h8297leo.github.io/outfielder-game/">遊玩</a></header>
+<main>
+<div id="art"><img src="img/hero.webp" alt="從外野看出去的球場，手套在畫面下方，觀眾坐滿看台" width="2000" height="950"></div>
+<div id="app"><img src="img/icon.webp" alt="野球大追擊圖示" width="360" height="360"><div><h1>野球大追擊</h1><p class="t">第一人稱卡通棒球</p><div class="r"><a class="play" id="go" href="https://h8297leo.github.io/outfielder-game/">遊玩</a><span>免費，不用下載</span></div></div></div>
+
+<dl id="facts">
+<div><dt>價格</dt><dd>免費</dd><small>沒有內購</small></div>
+<div><dt>積分模式</dt><dd>6 種</dd><small>1 到 9 局</small></div>
+<div><dt>賽季</dt><dd>30 場</dd><small>再打季後賽</small></div>
+<div><dt>球隊</dt><dd>12 隊</dd><small>各有主場</small></div>
+<div><dt>特殊日</dt><dd>16 種</dd><small>每季抽 4 種</small></div>
+<div><dt>語言</dt><dd>繁中</dd><small>台灣用語</small></div>
+</dl>
+
+<section id="shots"><div class="h"><h2>遊戲畫面</h2><div class="seg" role="group" aria-label="裝置"><button data-v="ph" aria-pressed="true">手機</button><button data-v="pc" aria-pressed="false">電腦</button></div><div class="ar" data-for="shots"></div></div>
+<div class="row" id="ph" tabindex="0" aria-label="手機畫面"></div><div class="row" id="pc" tabindex="0" aria-label="電腦畫面" hidden></div></section>
+
+<section id="about"><div class="h"><h2>關於這個遊戲</h2></div><div class="in"><div>
+<p>站上投手丘、蹲在本壘後面、守外野追高飛球，整場棒球都用第一人稱自己打。球場是卡通風，球路可不客氣。</p>
+<p>這裡的棒球火氣很大。隊友漏接，你有 5 秒可以衝過去揍他；換你失誤，他也會衝過來。被觸身球砸到可以衝上投手丘，覺得判決不公可以找主審理論，板凳清空就是全隊大亂鬥。</p>
+<p>想慢慢打，就建立自己的球隊、畫自己的隊徽，從例行賽一路拚到總冠軍。只有幾分鐘，就挑一種積分模式，挑戰自己的最高分。</p></div>
+<div class="soon"><img src="../logo-career.webp" alt="球星大追擊" loading="lazy" width="747" height="333"><p>生涯模式「球星大追擊」還在製作，<br>敬請期待。</p></div></div></section>
+
+<section id="modes"><div class="h"><h2>玩法</h2></div><ul>
+<li class="top"><img src="../logo-season.webp" alt="" width="697" height="344"><div><h3>賽季大追擊</h3><p>建立球隊，打 30 場例行賽，拿到分區前兩名就進季後賽。每個打席和每一次守備都能自己來，也能交給隊友。打完有獎金可以逛商店，還有全壘打王、盜壘王、打架王等著你搶。</p></div></li>
+<li><img src="../logo.webp" alt="" loading="lazy"><div><h3>草皮大追擊</h3><p>守外野。看箭頭追落點，飛身撲接，再傳回壘包。</p></div></li>
+<li><img src="../logo-infield.webp" alt="" loading="lazy"><div><h3>紅土大追擊</h3><p>守內野。接滾地球、補位、傳對壘包，擋路的隊友可以踢開。</p></div></li>
+<li><img src="../logo-fire.webp" alt="" loading="lazy"><div><h3>火球大追擊</h3><p>當投手。投完球還要接強襲球、補一壘、牽制跑者。</p></div></li>
+<li><img src="../logo-bat.webp" alt="" loading="lazy"><div><h3>打擊區大追擊</h3><p>當打者。看準球路揮棒，還能挑釁、盜壘和嗆聲。</p></div></li>
+<li><img src="../logo-dugout.webp" alt="" loading="lazy"><div><h3>休息室大追擊</h3><p>看場上的狀況，選忍住、嘴炮，還是衝上去打。</p></div></li>
+<li><img src="../logo-catch.webp" alt="" loading="lazy"><div><h3>本壘板大追擊</h3><p>當捕手。接球、抓盜壘、撿短打，守住本壘。</p></div></li>
+</ul></section>
+
+<section id="days"><div class="h"><h2>賽季特殊日</h2><div class="ar" data-for="days"></div></div>
+<p class="lead">每 7 場就有一場規則不一樣的比賽，開季先抽出 4 種。16 種都可以先練習，不算戰績。</p>
+<div class="row" tabindex="0" aria-label="特殊日畫面">
+<article class="ev"><img class="gl" src="img/glow.webp" alt="全場關燈，只看得到發光的球棒、帽子和本壘板" loading="lazy"><h3>螢光球日</h3><p>全場關燈，只有球、球具、壘包和邊線會發光。</p></article>
+<article class="ev"><img src="img/e-big.webp" alt="內野邊線旁滾來一顆特大的球" loading="lazy"><h3>大球日</h3><p>球變成三倍大，打不遠又容易掉，被砸到還會頭暈。</p></article>
+<article class="ev"><img src="img/e-dodge.webp" alt="球飛向外野，野手正在追球" loading="lazy"><h3>躲避球日</h3><p>投手往打者身上丟，丟到算好球。快蹲、快跳、快閃。</p></article>
+<article class="ev"><img src="img/e-cricket.webp" alt="板球日的球場，投手正要投球" loading="lazy"><h3>板球日</h3><p>圓形球場沒有界外，四個壘包排成一直線，自己跑壘閃球。</p></article>
+<article class="ev"><img src="img/e-fan.webp" alt="夜間球場，投手把球投過來" loading="lazy"><h3>球迷接殺日</h3><p>打進看台的球被球迷接到就出局，換你當球迷搶球。</p></article>
+</div><ul id="more"></ul></section>
+
+<section id="teams"><div class="h"><h2>12 支球隊</h2><div class="ar" data-for="teams"></div></div>
+<p class="lead">每隊有自己的球風和主場。開季時，你的球隊會隨機取代其中一隊。</p><ul class="row" tabindex="0" aria-label="球隊"></ul></section>
+
+<section id="new"><div class="h"><h2>最近更新</h2></div><div class="in"><ol>
+<li><time datetime="2026-12-30">2026 年 12 月 30 日</time><p>賽季加入 16 種特殊日和特殊日練習。商店多了特殊日球具，以及更多球棒、手套和全壘打慶祝效果。</p></li>
+<li><time datetime="2026-12-30">2026 年 12 月 30 日</time><p>賽季開打前可以選一個守備位置守整場。12 支球隊和 12 座客場各有特色。</p></li>
+<li><time datetime="2026-12-30">2026 年 12 月 30 日</time><p>新增盜壘王和完整統計數據，商店的嗆聲風格增加到 7 種，可以先試聽。</p></li>
+</ol></div></section>
+
+<section id="faq"><div class="h"><h2>常見問題</h2></div><div class="in">
+<details open><summary>要怎麼開始玩？</summary><p>按「遊玩」就會打開遊戲，不用下載，也不用註冊。第一次玩會先帶你走一遍草皮大追擊的教學，可以跳過。</p></details>
+<details><summary>手機和電腦怎麼操作？</summary><p>手機用左手拖曳跑位，右手按畫面上的按鈕，直拿橫拿都可以。電腦用滑鼠，或用方向鍵、WASD 移動，空白鍵接球和揮棒，數字 1 到 4 傳壘包。</p></details>
+<details><summary>可以放到手機主畫面嗎？</summary><p>可以。先打開遊戲，再用瀏覽器的分享或選單，選「加入主畫面」，之後點圖示就能玩。</p></details>
+<details><summary>紀錄存在哪裡？</summary><p>賽季進度和最高分只存在你自己的瀏覽器裡。換手機或換瀏覽器不會跟著過去，清除瀏覽器資料時也會一起刪掉。</p></details>
+</div></section>
+
+<section id="info"><div class="h"><h2>資訊</h2></div><div class="in"><dl>
+<div><dt>類別</dt><dd>運動遊戲</dd></div>
+<div><dt>價格</dt><dd>免費，商店只用遊戲裡的獎金</dd></div>
+<div><dt>裝置</dt><dd>手機、平板、電腦的瀏覽器</dd></div>
+<div><dt>大小</dt><dd>約 2.6 MB</dd></div>
+<div><dt>網路</dt><dd>打開遊戲時需要連線</dd></div>
+<div><dt>語言</dt><dd>繁體中文（台灣）</dd></div>
+<div><dt>難度</dt><dd>新手、一般、職棒</dd></div>
+<div><dt>內容提醒</dt><dd>有卡通風格的打架場面</dd></div>
+</dl></div></section>
+</main>
+<footer><img src="../logo-main.webp" alt="野球大追擊" loading="lazy" width="1529" height="415"><a class="play" href="https://h8297leo.github.io/outfielder-game/">遊玩</a><p>球隊、球員和比賽都是虛構的。</p></footer>
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),all=(s,e=document)=>[...e.querySelectorAll(s)];
+/* 遊戲畫面：檔名、標題、底色、說明。換圖只要換 img/ 裡同名的檔案 */
+const PH=[['bat','看準了再揮','#d8342a','打者視角，球正飛過來'],['pit','這球你接不到','#1f63c9','投手視角，球剛出手'],['punch','漏接？隊友來算帳','#ffcf33','隊友衝過來，拳頭已經舉起來','#1a1c20'],['fight','板凳清空，全隊開打','#1d7a4c','兩隊在投手丘旁邊打成一團'],['out','追上每一顆高飛球','#1787c9','外野視角，箭頭指著落點'],['cat','抓住想偷跑的人','#6a3fb5','捕手視角，準備傳二壘或一壘'],['in','接到了，傳哪裡？','#c4561b','內野視角，四個傳球方向'],['season','帶自己的球隊拚冠軍','#17324a','賽季主畫面，第一場對諸羅火雞'],['glow','關燈，繼續打','#2a2d36','螢光球日，只有球具和壘包發光']];
+const PC=[['d-pit','投手丘上，你說了算','#1f63c9','電腦版投手畫面'],['d-bat','大螢幕，看球更清楚','#d8342a','電腦版打者畫面'],['d-fight','鍵盤也能打群架','#1d7a4c','電腦版打架畫面'],['d-cat','守住本壘','#6a3fb5','電腦版捕手畫面']];
+const fig=(a,w,h)=>a.map(([f,t,c,d,k],i)=>`<figure class="shot" style="--c:${c}${k?';--t:'+k:''}"><figcaption>${t}</figcaption><img src="img/${f}.webp" alt="${d}" width="${w}" height="${h}"${i>3?' loading="lazy"':''}></figure>`).join('');
+$('#ph').innerHTML=fig(PH,600,1298);$('#pc').innerHTML=fig(PC,1200,750);
+$('#more').innerHTML=[['自由心證日','沒有裁判，好壞球和出局都由守備的隊自己判。'],['一局決勝日','只打一局，一次有 9 個出局數。'],['贏一局得一分','每局得分多的隊拿 1 分，前兩局全輸也能翻盤。'],['位置大風吹','大風一吹，全隊的守備位置都打亂。'],['禁止揍人日','先動手的隊扣 1 分，記得拉住火大的隊友。'],['加倍球日','按下「加倍」，這個打席的得分和出局都乘 2。'],['攻守對調','今天換守備的隊得分，抓到出局就是安打。'],['慢壘規則日','每個打席從一好一壞開始，還能投慢壘球。'],['全壘打才得分日','只有全壘打能得分，壘上的人一起算。'],['觀眾點菜','每局的規則由觀眾決定，越大聲越有機會。'],['強迫取分日','一開局壘上就有人，沒得分反而倒扣。']].map(([n,t])=>`<li><h3>${n}</h3><p>${t}</p></li>`).join('');
+$('#teams ul').innerHTML=[['hobe','滬尾阿給','慢熱，第三局打擊變強'],['taoyuan','桃仔園機長','球速快，但是控球差'],['hsinchu','風城貢丸','滾地球常常彈得很高'],['taichung','台中石粽','守備範圍大，但跑得慢'],['shuishalian','水沙連白鹿','很會選球，常磨到滿球數'],['bangka','艋舺角頭','打架耐打，投手禁不起挑釁'],['zhuluo','諸羅火雞','全壘打多，三振也多'],['chikan','赤崁狂牛','第一球就揮，強襲球多'],['takao','打狗船長','牽制快，盜壘要小心'],['akau','阿猴鮪魚','投手愛投變速球'],['houshan','後山飛魚','腳程快，一上壘就想跑'],['penghu','漁翁島海豚','短打和小飛球多']].map(([f,n,t])=>`<li><img src="../teams/${f}-name.png" alt="${n}" loading="lazy" width="904" height="764"><p>${t}</p></li>`).join('');
+
+/* 左右箭頭：滑到底就變淡 */
+const cur=s=>all('.row',s).find(r=>!r.hidden),fresh=[];
+for(const a of all('.ar')){const s=$('#'+a.dataset.for);
+  a.innerHTML=['上一頁','下一頁'].map((n,i)=>`<button aria-label="${n}"><svg viewBox="0 0 18 18"><path d="${i?'M7 3l6 6-6 6':'M11 3L5 9l6 6'}"/></svg></button>`).join('');
+  const [p,n]=a.children,go=d=>{const r=cur(s);r.scrollBy({left:d*(r.firstElementChild.offsetWidth+16)*Math.max(1,Math.floor(r.clientWidth/(r.firstElementChild.offsetWidth+16))-1)})},f=()=>{const r=cur(s);p.disabled=r.scrollLeft<4;n.disabled=r.scrollLeft>r.scrollWidth-r.clientWidth-4};
+  p.onclick=()=>go(-1);n.onclick=()=>go(1);for(const r of all('.row',s))r.addEventListener('scroll',f,{passive:true});fresh.push(f);f()}
+addEventListener('resize',()=>fresh.forEach(f=>f()));
+const dev=v=>{for(const b of all('.seg button')){const on=b.dataset.v===v;b.setAttribute('aria-pressed',on);$('#'+b.dataset.v).hidden=!on}fresh.forEach(f=>f())};
+$('.seg').onclick=e=>{const b=e.target.closest('button');if(b)dev(b.dataset.v)};
+if(matchMedia('(min-width:1000px) and (hover:hover)').matches)dev('pc');
+/* 大按鈕捲出畫面後，上方列才出現遊玩 */
+const io=new IntersectionObserver(([e])=>$('#bar').classList.toggle('on',!e.isIntersecting),{rootMargin:'-60px 0px 0px'});io.observe($('#go'));
+}
+</script>
+</body>
+</html>
