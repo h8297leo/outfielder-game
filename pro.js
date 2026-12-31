@@ -199,8 +199,8 @@ function yearEnd(){const z=Z(),A=K.awards(),got=A.cats.filter(c=>c.top[0]?.me).m
   if(p.me===3){trophy('總冠軍');const F=p.fx,b=Object.keys(F).sort((a,b)=>K.mvpV(arr(F[b]))-K.mvpV(arr(F[a]))||(b===me())-(a===me()))[0];p.mvp=b;if(b===me()){trophy('總決賽 MVP');got.push('總決賽 MVP')}}
   if(p.me===2)trophy('亞軍');
   // 特性往這一季的表現靠近：做什麼就變成怎樣的人
-  const r=z.rec[mi()],bro=mates().filter(m=>m.f>=4).length,Q={spd:g3(L,'sb')*8,cap:r.w/CFG.games*85+bro*5,dive:S.sp*7+S.good*1.5,talk:S.sm*4,fist:g3(L,'bw')*8+(K.fightN('s')+K.fightN('d')+K.fightN('m'))/6,fake:S.hbp*16+S.act*8};
-  const M=CFG.trait,o=Math.max(0,z.age-32),B=z.help.mass===z.py?.6:1,old=o*.55*B*(.6+z.wear/80);K.SK.season(old);z.used={};/* 三圍看成績，見 skill.js */for(const k in Q){z.ab[k]=cl(z.ab[k]+cl((cl(Q[k],0,100)-z.ab[k])*M.rate,M.down,M.up),C0.floor,100);if(['spd','dive'].includes(k))z.ab[k]=Math.max(C0.floor,z.ab[k]-old);if(z.age>=CFG.old&&k==='talk')z.ab[k]=Math.min(100,z.ab[k]+4)}
+  const r=z.rec[mi()],bro=mates().filter(m=>m.f>=4).length,Q={spd:g3(L,'sb')*8,cap:r.w/CFG.games*85+bro*5,dive:(S.sp-(z.hl?.sp||0))*7+(S.good-(z.hl?.good||0))*1.5,talk:S.sm*4,fist:g3(L,'bw')*8+(K.fightN('s')+K.fightN('d')+K.fightN('m'))/6,fake:S.hbp*16+S.act*8};
+  const M=CFG.trait,o=Math.max(0,z.age-32),B=z.help.mass===z.py?.6:1,old=o*.55*B*(.6+z.wear/80);K.SK.season(old);z.used={};z.hl=null;/* 三圍看成績，見 skill.js */for(const k in Q){z.ab[k]=cl(z.ab[k]+cl((cl(Q[k],0,100)-z.ab[k])*M.rate,M.down,M.up),C0.floor,100);if(['spd','dive'].includes(k))z.ab[k]=Math.max(C0.floor,z.ab[k]-old);if(z.age>=CFG.old&&k==='talk')z.ab[k]=Math.min(100,z.ab[k]+4)}
   hurt((CFG.wear.year+o*CFG.wear.old)*B-cl(36-z.age,0,CFG.wear.rest)-(z.help.mass===z.py?CFG.wear.mass:0)-(z.house?K.cards().CFG.house:0));
   const ch=TR.filter(t=>t.k!=='fist'&&K.lvOf(z.ab[t.k])!==n0[t.k]).map(t=>[K.lvOf(z.ab[t.k])>n0[t.k]?1:0,t.k]);book({got,r:p.me||0,rk:R1(mi())+1,w:r.w,l:r.l,t:r.t,ch:p.champ});z.con.left--;
   K.R=null;z.yr={got,ch,champ:p.champ,mvp:p.mvp||'',me:p.me||0};z.ph='yr';K.nicks();K.mods();K.save();K.go('yr')}

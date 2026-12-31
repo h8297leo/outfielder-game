@@ -10,8 +10,8 @@ const{X,add}=K,{cl}=X,KS=['pow','bat','eye','arm','ctl','spin'],HIT=['pow','bat'
 /* ==================== 可以調整的數值 ==================== */
 const CFG={
   start:{avg:30,own:44,oth:23,pit:14,km:[137,140,143,146]}, // 三圍起始平均、開局選到的那項、同一組的另外兩項、選投手的人投球三項各多多少、同階段平均投手的直球球速（高一到高三、職棒）
-  // 投手和野手的差別，免得太容易二刀流：投手的 bat、eye 起始少多少；不是本業的那邊成長剩幾倍；野手有去投球的那場，打擊成長剩幾倍；野手投球時球速打折多少
-  role:{hit:8,gain:.5,day:.7,onHill:20},
+  // 投手和野手的差別，免得太容易二刀流：投手的 bat、eye 起始少多少；不是本業的那邊成長剩幾倍；野手投球時球速打折多少
+  role:{hit:8,gain:.5,onHill:20},
   // 每做一件事的表現分；ab 是出局的打數、in 是投一局、out 是打成滾地球或飛球出局；all 和 ph 是抓到一個出局、被打一支安打，投球三項都算
   w:{hr:2,rbi:.3,h:1.35,ab:-.25,bb:3,k:-.6,dg:1.2,pk:.25,in:.38,pbb:-.7,out:.12,all:.09,ph:-.22},
   // 投手：投什麼就練什麼。mix 是投三項的倍率 [最低, 隨比例加多少]，acc 是按得準不準 [最低, 加多少]；pri 和 qn 是還沒自己投過時先算幾球
@@ -47,7 +47,7 @@ function rep(L){const z=Z();gr();z.rep=L;if(z.pz||(z.st?.po||0)+(z.tot?.po||0)>0
 // 投得夠久就可以學新的球種
 const learn=()=>{const z=Z();return!!z.rep&&z.rep.length<CFG.pit.max&&(z.pz||0)>=(CFG.pit.learn[z.ln||0]??1e9)};
 // 一場的成績換成表現分。t 的代號和 career.js 的 st0() 一樣
-function raw(t){const w=CFG.w,v=k=>t[k]||0,M=mix(),D=v('po')*w.all+v('ph')*w.ph,hq=isP()?CFG.role.gain:v('po')?CFG.role.day:1,pq=isP()?1:CFG.role.gain,H=x=>x>0?x*hq:x,f=(k,x)=>(x+=D)>0?x*M[k]*pq:x;
+function raw(t){const w=CFG.w,v=k=>t[k]||0,M=mix(),D=v('po')*w.all+v('ph')*w.ph,hq=isP()?CFG.role.gain:1,pq=isP()?1:CFG.role.gain,H=x=>x>0?x*hq:x,f=(k,x)=>(x+=D)>0?x*M[k]*pq:x;
   const ph=(v('hr')*w.hr+v('rbi')*w.rbi)*hq,pp=f('arm',v('pk')*w.pk);
   return{pow:ph,arm:pp,bat:H(v('h')*w.h+(v('ab')-v('h'))*w.ab),eye:H(v('bb')*w.bb+v('k')*w.k+v('dg')*w.dg),ctl:f('ctl',v('po')/3*w.in+v('pbb')*w.pbb),spin:f('spin',(v('po')-v('pk'))*w.out)}}
 // 高中每場打完就更新；職棒先記著，季末 season() 再一次算
