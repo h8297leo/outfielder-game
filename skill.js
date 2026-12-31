@@ -17,10 +17,10 @@ const CFG={
   // 投手：投什麼就練什麼。mix 是投三項的倍率 [最低, 隨比例加多少]，acc 是按得準不準 [最低, 加多少]；pri 和 qn 是還沒自己投過時先算幾球
   // first 是第一次選球種的起始差別 [強的那項, 其他兩項]；learn 是總共抓到幾個出局數可以學一種新球，max 最多會幾種
   pit:{mix:[.35,1.3],acc:[.2,1.4],pri:20,qn:10,q0:.57,first:[14,-7],learn:[60,180,360,600,900],pick:3,max:6},
-  hs:{gain:1,one:20,sum:55,at:65},       // 高中：倍率、單項一年最多、五項合計最多。(100 − 能力) ÷ at，越高越難長
+  hs:{top:[.93,.71],gain:1,one:20,sum:55,at:65},       // 高中：top 是野手、投手最後再乘幾倍，讓頂尖的人畢業時大約 70（作者定的）；倍率、單項一年最多、五項合計最多。(100 − 能力) ÷ at，越高越難長
   pro:{gain:1.9,one:13,need:{pow:6,arm:6,bat:7,eye:7.5,ctl:6,spin:6},fade:.12,base:20}, // 職棒：表現分要超過 need 才會長；每年退 (能力 − base) × fade
   elite:{pow:45,arm:38,bat:36,eye:49,ctl:27,spin:29,up:4,from:70,age:34},        // 神級球季：表現分到多少那項不退步，能力 from 以上再多加 up，到幾歲為止
-  ready:70,                                 // 三圍平均多少，職棒第一季直接先發
+  ready:[60,12],                            // 畢業時三圍平均超過多少，職棒第一季就有機會直接先發（作者定的），再高多少一定先發。做人好不好只幫忙加減一點，見 pro.js 的 nature()
   rv:{hs:24,pro:12,min:70},                  // 宿敵：高中比大家的平均多多少；職棒比同年齡多多少，老了也不會低於多少
   npc:{hs:[50,55,60],bench:8,var:18,pro:75,pvar:16} // 其他球員：高中三年的平均、板凳少多少、個人差異；職棒所有年齡的平均、個人差異
 };
@@ -52,13 +52,13 @@ function raw(t){const w=CFG.w,v=k=>t[k]||0,M=mix(),D=v('po')*w.all+v('ph')*w.ph,
   const P=isP();return{pow:P?ph:ph+pp,arm:P?pp:ph+pp,bat:H(v('h')*w.h+(v('ab')-v('h'))*w.ab),eye:H(v('bb')*w.bb+v('k')*w.k+v('dg')*w.dg),ctl:f('ctl',v('po')/3*w.in+v('pbb')*w.pbb),spin:f('spin',(v('po')-v('pk'))*w.out)}}
 // 高中每場打完就更新；職棒先記著，季末 season() 再一次算
 function play(t,q=1){const g=gr(),r=raw(t);Z().pz=(Z().pz||0)+(t.po||0);for(const k of KS)g.r[k]+=r[k]*q;if(HS())apply()}
-function apply(){const z=Z(),g=gr(),C=CFG.hs,d={};let s=0;for(const k of KS)s+=(k==='arm'&&!isP()?0:1)*(d[k]=Math.min(C.one,Math.max(0,g.r[k])*C.gain*(100-g.b[k])/C.at+g.e[k]));if(!isP())d.arm=d.pow;const f=Math.min(1,C.sum/(s||1));for(const k of KS)z.ab[k]=cl(g.b[k]+d[k]*f,0,100)}
+function apply(){const z=Z(),g=gr(),C=CFG.hs,d={};let s=0;for(const k of KS)s+=(k==='arm'&&!isP()?0:1)*(d[k]=Math.min(C.one,Math.max(0,g.r[k])*C.gain*(100-g.b[k])/C.at+g.e[k]));if(!isP())d.arm=d.pow;const f=Math.min(1,C.sum/(s||1));for(const k of KS)z.ab[k]=cl(g.b[k]+d[k]*f*C.top[isP()&&PIT.includes(k)?1:0],0,100)}
 // 突發事件和板凳選擇題：三圍加 1，算進今年的上限
 function bump(k){if(!KS.includes(k))return 0;const z=Z(),g=gr();for(const q of k==='pow'&&!isP()?['pow','arm']:[k]){g.e[q]++;if(!HS())z.ab[q]=Math.min(100,z.ab[q]+1)}if(HS())apply();return 1}
 // 職棒一季結束：成績夠好才會進步，沒上場就一直退。old 是年紀大的退步
 function season(old){const z=Z(),g=gr(),C=CFG.pro,E=CFG.elite,top=[],w0=Z().ab.pow,m0=Z().ab.arm;for(const k of KS){const x=z.ab[k],r=g.r[k],hi=z.age<=E.age&&r>=E[k],up=Math.min(Math.max(0,C.one-g.e[k]),Math.max(0,r-C.need[k])*C.gain*(100-x)/CFG.hs.at);
     z.ab[k]=cl(x+up-(hi?0:Math.max(0,x-C.base)*C.fade)+(hi&&x>=E.from?E.up:0)-old,6,100);if(hi)top.push(k)}if(!isP())z.ab.arm=cl(m0+z.ab.pow-w0,6,100);return top}
-const best=()=>{gr();return Math.max(avg(Z().ab,HIT),avg(Z().ab,PIT))},ready=()=>best()>=CFG.ready;
+const best=()=>{gr();return Math.max(avg(Z().ab,HIT),avg(Z().ab,PIT))},ready=(b=0)=>{const x=best(),[a,w]=CFG.ready;return x>a?cl((x+b-a)/w,0,1):0};
 
 /* ==================== 其他球員 ==================== */
 // 現在這個階段大家的平均
