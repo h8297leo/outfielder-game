@@ -16,7 +16,7 @@ const CFG={
   trait:{rate:.35,up:13,down:-9},                 // 三圍以外的特性，每年往這一季的表現靠近多少，最多加減多少
   brawl:{fan:3,per:3,max:45},                     // 35 歲後愛看打架的球隊有幾隊，近兩季每打贏一場架多想要你幾分，最多幾分
   vote:{kind:55,nick:.02,nickM:.16,bro:.03,broM:.15,foe:.04,foeM:.12,fan:.3}, // 你的票：特性多高算有個性、每個綽號、好兄弟、死對頭加減多少和上限、事件卡的球迷票
-  derby:5,lose:.25,seats:12                                // 全壘打大賽幾次機會、自動打的全壘打被接走的比例、每區明星賽野手和投手人數
+  derby:5,lose:.25,seats:12                                // 全壘打大賽每個人幾次出局、自動打的全壘打被接走的比例、每區明星賽野手和投手人數
 };
 /* 花錢：g 一次性的、h 請人幫忙（算一季）、其他是外觀，s 是同一格只能用一個 */
 const SHOP=[
@@ -211,11 +211,17 @@ function vote(){const z=Z(),d=div(mi()),L=poll(d),O=poll(1-d),r=L.findIndex(x=>x
   z.star={in:r>=0&&r<CFG.seats?1:0,r:r+1,top:L.slice(0,CFG.seats).map(x=>[x.n,x.i,x.v]),mine:r>=0?L[r].v:0,us,foe,th:[...B,...P].map(x=>x.n),step:0,hr:0,at:0,log:[]}}
 const starT=k=>{const d=div(mi())^k;return{n:DIV[d]+'明星隊',s:DIV[d]+'明星',l:'星',c:k?'#7b45e0':'#e0a21c',q:['我票數比你多','等等要不要合照？','我是來領車馬費的','你怎麼選上的？灌票喔']}};
 function starG(g){const z=Z(),S=[...z.star.us],N={},f=n=>n===me()?n:N[n]||=S.shift()||pick(NM);g.line=g.line.map(f);g.bench=g.bench.map(f);g.pit=f(g.pit);g.old=f(g.old);g.star=1;g.N=CFG.starInn;g.foes=z.star.th;g.str=.6;return g}
-// 全壘打大賽：慢速球 5 次機會
-function derby(){const z=Z(),q=z.star;if(q.at>=CFG.derby){z.G=null;const o=[z.star.th[0],z.star.th[1],z.star.us.find(n=>n!==z.star.foe)].map(n=>[n,T(CFG.derby,(.34+gift(n,'p')*.3)*(1-CFG.lose))]);q.dr=[[me(),q.hr],...o].sort((a,b)=>b[1]-a[1]||(b[0]===me())-(a[0]===me()));if(q.dr[0][0]===me())trophy('全壘打大賽冠軍');q.step=2;K.save();K.back();K.go('star');return show('car')}
+// 全壘打大賽：慢速球，每個人 5 次出局。沒打成全壘打就算一次，o 是幾次出局，舊存檔沒有就用次數算
+const outD=q=>q.o??q.at-q.hr,rateD=n=>.38+gift(n,'p')*.26;
+function derby(){const z=Z(),q=z.star;if(outD(q)>=CFG.derby){z.G=null;q.rv||=[q.th[0],q.th[1],q.us.find(n=>n!==q.foe)].map(n=>[n,-1]);return starV()}
   K.free();const g=z.G=K.newGame('star');g.derby=1;g.half=1;K.dress();K.side('bat');K.hero(0);K.save();q.play=1;
-  DL.sea({...K.common(g),ord:K.slot,outs:0,bases:[0,0,0],n:q.at,db:[q.at+1,CFG.derby,q.hr],pw:1.02,gl:.8,rage:0,max:0,wo:0,arm:{n:'餵球阿伯',s:'慢慢投，隨便你打',t:0,v:.8,c:.95},news:[`全壘打大賽，第 ${q.at+1} / ${CFG.derby} 次，目前 ${q.hr} 支`]},(S,A)=>{q.at++;if(S.st.hr)q.hr++;if(A?.R?.rob||A?.R?.fan)q.ct=(q.ct||0)+1;K.save();derby()})}
-function derbyAuto(){const q=Z().star;q.at++;if(Math.random()<.2+K.SK.hitP()*.004){if(Math.random()<CFG.lose)q.ct=(q.ct||0)+1;else q.hr++}K.free();derby()}
+  DL.sea({...K.common(g),ord:K.slot,outs:0,bases:[0,0,0],n:q.at,db:[outD(q),CFG.derby,q.hr],pw:1.02,gl:.8,rage:0,max:0,wo:0,arm:{n:'餵球阿伯',s:'慢慢投，隨便你打',t:0,v:.8,c:.95},news:[]},(S,A)=>{swung(q,S.st.hr,A?.R?.rob||A?.R?.fan,!['bb','wp','hbp'].includes(A?.end));K.save();derby()})}
+const swung=(q,hr,ct,out)=>{const o=outD(q);q.at++;if(hr)q.hr++;else if(ct)q.ct=(q.ct||0)+1;q.o=o+(!hr&&out?1:0)},starV=()=>{K.save();K.back();K.go('star');show('car')};
+function derbyAuto(all){const q=Z().star;do{const h=Math.random()<.2+K.SK.hitP()*.004,c=h&&Math.random()<CFG.lose;swung(q,h&&!c,c,1)}while(all&&outD(q)<CFG.derby);K.free();derby()}
+// 換其他人打，你到看台上搶球，一次一個人（畫面在 scenes.js）。all 是不接了，全部自動打完
+function rival(all){const z=Z(),q=z.star,r=q.rv.find(x=>x[1]<0),SC=X.scenes;if(!r)return derbyEnd();if(all||!SC){r[1]=SC?SC.simD(rateD(r[0]),CFG.derby):1;return rival(all)}
+  z.G=K.newGame('star');K.dress();z.G=null;K.side('bat');SC.derby({n:r[0],p:rateD(r[0]),out:CFG.derby,top:'你 '+q.hr+' 支'},(hr,ct)=>{r[1]=hr;q.fc=(q.fc||0)+ct;if(q.rv.every(x=>x[1]>=0))derbyEnd();else starV()})}
+function derbyEnd(){const z=Z(),q=z.star;z.G=null;q.dr=[[me(),q.hr],...q.rv].sort((a,b)=>b[1]-a[1]||(b[0]===me())-(a[0]===me()));if(q.dr[0][0]===me())trophy('全壘打大賽冠軍');q.step=2;starV()}
 function starEnd(g,w,d){const z=Z(),t=g.t,v=t.h+t.hr*2+t.rbi+t.sp+t.bw*2,mvp=w&&v>=3;if(mvp)trophy('明星賽 MVP');z.star.res={us:g.us,th:g.th,w,d,mvp,n:mvp?me():pick(w?z.star.us.slice(0,6):z.star.th.slice(0,6))};z.star.step=4;for(const k of['bw','bl','uk','ukr','hbp','sm','odd'])add(z.tot,k,t[k]||0);hurt(t.bl*CFG.wear.bl);K.nicks();z.G=null;K.save();K.back();K.go('star');show('car');cheer(w?1:.3)}
 const trophy=n=>Z().tro.push({n,y:Z().py,p:1});
 
@@ -302,8 +308,9 @@ Object.assign(V,{
  star(){const z=Z(),q=z.star,d=DIV[div(mi())];
   if(!q.in)return`<h2>明星賽投票結果</h2><div class="box"><div class="me">${fc('fs','sorry',184)}<p class="q">你拿到 ${q.mine.toLocaleString('en-US')} 票，排第 ${q.r} 名，沒有選上。</p></div>${q.top.map(([n,i,v],k)=>`<div class="ln"><span>${k+1} ${n}<small>${z.T[i].s}</small></span><em>${v.toLocaleString('en-US')} 票</em></div>`).join('')}<p>球迷看的是成績、個性，還有球隊贏不贏。隊友越挺你，幫你拉票的人越多。</p></div><button class="big" data-stx>在看台吃雞排，等下半季</button>`;
   if(q.step===0)return`<h2>${d}明星隊</h2><div class="box"><div class="me">${fc('fs','happy',184)}<p class="q">你選上明星賽了！第 ${q.r} 名，${q.mine.toLocaleString('en-US')} 票。</p></div>${K.ST.rn&&[...q.us,...q.th].includes(K.ST.rn)?`<div class="nw"><span>⚡ ${K.ST.rn}也選上了：「${q.us.includes(K.ST.rn)?'今天先跟你同一隊，明天就不算。':'明星賽？我是來贏你的。'}」</span></div>`:''}${q.foe?`<div class="nw"><span>壞消息：${q.foe}也選上了，跟你同一隊，還坐你旁邊。</span></div>`:''}<p>今天有三個活動：全壘打大賽、明星賽、大亂鬥。成績不算進球季。</p></div><button class="big" data-std="1">開始</button><button class="link" data-stx>假裝受傷，回家睡覺</button>`;
-  if(q.step===1)return`<h2>全壘打大賽</h2><div class="box"><p class="q">${CFG.derby} 次機會，看誰打出去最多。</p><p>餵球阿伯投得很慢，放心揮大力一點。飛出去的球會被看台上的球迷接走，剛好過牆的還會被外野手跳起來沒收。被接到就不算全壘打，所以打得越遠越好。${q.at?`目前打了 ${q.at} 次，${q.hr} 支。`:''}</p></div><button class="big" data-dby>${q.at?'繼續':'走上打擊區'}</button><button class="link" data-std="3">跳過</button>`;
-  if(q.step===2&&q.dr)return`<h2>${q.dr[0][0]===me()?'全壘打大賽冠軍！':'全壘打大賽結束'}</h2><div class="box">${q.dr.map(([n,v],k)=>`<div class="ln"><span>${k+1} ${n}</span><em>${v} 支</em></div>`).join('')}${q.ct?`<p>你有 ${q.ct} 支被接走了。</p>`:''}</div><button class="big" data-std="3">接下來：明星賽</button>`;
+  if(q.step===1&&q.rv)return`<h2>換${q.rv.find(x=>x[1]<0)?.[0]||'對手'}打，你去看台</h2><div class="box"><p class="q">他的全壘打飛過來，接到就不算全壘打，還多一次出局。</p>${[[me(),q.hr],...q.rv].map(([n,v])=>`<div class="ln"><span>${n}</span><em>${v<0?'還沒打':v+' 支'}</em></div>`).join('')}</div><button class="big" data-drv="0">去看台搶球</button><button class="link" data-drv="1">不接了，讓他們自己打完</button>`;
+  if(q.step===1)return`<h2>全壘打大賽</h2><div class="box"><p class="q">每個人 ${CFG.derby} 次出局，看誰打出去最多。</p><p>沒打成全壘打就算一次出局。餵球阿伯投得很慢，放心揮大力一點。剛好過牆的球可能被外野手沒收，飛進看台的球迷會搶，不過常常漏接。你打完換別人，你可以到看台上接走他們的全壘打。${q.at?`目前 ${q.hr} 支，出局 ${outD(q)} / ${CFG.derby}。`:''}</p></div><button class="big" data-dby>${q.at?'繼續':'走上打擊區'}</button><button class="link" data-std="3">跳過</button>`;
+  if(q.step===2&&q.dr)return`<h2>${q.dr[0][0]===me()?'全壘打大賽冠軍！':'全壘打大賽結束'}</h2><div class="box">${q.dr.map(([n,v],k)=>`<div class="ln"><span>${k+1} ${n}</span><em>${v} 支</em></div>`).join('')}${q.ct?`<p>你有 ${q.ct} 支被接走了。</p>`:''}${q.fc?`<p>你在看台上接走了別人 ${q.fc} 支。</p>`:''}</div><button class="big" data-std="3">接下來：明星賽</button>`;
   if(q.step===2||q.step===3)return`<h2>明星賽</h2><div class="box"><div class="me">${fc('fs','happy',184)}<p class="q">兩隊的明星都站上來了，換真正的比賽。</p></div><p>接下來是明星賽，今年打<b>${SPS[spc().k[1]].n}</b>。你只要打自己的打席、守自己的位置，其他人會自己來。${q.foe?q.foe+'也跟你同一隊，小心一點。':''}</p>${spT(spc().k[1])}</div><button class="big" data-stg>${z.G?.star?'繼續明星賽':'上場'}</button><button class="link" data-stx>不打了，回球隊</button>`;
   if(q.step===5){const c=CH.html(chQ(),chN());return`<h2>${c.h==='打架冠軍'?'大亂鬥':c.h}</h2><div class="box"><div class="me">${fc('fs',c.mood,184)}<p class="q">${c.say}</p></div>${c.box}</div>${c.btn?`<button class="big red" data-chg>${c.btn}</button><button class="link" data-stx>先溜了，回球隊</button>`:'<button class="big" data-stx>回到球季</button>'}`}
   const r=q.res;return`<h2>${r.w?d+'明星隊贏了！':r.d?'平手':'輸了，不過很好玩'}</h2><div class="box"><p class="q" style="text-align:center;font-size:30px">${r.us}：${r.th}</p><div class="me">${fc('fs',r.mvp?'happy':'normal',184)}<p class="q">${r.mvp?'你是明星賽 MVP！獎品是一台腳踏車。':'明星賽 MVP 是'+r.n+'。'}</p></div>${r.note||''}</div>${CH?'<button class="big" data-std="5">最後一項：大亂鬥</button><button class="link" data-stx>不打架，回到球季</button>':'<button class="big" data-stx>回到球季</button>'}`},
@@ -337,7 +344,7 @@ function click(d,has){const z=Z();if(has('progo')){z.hs=hsLine(z.tot);start();K.
   else if(has('pask')){z.ask=0;if(d.pask==='ret')retire('own');else if(d.pask==='no'){z.trust=Math.min(z.trust,26);K.save();K.render()}else fightC(w=>{z.trust=w?65:15;news(w?coach()+'摸著黑眼圈：「好，你再打一年。」':'你沒打贏教練，明年要從板凳開始')})}
   else if(has('pgo')){season();K.save();K.dress();K.go('hub')}
   else if(has('trd')){z.ph='reg';if(+d.trd){leave();K.save();K.dress();K.go('hub')}else fightC(w=>{if(w){z.deal=null;news(coach()+'把合約撕掉：「你留下來，拜託不要再打了。」')}else leave()})}
-  else if(has('stx')){z.G=null;z.ph='reg';K.save();K.dress();K.go('hub')}else if(has('std')){z.star.step=+d.std;z.G=null;K.save();K.go('star')}else if(has('dby'))derby();else if(has('stg')){z.star.step=3;starGo()}else if(has('chg'))chGo();else if(has('wmg'))warmGo();else if(has('wmx')){const i=warmI();if(i>=0){spc().d[i]=2;delete spc().r}K.save();K.go('hub')}
+  else if(has('stx')){z.G=null;z.ph='reg';K.save();K.dress();K.go('hub')}else if(has('std')){z.star.step=+d.std;z.G=null;K.save();K.go('star')}else if(has('dby'))derby();else if(has('drv'))rival(+d.drv);else if(has('stg')){z.star.step=3;starGo()}else if(has('chg'))chGo();else if(has('wmg'))warmGo();else if(has('wmx')){const i=warmI();if(i>=0){spc().d[i]=2;delete spc().r}K.save();K.go('hub')}
   else return;return 1}
 const hsLine=t=>({g:t.g,pa:t.pa,ab:t.ab,h:t.h,hr:t.hr,rbi:t.rbi,bb:t.bb,k:t.k,sb:t.sb,cs:t.sx,hb:t.hbp,bw:t.bw,bl:t.bl,ch:t.fn,uo:t.ukr,ux:t.uk-t.ukr,d2:t.d2||0,d3:t.d3||0,o:t.po||0,pk:t.pk||0,pbb:t.pbb||0,ph:t.ph||0,pr:t.pr||0,er:t.er||0,eo:t.eo||0,pg:t.pg||0,w:t.pw||0,l:t.pl||0,gs:t.gs||0,cg:t.cg||0,sho:t.sho||0,sv:t.sv||0,bf:t.bf||0,phb:t.phb||0,phr:t.phr||0});
 const home=()=>K.ST.on?'story':Z().love?.e&&!Z().G&&/reg|off/.test(Z().ph)?'love':Z().be?.e&&!Z().G&&Z().ph==='reg'?'bev':warmI()>=0?'warm':({reg:'hub',po:'hub',star:'star',trade:'trade',yr:'yr',deal:'deal',none:'none',off:K.cards()?.on?'card':'off'})[Z().ph]||'hub';
