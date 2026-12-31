@@ -208,14 +208,14 @@ function off(){const z=Z(),c=year('p'+z.py);if(c.L||c.n>2)return c;const x=z.pp?
 const left=()=>3-year('p'+Z().py).n;
 
 /* ==================== 效果 ==================== */
-const SAY={pow:()=>pitcher()?'你的球更有力了':'你打得更遠了',bat:()=>'你更打得到球了',eye:()=>'你更看得懂壞球了',ctl:()=>'你投得更準了',spin:()=>'你的球更會轉彎了',spd:()=>'你跑得更快了',dive:()=>'你接球更穩了',talk:()=>'你更會嗆人了',cap:()=>'你更會帶隊友了',fist:()=>'打架能力進步了'};
+const SAY={pow:()=>'你打得更遠了',arm:()=>'你的球更有力了',bat:()=>'你更打得到球了',eye:()=>'你更看得懂壞球了',ctl:()=>'你投得更準了',spin:()=>'你的球更會轉彎了',spd:()=>'你跑得更快了',dive:()=>'你接球更穩了',talk:()=>'你更會嗆人了',cap:()=>'你更會帶隊友了',fist:()=>'打架能力進步了'};
 const LOW={bat:'你比較打不到球了',ctl:'你投得沒有以前準'};
 const fill=s=>{const c=C(),z=Z();return s.replaceAll('{m}',c.m||z.mates[0].n).replaceAll('{c}',K.coach()).replaceAll('{rv}',K.ST.rn||'宿敵').replaceAll('{n}',z.love?.n||'對方')};
 function gain(k,n){const z=Z();if(n<0){z.ab[k]=cl(z.ab[k]+n,5,100);if(z.gr&&hs()&&k in z.gr.b)z.gr.b[k]=Math.max(5,z.gr.b[k]+n);return}
   if(K.SK.KS.includes(k)){for(let i=0;i<n;i++)K.SK.bump(k);/* 休賽季加的算進下一季的上限 */if(!hs()){z.ce||={};z.ce[k]=(z.ce[k]||0)+n}}else{z.ab[k]=Math.min(100,(z.ab[k]||0)+n);z.used[k]=(z.used[k]||0)+n}}
 const SKILL=['speed','power','win','glove','eye','hit','rbi','dive'],FUN=['fight','talk','fun'];
 function apply(f){const z=Z(),c=C(),T=[],t=x=>x&&!T.includes(x)&&T.push(x),M=z.mates,m=M.find(q=>q.n===c.m),ab={...f.ab};
-  if(f.luck){if(Math.random()<.5)ab.spin=4;else ab.ctl=-2}if(f.hand)ab[pitcher()?'ctl':'bat']=f.hand;if(f.tri)for(const k of['pow',...(pitcher()?['ctl','spin']:['bat','eye'])])ab[k]=f.tri;
+  if(f.luck){if(Math.random()<.5)ab.spin=4;else ab.ctl=-2}if(f.hand)ab[pitcher()?'ctl':'bat']=f.hand;if(f.tri)for(const k of pitcher()?['arm','ctl','spin']:['pow','bat','eye'])ab[k]=f.tri;
   for(const k in ab){gain(k,ab[k]);t(ab[k]<0?LOW[k]:SAY[k]())}
   if(f.pu){for(const k in f.pu)z.punch[k]=Math.min(100,z.punch[k]+f.pu[k]);t('打架能力進步了')}
   if(f.tr){K.trust(f.tr);t(f.tr>0?'教練更信任你':'教練搖搖頭')}
