@@ -112,8 +112,8 @@ function guy(team,k){const G=PR[team>4?team:team===2?4:team*2+(k%3===1?1:0)].clo
 /* 生涯主角：o 是自己捏的臉（膚色 sk、球衣 j、褲子 pn、帽子 cp、體型 w、頭髮 hair(bake, sph, at)、表情 draw(g, mood)、帽子上的字 l），
    站在我們這隊的第 slot 個位置；o 是 null 就換回原本的隊友 */
 let mine0=null,mineK='';const old0=[];function hero(o,slot=0){for(const i of[0,1])if(old0[i]){pool[0][i].G.visible=false;pool[0][i]=old0[i];old0[i]=null}if(!o)return;
-  if(mineK!==o.key){if(mine0){root.remove(mine0.G);for(const k in mine0.fT){mine0.fT[k].map.dispose();mine0.fT[k].dispose()}}mineK=o.key;PR[5]=proto(o.j,o.pn,o.cp,o.sk,o.sl,o.shoe);const q=mine0=guy(5,0);q.team=0;q.mine=1;q.fT={};for(const k in faceT)q.fT[k]=flat({transparent:true,depthWrite:false,map:X.tex(256,256,g=>o.draw(g,k))});q.F.material=q.fT.normal;q.F.scale.setScalar(1.012);
-    const h=o.hair(bake,sph,at);if(h){h.position.y=HEAD-.62;q.B.add(h)}if(o.neck){const n=bake([[at(new T.TorusGeometry(.25,.035,8,20).rotateX(1.25),0,.5,.05),'#ffcf3a'],[at(sph(.075),0,.42,.3),'#ffcf3a']],.02);q.B.add(n)}q.W.scale.set(o.w,1,o.w);
+  if(mineK!==o.key){if(mine0){mine0.G.removeFromParent();for(const k in mine0.fT){mine0.fT[k].map.dispose();mine0.fT[k].dispose()}}mineK=o.key;PR[5]=proto(o.j,o.pn,o.cp,o.sk,o.sl,o.shoe);const q=mine0=guy(5,0);q.team=0;q.mine=1;q.fT={};for(const k in faceT)q.fT[k]=flat({transparent:true,depthWrite:false,map:X.tex(256,256,g=>o.draw(g,k))});q.F.material=q.fT.normal;q.F.scale.setScalar(1.012);
+    const h=o.hair(bake,sph,at);if(h){h.position.y=HEAD-.62;q.B.add(h)}o.add?.(q,bake,sph,at);if(o.neck){const n=bake([[at(new T.TorusGeometry(.25,.035,8,20).rotateX(1.25),0,.5,.05),'#ffcf3a'],[at(sph(.075),0,.42,.3),'#ffcf3a']],.02);q.B.add(n)}q.W.scale.set(o.w,1,o.w);
     if(o.l){const m=new T.Mesh(new T.PlaneGeometry(.27,.27),new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:X.tex(128,128,g=>{g.font='900 92px sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=14;g.strokeStyle='#17324a';g.lineJoin='round';g.strokeText(o.l,64,68);g.fillStyle='#fff';g.fillText(o.l,64,68)})}));m.position.set(0,.235,.365);m.rotation.x=-.55;m.renderOrder=3;q.C.add(m)}}
   old0[slot]=pool[0][slot];pool[0][slot].G.visible=false;pool[0][slot]=mine0}
 const pool=[[],[],[]];for(let i=0;i<8;i++){pool[0].push(guy(0,i));pool[1].push(guy(1,i))}pool[2].push(guy(2,0));
@@ -407,7 +407,7 @@ $('dch').onclick=e=>{const b=e.target.closest('button');if(b)choose(b.dataset.c)
 $('dbr').onpointerdown=e=>{e.preventDefault();X.snd();tapB()};$('fpush').onpointerdown=e=>{e.preventDefault();X.snd();push()};const fb=$('fblk');fb.onpointerdown=e=>{e.preventDefault();X.snd();try{fb.setPointerCapture(e.pointerId)}catch{}block(1)};fb.onpointerup=fb.onpointercancel=fb.onlostpointercapture=()=>block(0);addEventListener('blur',()=>block(0));addEventListener('keyup',e=>{if(/^Key[FL]$/.test(e.code))block(0)});
 $('fdod').onpointerdown=e=>{e.preventDefault();dodge()};
 return{CFG,EV,LINES,PRAC,props,shots,step,draw,begin,choose,reply,tapB,push,dodge,block,skip,
-  guest,bench,hero,kit:{PR,pool,frame,guy,pose,burst,stepFx,root,tool:(k,par)=>copy(k,par)},
+  guest,bench,hero,me:()=>mine0,kit:{PR,pool,frame,guy,pose,burst,stepFx,root,tool:(k,par)=>copy(k,par)},
   on(v){root.visible=v;if(!v){M0='menu';S=null;phase='';guestCb=null;[MATES,FOES]=OWN;tn=TN;clear()}},
   menu(){M0='menu';S=null;phase='';clear();sim(16,0);view='top';snapC=1},
   show(v){el.hidden=!v;if(!v)block(0)},

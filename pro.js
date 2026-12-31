@@ -22,10 +22,10 @@ const CFG={
 const SHOP=[
  ['收買人心',[['chick','請全隊吃鹹酥雞',8,'隊友都會記得你的好'],['red','包紅包給最氣你的人',40,'他會考慮跟你和好'],['tea','送總教練茶葉',20,'教練喝了心情很好']]],
  ['請人幫忙',[['box','拳擊教練',150,'這季打完，季後多練一次拳','h'],['mass','推拿師傅',250,'身體恢復得快，晚一點變老','h'],['cheer','整車啦啦隊',200,'客場也有一整面看台是你的人','h'],['mouth','嘴砲老師',300,'教你新的嗆聲台詞，永久有效','1']]],
- ['穿在身上（只換外觀）',[['neck','粗金項鍊',500,'',  'neck'],['shades','墨鏡',120,'','shades'],['shoeP','螢光粉紅球鞋',80,'','shoe','#ff3fa4'],['shoeY','會發光的黃球鞋',200,'','shoe','#fff23a']]],
+ ['穿在身上（只換外觀）',[['neck','粗金項鍊',500,'',  'neck'],['shades','墨鏡',120,'','shades'],['shoeP','螢光粉紅球鞋',80,'','shoe','#ff3fa4'],['shoeY','會發光的黃球鞋',200,'','shoe','#fff23a'],['phone','大耳機',60,'','head'],['prop','螺旋槳',90,'','head'],['crown','皇冠',600,'','head'],['cape','紅披風',150,'','back'],['wing','天使翅膀',700,'','back']]],
  ['球具（只換外觀）',[['batIce','冰棒棍球棒',100,'','bat',['#f3d9a6','#c98f4a']],['batHot','熱狗球棒',150,'','bat',['#c4472b','#7e2415']],['batGold','金箍棒',900,'','bat',['#ffcf3a','#d8301f']],['glOven','隔熱手套',100,'','glove',['#e8554d','#f3efe2']],['glPan','平底鍋手套',180,'','glove',['#3a4048','#1d2126']],['glCat','招財貓手套',800,'','glove',['#fff4dc','#e0a21c']]]],
  ['休息室的座位',[['ch1','按摩椅',300,'💺','chair'],['ch2','龍椅',1500,'🐉','chair']]],
- ['交通工具',[['car1','機車',30,'🛵','car'],['car2','二手車',150,'🚗','car'],['car3','自己的遊覽車',2500,'🚌','car']]]];
+ ['交通工具',[['car1','機車',30,'🛵','car'],['car2','二手車',150,'🚗','car'],['car4','敞篷車',600,'🚘','car'],['car5','露營車',900,'🚐','car'],['car6','跑車',1500,'🏎️','car'],['car3','自己的遊覽車',2500,'🚌','car']]]];
 const ITEM=Object.fromEntries(SHOP.flatMap(x=>x[1]).map(x=>[x[0],x]));
 const SAY={hr:[['這球我用現金付清','我刷卡，分十二期'],['謝謝指教，學費匯給我','我帳號背不起來'],['球出國了，你留在這裡','我的護照過期了']],hit:[['老師說，這叫禮貌性安打','老師還在旁邊看'],['你的球很有教養，會自己來','其實我嚇一跳']],out:[['我先下去，讓你多活一局','我膝蓋有點痠'],['這是戰術，你看不懂','我也看不懂']],k:[['我在幫球迷搧風','今天真的好熱'],['三振我可以拿去寫履歷','記得寫我的名字']]};
 const CO=['大鬍子','瞇瞇眼','保溫杯','拖鞋','大嗓門','養生','墨鏡','碎碎念','泡茶','紅臉','散步','便當'];
@@ -268,7 +268,14 @@ function buy(k){const z=Z(),t=ITEM[k],[id,n,p]=t,s=t[4];if(z.money<p)return;cons
   else if(s==='h'){if(z.help[id]===z.py)return;z.help[id]=z.py}else{if(z.own[id])return;z.own[id]=1;if(s!=='1')z.eq[s]=id}
   z.money-=p;sfx('throw')}
 const eqv=s=>{const k=Z().eq?.[s];return k&&ITEM[k]};
-function look(){const z=Z(),a=z.age||0,o={};if(z.eq?.neck)o.neck=1;if(z.eq?.shades)o.shades=1;const s=eqv('shoe');if(s)o.shoe=s[5];if(a>=36)o.old=a>=41?2:1;if(a>=42)o.hc=4;return o}
+function look(){const z=Z(),a=z.age||0,o={};if(z.eq?.neck)o.neck=1;if(z.eq?.shades)o.shades=1;const s=eqv('shoe');if(s)o.shoe=s[5];if(z.eq?.head)o.hat=z.eq.head;if(z.eq?.back)o.bk=z.eq.back;if(a>=36)o.old=a>=41?2:1;if(a>=42)o.hc=4;return o}
+/* 頭上和背後的東西，加在 3D 的自己身上：家門口、打架和坐板凳看得到。帽子被打飛時皇冠和螺旋槳會跟著飛 */
+const gear=f=>f.hat||f.bk?(q,bake,sph,at)=>{const T=X.T,P=[],B=(a,p)=>p.add(bake(a,.022));
+  if(f.hat==='crown'){for(let i=0;i<8;i++){const a=i*Math.PI/4;P.push([at(new T.ConeGeometry(.085,.24,6),Math.sin(a)*.27,.56,Math.cos(a)*.27),'#ffcf3a'],[at(sph(.04),Math.sin(a)*.27,.7,Math.cos(a)*.27),'#ff5a45'])}P.push([at(new T.CylinderGeometry(.3,.29,.17,20),0,.4,0),'#ffcf3a']);B(P,q.C)}
+  if(f.hat==='prop'){B([[at(new T.CylinderGeometry(.025,.025,.2,8),0,.5,0),'#dfe7ec'],[at(new T.BoxGeometry(.42,.03,.13).rotateX(.25),.23,.61,0),'#ff5a45'],[at(new T.BoxGeometry(.42,.03,.13).rotateX(-.25),-.23,.61,0),'#ffd23e'],[at(sph(.05),0,.63,0),'#2b5fb0']],q.C)}
+  if(f.hat==='phone')B([[at(new T.TorusGeometry(.47,.04,8,24,Math.PI),0,1.04,0),'#39434f'],...[-1,1].flatMap(s=>[[at(new T.CylinderGeometry(.17,.17,.13,18).rotateZ(Math.PI/2),s*.47,1,0),'#ff5a45'],[at(new T.CylinderGeometry(.1,.1,.16,14).rotateZ(Math.PI/2),s*.48,1,0),'#fffdf2']])],q.B);
+  if(f.bk==='cape')B([[at(new T.CylinderGeometry(.3,.62,1.05,18,1,true,Math.PI*.62,Math.PI*.76),0,-.02,-.06),'#e0301f'],[at(new T.TorusGeometry(.29,.045,8,22).rotateX(Math.PI/2),0,.5,0),'#ffcf3a']],q.B);
+  if(f.bk==='wing')for(const s of[-1,1])B([[.62,.62,.2],[.8,.4,.19],[.72,.17,.17],[.5,0,.15]].map(([x,y,r])=>[at(sph(r).scale(1.9,.8,.5).rotateZ(s*.45),s*x,y,-.36),'#ffffff']).concat([[at(sph(.17).scale(1.6,1.1,.6),s*.3,.35,-.32),'#ffffff']]),q.B)}:null;
 function dress(g,t){const z=Z(),q=s=>{const x=eqv(s);return x?{c:x[5]}:null};return{eq:{bat:q('bat'),glove:q('glove')},f:g&&!g.pk&&g.aw?t.f:'',aw:g?.aw&&z.help.cheer!==z.py?1:0,ph:g?.star?'night':g&&!g.aw?['','dusk','night'][z.g%3]:''}}
 const fadd=k=>{const o=Math.max(0,(Z().age||0)-32);return{s:-o*.8,d:Z().age>=40?10:0,m:-o*1.4}[k]};
 function mods(M){const z=Z(),o=Math.max(0,(z.age||0)-32),w=z.wear||0,p=1-o*.006-w*.0008;M.run*=p;M.steal*=p;M.pow*=1-o*.004-w*.0005;M.jab=Math.max(.8,M.jab+fadd('s')*.008);M.dmg+=fadd('d')*.009;M.foot=Math.max(.8,M.foot+fadd('m')*.0045);if(z.age>=40)M.talk=Math.min(.95,M.talk+.25);if(z.own?.mouth)M.say=SAY}
@@ -296,7 +303,7 @@ function hub(){const z=Z();step();K.ST.tick();if(home()!=='hub'){K.view=home();r
   return HD+`<div class="box"><div class="me">${fc('fs',z.fx.eye?'sorry':'normal',184)}<div><b>${z.me.no} 號　${z.me.n}</b><span>${K.title()} ${nm(w)}</span><span>職棒第 ${z.py} 季，${A3()}</span><span>${rec(w)}，第 ${Math.min(CFG.games,z.g+1)} / ${CFG.games} 場</span><span>${K.trustT()}</span></div></div>${m}</div>
   <div class="box">${seg('ptab',[['me','我'],['mate','隊友'],['st','成績'],['rk','戰績'],['shop','花錢'],['nick','綽號']],t).replace('"tb"','"tb t6"')}${body(t)}</div>${foot()}`}
 const body=t=>{const z=Z();return t==='me'?(z.news.length?`<div class="nw">${z.news.slice(0,3).map(x=>`<span>${x}</span>`).join('')}</div>`:'')+`<p>${conT()}，存款 ${wan(z.money)}</p>`+alarm()+K.ST.box()+K.levels()+wearT()+LV.text():t==='mate'?K.mates():t==='st'?`<h3>第 ${z.py} 季</h3>${ST(line())}<div class="two2"><button class="big alt" data-psx>完整數據</button><button class="big alt" data-aw>排行榜</button></div>${z.car.me?`<h3>職棒生涯</h3>${ST(z.car.me)}`:''}${years()}${AL.shelf()}<h3>高中總計</h3>${z.hs?ST(z.hs,5):''}${z.tro.length?`<h3>獎盃</h3><div class="nw">${z.tro.slice().reverse().map(t=>`<span>🏆 ${t.p||t.n==='結婚證書'?'職棒第 '+t.y+' 季':'高中'+'一二三'[t.y-1]+'年級'} ${t.n}</span>`).join('')}</div>`:''}${K.ST.story()}`:t==='rk'?table():t==='shop'?shop():nickL()};
-let ask=0;const foot=()=>`<button class="link" data-pret>${ask?'再按一次就真的退休，不能反悔':'宣布退休'}</button><button class="link" data-exit>回首頁</button>`;
+let ask=0;const foot=()=>`<button class="link" data-pret>${ask?'再按一次就真的退休，不能反悔':'宣布退休'}</button><button class="link" data-hzh>回家</button><button class="link" data-exit>回首頁</button>`;
 Object.assign(V,{
  rec(){const L=K.R?.L||[];return`<h2>體育報</h2><div class="box">${L.map(x=>`<div class="rp ${x.w>0?'w':''}"><b>${x.us}：${x.th}</b><em style="font-style:normal">第 ${x.n} 場 對${Z().T[x.o].s}，${x.w>0?'贏':x.w<0?'輸':'平手'}</em><span>你今天 ${x.txt}。</span></div>`).join('')}</div><button class="big" data-hub>回球隊</button>`},
  star(){const z=Z(),q=z.star,d=DIV[div(mi())];
@@ -344,6 +351,6 @@ const home=()=>K.ST.on?'story':Z().love?.e&&!Z().G&&/reg|off/.test(Z().ph)?'love
 const tot=n=>{const g=Z().G,a=Z().sx[mi()][n]||{},b=g?.bx?.[0][n]||{},t=n===me()?g?.t:null,v=k=>g3(a,k)+(t?t[k]:g3(b,k));return[v('h'),v('hr'),v('rbi'),v('ab'),v('h')]};
 const AL=window.makeAlbum({K,X});
 const LV=window.makeLove({K,X,CFG,nm,mi,mates,ros,home});
-return{CFG,AL,LV,sub,mi,teams,crew,look,dress,mods,fadd,fhp:()=>cl(26+Z().py*.6,26,33),plus,sim,bat,foe,autoBat,gameOn,finish,opp,aw,str:i=>Z().ts[i].s,starG,starT,derbyAuto,rows,tot,coach,hurt,trained,lastTry,home,hub,after,click,retire,skip,season,odds,
+return{CFG,AL,LV,gear,garage:()=>SHOP.flatMap(x=>x[1]).filter(x=>x[4]==='car').map(x=>x[0]),wears:()=>ITEM,sub,mi,teams,crew,look,dress,mods,fadd,fhp:()=>cl(26+Z().py*.6,26,33),plus,sim,bat,foe,autoBat,gameOn,finish,opp,aw,str:i=>Z().ts[i].s,starG,starT,derbyAuto,rows,tot,coach,hurt,trained,lastTry,home,hub,after,click,retire,skip,season,odds,
   awT:()=>`職棒第 ${Z().py} 季個人榮譽，打完 ${Math.min(CFG.games,Z().g)} 場。12 隊一起比，黃底是你。`,want,perf};
 };
