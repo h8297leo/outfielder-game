@@ -15,7 +15,7 @@ const CFG={
   wear:{bl:1.8,bw:.4,hbp:.6,pit:.7,back:2,mass:10,year:1,old:.75,rest:14}, // rest 年輕時每年冬天自己會恢復，36 歲後沒有； 身體耗損：打輸架、打贏架、被砸、先發投球、閃到腰；推拿師傅恢復多少；每年、32 歲後每多一歲
   trait:{rate:.35,up:13,down:-9},                 // 三圍以外的特性，每年往這一季的表現靠近多少，最多加減多少
   brawl:{fan:3,per:3,max:45},                     // 35 歲後愛看打架的球隊有幾隊，近兩季每打贏一場架多想要你幾分，最多幾分
-  derby:5,seats:12                                // 全壘打大賽幾次機會、每區明星賽野手和投手人數
+  derby:5,lose:.25,seats:12                                // 全壘打大賽幾次機會、自動打的全壘打被接走的比例、每區明星賽野手和投手人數
 };
 /* 花錢：g 一次性的、h 請人幫忙（算一季）、其他是外觀，s 是同一格只能用一個 */
 const SHOP=[
@@ -206,10 +206,10 @@ function vote(){const z=Z(),d=div(mi()),L=[];z.sx.forEach((D,i)=>{if(div(i)!==d)
 const starT=k=>{const d=div(mi())^k;return{n:DIV[d]+'明星隊',s:DIV[d]+'明星',l:'星',c:k?'#7b45e0':'#e0a21c',q:['我票數比你多','等等要不要合照？','我是來領車馬費的','你怎麼選上的？灌票喔']}};
 function starG(g){const z=Z(),S=[...z.star.us],N={},f=n=>n===me()?n:N[n]||=S.shift()||pick(NM);g.line=g.line.map(f);g.bench=g.bench.map(f);g.pit=f(g.pit);g.old=f(g.old);g.star=1;g.N=CFG.starInn;g.foes=z.star.th;g.str=.6;return g}
 // 全壘打大賽：慢速球 5 次機會
-function derby(){const z=Z(),q=z.star;if(q.at>=CFG.derby){z.G=null;const o=[z.star.th[0],z.star.th[1],z.star.us.find(n=>n!==z.star.foe)].map(n=>[n,T(CFG.derby,.34+gift(n,'p')*.3)]);q.dr=[[me(),q.hr],...o].sort((a,b)=>b[1]-a[1]||(b[0]===me())-(a[0]===me()));if(q.dr[0][0]===me())trophy('全壘打大賽冠軍');q.step=2;K.save();K.back();K.go('star');return show('car')}
+function derby(){const z=Z(),q=z.star;if(q.at>=CFG.derby){z.G=null;const o=[z.star.th[0],z.star.th[1],z.star.us.find(n=>n!==z.star.foe)].map(n=>[n,T(CFG.derby,(.34+gift(n,'p')*.3)*(1-CFG.lose))]);q.dr=[[me(),q.hr],...o].sort((a,b)=>b[1]-a[1]||(b[0]===me())-(a[0]===me()));if(q.dr[0][0]===me())trophy('全壘打大賽冠軍');q.step=2;K.save();K.back();K.go('star');return show('car')}
   K.free();const g=z.G=K.newGame('star');g.derby=1;g.half=1;K.dress();K.side('bat');K.hero(0);K.save();q.play=1;
-  DL.sea({...K.common(g),ord:K.slot,outs:0,bases:[0,0,0],n:q.at,pw:1.14,gl:.8,rage:0,max:0,wo:0,arm:{n:'餵球阿伯',s:'慢慢投，隨便你打',t:0,v:.8,c:.95},news:[`全壘打大賽，第 ${q.at+1} / ${CFG.derby} 次，目前 ${q.hr} 支`]},S=>{q.at++;if(S.st.hr)q.hr++;K.save();derby()})}
-function derbyAuto(){const q=Z().star;q.at++;if(Math.random()<.2+K.SK.hitP()*.004)q.hr++;K.free();derby()}
+  DL.sea({...K.common(g),ord:K.slot,outs:0,bases:[0,0,0],n:q.at,db:[q.at+1,CFG.derby,q.hr],pw:1.02,gl:.8,rage:0,max:0,wo:0,arm:{n:'餵球阿伯',s:'慢慢投，隨便你打',t:0,v:.8,c:.95},news:[`全壘打大賽，第 ${q.at+1} / ${CFG.derby} 次，目前 ${q.hr} 支`]},(S,A)=>{q.at++;if(S.st.hr)q.hr++;if(A?.R?.rob||A?.R?.fan)q.ct=(q.ct||0)+1;K.save();derby()})}
+function derbyAuto(){const q=Z().star;q.at++;if(Math.random()<.2+K.SK.hitP()*.004){if(Math.random()<CFG.lose)q.ct=(q.ct||0)+1;else q.hr++}K.free();derby()}
 function starEnd(g,w,d){const z=Z(),t=g.t,v=t.h+t.hr*2+t.rbi+t.sp+t.bw*2,mvp=w&&v>=3;if(mvp)trophy('明星賽 MVP');z.star.res={us:g.us,th:g.th,w,d,mvp,n:mvp?me():pick(w?z.star.us.slice(0,6):z.star.th.slice(0,6))};z.star.step=4;for(const k of['bw','bl','uk','ukr','hbp','sm','odd'])add(z.tot,k,t[k]||0);hurt(t.bl*CFG.wear.bl);K.nicks();z.G=null;K.save();K.back();K.go('star');show('car');cheer(w?1:.3)}
 const trophy=n=>Z().tro.push({n,y:Z().py,p:1});
 
@@ -296,8 +296,8 @@ Object.assign(V,{
  star(){const z=Z(),q=z.star,d=DIV[div(mi())];
   if(!q.in)return`<h2>明星賽投票結果</h2><div class="box"><div class="me">${fc('fs','sorry',184)}<p class="q">你拿到 ${q.mine} 票，排第 ${q.r} 名，沒有選上。</p></div>${q.top.map(([n,i,v],k)=>`<div class="ln"><span>${k+1} ${n}<small>${z.T[i].s}</small></span><em>${v} 票</em></div>`).join('')}<p>打得好會有票，常常鬧事也會有票。</p></div><button class="big" data-stx>在看台吃雞排，等下半季</button>`;
   if(q.step===0)return`<h2>${d}明星隊</h2><div class="box"><div class="me">${fc('fs','happy',184)}<p class="q">你選上明星賽了！第 ${q.r} 名，${q.mine} 票。</p></div>${K.ST.rn&&[...q.us,...q.th].includes(K.ST.rn)?`<div class="nw"><span>⚡ ${K.ST.rn}也選上了：「${q.us.includes(K.ST.rn)?'今天先跟你同一隊，明天就不算。':'明星賽？我是來贏你的。'}」</span></div>`:''}${q.foe?`<div class="nw"><span>壞消息：${q.foe}也選上了，跟你同一隊，還坐你旁邊。</span></div>`:''}<p>今天有三個活動：全壘打大賽、明星賽、大亂鬥。成績不算進球季。</p></div><button class="big" data-std="1">開始</button><button class="link" data-stx>假裝受傷，回家睡覺</button>`;
-  if(q.step===1)return`<h2>全壘打大賽</h2><div class="box"><p class="q">${CFG.derby} 次機會，看誰打出去最多。</p><p>餵球阿伯投得很慢，放心揮大力一點。${q.at?`目前打了 ${q.at} 次，${q.hr} 支。`:''}</p></div><button class="big" data-dby>${q.at?'繼續':'走上打擊區'}</button><button class="link" data-std="3">跳過</button>`;
-  if(q.step===2&&q.dr)return`<h2>${q.dr[0][0]===me()?'全壘打大賽冠軍！':'全壘打大賽結束'}</h2><div class="box">${q.dr.map(([n,v],k)=>`<div class="ln"><span>${k+1} ${n}</span><em>${v} 支</em></div>`).join('')}</div><button class="big" data-std="3">接下來：明星賽</button>`;
+  if(q.step===1)return`<h2>全壘打大賽</h2><div class="box"><p class="q">${CFG.derby} 次機會，看誰打出去最多。</p><p>餵球阿伯投得很慢，放心揮大力一點。飛出去的球會被看台上的球迷接走，剛好過牆的還會被外野手跳起來沒收。被接到就不算全壘打，所以打得越遠越好。${q.at?`目前打了 ${q.at} 次，${q.hr} 支。`:''}</p></div><button class="big" data-dby>${q.at?'繼續':'走上打擊區'}</button><button class="link" data-std="3">跳過</button>`;
+  if(q.step===2&&q.dr)return`<h2>${q.dr[0][0]===me()?'全壘打大賽冠軍！':'全壘打大賽結束'}</h2><div class="box">${q.dr.map(([n,v],k)=>`<div class="ln"><span>${k+1} ${n}</span><em>${v} 支</em></div>`).join('')}${q.ct?`<p>你有 ${q.ct} 支被接走了。</p>`:''}</div><button class="big" data-std="3">接下來：明星賽</button>`;
   if(q.step===2||q.step===3)return`<h2>明星賽</h2><div class="box"><div class="me">${fc('fs','happy',184)}<p class="q">兩隊的明星都站上來了，換真正的比賽。</p></div><p>接下來是明星賽，今年打<b>${SPS[spc().k[1]].n}</b>。你只要打自己的打席、守自己的位置，其他人會自己來。${q.foe?q.foe+'也跟你同一隊，小心一點。':''}</p>${spT(spc().k[1])}</div><button class="big" data-stg>${z.G?.star?'繼續明星賽':'上場'}</button><button class="link" data-stx>不打了，回球隊</button>`;
   if(q.step===5){const c=CH.html(chQ(),chN());return`<h2>${c.h==='打架冠軍'?'大亂鬥':c.h}</h2><div class="box"><div class="me">${fc('fs',c.mood,184)}<p class="q">${c.say}</p></div>${c.box}</div>${c.btn?`<button class="big red" data-chg>${c.btn}</button><button class="link" data-stx>先溜了，回球隊</button>`:'<button class="big" data-stx>回到球季</button>'}`}
   const r=q.res;return`<h2>${r.w?d+'明星隊贏了！':r.d?'平手':'輸了，不過很好玩'}</h2><div class="box"><p class="q" style="text-align:center;font-size:30px">${r.us}：${r.th}</p><div class="me">${fc('fs',r.mvp?'happy':'normal',184)}<p class="q">${r.mvp?'你是明星賽 MVP！獎品是一台腳踏車。':'明星賽 MVP 是'+r.n+'。'}</p></div>${r.note||''}</div>${CH?'<button class="big" data-std="5">最後一項：大亂鬥</button><button class="link" data-stx>不打架，回到球季</button>':'<button class="big" data-stx>回到球季</button>'}`},
