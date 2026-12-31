@@ -16,13 +16,15 @@ const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),ye
 const cap=i=>H.capI(i,26),tm=(k,n)=>zone(k).find(i=>H.roster(i).includes(n))??-1,tag=(k,n)=>{const i=tm(k,n);return i<0?'':H.team(i).s};
 
 /* ==================== 票選名單 ==================== */
-// 這一季的表現：投手看局數、失分和勝投，野手用 MVP 的算法。沒有成績的看天分，才排得出順序
-function form(i,n){const s=H.Z.sx?.[i]?.[n]||{},a=H.Z.pl?.[i]?.[n];return(H.posOf(i,n)==='P'?(s.o||0)*.35-(s.pr||0)*.8+(s.w||0)*3+(s.pk||0)*.3:a?H.mvpV(a,1):0)+H.gift(i,n,'p')*.5}
+// 這一季的表現：投手看局數、失分和勝投，野手用 MVP 的算法但不算打架。最後加的一點點只是同分時排得出順序
+function form(i,n){const s=H.Z.sx?.[i]?.[n]||{},a=H.Z.pl?.[i]?.[n];return(H.posOf(i,n)==='P'?(s.o||0)*.35-(s.pr||0)*.8+(s.w||0)*3+(s.pk||0)*.3:a?H.mvpV(a.map((x,j)=>j===3?0:x),1):0)+H.gift(i,n,'p')*.01}
 const line=(i,n)=>{const s=H.Z.sx?.[i]?.[n]||{};return H.posOf(i,n)==='P'?`${s.w||0} 勝 ${s.l||0} 敗，三振 ${s.pk||0}`:`安打 ${s.h||0}，全壘打 ${s.hr||0}，打點 ${s.rbi||0}`};
 const winP=i=>{const x=H.Z.rec?.[i];return x&&x.w+x.l?x.w/(x.w+x.l):.5};
 // L 是 [{n,i,v 成績}]，把成績換成票數，票多的在前面
-const tally=(L,o)=>{const m=Math.max(.01,...L.map(x=>x.v));return L.map(x=>({n:x.n,i:x.i,v:VT.count({perf:x.v/m,kind:VT.kind(x.n),win:winP(x.i),luck:H.gift(x.i,x.n,o.fight?'v':'w'),fight:o.fight,pull:x.n===o.pull})})).sort((a,b)=>b.v-a.v)};
-const cand=(k,p)=>tally(zone(k).flatMap(i=>H.roster(i).filter(n=>H.posOf(i,n)===p).map(n=>({n,i,v:form(i,n)}))),{pull:Q()?.p9});
+// 賽季只看個人成績和球隊戰績（作者定的），不看性格，也沒有運氣和拉票
+const tally=(L,m=Math.max(.01,...L.map(x=>x.v)))=>{return L.map(x=>({n:x.n,i:x.i,v:VT.count({perf:x.v/m,win:winP(x.i)})})).sort((a,b)=>b.v-a.v)};
+// 野手跟這一區所有野手比，投手跟投手比，票數才看得出誰最紅
+const cand=(k,p)=>{const A=zone(k).flatMap(i=>H.roster(i).filter(n=>(H.posOf(i,n)==='P')===(p==='P')).map(n=>({n,i,v:form(i,n)})));return tally(A.filter(x=>H.posOf(x.i,x.n)===p),Math.max(.01,...A.map(x=>x.v)))};
 // 照名單的位置順序排成 22 人，每個位置票數最高的先發，板凳照票數補；投手第一個要排在輪到先發的那一格
 function full(k){const O=H.POSN[k?1:0],left=Object.fromEntries(P9.map(p=>[p,cand(k,p).map(x=>x.n)])),pk=Object.fromEntries(P9.map(p=>[p,left[p].shift()])),used={},out=[];const st=H.CFG.star%6;let pn=0;
   for(const p of O){if(p==='P'){out.push(pn++===st?pk.P:left.P.shift())}else if(!used[p]){used[p]=1;out.push(pk[p])}else out.push(left[p].shift())}return out}
@@ -43,11 +45,11 @@ function over(g,w,t){H.leave();const q=Q(),sx=g.sx[w||t?0:1],v=n=>{const s=sx[n]
 
 /* ==================== 大亂鬥 ==================== */
 let pr=null;// 練習的大亂鬥，不存檔也沒有獎金
-const hot=(i,n)=>{const a=H.Z.pl?.[i]?.[n]||[],h=CFG.hot;return Math.max(0,a[3]||0)+Math.max(0,a[10]||0)*h.ump+(a[1]||0)*h.hr+H.gift(i,n,'v')*.5};
-const poll=(k,pull)=>tally(zone(k).flatMap(i=>H.roster(i).map(n=>({n,i,v:hot(i,n)}))),{fight:1,pull});
+const hot=(i,n)=>{const a=H.Z.pl?.[i]?.[n]||[],h=CFG.hot;return Math.max(0,a[3]||0)+Math.max(0,a[10]||0)*h.ump+(a[1]||0)*h.hr+H.gift(i,n,'v')*.01};
+const poll=k=>tally(zone(k).flatMap(i=>H.roster(i).map(n=>({n,i,v:hot(i,n)}))));
 const box=()=>pr||Q();
 // 開票：每區票數最高的 6 人。你操控自己隊上票數最高的人，都沒選上就操控這一區的第一名
-function open(){const b=box(),A=poll(0,b.pull).slice(0,C.CFG.n),B=poll(1).slice(0,C.CFG.n),me=(A.find(x=>!x.i)||A[0]).n,V=Object.fromEntries([...A,...B].map(x=>[x.n,x.v]));b.vt=[A,B];b.ch=C.vote({us:A.map(x=>x.n),them:B.map(x=>x.n),me,hot:n=>V[n]||0});done()}
+function open(){const b=box(),A=poll(0).slice(0,C.CFG.n),B=poll(1).slice(0,C.CFG.n),me=(A.find(x=>!x.i)||A[0]).n,V=Object.fromEntries([...A,...B].map(x=>[x.n,x.v]));b.vt=[A,B];b.ch=C.vote({us:A.map(x=>x.n),them:B.map(x=>x.n),me,hot:n=>V[n]||0});done()}
 const done=()=>{if(!pr)H.save();H.render()};
 function fight(){const b=box();C.go(b.ch,nms(),u=>{H.enter({ump:u});H.side('dug')},r=>{H.leave();if(!pr){if(b.ch.r===2&&!b.ch.end&&r.win)yen('r1',NAME+'第一回合');if(b.ch.end==='win'){yen('ump','打贏裁判');H.trophy('brk',b.ch.us[0])}if(b.ch.end)b.s=6}home(1);cheer(r.win?1:.3)})}
 
@@ -57,16 +59,14 @@ const btn=(k,t,c='big')=>`<button class="${c}" data-as="${k}">${t}</button>`,ski
 const cash=(k)=>'獎金 '+CFG.money[k]+' 元。',step=(n,t)=>`<span class="tag y">明星賽　${n} / 3　${t}</span>`;
 const vsH=(a='對',b='')=>`<div class="vs"><span style="color:${H.SC[0]}">${nm(0)}</span><b>${a}</b><span style="color:${H.SC[1]}">${nm(1)}</span></div>${b}`;
 function brawlH(){const b=box(),c=b.ch,top=pr?`<span class="tag y">練習　${NAME}</span>`:step(3,NAME);
-  if(!c){const L=poll(0).slice(0,12);return`<div class="box">${top}<h2>球迷投票</h2><p>球迷要選他們最想看誰出來打架，兩區各選 ${C.CFG.n} 個人。</p><ul class="asr"><li>這一季打贏的架、揍對的裁判、全壘打越多，票就越多。</li><li>球隊戰績好、性格越衝的人，球迷越想看他打。</li><li>開票前你可以幫一個人拉票，他的票會變多。</li><li>你操控你們隊上票數最高的人。都沒選上的話，就操控${H.divN(0)}的第一名。</li></ul>
-    <label>幫誰拉票<select id="asP">${L.map(x=>`<option value="${x.n}"${x.n===b.pull?' selected':''}>${x.n}（${H.team(x.i).s}）</option>`).join('')}</select></label>${btn('open','開票')}</div>${pr?btn('px','回賽季','link'):skip()}`}
-  const h=C.html(c,nms()),sr=b.vt.map((L,k)=>`<h3>${H.divN(k)}</h3>${L.map(x=>`<div class="asv${x.n===c.us[0]?' me':''}">${cap(x.i)}<span>${x.n}<small>${VT.kind(x.n)}${x.n===c.us[0]?'，你操控他':''}</small></span><em>${x.v.toLocaleString('en-US')} 票</em></div>`).join('')}`).join('');
+  if(!c)return`<div class="box">${top}<h2>球迷投票</h2><p>球迷要選他們最想看誰出來打架，兩區各選 ${C.CFG.n} 個人。</p><ul class="asr"><li>這一季打贏的架、揍對的裁判、全壘打越多，票就越多。</li><li>球隊戰績越好，票也越多。</li><li>你操控你們隊上票數最高的人。都沒選上的話，就操控${H.divN(0)}的第一名。</li></ul>${btn('open','開票')}</div>${pr?btn('px','回賽季','link'):skip()}`;
+  const h=C.html(c,nms()),sr=b.vt.map((L,k)=>`<h3>${H.divN(k)}</h3>${L.map(x=>`<div class="asv${x.n===c.us[0]?' me':''}">${cap(x.i)}<span>${x.n}${x.n===c.us[0]?'<small>你操控他</small>':''}</span><em>${x.v.toLocaleString('en-US')} 票</em></div>`).join('')}`).join('');
   const M=b.win?.filter(x=>x[0].includes(NAME)||x[0]==='打贏裁判')||[];
   return`<div class="box">${top}<h2>${c.r===1&&!c.end?'開票結果':h.h}</h2><p>${h.say}</p>${c.r===1&&!c.end?sr:''}<div class="asl">${h.box}</div>${c.end==='out'?'<p>只有今天被驅逐，球季照常出賽。</p>':''}${c.end&&!pr?`${c.end==='win'?`<div class="tr"><div>${H.troI('brk')}<br>打架冠軍<small>${c.us[0]}</small></div></div>`:''}${M.length?`<p>獎金 +${M.reduce((a,x)=>a+x[1],0)} 元。</p>`:''}`:''}${c.end?pr?btn('pr','再打一次')+btn('px','回賽季','big sec'):btn('next','看明星賽結果'):btn('go',h.btn)}</div>${c.end?'':pr?btn('px','回賽季','link'):skip(c.r>1?'不打了，看明星賽結果':'')}`}
 function html(){if(pr)return brawlH();const q=Q();if(!q)return'';
-  if(q.s===0){const top=`<span class="tag y">明星賽</span>`;if(!q.v9){const L=H.roster(0).map(n=>({n,p:H.posOf(0,n)}));return`<div class="box">${top}${vsH()}<p>上半季打完了，你當選${H.divN(0)}的總教練。今天有三個活動：全壘打大賽、明星對抗賽，最後是${NAME}。</p><p>成績和勝敗都不算進球季，每個活動都可以跳過。</p>
-    <h3>球迷票選明星隊</h3><ul class="asr"><li>兩區的名單都由球迷投票，每個位置票數最高的人先發，後面的人坐板凳。</li><li>這一季成績好、球隊戰績好的人，票比較多。</li><li>性格也有影響，會搞笑、愛現的人比較吃香，害羞的人比較吃虧。</li><li>開票前，你可以幫自己隊上的一個人拉票。</li></ul>
-    <label>幫誰拉票<select id="as9">${L.map(x=>`<option value="${x.n}"${x.n===q.p9?' selected':''}>${x.n}（${H.PZ[x.p]}，${VT.kind(x.n)}）</option>`).join('')}</select></label>${btn('vote','開票')}</div>${btn('all','今年不參加明星賽','link')}`}
-    return`<div class="box">${top}<h2>開票結果</h2><p>${mine(q)}</p>${q.v9.map((L,k)=>`<h3>${nm(k)}先發</h3>${L.map((x,j)=>`<div class="asv${x.i?'':' me'}">${cap(x.i)}<span>${H.PZ[P9[j]]}　${x.n}<small>${VT.kind(x.n)}，${line(x.i,x.n)}</small></span><em>${x.v.toLocaleString('en-US')} 票</em></div>`).join('')}`).join('')}${btn('team','帶隊進場')}</div>${btn('all','今年不參加明星賽','link')}`}
+  if(q.s===0){const top=`<span class="tag y">明星賽</span>`;if(!q.v9)return`<div class="box">${top}${vsH()}<p>上半季打完了，你當選${H.divN(0)}的總教練。今天有三個活動：全壘打大賽、明星對抗賽，最後是${NAME}。</p><p>成績和勝敗都不算進球季，每個活動都可以跳過。</p>
+    <h3>球迷票選明星隊</h3><ul class="asr"><li>兩區的名單都由球迷投票，每個位置票數最高的人先發，後面的人坐板凳。</li><li>這一季個人成績越好、球隊戰績越好，票就越多。</li></ul>${btn('vote','開票')}</div>${btn('all','今年不參加明星賽','link')}`;
+    return`<div class="box">${top}<h2>開票結果</h2><p>${mine(q)}</p>${q.v9.map((L,k)=>`<h3>${nm(k)}先發</h3>${L.map((x,j)=>`<div class="asv${x.i?'':' me'}">${cap(x.i)}<span>${H.PZ[P9[j]]}　${x.n}<small>${line(x.i,x.n)}</small></span><em>${x.v.toLocaleString('en-US')} 票</em></div>`).join('')}`).join('')}${btn('team','帶隊進場')}</div>${btn('all','今年不參加明星賽','link')}`}
   if(q.s===1)return`<div class="box">${step(1,'全壘打大賽')}<h2>${q.at?`打了 ${q.at} 次，${q.hr} 支全壘打`:'派一個人上場'}</h2><ul class="asr"><li>你派一個人，全部 ${CFG.derby} 次都由他打。餵球阿伯會慢慢投，每次一個打席。</li><li>剛好過牆的球，外野手可能跳起來接走。飛進看台的球，球迷也可能接走。被接到就不算全壘打。</li><li>另外三個人自己打，全壘打最多的人是冠軍。</li><li>${cash('derby')}</li></ul>${q.at?`<p>上場的是${q.bat}。</p>`:`<label>派誰<select id="asB">${q.us.slice(0,9).map(n=>`<option value="${n}"${n===q.bat?' selected':''}>${n}（${tag(0,n)}）</option>`).join('')}</select></label>`}${btn('derby',q.at?'繼續打':'走上打擊區')}</div>${skip()}`;
   if(q.s===3)return`${q.dr&&!q.G?`<div class="box"><h2>${q.dr[0][0]===q.bat?'你是全壘打大賽冠軍！':'全壘打大賽結束'}</h2>${q.dr.map(([n,v],i)=>`<div class="asv${n===q.bat?' me':''}"><b>${i+1}</b><span>${n}</span><em>${v} 支</em></div>`).join('')}</div>`:''}<div class="box">${step(2,'明星對抗賽')}${vsH(q.G?q.G.us+'：'+q.G.th:'對')}<p>${H.CFG.innings} 局，規則和平常一樣，打到第 ${H.CFG.extra} 局還同分就算平手。贏球有獎盃和${cash('game')}</p>${q.G?'':H.posSel()}${btn('game',q.G?'繼續比賽':'開打')}</div>${skip()}`;
   const r=q.res;if(q.s===4)return`${r?`<div class="box"><h2>${r.w?'明星對抗賽贏球！':r.t?'明星對抗賽平手':'明星對抗賽輸球'}</h2>${vsH(r.us+'：'+r.th,r.mvp?`<p style="text-align:center">這場最好的球員是${r.mvp}。</p>`:'')}</div>`:''}${brawlH()}`;
@@ -80,7 +80,7 @@ function click(d){const k=d.as;if(!k)return false;const q=Q();
   if(k==='px'){pr=null;H.home('hub')}else if(k==='pr'){pr={};H.home('star')}
   else if(k==='in'){pr=null;if(!q||q.y!==H.Z.y)begin();else if(q.s===2)q.s=3;H.home('star')}
   else if(k==='all'){q.end=2;H.save();H.home('hub')}
-  else if(k==='vote'){q.p9||=H.roster(0)[0];q.v9=[0,1].map(z=>P9.map(p=>cand(z,p)[0]));cheer(.8);home(1)}
+  else if(k==='vote'){q.v9=[0,1].map(z=>P9.map(p=>cand(z,p)[0]));cheer(.8);home(1)}
   else if(k==='team'){q.us=full(0);q.th=full(1);q.bat=q.us.slice(0,8).sort((a,b)=>hr(b)-hr(a))[0];q.s=1;home(1)}
   else if(k==='skip'){q.G=null;q.s=q.s>3?7:q.s===1?3:q.s+1;home(1)}
   else if(k==='derby'){H.save();derby()}
@@ -88,7 +88,7 @@ function click(d){const k=d.as;if(!k)return false;const q=Q();
   else if(k==='end'){q.end=1;for(const x of['pk','v9','us','th','vt','G'])delete q[x];H.save();H.home('hub')}
   return true}
 const hr=n=>H.Z.pl?.[tm(0,n)]?.[n]?.[1]||0;
-function change(t){if(t.id==='as9'){Q().p9=t.value;H.save();return true}if(t.id==='asP'){box().pull=t.value;if(!pr)H.save();return true}if(t.id==='asB'){Q().bat=t.value;H.save();return true}return false}
+function change(t){if(t.id==='asB'){Q().bat=t.value;H.save();return true}return false}
 const css=document.createElement('style');css.textContent=`#sea .asr{margin:0;padding-left:1.2em;font-size:15px;line-height:1.5;text-align:left}
 #sea .asv{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;font-weight:700;font-size:16px;border-top:2px solid #dfeaf0;padding:5px 4px;min-height:36px}#sea .asv.me{background:#fff0b8}#sea .asv em{font-style:normal;font-variant-numeric:tabular-nums}#sea .asv small{display:block;font-size:13px}
 
