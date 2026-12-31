@@ -10,6 +10,8 @@ const{X,add}=K,{cl}=X,KS=['pow','bat','eye','ctl','spin'],HIT=['pow','bat','eye'
 /* ==================== 可以調整的數值 ==================== */
 const CFG={
   start:{avg:30,own:44,oth:23,pit:14,km:[137,140,143,146]}, // 三圍起始平均、開局選到的那項、同一組的另外兩項、選投手的人投球三項各多多少、同階段平均投手的直球球速（高一到高三、職棒）
+  // 投手和野手的差別，免得太容易二刀流：投手的 bat、eye 起始少多少；不是本業的那邊成長剩幾倍；投手打擊、野手投球時力量打折多少
+  role:{hit:8,gain:.5,atBat:14,onHill:20},
   // 每做一件事的表現分；ab 是出局的打數、in 是投一局、out 是打成滾地球或飛球出局；all 和 ph 是抓到一個出局、被打一支安打，投球三項都算
   w:{hr:2,rbi:.3,h:1.35,ab:-.25,bb:3,k:-.6,dg:1.2,pk:.25,in:.38,pbb:-.7,out:.12,all:.09,ph:-.22,two:.4},
   // 投手：投什麼就練什麼。mix 是投三項的倍率 [最低, 隨比例加多少]，acc 是按得準不準 [最低, 加多少]；pri 和 qn 是還沒自己投過時先算幾球
@@ -26,7 +28,9 @@ const Z=()=>K.Z,HS=()=>['hs','iv','draft','try','signed'].includes(Z().stage),av
 
 /* ==================== 玩家 ==================== */
 // 開局：選到三圍其中一項的人那項比較高，同一組的另外兩項比較低，兩組平均都是 30
-function init(tr,pos){const S=CFG.start,o={};for(const k of KS)o[k]=S.avg;for(const G of[HIT,PIT])if(G.includes(tr))for(const k of G)o[k]=k===tr?S.own:S.oth;if(tr==='bat'||tr==='eye')o.ctl=o.spin=(S.avg*3-o.pow)/2;if(tr==='ctl'||tr==='spin')o.bat=o.eye=(S.avg*3-o.pow)/2;if(pos==='P')for(const k of PIT)o[k]+=S.pit;return o}
+function init(tr,pos){const S=CFG.start,o={};for(const k of KS)o[k]=S.avg;for(const G of[HIT,PIT])if(G.includes(tr))for(const k of G)o[k]=k===tr?S.own:S.oth;if(tr==='bat'||tr==='eye')o.ctl=o.spin=(S.avg*3-o.pow)/2;if(tr==='ctl'||tr==='spin')o.bat=o.eye=(S.avg*3-o.pow)/2;if(pos==='P'){for(const k of PIT)o[k]+=S.pit;for(const k of['bat','eye'])o[k]=Math.max(5,o[k]-CFG.role.hit)}return o}
+// 力量投打共用，但是只有本業那邊完全用得出來
+const isP=()=>Z().me.pos==='P',hitP=()=>Math.max(0,Z().ab.pow-(isP()?CFG.role.atBat:0)),pitP=()=>Math.max(0,Z().ab.pow-(isP()?0:CFG.role.onHill));
 // 舊存檔沒有控球和轉速，從起始平均開始；已經練到的都保留
 function gr(){const z=Z(),y=HS()?'h'+z.y:'p'+z.py,a=z.ab;for(const k of KS)if(!(a[k]>=0))a[k]=CFG.start.avg;if(z.gr?.y!==y){const old=!z.gr&&!HS()&&z.sx?.[z.T.findIndex(t=>t.f===z.club)]?.[z.me.n];z.gr={y,b:{},r:{},e:{}};/* 投球習慣每年只留一半，換打法才會有感 */if(z.pm)for(const k in z.pm)z.pm[k]/=2;for(const k of KS){z.gr.b[k]=a[k];z.gr.r[k]=0;z.gr.e[k]=HS()?0:z.ce?.[k]||0}z.ce=null
   // 職棒打到一半的舊存檔：這一季已經打完的成績也算進來
@@ -40,10 +44,10 @@ function rep(L){const z=Z();gr();z.rep=L;if(z.pz||(z.st?.po||0)+(z.tot?.po||0)>0
 // 投得夠久就可以學新的球種
 const learn=()=>{const z=Z();return!!z.rep&&z.rep.length<CFG.pit.max&&(z.pz||0)>=(CFG.pit.learn[z.ln||0]??1e9)};
 // 一場的成績換成表現分。t 的代號和 career.js 的 st0() 一樣
-function raw(t){const w=CFG.w,v=k=>t[k]||0,M=mix(),D=v('po')*w.all+v('ph')*w.ph,f=(k,x)=>(x+=D)>0?x*M[k]:x;
-  const ph=v('hr')*w.hr+v('rbi')*w.rbi,pp=f('pow',v('pk')*w.pk);
+function raw(t){const w=CFG.w,v=k=>t[k]||0,M=mix(),D=v('po')*w.all+v('ph')*w.ph,hq=isP()?CFG.role.gain:1,pq=isP()?1:CFG.role.gain,H=x=>x>0?x*hq:x,f=(k,x)=>(x+=D)>0?x*M[k]*pq:x;
+  const ph=(v('hr')*w.hr+v('rbi')*w.rbi)*hq,pp=f('pow',v('pk')*w.pk);
   // 又投又打的那場，力量以比較好的那邊為主，另一邊只算一部分，不然會長得太快
-  return{pow:ph>0&&pp>0?Math.max(ph,pp)+Math.min(ph,pp)*w.two:ph+pp,bat:v('h')*w.h+(v('ab')-v('h'))*w.ab,eye:v('bb')*w.bb+v('k')*w.k+v('dg')*w.dg,ctl:f('ctl',v('po')/3*w.in+v('pbb')*w.pbb),spin:f('spin',(v('po')-v('pk'))*w.out)}}
+  return{pow:ph>0&&pp>0?Math.max(ph,pp)+Math.min(ph,pp)*w.two:ph+pp,bat:H(v('h')*w.h+(v('ab')-v('h'))*w.ab),eye:H(v('bb')*w.bb+v('k')*w.k+v('dg')*w.dg),ctl:f('ctl',v('po')/3*w.in+v('pbb')*w.pbb),spin:f('spin',(v('po')-v('pk'))*w.out)}}
 // 高中每場打完就更新；職棒先記著，季末 season() 再一次算
 function play(t,q=1){const g=gr(),r=raw(t);Z().pz=(Z().pz||0)+(t.po||0);for(const k of KS)g.r[k]+=r[k]*q;if(HS())apply()}
 function apply(){const z=Z(),g=gr(),C=CFG.hs,d={};let s=0;for(const k of KS)s+=d[k]=Math.min(C.one,Math.max(0,g.r[k])*C.gain*(100-g.b[k])/C.at+g.e[k]);const f=Math.min(1,C.sum/(s||1));for(const k of KS)z.ab[k]=cl(g.b[k]+d[k]*f,0,100)}
@@ -66,17 +70,17 @@ function npc(n){if(!n)return flat();if(n===Z().me.n){gr();return Z().ab}const N=
 
 /* ==================== 自動計算的打席 ==================== */
 // b 打者、p 投手的名字，adj 是球隊強弱讓出局變多多少。大家都是平均值的時候，和以前的固定機率一樣
-function duel(b,p,adj=0){const B=npc(b),P=npc(p),L=lv(),bb=cl(.09+(B.eye-L)*.0008-(P.ctl-L)*.001,.02,.2),hit=cl(.23-adj+(B.bat-L)*.0014-(P.spin-L)*.0016,.08,.42),out=1-bb-hit,q=R();
+function duel(b,p,adj=0){const me=Z().me.n,B=b===me?{...npc(b),pow:hitP()}:npc(b),P=p===me?{...npc(p),pow:pitP()}:npc(p),L=lv(),bb=cl(.09+(B.eye-L)*.0008-(P.ctl-L)*.001,.02,.2),hit=cl(.23-adj+(B.bat-L)*.0014-(P.spin-L)*.0016,.08,.42),out=1-bb-hit,q=R();
   if(q<bb)return'bb';if(q<bb+hit){const u=R(),hr=cl(.087+(B.pow-L)*.002,.01,.35);return u<hr?'hr':u<hr+.217?'d2':u<hr+.217+(b?K.d3(b):0)?'d3':'h'}return R()<cl(.2+(P.pow-L)*.003,.05,.45)/out?'k':'out'}
 // 高中你沒有自己打的打席：能力一半、今年的手感一半
-function odds(s){const a=Z().ab;gr();return{h:cl((.17+a.bat*.0022+((s.h||0)+3)/((s.ab||0)+12))/2,.1,.45),hr:cl((.05+a.pow*.0028+((s.hr||0)+1.5)/((s.h||0)+8))/2,.02,.5),bb:.06+a.eye*.0009,k:cl(.3-a.eye*.0016,.05,.4)}}
+function odds(s){const a=Z().ab;gr();return{h:cl((.17+a.bat*.0022+((s.h||0)+3)/((s.ab||0)+12))/2,.1,.45),hr:cl((.05+hitP()*.0028+((s.hr||0)+1.5)/((s.h||0)+8))/2,.02,.5),bb:.06+a.eye*.0009,k:cl(.3-a.eye*.0016,.05,.4)}}
 // 你自己投 n 局的紀錄，只算人次不算失分
 function innings(n){const L={po:0,pk:0,pbb:0,ph:0};for(let i=0;i<n*3;){const r=duel('',Z().me.n);if(r==='bb')L.pbb++;else if(r==='k'||r==='out'){i++;L.po++;if(r==='k')L.pk++}else L.ph++}return L}
 // 場上輪到你打或守的時候，對手也看三圍：投手的球速和準度、打者難不難纏
 const arm=n=>{const P=npc(n),L=lv();return{v:1+(P.pow-L)*.0015,c:(P.ctl-L)*.0015}},bat=n=>(npc(n).bat-lv())*.001;
 // 自己選球路時的本事：0 是同階段的平均，大約 -1 到 1；km 是直球大概的球速
-const mound=()=>{gr();const a=Z().ab,L=lv(),f=k=>cl((a[k]-L)/42,-1,1);return{rep:Z().rep,p:f('pow'),c:f('ctl'),s:f('spin'),km:CFG.start.km[HS()?cl((Z().y||1)-1,0,2):3]}};
+const mound=()=>{gr();const a=Z().ab,L=lv(),f=k=>cl((a[k]-L)/42,-1,1);return{rep:Z().rep,p:cl((pitP()-L)/42,-1,1),c:f('ctl'),s:f('spin'),km:CFG.start.km[HS()?cl((Z().y||1)-1,0,2):3]}};
 // 職棒打到一半，照目前的速度，季末每一項會比門檻多多少
 const trend=()=>{const g=gr(),n=Math.max(1,Z().g);return Object.fromEntries(KS.map(k=>[k,g.r[k]*30/n-CFG.pro.need[k]]))};
-return{CFG,trend,mound,thrown,rep,learn,mix,KS,init,gr,play,bump,season,best,ready,npc,lv,duel,odds,innings,arm,bat};
+return{CFG,trend,mound,thrown,rep,learn,mix,KS,init,gr,play,bump,season,best,ready,npc,lv,duel,odds,innings,arm,bat,hitP,pitP};
 };

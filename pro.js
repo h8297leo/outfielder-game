@@ -79,7 +79,7 @@ function plan(b=Math.floor(Z().g/CFG.every)*CFG.every){const z=Z(),L=[0,1,2].map
 
 /* ==================== 你的隱藏能力和手感 ==================== */
 // 特性決定底子，你這一季自己打出來的成績決定另一半
-function odds(){const z=Z(),a=z.ab,s=z.st,w=1-z.wear*.0012-Math.max(0,z.age-33)*.008,h0=(.2+a.bat*.0013)*w,p0=(.05+a.pow*.0028)*w,h1=(s.h+h0*12)/(s.ab+12),p1=(s.hr+p0*8)/(s.h+8);
+function odds(){const z=Z(),a=z.ab,s=z.st,w=1-z.wear*.0012-Math.max(0,z.age-33)*.008,h0=(.2+a.bat*.0013)*w,p0=(.05+K.SK.hitP()*.0028)*w,h1=(s.h+h0*12)/(s.ab+12),p1=(s.hr+p0*8)/(s.h+8);
   return{h:cl((h0+h1)/2,.12,.43),hr:cl((p0+p1)/2,.02,.5),bb:.06+a.eye*.0009,k:.36-a.eye*.0016}}
 function roll(){const o=odds();if(Math.random()<o.bb)return'bb';if(Math.random()<o.h)return Math.random()<o.hr?'hr':(q=>q<.22?'d2':q<.22+K.d3(me())?'d3':'h')(Math.random());return Math.random()<o.k?'k':'out'}
 const fightP=()=>cl(.3+(K.fightN('s')+K.fightN('d')+K.fightN('m'))/300*.6,.3,.9);
@@ -120,7 +120,7 @@ function box(i,R,mine){const D={},A=(n,o)=>SX.add(D,n,o),b=nine(i),bs=mine?b.fil
   b.slice(0,8).forEach(n=>{if(n===me()&&mine)return;const f=Math.random()<.6?1:0;A(n,{ch:1+T(1,.4),fc:f,fs:f*fieldQ(n)})});if(Math.random()<.14)A(pick(b.slice(0,8).filter(n=>n!==me())),{ch:1,e:1});return D}
 const SUM=(D,k)=>Object.values(D).reduce((a,x)=>a+(x[k]||0),0);
 // 你後援的時候，三圍決定分到多少三振、保送和安打。平均是三分之一
-const share=a=>{const A=Z().ab,L=K.SK.lv();return cl(.34+(a==='pk'?A.pow-L:a==='pbb'?L-A.ctl:a==='ph'?L-A.spin:0)*.004,.1,.65)};
+const share=a=>{const A=Z().ab,L=K.SK.lv();return cl(.34+(a==='pk'?K.SK.pitP()-L:a==='pbb'?L-A.ctl:a==='ph'?L-A.spin:0)*.004,.1,.65)};
 // 投手：先發投三分之二，後援投完。D 是對手的打擊，own 是你自己有上去投
 function hurl(i,D,ra,w,own){const r=ros(i),k=Z().g,P=[r[9+k%6],r[9+(k+3)%6]],out={};if(own)P[own-1]=me();let x=0;for(let q=ra;q-->0;)if(Math.random()<.62)x++;const y=[{pr:x,o:10},{pr:ra-x,o:5}];for(const[a,b]of[['pk','k'],['pbb','bb'],['phb','hb'],['ph','h']]){const n=SUM(D,b);y[0][a]=T(n,own?1-share(a):.66);y[1][a]=n-y[0][a]}{const n=SUM(D,'hr'),x=cl(T(n,.66),Math.max(0,n-y[1].ph),Math.min(n,y[0].ph));y[0].phr=x;y[1].phr=n-x;y[0].gs=1}
   const wi=w>0?(Math.random()<.7?0:1):-1,li=w<0?(y[1].pr>y[0].pr?1:0):-1;P.forEach((n,q)=>SX.add(out,n,{pg:1,...y[q],er:T(y[q].pr,.92),bf:y[q].o+y[q].ph+y[q].pbb+y[q].phb,w:wi===q?1:0,l:li===q?1:0,sv:q&&w>0&&w<4&&!wi?1:0,sl:T(1,.12)}));return out}
@@ -180,7 +180,7 @@ function starG(g){const z=Z(),S=[...z.star.us],N={},f=n=>n===me()?n:N[n]||=S.shi
 function derby(){const z=Z(),q=z.star;if(q.at>=CFG.derby){z.G=null;const o=[z.star.th[0],z.star.th[1],z.star.us.find(n=>n!==z.star.foe)].map(n=>[n,T(CFG.derby,.34+gift(n,'p')*.3)]);q.dr=[[me(),q.hr],...o].sort((a,b)=>b[1]-a[1]||(b[0]===me())-(a[0]===me()));if(q.dr[0][0]===me())trophy('全壘打大賽冠軍');q.step=2;K.save();K.back();K.go('star');return show('car')}
   K.free();const g=z.G=K.newGame('star');g.derby=1;g.half=1;K.dress();K.side('bat');K.hero(0);K.save();q.play=1;
   DL.sea({...K.common(g),ord:K.slot,outs:0,bases:[0,0,0],n:q.at,pw:1.14,gl:.8,rage:0,max:0,wo:0,arm:{n:'餵球阿伯',s:'慢慢投，隨便你打',t:0,v:.8,c:.95},news:[`全壘打大賽，第 ${q.at+1} / ${CFG.derby} 次，目前 ${q.hr} 支`]},S=>{q.at++;if(S.st.hr)q.hr++;K.save();derby()})}
-function derbyAuto(){const q=Z().star;q.at++;if(Math.random()<.2+Z().ab.pow*.004)q.hr++;K.free();derby()}
+function derbyAuto(){const q=Z().star;q.at++;if(Math.random()<.2+K.SK.hitP()*.004)q.hr++;K.free();derby()}
 function starEnd(g,w,d){const z=Z(),t=g.t,v=t.h+t.hr*2+t.rbi+t.sp+t.bw*2,mvp=w&&v>=3;if(mvp)trophy('明星賽 MVP');z.star.res={us:g.us,th:g.th,w,d,mvp,n:mvp?me():pick(w?z.star.us.slice(0,6):z.star.th.slice(0,6))};z.star.step=4;for(const k of['bw','bl','uk','ukr','hbp','sm','odd'])add(z.tot,k,t[k]||0);hurt(t.bl*CFG.wear.bl);K.nicks();z.G=null;K.save();K.back();K.go('star');show('car');cheer(w?1:.3)}
 const trophy=n=>Z().tro.push({n,y:Z().py,p:1});
 /* 嗆聲大賽：先氣到離場的人輸 */
