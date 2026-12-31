@@ -32,7 +32,7 @@ const CFG={
   mad:{d:1.15,w:.9,cd:.88,cut:.9},   // 位置大風吹那天的對手：傷害、出手前搖、間隔的倍數，cut 是我們打他們的傷害剩幾成
   foe:{easy:{d:.75,w:.75,cd:1.35},mid:{d:1,w:.58,cd:1},pro:{d:1.25,w:.44,cd:.8}}
 };
-const TN=['藍莓隊','番茄隊'];let tn=TN;let FOES=['大茄','阿醬','薯條','披薩','起司','羅勒'],MATES=['小藍','優格','鬆餅','布丁','奶昔','果凍'];
+const TN=['藍莓隊','番茄隊'];let tn=TN;let FOES=['大茄','阿醬','薯條','披薩','起司','羅勒'].map(NAMES.full),MATES=['小藍','優格','鬆餅','布丁','奶昔','果凍'].map(NAMES.full);
 // 嘴炮台詞：o 對手說的，a 依序是最好、普通、失誤
 const LINES=[
  ['你們板凳坐得很熱喔？','熱好了，等等讓你坐冷板凳','要你管','真的，我屁股好燙'],
@@ -215,7 +215,7 @@ function charge(t,c,cel){put(c.u,2.6,-2.6,0,3,'idle');put(c.m,...HM,0,18,t<1.1?'
 const KEYS=k=>Object.keys(EV).filter(e=>EV[e].k===k&&!EV[e].final),DUR=6.2;
 
 /* ==================== 流程 ==================== */
-let M0='menu',S=null,phase='',ph=0,E=null,B=null,busy=0,guestCb=null;const NAMES=[MATES,FOES];
+let M0='menu',S=null,phase='',ph=0,E=null,B=null,busy=0,guestCb=null;const OWN=[MATES,FOES];
 const byD=X.byD,D=X.dif;
 function clear(){for(const i of['dcap','dcard','dbot','fpush','fdod','fblk','fclk'])vis(i,0);says[0].hidden=says[1].hidden=true;hideAll()}
 function to(p){phase=p;ph=0;clear()}
@@ -231,7 +231,7 @@ const foeC=()=>{const f=byD(CFG.foe),m=S?.mad&&CFG.mad;return m?{d:f.d*m.d,w:f.w
 function guest({us,them,final,names,hp=1,tough=1,mad=0},cb){tn=names||TN;guestCb=cb;MATES=us;FOES=them;M0='play';S={key:'guest',ii:0,q:[],...base()};mob();S.mad=mad;if(tough!==1){S.cap=CFG.hpEach*tough;S.men=S.men.map(m=>m.map(()=>S.cap))}/* 自由心證日比較難打倒 */if(hp!==1)S.men[1]=S.men[1].map(h=>Math.round(h*hp));// 血量比較多的球隊，賽季才有
   Object.defineProperty(S,'hp',{get(){return this.men.map(sum)}});X.enter('play');root.visible=true;
   E={ev:{n:'清空板凳',k:'rush',why:'',final:final?1:0},who:them[0],j:0};hs='';rush();hud()}
-function guestEnd(perf){const h=S.hp,cb=guestCb,ex={pts:S.pts,st:S.st,jud:S.jud,ran:E?.c0},mx=(S.cap||CFG.hpEach)*CFG.men,ko=[MATES,FOES].map((l,i)=>l.filter((n,j)=>S.men[i][j]<=0));guestCb=null;clear();toast('');M0='menu';phase='';S=null;B=null;[MATES,FOES]=NAMES;tn=TN;hs='';cb({...ex,perf:Math.round(perf),win:h[0]>h[1],tie:h[0]===h[1],hp:h[0]/mx,ko})}
+function guestEnd(perf){const h=S.hp,cb=guestCb,ex={pts:S.pts,st:S.st,jud:S.jud,ran:E?.c0},mx=(S.cap||CFG.hpEach)*CFG.men,ko=[MATES,FOES].map((l,i)=>l.filter((n,j)=>S.men[i][j]<=0));guestCb=null;clear();toast('');M0='menu';phase='';S=null;B=null;[MATES,FOES]=OWN;tn=TN;hs='';cb({...ex,perf:Math.round(perf),win:h[0]>h[1],tie:h[0]===h[1],hp:h[0]/mx,ko})}
 // 坐板凳：只看一個事件，打完用 cb 回報
 function bench({us,them,names,k},cb){tn=names||TN;guestCb=cb;MATES=us;FOES=them;M0='play';S={key:'bench',ii:0,q:[],...base()};mob();Object.defineProperty(S,'hp',{get(){return this.men.map(sum)}});X.enter('play');show('');root.visible=true;hs='';event(k||pick(['hold','talk','rush']))}
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
@@ -408,7 +408,7 @@ $('dbr').onpointerdown=e=>{e.preventDefault();X.snd();tapB()};$('fpush').onpoint
 $('fdod').onpointerdown=e=>{e.preventDefault();dodge()};
 return{CFG,EV,LINES,PRAC,props,shots,step,draw,begin,choose,reply,tapB,push,dodge,block,skip,
   guest,bench,hero,kit:{PR,pool,frame,guy,pose,burst,stepFx,root,tool:(k,par)=>copy(k,par)},
-  on(v){root.visible=v;if(!v){M0='menu';S=null;phase='';guestCb=null;[MATES,FOES]=NAMES;tn=TN;clear()}},
+  on(v){root.visible=v;if(!v){M0='menu';S=null;phase='';guestCb=null;[MATES,FOES]=OWN;tn=TN;clear()}},
   menu(){M0='menu';S=null;phase='';clear();sim(16,0);view='top';snapC=1},
   show(v){el.hidden=!v;if(!v)block(0)},
   // 碰畫面：先處理跳過，回傳搖桿能不能用

@@ -47,7 +47,7 @@ const best=()=>{gr();return Math.max(avg(Z().ab,HIT),avg(Z().ab,PIT))},ready=()=
 // 現在這個階段大家的平均
 const lv=()=>HS()?CFG.npc.hs[cl((Z().y||1)-1,0,2)]:CFG.npc.pro;
 const curve=a=>a<27?60+(a-19)*2.5:a<=32?80:80-(a-32)*2;
-const h=(...a)=>K.hash(Z().id+a.join('/'));
+const h=(...a)=>K.hash(Z().id+a.map(NAMES.base).join('/'));
 // 職棒用原本就有的天分（p 長打、c 巧打），強打者在排行榜和場上是同一批人。每過一季大一歲，太老就當成換了新人
 const flat=()=>Object.fromEntries(KS.map(k=>[k,lv()]));
 function npc(n){if(!n)return flat();if(n===Z().me.n){gr();return Z().ab}const N=CFG.npc,o={};if(HS()){const m=lv()-(K.mates0().find(m=>m.n===n)?.p==='B'?N.bench:0);for(const k of KS)o[k]=cl(m+(h(n,k)-.5)*2*N.var,5,99);return o}
