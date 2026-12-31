@@ -17,6 +17,7 @@ const CFG={
   pro:{gain:1.9,one:13,need:{pow:6,bat:7,eye:7.5,ctl:6,spin:6},fade:.12,base:20}, // 職棒：表現分要超過 need 才會長；每年退 (能力 − base) × fade
   elite:{pow:45,powP:38,bat:36,eye:49,ctl:27,spin:29,up:4,from:70,age:34},        // 神級球季：表現分到多少那項不退步，能力 from 以上再多加 up，到幾歲為止
   ready:70,                                 // 三圍平均多少，職棒第一季直接先發
+  rv:{hs:24,pro:12,min:70},                  // 宿敵：高中比大家的平均多多少；職棒比同年齡多多少，老了也不會低於多少
   npc:{hs:[50,55,60],bench:8,var:18,pro:75,pvar:16} // 其他球員：高中三年的平均、板凳少多少、個人差異；職棒所有年齡的平均、個人差異
 };
 const Z=()=>K.Z,HS=()=>['hs','iv','draft','try','signed'].includes(Z().stage),avg=(a,L)=>L.reduce((s,k)=>s+a[k],0)/L.length;
@@ -50,7 +51,7 @@ const curve=a=>a<27?60+(a-19)*2.5:a<=32?80:80-(a-32)*2;
 const h=(...a)=>K.hash(Z().id+a.map(NAMES.base).join('/'));
 // 職棒用原本就有的天分（p 長打、c 巧打），強打者在排行榜和場上是同一批人。每過一季大一歲，太老就當成換了新人
 const flat=()=>Object.fromEntries(KS.map(k=>[k,lv()]));
-function npc(n){if(!n)return flat();if(n===Z().me.n){gr();return Z().ab}const N=CFG.npc,o={};if(HS()){const m=lv()-(K.mates0().find(m=>m.n===n)?.p==='B'?N.bench:0);for(const k of KS)o[k]=cl(m+(h(n,k)-.5)*2*N.var,5,99);return o}
+function npc(n){if(!n)return flat();if(n===Z().me.n){gr();return Z().ab}const N=CFG.npc,o={};if(n===K.ST?.rn){const V=CFG.rv,m=HS()?lv()+V.hs:Math.max(V.min,curve(Z().age||20)+V.pro);for(const k of KS)o[k]=cl(m+(h(n,k)-.5)*8+(k==='pow'?4:0),5,99);return o}if(HS()){const m=lv()-(K.mates0().find(m=>m.n===n)?.p==='B'?N.bench:0);for(const k of KS)o[k]=cl(m+(h(n,k)-.5)*2*N.var,5,99);return o}
   const m=curve(20+(h(n,'age')*17+(Z().py||1)|0)%17);for(const k of KS)o[k]=cl(m+(h('v',n,{pow:'p',bat:'c'}[k]||k)-.5)*2*N.pvar,5,99);return o}
 
 /* ==================== 自動計算的打席 ==================== */

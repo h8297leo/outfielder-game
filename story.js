@@ -10,7 +10,11 @@ const{X,NM,V,fc,ops,news,add}=K,{pick,cl,show,sfx}=X,fresh=window.TALK.fresh;
 /* ==================== 可以調整的數值 ==================== */
 const CFG={
   up:6,down:5,                         // 能力比上次有人講的時候多多少、少多少，才會有人說話
-  gift:.88,                            // 宿敵在自動計算的比賽裡，天分至少多少（最高 1）
+  gift:.97,                            // 宿敵在自動計算的比賽裡，天分至少多少（最高 1）
+  pro:1.5,                             // 職棒自動算的比賽，宿敵比同樣天分的人多打多少安打和全壘打
+  lot:1.35,hr:.3,                      // 高中自動算的比賽，宿敵拿到安打的份量（其他人最多 1）、安打有多少是全壘打
+  bat:{s:'你的宿敵，什麼球都打得很遠',p:.2,c:.1,e:.7,r:.5,t:.7}, // 你自己投或守的時候，宿敵有多會打。欄位和 duel.js 的 HIT 一樣
+  head:4,                              // 每幾場會有一則宿敵的消息
   end:[33,42],                         // 宿敵幾歲到幾歲之間退休
   rel:3,                               // 交情多少以上算惺惺相惜，負的多少以下算死對頭
   clash:{hs:[.25,.7,.65],pro:.55,bn:.8},// 比賽中的突發事件，有多少機率是球場衝突；bn 是自己選坐板凳的人
@@ -67,6 +71,15 @@ const OLD=[
  ['v4','老K教練退休了，他把當年的點名簿寄給你，你的名字旁邊寫著「吵，但是可以」。',['打電話謝謝他','電話那頭很吵，他在罵隔壁打槌球的人站位不對。',{fr:1,ab:'cap'}],['把點名簿放進櫃子','那天練習，你一個人多跑了一圈操場。',{tr:3}]],
  ['v5','球迷在網路上投票：「他還能打幾年？」第一名是「看膝蓋」。',['自己也投一票','你投了「十年」，被說是灌票。',{odd:1}],['貼一張膝蓋的照片','膝蓋得到三萬個讚。',{odd:2,mo:5}]]];
 // 宿敵：每一季一件。A 在不同隊，B 變成隊友
+// 高中的宿敵：比賽之間也常常碰到他，照順序發生
+const RVH=[
+ ['1','放學的公車上只剩一個位子，{rv}剛好也上車。兩個人都看著那個位子。',['「你坐，你比較需要休息。」','他站了一個小時，腳在抖，臉上在笑。',{rel:-1,ab:'talk'}],['兩個人都站著','位子空了一路，最後坐上去的是一隻雞。',{rel:1,odd:1}],['猜拳','猜了十四次平手，兩個人都坐過站。',{rel:2}]],
+ ['2','{rv}寄了一張簽名照到你們學校，收件人寫你的名字，背面寫：「讓你先習慣一下。」',['貼在打擊網上','你一整個下午都打得很準。',{rel:-1,ab:'bat'}],['也簽一張寄回去','你寄的是大頭照，他說照片裡的人看起來很會被三振。',{rel:1,odd:1}],['拿給阿嬤看','阿嬤說這個孩子很有禮貌，還會寄照片。',{rel:1}]],
+ ['3','早餐店的牆上貼著{rv}的報導，老闆說他每天多吃一顆蛋。',['「我要兩顆。」','老闆說，他昨天也這樣講。你們的蛋一路加到六顆。',{rel:1,ab:'pow',eat:1}],['把自己的照片貼在旁邊','隔天你的照片被移到廁所門口。',{rel:-1,odd:1}],['「蛋跟打球沒有關係。」','你走出去以後，又走回來買了一顆。',{rel:0,ab:'pow'}]],
+ ['4','晚上在河堤練揮棒，對岸也有人在揮。咻一聲，對面就咻兩聲。',['揮到他停為止','兩個人都沒有停。警察來了，請兩邊都回家。',{rel:2,ab:'bat'}],['對著河大喊：「太慢了！」','對岸喊回來：「你才慢！」是{rv}的聲音。',{rel:1,ab:'talk'}],['先回家睡覺','隔天報紙說，{rv}練到天亮。你有點睡不著。',{rel:-1,tr:2}]],
+ ['5','兩校練習賽取消，{rv}還是來了，一個人站在你們的球場上：「我車票都買了。」',['「那就一球。」','你投他打，他投你打。最後誰都不承認輸。',{rel:2,ab:'eye'}],['叫全隊出來','他看著二十個人，把袖子捲起來：「可以啊，我有回程票。」',{rel:-2,fight:'rv'}],['請他吃完飯再走','他吃了四碗，說你們學校的飯比球隊強。',{rel:1,fr:1}]],
+ ['6','你重感冒請假，{rv}在校門口問你們隊友：「他是不是怕了？」手上提著一袋橘子。',['戴著口罩下樓','「橘子是撿到的。」袋子上有水果行的發票。',{rel:2}],['叫{m}去把他趕走','{m}把橘子吃完了，沒有把他趕走。',{rel:1,an:1}],['從樓上大喊：「明天就去打爆你！」','喊完咳了十分鐘。他在樓下很滿意地走了。',{rel:1,ab:'talk'}]],
+ ['7','記者找你和{rv}拍封面，要你們握手。你們握了三分鐘，誰也不肯先放。',['再用力一點','照片登出來，兩個人的臉都是紫色的。',{rel:1,pun:1}],['突然放手','他往後跌了三步，封面用的就是那一張。',{rel:-1,odd:2}],['「你的手在流汗。」','「那是你的。」你們到現在還沒有吵完。',{rel:1,ab:'talk'}]]];
 const RVA=[
  ['a1','你和{rv}在便利商店同時伸手，拿到同一顆飯糰，店裡最後一顆。',['剝一半給他','兩個人蹲在門口吃，誰都沒有說話，也沒有很討厭。',{rel:2,eat:1}],['比誰先付錢','他用跑的，你用丟的。店員請你們兩個都出去。',{rel:-1,odd:1}],['「你拿去，你比較需要。」','{rv}氣到把飯糰放回去了。',{rel:-2,ab:'talk'}]],
  ['a2','{rv}接受訪問：「我不在意別人的成績。」記者說，他把你的打擊率背到小數點後三位。',['也背他的','下一次見面，你們像在考數學。',{rel:1,odd:1}],['寄一本你的數據給他','他寄回來，用紅筆改了兩個地方。',{rel:1}],['「他是哪一隊的？」','報紙登出來，{rv}那天多打了兩百顆球。',{rel:-2,ab:'talk'}]],
@@ -76,7 +89,21 @@ const RVA=[
  ['a6','{rv}拍了運動飲料的廣告，海報就貼在你家巷口。',['每天跟海報說早安','鄰居覺得你怪怪的。{rv}不知道從哪裡聽說了，笑了一個禮拜。',{rel:1,odd:1}],['畫上鬍子','隔天海報換成新的，下面多了一行：「不要畫。」',{rel:-1,odd:1}]],
  ['a7','你連續好幾場沒有安打，收到一個沒有寫名字的包裹，裡面是一罐手套油。字醜到只有{rv}寫得出來。',['傳訊息說謝謝','「謝什麼？我不知道你在說什麼。記得擦薄一點。」',{rel:2}],['寄回去','三天後又寄來，這次是兩罐。',{rel:-1,odd:1}]],
  ['a8','賽前{rv}站在你旁邊綁鞋帶，綁了很久才開口：「你以前那種揮棒，比較好看。」',['「你記得我以前怎麼揮？」','他說：「誰記得。」然後站起來，揮了一次給你看，一模一樣。',{rel:2,ab:'bat'}],['「你的比較難看。」','兩個人在場邊比誰比較難看，比到教練來拉人。',{rel:-1,ab:'talk'}]],
+ ['a10','{rv}在社群上傳了一支影片，標題是〈如何三振某人〉，裡面的某人跟你長得很像。',['按讚','他馬上把影片設成不公開，然後又公開。',{rel:1,odd:1}],['拍一支〈如何打全壘打〉','兩支影片的留言都在吵架，廣告費倒是不錯。',{rel:-1,mo:20}]],
+ ['a11','機場候機室，{rv}坐在你對面，兩個人用報紙擋住臉。報紙上都是對方的照片。',['把報紙放下來','他也放下來：「你的照片拍得比本人好。」你們聊到飛機快飛走。',{rel:2}],['在報紙上挖兩個洞','他早就挖好了。',{rel:1,odd:2}]],
+ ['a12','慈善餐會，{rv}和你同時舉牌，要買同一支舊球棒。',['一直加','你買到了。主辦單位說，那是{rv}捐的。',{rel:1,mo:-40}],['讓給他','他買到以後才發現，是你捐的。',{rel:2}],['「一起買，一人一半。」','球棒鋸成兩半，現在兩個人都不能用。',{rel:2,mo:-15,odd:1}]],
+ ['a13','{rv}在投手丘旁邊堵你：「今天誰打得少，誰請客。」',['「一言為定。」','兩個人都沒有打好，只好請對方吃，順便吵誰的比較貴。',{rel:2,eat:1}],['「你錢帶夠了嗎？」','他把皮夾打開給你看，裡面有一張你的球員卡。他馬上又關起來。',{rel:2,ab:'talk'}],['「我今天不想理你。」','他氣到第一個打席就敲出去。',{rel:-2}]],
  ['a9','高中球場要蓋停車場了。你回去看最後一眼，{rv}已經站在本壘旁邊。',['「最後一球？」','他投，你打。球飛到圍牆外面，沒有人去撿。',{rel:2}],['站在一壘，不說話','你們站到天黑，他才說：「我以前真的很想贏你。」',{rel:2,ab:'cap'}]]];
+// 平常的消息：他現在領先還是落後你。hs 高中、pro 職棒
+const HEAD={hs:{up:['⚡ 校刊影印了{s}的報導：{rv}又打出全壘打，校長請全校喝豆漿','⚡ {rv}上了電視，主播問他最想打敗誰，他唸了你的名字，還唸得很慢','⚡ {s}把{rv}的看板又加大一號，從你們教室就看得到','⚡ 教練拿{rv}的影片給大家看，看完問你有沒有什麼想說的','⚡ 有人在你的桌上放了一張紙：{rv}今年打得比你好。字是{rv}的'],
+  dn:['⚡ 聽說{rv}把你的成績抄在手心，洗澡都不洗那隻手','⚡ {s}的學生說，{rv}最近每天練到警衛趕人','⚡ {rv}對記者說：「他只是比較早暖身。」講的是你','⚡ {rv}的教練請人來錄你的打擊，那個人就是{rv}，戴了假鬍子']},
+ pro:{up:['⚡ 體育新聞第一條：{rv}又開轟。第二條才是你','⚡ {rv}接受專訪，講了二十分鐘，有十五分鐘在講你','⚡ {rv}的球衣賣到缺貨，你家巷口的小孩也穿一件','⚡ 你打開電視，{rv}在打全壘打。轉台，還是{rv}，在賣洗衣精'],
+  dn:['⚡ {rv}說，今年的球比較重，他正在跟聯盟反應','⚡ 聽說{rv}把你的全壘打剪成一支影片，每天看三遍，邊看邊罵','⚡ {rv}加練到燈都關了，他的隊友說他一直在喊你的名字','⚡ 記者問{rv}知不知道你最近很強，他說：「誰？」然後背出你的背號']}};
+// 對上他的時候：D 是他走進打擊區的樣子，T 是他打擊時對你喊的話，F 是你打擊時他在場上做什麼
+const D=['他用球棒指著你。','他慢慢走進打擊區，一直看著你。','他把帽子壓低，嘴角在笑。','他先對著看台揮手，再對你揮手。','他踩了踩土，說：「終於。」'];
+const T=['我等這個打席很久了！','你的球我背起來了！','今天也要記住我的名字！','來啊，直球！','我的看板還有位子放你的照片！','不要保送我，很丟臉！','你昨天沒睡好吧？'];
+const F=['⚡ {rv}在場上對你喊：「往這裡打！」','⚡ {rv}往後退了兩步，又往前走回來。','⚡ {rv}盯著你的球棒看。','⚡ {rv}跟隊友說：「這個人我知道。」'];
+const DARE=['今天不會讓你先笑。','我連你早餐吃什麼都知道。','輸的人幫對方提球袋。','你準備好的話，我可以開始贏了。','上次的帳，今天一起算。'];
 const RVB=[
  ['b1','{rv}的置物櫃在你隔壁，中間貼了一條膠帶，寫著「這邊是我的」。',['把膠帶往他那邊移一公分','每天移一公分，現在他的櫃子只剩一半。',{rel:-1,odd:1}],['在自己這邊放兩瓶水','隔天少了一瓶，膠帶也不見了。',{rel:2}]],
  ['b2','賽前{rv}坐到你旁邊：「等一下我會站上壘包。你把我打回來，不然我白跑。」',['「你先上去再說。」','他真的上去了，還在壘包上一直看手錶。',{rel:2,fr:1}],['「我自己打全壘打就好。」','{rv}：「好啊，那我也打。」兩個人都揮空了。',{rel:-1,odd:1}]],
@@ -155,22 +182,34 @@ function born(){const z=Z(),s=S();if(s.rv||!z.me)return;const mk=(n,sc,met)=>s.r
   else if(PRO()&&z.ros){const L=z.T.map((_,i)=>i).filter(i=>i!==K.mi()&&!z.fe[z.ros[i][3]]),i=L[h('rvs')*L.length|0]??(K.mi()+1)%12;mk(z.ros[i][3],-1,1);if(s.rv.end<=z.age)s.rv.end=z.age+2;news(fill('{rv}在雜誌上說，他從高中就把你當成宿敵'));log('成為職棒球員',19)}
   // 舊存檔已經發生過的第一次，不要再說是第一次
   if(z.tot.hr)s.hr1={};if(z.tot.ej)s.ej1='上次';if(z.tot.bw+z.tot.bl)s.ch.push('bb1');if(z.tot.uk)s.ch.push('uk1');s.bt=CFG.fight.filter(x=>fights()>=x).length}
-// 抽籤：高一第一盃、高二第二盃各碰一次，高三最後一盃的最後一場一定是他
-function cup(op,c){born();const r=R(),z=Z();if(!r||!HS())return op;const L=op.filter(i=>i!==r.sc),rest=K.shuf(K.SC.map((_,i)=>i).filter(i=>i!==r.sc&&i!==z.sc&&!L.includes(i)));while(L.length<op.length)L.push(rest.pop());const at=!r.met&&c===(z.y===1?0:1)||c===z.y-1?z.y===3&&c===2?4:3:-1;if(at>=0)L[at]=r.sc;return L}
+// 抽籤：每一盃都會碰到他一次，不是第四場就是最後一場，都是自己打的場。高三最後一盃的最後一場一定是他
+function cup(op,c){born();const r=R(),z=Z();if(!r||!HS())return op;const p=[[3,4,3],[4,3,4],[3,4,4]][z.y-1]?.[c],L=op.filter(i=>i!==r.sc),rest=K.shuf(K.SC.map((_,i)=>i).filter(i=>i!==r.sc&&i!==z.sc&&!L.includes(i)));while(L.length<op.length)L.push(rest.pop());if(p)L[p]=r.sc;return L}
 // 選秀後真的進到那一隊；和你同一隊也可以
 function toPro(){const z=Z(),s=S(),r=s.rv;s.hm=z.mates.map(m=>({n:m.n,bro:m.bro||0,foe:m.foe||0}));if(!r)return;const d=z.draft?.L.find(p=>p.rv),me=z.T.findIndex(t=>t.f===z.club);let i=d?z.T.findIndex(t=>t.f===d.f):-1;if(i<0)i=pick(z.T.map((_,k)=>k).filter(k=>k!==me));
   const used=new Set(z.ros.flat());z.ros.forEach(L=>L.forEach((n,k)=>{if(n===r.n){const x=NM.find(q=>!used.has(q)&&q!==z.me.n)||n+'二號';used.add(x);L[k]=x}}));
   const no=i===me?K.F8.indexOf(z.me.pos):-1;z.ros[i][[3,2,4,5].find(k=>k!==no&&!z.fe[z.ros[i][k]])??3]=r.n;delete z.fe[r.n]}
 const perf=g=>{const t=g.t;return!g.in&&!t.pa||Z().bn?(t.bw?3:1):t.hr||t.h>1||t.sp>1||g.first&&g.pos==='P'&&g.th<=2?2:!t.h&&!t.bb&&!t.sp?0:1};
 // 自己和他打完一場。第一次見面和高中最後一次會變成故事頁，其他時候是一句話
-function met(g,w,d){const r=R(),s=S(),z=Z();if(!r||g.opp!==team())return'';const even=g.us===g.th,first=!r.met;r.met=1;if(d||even)r.d++;else w?r.w++:r.l++;const near=even||r.w===r.l&&Math.abs(g.us-g.th)<2,last=HS()&&z.y===3&&z.cp?.show;
-  if(g.t.bw||g.t.bl)rel(-1);
-  if(first){const p=perf(g);log(`遇見宿敵${r.n}，${K.SC[r.sc]?.s||''}的第四棒`);put('那個人',[`比賽打完，${teamN()}的第四棒走到你面前。他是同年級，全校的看板都是他的臉。`,`${r.n}：「你就是剛剛那個人？記住我的名字，${HS()&&z.y<3?'明年':'職棒'}還會見面。」`,r.n+'：「'+['你們學校真的找不到其他人了嗎？','下次可別讓我失望。','看來今年有個值得注意的對手。','你是來打球的，還是來打架的？我記住你了。'][p]+'」'],{m:'smirk',o:[[`「我叫${z.me.n}，你也記好。」`,r.n+'唸了一次你的名字，唸對了。',{rel:1}],['「你誰？」',r.n+'指著看板。看板上的他也在指你。',{rel:-1,ab:'talk'}],['點點頭，去搬球具','他在原地站了一下，好像還有話要說。',{tr:2}]]})}
+function met(g,w,d){const r=R(),s=S(),z=Z();if(!r||g.opp!==team())return'';const even=g.us===g.th,first=!r.met;r.met=1;if(d||even)r.d++;else w?r.w++:r.l++;const near=even||r.w===r.l&&Math.abs(g.us-g.th)<2,last=HS()&&z.y===3&&z.cp?.c>2;
+  if(g.t.bw||g.t.bl)rel(-1);if(g.rvr){r.hd||=[0,0];r.hd[0]+=g.rvr[0];r.hd[1]+=g.rvr[1]}
+  if(first){const p=perf(g);log(`遇見宿敵${r.n}，${K.SC[r.sc]?.s||''}的第四棒`);put('那個人',[`比賽打完，${teamN()}的第四棒走到你面前。他是同年級，全校的看板都是他的臉。`,`${r.n}：「你就是剛剛那個人？記住我的名字，${HS()&&z.y<3?'以後':'職棒'}還會見面。」`,r.n+'：「'+['你們學校真的找不到其他人了嗎？','下次可別讓我失望。','看來今年有個值得注意的對手。','你是來打球的，還是來打架的？我記住你了。'][p]+'」'],{m:'smirk',o:[[`「我叫${z.me.n}，你也記好。」`,r.n+'唸了一次你的名字，唸對了。',{rel:1}],['「你誰？」',r.n+'指著看板。看板上的他也在指你。',{rel:-1,ab:'talk'}],['點點頭，去搬球具','他在原地站了一下，好像還有話要說。',{tr:2}]]})}
   if(last){const x=near?'我們還沒分出勝負，職棒再繼續。':w?'這次算你厲害，但我們職棒見。':'高中三年，你還是沒贏過我。';log(`高中最後一次對上${r.n}，${g.us} 比 ${g.th}`);put('最後一次高中對決',[`${g.us} 比 ${g.th}。看台的人走光了，${r.n}還站在本壘旁邊。`,`${r.n}：「${!near&&!w&&r.w?'高中最後一場，是我贏。':x}」`],{m:w?'happy':'normal',o:[['伸出手','他握了，握得很大力，兩個人都沒有喊痛。',{rel:2}],['「到時候不要哭。」','「你才不要。」他轉過去，擦了一下臉，說是流汗。',{rel:1,ab:'talk'}],['先走一步','你走到校門口，聽到後面有人喊：「喂！職棒見！」',{rel:-1}]]})}
   const L=r.last;r.last={w:near&&even?2:w?1:0,us:g.us,th:g.th,t:when()};if(first||last)return'';if(once('rv1'+z.stage))log(`${PRO()?'在職棒':'再次'}對上${r.n}，${even?'平手':w?'贏了':'輸了'}`);
-  let t=fill(fresh(even?SAY.draw:w?SAY.win:SAY.lose));if(!even&&L&&L.w<2&&L.w!==(w?1:0)&&Math.random()<.5)t+=w?`（${L.t}你輸他 ${L.us}：${L.th}，這次討回來了）`:`（${L.t}你才贏他 ${L.us}：${L.th}）`;return'⚡ '+t}
+  let t=fill(fresh(even?SAY.draw:w?SAY.win:SAY.lose));if(!even&&L&&L.w<2&&L.w!==(w?1:0)&&Math.random()<.5)t+=w?`（${L.t}你輸他 ${L.us}：${L.th}，這次討回來了）`:`（${L.t}你才贏他 ${L.us}：${L.th}）`;return'⚡ '+t+(g.rvr?`今天他對上你 ${g.rvr[0]} 次，你讓他出局 ${g.rvr[1]} 次。`:'')}
 const tally=()=>{const r=R();return r.w+r.l+r.d?`對上他，你贏 ${r.w} 場、輸 ${r.l} 場${r.d?`、平手 ${r.d} 場`:''}`:'還沒有正面交手過'};
-const card=()=>{const r=R();if(!r?.met)return'';return`<h3>宿敵</h3><div class="nw"><span>⚡ ${r.n}，${r.out?r.out+' 歲退休了':teamN()+(mate()?'，現在是你的隊友':'第四棒')}</span><span>${tally()}</span>${r.aw[0]+r.aw[1]?`<span>個人獎：你 ${r.aw[0]} 座，他 ${r.aw[1]} 座</span>`:''}<span>${good()?'嘴巴很壞，不過你們都把對方當一回事':bad()?'看到對方就想翻桌':'誰也不服誰'}</span></div>`};
+// 今年的成績：[安打, 全壘打, 打點]
+const nums=(i,n)=>{const a=HS()?Z().lg?.[i]?.[n]:Z().sx?.[i]?.[n];return!a?[0,0,0]:HS()?a.slice(0,3):[a.h||0,a.hr||0,a.rbi||0]},duo=()=>[nums(K.mi(),Z().me.n),nums(team(),R().n)],pt=a=>a[0]+a[1]*3+a[2]*.5,ahead=()=>{const[a,b]=duo();return pt(b)>pt(a)};
+const race=()=>{const[a,b]=duo();if(!pt(a)&&!pt(b))return'';return`今年他 ${b[0]} 安打、${b[1]} 轟，你 ${a[0]} 安打、${a[1]} 轟，${pt(b)>pt(a)?'他領先':pt(b)<pt(a)?'你領先':'不分上下'}`};
+const say1=L=>L[Math.floor(h(Z().g,Z().y||0,Z().py||0)*L.length)],pic=(m='smirk',c='')=>`<canvas class="${c}" width="184" height="202" data-rvf="${m}" role="img" aria-label="宿敵的臉"></canvas>`;
+// 他的臉：第一次用到時捏好，之後固定
+function paint(el){const r=R();if(!r)return;for(const c of el.querySelectorAll('canvas[data-rvf]')){if(!r.f){r.f=K.nice('m');K.save()}const i=team(),t=i<0?null:HS()?{c:K.SC[i].c,l:K.SC[i].l}:{c:K.club(Z().T[i].f).c,l:K.club(Z().T[i].f).l};K.face(c,r.f,{mood:c.dataset.rvf,j:t?.c||'#6d7683',cap:'',fx:{}})}}
+// 下一場就是他：放在「去比賽」上面
+const vs=o=>{const r=R();if(!r||r.out||mate()||o!==team())return'';const q=race();return`<div class="rvb">${pic()}<div><b>⚡ 宿敵戰　${r.n}</b>${r.met?`<span>「${say1(DARE)}」</span><span>${tally()}</span>${q?`<span>${q}</span>`:''}`:`<span>${teamN()}的第四棒，跟你同年級。聽說全校的看板都是他的臉</span>`}</div></div>`};
+// 比賽中給 duel.js 的東西
+const duel=g=>{const r=R();if(!r||r.out||g.pk||g.star||mate()||g.opp!==team())return{};return{rvn:r.n,rvs:T,rvd:dare(),rvc:fill(pick(F))}},dare=()=>pick(D);
+// 每隔幾場一則他的消息
+function head(){const z=Z(),s=S(),r=R();if(!r?.met||r.out||mate()||!z.g||z.ph==='po')return;const q=(HS()?z.y:10+z.py)*100+z.g;if(q-(s.hd||0)<CFG.head)return;s.hd=q;news(fill(fresh(HEAD[HS()?'hs':'pro'][ahead()?'up':'dn']),{s:teamN()}))}
+const card=()=>{const r=R();if(!r?.met)return r&&!r.out&&HS()?`<h3>宿敵</h3><div class="nw"><span>⚡ 聽說${teamN()}有一個同年級的第四棒，很會打，也很會講</span></div>`:'';return`<h3>宿敵</h3><div class="rvb">${pic(r.out?'normal':ahead()?'happy':'angry')}<div><b>⚡ ${r.n}</b><span>${r.out?'':race()||'今年還沒有成績'}</span>${r.hd?`<span>他對上你 ${r.hd[0]} 次，你讓他出局 ${r.hd[1]} 次</span>`:''}</div></div><div class="nw"><span>⚡ ${r.n}，${r.out?r.out+' 歲退休了':teamN()+(mate()?'，現在是你的隊友':'第四棒')}</span><span>${tally()}</span>${r.aw[0]+r.aw[1]?`<span>個人獎：你 ${r.aw[0]} 座，他 ${r.aw[1]} 座</span>`:''}<span>${good()?'嘴巴很壞，不過你們都把對方當一回事':bad()?'看到對方就想翻桌':'誰也不服誰'}</span></div>`};
 
 /* ==================== 變強、退步 ==================== */
 const KEYS=['pow','bat','eye','ctl','spin'],mine=()=>KEYS.filter(k=>!/ctl|spin/.test(k)||Z().me.pos==='P'||(Z().gr?.r.ctl||0)>1);
@@ -230,7 +269,7 @@ const CH={
   put('三十歲的聚餐',[...H.map((m,i)=>`${m.n}${W[Math.floor(h('w',m.n)*W.length)]}。`),b?`${b.n}舉起杯子：「我們那時候，還真的以為會一直一起打球。」大家都沒有說話，然後一起笑出來。`:'大家聊到很晚，講的都是同樣那幾件事，每一次都還是很好笑。',r?.met?`門口有人探頭進來，是${r.n}。他說只是路過。他坐下來，看著牆上的日曆：「我們好像真的老了。」`:''],{o:r?.met&&!r.out?[['「你第一次跟我講話，講的是什麼？」',`${r.n}：「叫你記住我的名字。」你說：「我記住了。」`,{rel:2}],['「老的是你。」','「你的膝蓋剛剛有叫。」「那是椅子。」你們吵到店家打烊。',{rel:1,odd:1}]]:undefined,b:'下次再約'});log('三十歲，回母校看老K教練')},
  p17(){const k=kind();put('第七章　還不想走',['你三十五歲。早上起床，膝蓋比鬧鐘先叫。','跟你同一年進來的人，剩下沒幾個了。'+(k==='thug'?'現在年輕人要打架以前，會先來問你可不可以。':k==='star'?'年輕投手說，他小時候的書桌上貼著你的卡片。':'總教練問你還打不打，你說：「球還打得到，為什麼不打？」'),...past().slice(0,1)],{b:'再打一年看看'})}};
 // 每一季的事件：新人生活、宿敵、你的路線、老將
-function plan(){const z=Z(),y=z.py,L=[];if(y===1)L.push([3,'rk'],[12,'rk'],[21,'rk']);if(y===2)L.push([3,'rk'],[15,'rk']);L.push([y===1?18:9,'rv']);if(y>2)L.push([15+(Math.random()*6|0),z.age>=35&&(z.age-35)%2===0?'old':z.age>=26&&z.age<35||kind()==='thug'?'kd':z.age>=35?'old':'']);return L.filter(x=>x[1]).sort((a,b)=>a[0]-b[0])}
+function plan(){const z=Z(),y=z.py,L=[];if(y===1)L.push([3,'rk'],[12,'rk'],[21,'rk']);if(y===2)L.push([3,'rk'],[15,'rk']);L.push([y===1?17:8,'rv'],[y===1?26:20,'rv']);if(y>2)L.push([15+(Math.random()*6|0),z.age>=35&&(z.age-35)%2===0?'old':z.age>=26&&z.age<35||kind()==='thug'?'kd':z.age>=35?'old':'']);return L.filter(x=>x[1]).sort((a,b)=>a[0]-b[0])}
 // 感情、好兄弟、換隊有變化時記到「你的故事」
 function watch(){const z=Z(),s=S(),l=z.love;if(l?.st!==undefined){const p=s.lv||={st:0,n:''};if(l.st&&(!p.st||p.n!==l.n)){if(p.st)log(`和${p.n}分手`);log(`開始和${l.n}交往`)}else if(p.st&&!l.st)log(l.pal?`畢業了，和${p.n}暫時分開`:`和${p.n}分手`);if(l.st===3&&p.st!==3)log(`和${l.n}結婚`);s.lv={st:l.st,n:l.n}}
   const b=z.mates.find(m=>m.bro),e=z.mates.find(m=>m.foe);if(b)once('bro1',b.n+'變成你的好兄弟');if(e)once('foe1',e.n+'變成你的死對頭');if(PRO()){if(s.cb&&s.cb!==z.club)log('換到'+K.club(z.club).n);s.cb=z.club}}
@@ -239,7 +278,8 @@ function tick(){const z=Z();if(!z?.me||z.G||!/^(hs|pro)$/.test(z.stage)||PRO()&&
   // 變成宿敵的隊友
   if(r&&PRO()&&!r.out){const m=mate();if(m&&!s.tm){log(`和宿敵${r.n}變成隊友`);r.met=1;put('隔壁的櫃子',[`你打開休息室的門，${r.n}坐在裡面。`,`${r.n}：「你怎麼又來了？」`,`${mateN()}：「你們以前認識？」`,`${r.n}：「認識，這傢伙很麻煩。」`],{m:'smirk',o:[['坐到他旁邊','他把包包移開，移了十公分。',{rel:2}],['「這句是我要說的。」','全隊開始猜你們什麼時候會打起來，有人在收錢。',{rel:-1,ab:'talk'}]]});const q=z.mates.find(x=>x.n===r.n);if(q){if(good())q.f=Math.max(q.f,3);else if(bad())q.a=Math.max(q.a,2)}}s.tm=m?1:0}
   if(s.q.length)return K.save();
-  if(HS()){const p=z.cp;if(r?.met&&p&&!p.show&&p.op[p.r]===r.sc&&!z.wk&&p.r>=3&&once('pre'+z.y)){const L=r.last;put(z.y===3?'他在對面':'又見面了',[`${r.n}靠在你們學校的圍牆上，等你走過來。`,r.n+'：「'+(z.y===3?'高中最後一次了。':'去年那場比賽，我到現在還記得。')+'」',r.n+'：「'+(z.y===3?'不管誰贏，都不准哭。':L?.w===1?'去年只是意外，今年不會讓你這麼輕鬆。':L?.w===0?'今年還是準備輸給我吧。':'去年平手，今年一定要分出來。')+'」'],{b:'場上見'})}return K.save()}
+  head();
+  if(HS()){const p=z.cp;if(r?.met&&p&&!p.show&&!z.wk&&(z.y<3||p.c<2)){for(const g of z.y===1?[7,12]:[2,7,12])if(z.g>=g&&z.g<g+4&&once('rh'+z.y+g)){tell('宿敵',left('g',RVH));break}if(s.q.length)return K.save()}if(r?.met&&p&&!p.show&&p.op[p.r]===r.sc&&!z.wk&&p.r>=3&&(z.y<3||p.c===2)&&once('pre'+z.y)){const L=r.last;put(z.y===3?'他在對面':'又見面了',[`${r.n}靠在你們學校的圍牆上，等你走過來。`,r.n+'：「'+(z.y===3?'高中最後一次了。':'去年那場比賽，我到現在還記得。')+'」',r.n+'：「'+(z.y===3?'不管誰贏，都不准哭。':L?.w===1?'去年只是意外，今年不會讓你這麼輕鬆。':L?.w===0?'今年還是準備輸給我吧。':'去年平手，今年一定要分出來。')+'」'],{b:'場上見'})}return K.save()}
   // 總冠軍賽碰頭
   if(z.ph==='po'&&z.po&&r&&!r.out){const f=z.po.ser[0],k=K.mi(),t=team();if(z.po.r&&f&&(f.a===k||f.b===k)&&(t===k||f.a===t||f.b===t)){if(!z.po.end&&once('fin'+z.py)){put('總冠軍對決',t===k?[`總決賽。${r.n}把手套拍了兩下，看著你：「這次總算不用互相找麻煩了，先把冠軍拿下來。」`]:[`總決賽，對面站著${r.n}。`,'高中的看台、選秀那天的西裝、每一次的比分，忽然全部想起來了。',`他今天沒有笑你，只跟你點了點頭。`],{b:'走上場'});log(t===k?`和${r.n}一起打進總決賽`:`總決賽對上${r.n}`)}
     else if(z.po.end&&s.ch.includes('fin'+z.py)&&once('fine'+z.py)){const w=z.po.champ===k;put(w?'冠軍':'差一點',t===k?[w?`${r.n}把冰水倒在你頭上，又把毛巾丟給你：「不要感冒，明年還要用。」`:`${r.n}：「是我的錯。……一半。另外一半是你的。」`]:[r.n+(w?'：「這次算你厲害，別太得意。」':'：「你看，最後還是我比較強。」')],{m:w?'happy':'sorry',o:t===k?undefined:[['「謝謝你在對面。」','他說聽不到，叫你再講一次。你沒有講。',{rel:2}],['「明年再來。」','「你最好真的來。」',{rel:1}]]})}}}
@@ -250,8 +290,8 @@ function off(){const z=Z(),r=R();if(!r||r.out||z.age<r.end)return;const i=team()
   put('他先走了',[r.n+(m?'把櫃子清空，走到你面前。':'傳訊息來。'),`${r.n}：「我先走一步了，你還在打啊？真辛苦。」`,good()?'過了三分鐘，又一則：「等你也退休，一起去吃飯。你請。」':bad()?'過了三分鐘，又一則：「終於不用每天看到你了。」':'你打了很多字，最後都刪掉，回了一個「喔」。',r.w+r.l+r.d?tally()+'。':''],{m:'sorry',o:[['「慢走，不送。」','他回你一張照片，是他高中的球衣，掛在牆上。',{rel:1}],['「我還沒贏夠。」','「我也是。」',{rel:2}]]})}
 
 /* ==================== 畫面 ==================== */
-V.story=()=>{const q=S().q[0];if(!q)return V[K.view='hub']();return`<h2>${q.t}</h2><div class="box sgc"><div class="fw">${fc('fs',q.r&&q.fx?.fight?'angry':q.m||'normal',184)}</div>${q.r?`<p>${q.r}</p>${q.tg?.length?`<div class="nw">${q.tg.map(x=>`<span>${x}</span>`).join('')}</div>`:''}`:q.x.map(x=>`<p>${x}</p>`).join('')+(q.o?ops('sgo',q.o.map((o,i)=>[i,o[0]]),-1,'o1'):'')}</div>${q.o&&!q.r?'':`<button class="big" data-sgn>${q.fx?.fight?'開打！':q.r?'繼續':q.b||'繼續'}</button>`}`};
-const css=document.createElement('style');css.textContent='#car .sgc p{font-size:17px;line-height:1.7;font-weight:700;margin:0}#car .sgl{display:grid;gap:6px}#car .sgl span{display:grid;grid-template-columns:3.6em 1fr;gap:8px;font-size:15px;font-weight:700;border-top:2px solid #dfeaf0;padding-top:6px}#car .sgl b{font-weight:900}#car .sge{font-size:20px!important;font-weight:900!important;text-align:center}'+'@media(max-height:500px) and (orientation:landscape){#car .sgc{position:relative;padding-left:104px}#car .sgc .fw{position:absolute;left:12px;top:12px;zoom:.8}#car .sgc p{font-size:16px;line-height:1.5}}';document.head.append(css);
+V.story=()=>{const q=S().q[0];if(!q)return V[K.view='hub']();return`<h2>${q.t}</h2><div class="box sgc"><div class="fw">${R()&&[q.r,...q.x].join().includes(R().n)?pic(q.r&&q.fx?.fight||q.fx?.rel<0?'angry':q.m==='sorry'?'sorry':q.fx?.rel>0?'happy':'smirk','fs'):fc('fs',q.r&&q.fx?.fight?'angry':q.m||'normal',184)}</div>${q.r?`<p>${q.r}</p>${q.tg?.length?`<div class="nw">${q.tg.map(x=>`<span>${x}</span>`).join('')}</div>`:''}`:q.x.map(x=>`<p>${x}</p>`).join('')+(q.o?ops('sgo',q.o.map((o,i)=>[i,o[0]]),-1,'o1'):'')}</div>${q.o&&!q.r?'':`<button class="big" data-sgn>${q.fx?.fight?'開打！':q.r?'繼續':q.b||'繼續'}</button>`}`};
+const css=document.createElement('style');css.textContent='#car .sgc p{font-size:17px;line-height:1.7;font-weight:700;margin:0}#car .sgl{display:grid;gap:6px}#car .sgl span{display:grid;grid-template-columns:3.6em 1fr;gap:8px;font-size:15px;font-weight:700;border-top:2px solid #dfeaf0;padding-top:6px}#car .sgl b{font-weight:900}#car .sge{font-size:20px!important;font-weight:900!important;text-align:center}'+'@media(max-height:500px) and (orientation:landscape){#car .sgc{position:relative;padding-left:104px}#car .sgc .fw{position:absolute;left:12px;top:12px;zoom:.8}#car .sgc p{font-size:16px;line-height:1.5}}';css.textContent+='#car .rvb{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center;background:#fff3d6;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-weight:700;font-size:15px;line-height:1.5;text-align:left}#car .rvb canvas{width:84px;height:92px}#car .rvb b,#car .rvb span{display:block}#car .rvb b{font-weight:900;font-size:18px}';document.head.append(css);
 const fxs=f=>{if(f.rel)rel(f.rel);if(f.sr)S().sr+=f.sr};
 function click(d,has){const s=Z()?.sg,q=s?.q?.[0];if(has('sgo')){const o=q?.o?.[+d.sgo];if(!o||q.r)return 1;sfx('throw');q.r=o[1];q.fx=o[2]||{};const e=q.e||{x:{m:Z().mates[0].n,o:'',c:''}},E=K.events();E.apply(e,q.fx);q.tg=E.tag(q.fx,e);K.save();K.render(1);return 1}
   if(!has('sgn'))return;s.q.shift();const f=q?.fx?.fight;K.save();if(f){const t=team();K.events().fight(f==='rv'?(t>=0&&!mate()?K.crewOf(t).slice(0,6):['隔壁老鳥','隔壁大個子','隔壁捕手','隔壁阿銘','隔壁小隊長','隔壁新人']):f);return 1}K.go(K.home0());return 1}
@@ -266,5 +306,5 @@ const words=()=>{const z=Z(),s=z.sg,H=z.hof,r=s?.rv,G=Object.values(s?.gr||{}).s
 const story=()=>{const z=Z(),s=z.sg;if(!s?.log?.length)return'';const T={};for(const t of z.tro){if(t.n==='結婚證書')continue;const a=(t.p?18:15)+t.y;(T[a]||=[]).push(t.n)}const L=[...s.log.map((x,i)=>[x[0],x[1],i]),...Object.entries(T).map(([a,n])=>[+a,'拿下'+[...new Set(n)].slice(0,4).join('、')+(new Set(n).size>4?'等獎':''),500])].map(x=>/歲退休，|名人堂/.test(x[1])?[x[0],x[1],900+x[2]]:x).sort((a,b)=>a[0]-b[0]||a[2]-b[2]);
   return`<h3>你的故事</h3><div class="sgl">${L.map(([a,x])=>`<span><b>${a} 歲</b>${x}</span>`).join('')}</div>${z.stage==='ret'?'<p class="sge">這就是你的一生。</p>':''}`};
 const box=()=>card()+goal();
-return{CFG,CLASH,S,team,is,cup,toPro,tick,off,after,skipped,year,yearBox,graduate,clash,fxs,click,retire,fame,words,story,box,kind,fights,put,draftSay,stageSay,missSay,get rn(){const r=R();return r&&!r.out?r.n:''},get on(){const z=Z();return!!z?.sg?.q.length&&!z.G&&/^(hs|iv|pro)$/.test(z.stage)}};
+return{CFG,CLASH,S,vs,duel,dare,paint,team,is,cup,toPro,tick,off,after,skipped,year,yearBox,graduate,clash,fxs,click,retire,fame,words,story,box,kind,fights,put,draftSay,stageSay,missSay,get rn(){const r=R();return r&&!r.out?r.n:''},get on(){const z=Z();return!!z?.sg?.q.length&&!z.G&&/^(hs|iv|pro)$/.test(z.stage)}};
 };
