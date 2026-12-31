@@ -9,7 +9,7 @@ const{X,add}=K,{cl}=X,KS=['pow','bat','eye','ctl','spin'],HIT=['pow','bat','eye'
 
 /* ==================== 可以調整的數值 ==================== */
 const CFG={
-  start:{avg:30,own:44,oth:23},             // 三圍起始平均、開局選到的那項、同一組的另外兩項
+  start:{avg:30,own:44,oth:23,pit:8},       // 三圍起始平均、開局選到的那項、同一組的另外兩項、選投手的人投球三項各多多少
   // 每做一件事的表現分；ab 是出局的打數、in 是投一局、out 是打成滾地球或飛球出局；all 和 ph 是抓到一個出局、被打一支安打，投球三項都算
   w:{hr:2,rbi:.3,h:1.35,ab:-.25,bb:3,k:-.6,dg:1.2,pk:.25,in:.38,pbb:-.7,out:.12,all:.09,ph:-.22,two:.4},
   // 投手：投什麼就練什麼。mix 是投三項的倍率 [最低, 隨比例加多少]，acc 是按得準不準 [最低, 加多少]；pri 和 qn 是還沒自己投過時先算幾球
@@ -26,7 +26,7 @@ const Z=()=>K.Z,HS=()=>['hs','iv','draft','try','signed'].includes(Z().stage),av
 
 /* ==================== 玩家 ==================== */
 // 開局：選到三圍其中一項的人那項比較高，同一組的另外兩項比較低，兩組平均都是 30
-function init(tr){const S=CFG.start,o={};for(const k of KS)o[k]=S.avg;for(const G of[HIT,PIT])if(G.includes(tr))for(const k of G)o[k]=k===tr?S.own:S.oth;if(tr==='bat'||tr==='eye')o.ctl=o.spin=(S.avg*3-o.pow)/2;if(tr==='ctl'||tr==='spin')o.bat=o.eye=(S.avg*3-o.pow)/2;return o}
+function init(tr,pos){const S=CFG.start,o={};for(const k of KS)o[k]=S.avg;for(const G of[HIT,PIT])if(G.includes(tr))for(const k of G)o[k]=k===tr?S.own:S.oth;if(tr==='bat'||tr==='eye')o.ctl=o.spin=(S.avg*3-o.pow)/2;if(tr==='ctl'||tr==='spin')o.bat=o.eye=(S.avg*3-o.pow)/2;if(pos==='P')for(const k of PIT)o[k]+=S.pit;return o}
 // 舊存檔沒有控球和轉速，從起始平均開始；已經練到的都保留
 function gr(){const z=Z(),y=HS()?'h'+z.y:'p'+z.py,a=z.ab;for(const k of KS)if(!(a[k]>=0))a[k]=CFG.start.avg;if(z.gr?.y!==y){const old=!z.gr&&!HS()&&z.sx?.[z.T.findIndex(t=>t.f===z.club)]?.[z.me.n];z.gr={y,b:{},r:{},e:{}};/* 投球習慣每年只留一半，換打法才會有感 */if(z.pm)for(const k in z.pm)z.pm[k]/=2;for(const k of KS){z.gr.b[k]=a[k];z.gr.r[k]=0;z.gr.e[k]=HS()?0:z.ce?.[k]||0}z.ce=null
   // 職棒打到一半的舊存檔：這一季已經打完的成績也算進來
