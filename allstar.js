@@ -5,7 +5,7 @@ window.makeAllstar=function(X,H){
 const{$,pick,cl,cheer,sfx,show}=X,C=window.makeChamp?.(X),VT=window.VOTES;if(!C||!VT)return null;
 /* ==================== 可以調整的數值 ==================== */
 const CFG={
-  derby:5,rate:[.3,.34],lose:.25,                // 全壘打大賽幾次機會、其他人每次打出去的機率（底、隨力量加多少）、打出去被接走的機率
+  derby:5,rate:[.36,.3],                         // 全壘打大賽每個人幾次出局、其他人每次打出去的機率（底、隨力量加多少）。被接走的機率在 scenes.js
   str:.48,                                       // 對手明星隊的強度，跟賽季球隊同一種算法
   money:{derby:150,game:200,r1:100,ump:200},
   hot:{ump:2,hr:1}                               // 大亂鬥的成績：揍裁判成功、全壘打各算多少（打架積分照算）。票數算法在 votes.js
@@ -32,10 +32,14 @@ function begin(){H.Z.star={y:H.Z.y,s:0,win:[],at:0,hr:0,bat:''};H.save()}
 const due=()=>{const z=H.Z;return z?.g===H.CFG.star&&!z.G&&!z.po&&!z.end&&!z.star?.end};
 
 /* ==================== 全壘打大賽 ==================== */
-function derby(){const q=Q();if(q.at>=CFG.derby)return derbyEnd();const g=H.enter({});g.half=1;
-  H.pitch(g,Math.max(0,g.line.indexOf(q.bat)),q.at,[q.at+1,CFG.derby,q.hr],S=>{H.leave();q.at++;if(S.st.hr)q.hr++;H.save();derby()})}
-function derbyEnd(){const q=Q(),T=n=>{let k=0;const p=CFG.rate[0]+H.gift(0,n,'p')*CFG.rate[1];for(let i=0;i<CFG.derby;i++)if(Math.random()<p&&Math.random()>=CFG.lose)k++;return k};
-  q.dr=[[q.bat,q.hr],...[q.th[0],q.th[3],q.us.slice(0,8).find(n=>n!==q.bat)].map(n=>[n,T(n)])].sort((a,b)=>b[1]-a[1]||(b[0]===q.bat)-(a[0]===q.bat));if(q.dr[0][0]===q.bat)yen('derby','全壘打大賽冠軍');q.s=3;home(1)}
+// 沒打成全壘打就算一次出局。o 是幾次出局，舊存檔沒有就用次數算
+const outs=q=>q.o??q.at-q.hr,rateD=n=>CFG.rate[0]+H.gift(0,n,'p')*CFG.rate[1];
+function derby(){const q=Q();if(outs(q)>=CFG.derby){q.rv||=[q.th[0],q.th[3],q.us.slice(0,8).find(n=>n!==q.bat)].map(n=>[n,-1]);return home(1)}const g=H.enter({});g.half=1;
+  H.pitch(g,Math.max(0,g.line.indexOf(q.bat)),q.at,[outs(q),CFG.derby,q.hr],(S,A)=>{H.leave();const o=outs(q);q.at++;if(S.st.hr)q.hr++;q.o=o+(S.st.hr||['bb','wp','hbp'].includes(A?.end)?0:1);H.save();derby()})}
+// 換其他人打，玩家到看台上搶球，一次一個人（畫面在 scenes.js）。all 是不接了，全部自動打完
+function rival(all){const q=Q(),r=q.rv.find(x=>x[1]<0);if(!r)return derbyEnd();if(all||!X.scenes){r[1]=X.scenes?X.scenes.simD(rateD(r[0]),CFG.derby):1;return rival(all)}
+  H.enter({});H.side('bat');X.scenes.derby({n:r[0],p:rateD(r[0]),out:CFG.derby,top:'你 '+q.hr+' 支'},(hr,ct)=>{H.leave();r[1]=hr;q.ct=(q.ct||0)+ct;if(q.rv.every(x=>x[1]>=0))derbyEnd();else home(1)})}
+function derbyEnd(){const q=Q();q.dr=[[q.bat,q.hr],...q.rv].sort((a,b)=>b[1]-a[1]||(b[0]===q.bat)-(a[0]===q.bat));if(q.dr[0][0]===q.bat)yen('derby','全壘打大賽冠軍');q.s=3;home(1)}
 
 /* ==================== 明星對抗賽 ==================== */
 function game(){H.enter({G:Q().G,keep:1});H.playStar(Q().us.find(n=>H.roster(H.RIVAL).includes(n)))}
@@ -67,8 +71,9 @@ function html(){if(pr)return brawlH();const q=Q();if(!q)return'';
   if(q.s===0){const top=`<span class="tag y">明星賽</span>`;if(!q.v9)return`<div class="box">${top}${vsH()}<p>上半季打完了，你當選${H.divN(0)}的總教練。今天有三個活動：全壘打大賽、明星對抗賽，最後是${NAME}。</p><p>成績和勝敗都不算進球季，每個活動都可以跳過。</p>
     <h3>球迷票選明星隊</h3><ul class="asr"><li>兩區的名單都由球迷投票，每個位置票數最高的人先發，後面的人坐板凳。</li><li>這一季個人成績越好、球隊戰績越好，票就越多。</li></ul>${btn('vote','開票')}</div>${btn('all','今年不參加明星賽','link')}`;
     return`<div class="box">${top}<h2>開票結果</h2><p>${mine(q)}</p>${q.v9.map((L,k)=>`<h3>${nm(k)}先發</h3>${L.map((x,j)=>`<div class="asv${x.i?'':' me'}">${cap(x.i)}<span>${H.PZ[P9[j]]}　${x.n}<small>${line(x.i,x.n)}</small></span><em>${x.v.toLocaleString('en-US')} 票</em></div>`).join('')}`).join('')}${btn('team','帶隊進場')}</div>${btn('all','今年不參加明星賽','link')}`}
-  if(q.s===1)return`<div class="box">${step(1,'全壘打大賽')}<h2>${q.at?`打了 ${q.at} 次，${q.hr} 支全壘打`:'派一個人上場'}</h2><ul class="asr"><li>你派一個人，全部 ${CFG.derby} 次都由他打。餵球阿伯會慢慢投，每次一個打席。</li><li>剛好過牆的球，外野手可能跳起來接走。飛進看台的球，球迷也可能接走。被接到就不算全壘打。</li><li>另外三個人自己打，全壘打最多的人是冠軍。</li><li>${cash('derby')}</li></ul>${q.at?`<p>上場的是${q.bat}。</p>`:`<label>派誰<select id="asB">${q.us.slice(0,9).map(n=>`<option value="${n}"${n===q.bat?' selected':''}>${n}（${tag(0,n)}）</option>`).join('')}</select></label>`}${btn('derby',q.at?'繼續打':'走上打擊區')}</div>${skip()}`;
-  if(q.s===3)return`${q.dr&&!q.G?`<div class="box"><h2>${q.dr[0][0]===q.bat?'你是全壘打大賽冠軍！':'全壘打大賽結束'}</h2>${q.dr.map(([n,v],i)=>`<div class="asv${n===q.bat?' me':''}"><b>${i+1}</b><span>${n}</span><em>${v} 支</em></div>`).join('')}</div>`:''}<div class="box">${step(2,'明星對抗賽')}${vsH(q.G?q.G.us+'：'+q.G.th:'對')}<p>${H.CFG.innings} 局，規則和平常一樣，打到第 ${H.CFG.extra} 局還同分就算平手。贏球有獎盃和${cash('game')}</p>${q.G?'':H.posSel()}${btn('game',q.G?'繼續比賽':'開打')}</div>${skip()}`;
+  if(q.s===1&&q.rv){const r=q.rv.find(x=>x[1]<0);return`<div class="box">${step(1,'全壘打大賽')}<h2>換${r?.[0]||'對手'}打，你去看台</h2><p>你坐在看台上當球迷。他的全壘打飛過來，接到就不算全壘打，還多一次出局。</p>${[[q.bat,q.hr],...q.rv].map(([n,v])=>`<div class="asv${n===q.bat?' me':''}"><b>${v<0?'':'✓'}</b><span>${n}</span><em>${v<0?'還沒打':v+' 支'}</em></div>`).join('')}${btn('rival','去看台搶球')}</div>${btn('rauto','不接了，讓他們自己打完','link')}`}
+  if(q.s===1)return`<div class="box">${step(1,'全壘打大賽')}<h2>${q.at?`${q.hr} 支全壘打，出局 ${outs(q)} / ${CFG.derby}`:'派一個人上場'}</h2><ul class="asr"><li>每個人有 ${CFG.derby} 次出局機會，沒打成全壘打就算一次出局，用完才換人。</li><li>你派一個人，從頭到尾都由他打。餵球阿伯會慢慢投。</li><li>剛好過牆的球，外野手可能跳起來沒收。飛進看台的球，球迷會搶，不過常常漏接。被接到也算出局。</li><li>換另外三個人打的時候，你到看台當球迷，把他們的全壘打接走。</li><li>${cash('derby')}</li></ul>${q.at?`<p>上場的是${q.bat}。</p>`:`<label>派誰<select id="asB">${q.us.slice(0,9).map(n=>`<option value="${n}"${n===q.bat?' selected':''}>${n}（${tag(0,n)}）</option>`).join('')}</select></label>`}${btn('derby',q.at?'繼續打':'走上打擊區')}</div>${skip()}`;
+  if(q.s===3)return`${q.dr&&!q.G?`<div class="box"><h2>${q.dr[0][0]===q.bat?'你是全壘打大賽冠軍！':'全壘打大賽結束'}</h2>${q.dr.map(([n,v],i)=>`<div class="asv${n===q.bat?' me':''}"><b>${i+1}</b><span>${n}</span><em>${v} 支</em></div>`).join('')}${q.ct?`<p>你在看台上接走了 ${q.ct} 支。</p>`:''}</div>`:''}<div class="box">${step(2,'明星對抗賽')}${vsH(q.G?q.G.us+'：'+q.G.th:'對')}<p>${H.CFG.innings} 局，規則和平常一樣，打到第 ${H.CFG.extra} 局還同分就算平手。贏球有獎盃和${cash('game')}</p>${q.G?'':H.posSel()}${btn('game',q.G?'繼續比賽':'開打')}</div>${skip()}`;
   const r=q.res;if(q.s===4)return`${r?`<div class="box"><h2>${r.w?'明星對抗賽贏球！':r.t?'明星對抗賽平手':'明星對抗賽輸球'}</h2>${vsH(r.us+'：'+r.th,r.mvp?`<p style="text-align:center">這場最好的球員是${r.mvp}。</p>`:'')}</div>`:''}${brawlH()}`;
   if(q.s===6)return brawlH();
   const sum=q.win.reduce((a,x)=>a+x[1],0);return`<div class="box"><span class="tag y">明星賽結束</span>${sumH()}<h3>獎金 +${sum} 元</h3>${q.win.length?`<p>${q.win.map(x=>x[0]+' '+x[1]).join('、')}</p>`:''}<p>下半季從第 ${H.CFG.star+1} 場開始。</p>${btn('end','回到球季')}</div>`}
@@ -83,9 +88,9 @@ function click(d){const k=d.as;if(!k)return false;const q=Q();
   else if(k==='vote'){q.v9=[0,1].map(z=>P9.map(p=>cand(z,p)[0]));cheer(.8);home(1)}
   else if(k==='team'){q.us=full(0);q.th=full(1);q.bat=q.us.slice(0,8).sort((a,b)=>hr(b)-hr(a))[0];q.s=1;home(1)}
   else if(k==='skip'){q.G=null;q.s=q.s>3?7:q.s===1?3:q.s+1;home(1)}
-  else if(k==='derby'){H.save();derby()}
+  else if(k==='derby'){H.save();derby()}else if(k==='rival')rival();else if(k==='rauto')rival(1)
   else if(k==='game')game();else if(k==='open')open();else if(k==='go')fight();else if(k==='next'){q.s=7;home(1)}
-  else if(k==='end'){q.end=1;for(const x of['pk','v9','us','th','vt','G'])delete q[x];H.save();H.home('hub')}
+  else if(k==='end'){q.end=1;for(const x of['pk','v9','us','th','vt','G','rv'])delete q[x];H.save();H.home('hub')}
   return true}
 const hr=n=>H.Z.pl?.[tm(0,n)]?.[n]?.[1]||0;
 function change(t){if(t.id==='asB'){Q().bat=t.value;H.save();return true}return false}
