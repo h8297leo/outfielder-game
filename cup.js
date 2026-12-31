@@ -4,7 +4,7 @@
    存在存檔的 cp：{y 年級, c 第幾盃, r 第幾輪, pl 目前最好的名次, sz 還在爭幾個名次, op 五個對手, me 今年自己打幾場, log 這一盃的比分, res 今年打完的盃, show 頒獎畫面} */
 window.makeCup=function(K){
 const{X,V,HD,fc,add,news,shuf}=K,{pick,cl,rnd,cheer}=X;
-const CFG={rounds:5,own:8,teams:32,
+const CFG={rounds:5,own:8,teams:32,rest:2, // rest：一個盃打完到下一個盃之前，可以練拳或打野團幾次
   grow:1,                                  // 自動打的場，成長算幾倍（和自己打一樣）
   win:{base:.5,ab:.4,y:.02,r:.03,min:.4,max:.8}}; // 自動場的勝率：起始、能力、年級、每多一輪減多少
 // t 是介紹，w 冠軍、s 二到四名、l 其他名次時說的話
@@ -16,7 +16,7 @@ const Z=()=>K.Z,GAMES=CUP.length*CFG.rounds,P=()=>Z().cp;
 const draw=()=>shuf(K.SC.map((_,i)=>i).filter(i=>i!==Z().sc)).slice(0,CFG.rounds);
 const fresh=(c,me,res)=>({y:Z().y,c,r:0,pl:1,sz:CFG.teams,op:K.ST.cup(draw(),c),me,log:[],res,show:null});
 // 新學年抽籤；舊存檔打到一半的學年，從下一個盃開始接
-function ready(){const z=Z();if(z.stage!=='hs'||z.G||P()?.y===z.y)return;const c=Math.min(CUP.length-1,Math.ceil(z.g/CFG.rounds));if(z.g){z.g=c*CFG.rounds;news('學校改成打三大盃賽，接下來是'+CUP[c].n)}z.cp=fresh(c,c*3,[]);K.save()}
+function ready(){const z=Z();if(z.stage==='hs'&&!z.G&&z.wk&&P()?.r>0){/* 舊存檔：盃賽打到一半不再跳出練拳和野團 */z.wk=0;K.save()}if(z.stage!=='hs'||z.G||P()?.y===z.y)return;const c=Math.min(CUP.length-1,Math.ceil(z.g/CFG.rounds));if(z.g){z.g=c*CFG.rounds;news('學校改成打三大盃賽，接下來是'+CUP[c].n)}z.cp=fresh(c,c*3,[]);K.save()}
 const end=()=>P().c>=CUP.length,up=()=>P().pl===1;
 const RN=['第一輪','第二輪','八強賽','準決賽','決賽'];
 const rname=(r=P().r,pl=P().pl,sz=P().sz)=>pl===1?RN[r]:pl===3&&sz===2?'季軍戰':sz===2?`第 ${pl} 名爭奪戰`:`第 ${pl} 到 ${pl+sz-1} 名排名賽`;
@@ -27,7 +27,7 @@ const opp=()=>P().op[P().r];
 function done(us,th,w,me){const p=P();p.log.push({r:rname(),o:opp(),us,th,w:w?1:0,me:me?1:0});if(me)p.me++;p.sz/=2;if(!w)p.pl+=p.sz;p.r++;if(p.r<CFG.rounds)return'';
   const z=Z(),C=CUP[p.c],beat=p.log.filter(g=>g.w&&RN.includes(g.r)).map(g=>g.o),last=p.log.at(-1),ch=p.pl===1?z.sc:p.pl===2?last.o:pick(K.SC.map((_,i)=>i).filter(i=>i!==z.sc&&!beat.includes(i)));
   const R={c:p.c,pl:p.pl,ch,log:p.log};if(p.pl===1){z.tro.push({n:C.n+'冠軍',y:z.y});K.trust(8);for(const m of z.mates)m.f=Math.min(6,m.f+.5)}news(p.pl===1?`你們拿下${C.n}冠軍！`:`${C.n}打完，你們是第 ${p.pl} 名`);
-  const res=[...p.res,{c:R.c,pl:R.pl,ch}],n=p.c+1;z.cp=n<CUP.length?fresh(n,p.me,res):{...p,c:n,r:0,log:[],res};z.cp.show={...R,x:pick(z.mates).n};return 1}
+  const res=[...p.res,{c:R.c,pl:R.pl,ch}],n=p.c+1;z.cp=n<CUP.length?fresh(n,p.me,res):{...p,c:n,r:0,log:[],res};z.cp.show={...R,x:pick(z.mates).n};z.wk=CFG.rest;return 1}
 
 /* ==================== 不是自己打的場 ==================== */
 const T=(n,p)=>{let k=0;while(n-->0)if(Math.random()<p)k++;return k};
@@ -44,8 +44,8 @@ function sim(){const z=Z(),a=z.ab,s=z.st,o=opp(),p=P(),me=z.me.n,up0=K.starts(),
   const own=up0&&z.me.pos==='P'&&Math.random()<.4,ps=z.mates.filter(m=>m.p==='P');if(!own)K.arm1(i,ps[z.g%ps.length].n,K.CFG.innings*3,th,w?1:0,0);K.credit(o,th,us);K.league(o);if(own){const q=K.SK.innings(K.CFG.innings);q.ph=Math.max(q.ph,th-q.pbb);Object.assign(L,q,{pg:1,gs:1,cg:1,sho:th?0:1,bf:q.po+q.ph+q.pbb,phr:Math.min(T(q.ph,.09),th),pr:th,er:th,eo:q.po,[w?'pw':'pl']:1});K.plus(i,me,0,0,0,0,0,0,K.CFG.innings,th,0,0,0,0,w?1:0,L.pk,0)}
   z.g++;for(const k in K.st0()){add(z.st,k,L[k]||0);add(z.tot,k,L[k]||0)}K.grow({...L,won:w?1:0},CFG.grow);K.trust(w?2:0);K.day();
   const q={n:z.g,cn:CUP[p.c].s,r:rname(),o,us,th,w:w?1:0,txt:`${nb?'專心投球':(L.ab||0)+' 打數 '+(L.h||0)+' 安打'}${L.hr?'，'+L.hr+' 支全壘打':''}${rb?'，'+rb+' 分打點':''}${L.sb?'，盜壘成功':''}${own?'，先發投 '+K.CFG.innings+' 局、'+L.pk+' 次三振、丟 '+th+' 分':''}${ev.length?'，'+ev.join('，'):''}`};q.end=done(us,th,w,0);return q}
-// 一直打到輪到自己的那一場、該練拳了，或是這一盃結束
-function skip(){const z=Z(),L=[];do L.push(sim());while(!L.at(-1).end&&!z.wk&&!end()&&!mine());K.nicks();K.mods();K.R={L};K.ST.skipped();K.save()}
+// 一直打到輪到自己的那一場，或是這一盃結束
+function skip(){const z=Z(),L=[];do L.push(sim());while(!L.at(-1).end&&!end()&&!mine());K.nicks();K.mods();K.R={L};K.ST.skipped();K.save()}
 
 /* ==================== 畫面 ==================== */
 const road=(L,r,open)=>`<div class="rd5">${Array.from({length:CFG.rounds},(_,i)=>{const g=L[i];return`<span class="${g?g.w?'w':'x':open&&i===r?'on':''}"><b>${g?g.w?'贏':'輸':i+1}</b>${g?g.us+'：'+g.th:open&&i===r?'下一場':''}</span>`}).join('')}</div>`;
