@@ -28,7 +28,7 @@ const Z=()=>K.Z,HS=()=>['hs','iv','draft','try','signed'].includes(Z().stage),av
 // 開局：選到三圍其中一項的人那項比較高，同一組的另外兩項比較低，兩組平均都是 30
 function init(tr){const S=CFG.start,o={};for(const k of KS)o[k]=S.avg;for(const G of[HIT,PIT])if(G.includes(tr))for(const k of G)o[k]=k===tr?S.own:S.oth;if(tr==='bat'||tr==='eye')o.ctl=o.spin=(S.avg*3-o.pow)/2;if(tr==='ctl'||tr==='spin')o.bat=o.eye=(S.avg*3-o.pow)/2;return o}
 // 舊存檔沒有控球和轉速，從起始平均開始；已經練到的都保留
-function gr(){const z=Z(),y=HS()?'h'+z.y:'p'+z.py,a=z.ab;for(const k of KS)if(!(a[k]>=0))a[k]=CFG.start.avg;if(z.gr?.y!==y){const old=!z.gr&&!HS()&&z.sx?.[z.T.findIndex(t=>t.f===z.club)]?.[z.me.n];z.gr={y,b:{},r:{},e:{}};/* 投球習慣每年只留一半，換打法才會有感 */if(z.pm)for(const k in z.pm)z.pm[k]/=2;for(const k of KS){z.gr.b[k]=a[k];z.gr.r[k]=z.gr.e[k]=0}
+function gr(){const z=Z(),y=HS()?'h'+z.y:'p'+z.py,a=z.ab;for(const k of KS)if(!(a[k]>=0))a[k]=CFG.start.avg;if(z.gr?.y!==y){const old=!z.gr&&!HS()&&z.sx?.[z.T.findIndex(t=>t.f===z.club)]?.[z.me.n];z.gr={y,b:{},r:{},e:{}};/* 投球習慣每年只留一半，換打法才會有感 */if(z.pm)for(const k in z.pm)z.pm[k]/=2;for(const k of KS){z.gr.b[k]=a[k];z.gr.r[k]=0;z.gr.e[k]=HS()?0:z.ce?.[k]||0}z.ce=null
   // 職棒打到一半的舊存檔：這一季已經打完的成績也算進來
   if(old)play({...old,po:old.o})}return z.gr}
 // 自己投的球：直球類、變化球類各幾球，按得多準。ks 球種、qs 每一球 0 到 1

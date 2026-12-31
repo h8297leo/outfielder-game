@@ -5,7 +5,7 @@
    tr 教練信任、fr 幾個隊友變熟、an 幾個隊友不爽、ab 隱藏特性（三圍加 1，其他加 2，見 career.js 的 bump）、odd 怪事、eat 吃東西、mo 錢（萬）、wear 身體耗損、bump 頭上腫包、eye 黑眼圈、pun 練拳 */
 window.makeEvents=function(K){
 const{X,V,HD,ops,fc,add,news}=K,{pick,cl,show,sfx,cheer,DG}=X;
-const CFG={hs:[2,5,8,12],pro:[2,8,16,24],game:.75};// 第幾場後有事件、一場比賽平均幾件事（作者定的：4 場 3 件）
+const CFG={hs:[5,11],pro:[2,8,16,24],game:.75};// 第幾場後有事件（高中一年 2 件，作者定的）、一場比賽平均幾件事（作者定的：4 場 3 件）
 
 /* ==================== 比賽進行中 ==================== */
 // 時候：b 我們打擊、f 我們守備、a 都可以；加 h 只有高中、加 p 只有職棒
@@ -112,8 +112,8 @@ const tag=(f,g)=>[f.on?'多一個人上壘':'',f.out?'一人出局':'',f.rage?'�
 function choose(i,g){const e=g?g.ev:B().e;if(!e||e.r)return;const o=BY[e.id]?.[i+1];if(!o)return end(g);const f=o[2];sfx('throw');e.r=fill(o[1],e);e.f=f;apply(e,f,g);K.save();K.render(1)}
 function end(g){const e=g?g.ev:B().e,F=e?.f?.fight;if(F){if(g)g.ev=null;else B().e=null;K.save();return fight(F,g)}if(g){g.ev=null;K.save();K.dress();return K.next()}B().e=null;K.save();K.go('hub')}
 // 兩邊板凳都衝出來。them 是比賽外的對手名單
-function fight(them,g){const z=Z(),F=z.mates.slice().sort((a,b)=>b.f-a.f||a.a-b.a).slice(0,5).map(m=>m.n);K.side('dug');K.hero(0);X.enter('play');DG.guest({us:[z.me.n,...F],them:g?K.crewG(g).slice(0,6):them,names:g?K.tn(g):['你們',HS()?'對方':'對手']},r=>{const t=g?g.t:null;if(r.win){t?t.bw++:add(z.tot,'bw');for(const m of z.mates)if(F.includes(m.n))m.f=Math.min(6,m.f+.4);if(!g)news('你們打贏了，回家的路上一直在講')}else if(!r.tie){t?t.bl++:add(z.tot,'bl');z.fx.eye=3;if(!g)news('你們打輸了，說好誰都不准講出去')}
-    if(g&&!g.pk&&!g.star)K.plus(K.mi(),z.me.n,0,0,0,r.win?3:r.tie?0:-1);K.nicks();K.mods();K.save();if(g){K.dress();return K.next()}K.back();K.go('hub');show('car')});show('')}
+function fight(them,g,o){const z=Z(),F=z.mates.filter(m=>!them?.includes(m.n)).sort((a,b)=>b.f-a.f||a.a-b.a).slice(0,5).map(m=>m.n);K.side('dug');K.hero(0);X.enter('play');DG.guest({us:[z.me.n,...F],them:g?K.crewG(g).slice(0,6):them,names:o?o.names:g?K.tn(g):['你們',HS()?'對方':'對手']},r=>{const t=g?g.t:null;if(r.win){t?t.bw++:add(z.tot,'bw');for(const m of z.mates)if(F.includes(m.n))m.f=Math.min(6,m.f+.4);if(!g)news('你們打贏了，回家的路上一直在講')}else if(!r.tie){t?t.bl++:add(z.tot,'bl');z.fx.eye=3;if(!g)news('你們打輸了，說好誰都不准講出去')}
+    if(g&&!g.pk&&!g.star)K.plus(K.mi(),z.me.n,0,0,0,r.win?3:r.tie?0:-1);o?.cb(r);K.nicks();K.mods();K.save();if(g){K.dress();return K.next()}K.back();K.go(HS()?'hub':K.home0());show('car')});show('')}
 
 /* ==================== 畫面 ==================== */
 const page=(e,k,h,s,btn)=>{const q=BY[e.id];if(!q)return'';const T=e.r?tag(e.f,e):[];return`<h2>${h}</h2><div class="box">${s?`<p>${s}</p>`:''}<div class="me">${fc('fs',e.r?(e.f.fight||e.f.an||e.f.tr<0?'angry':'happy'):'smirk',184)}<p class="q">${e.r||fill(q[0],e)}</p></div>${e.r?(T.length?`<div class="nw">${T.map(x=>`<span>${x}</span>`).join('')}</div>`:''):ops(k,q.slice(1).map((o,i)=>[i,fill(o[0],e)]),-1,'o1')}</div>${e.r?`<button class="big" data-${k}n>${e.f.fight?'開打！':btn}</button>`:''}`};

@@ -306,5 +306,5 @@ const words=()=>{const z=Z(),s=z.sg,H=z.hof,r=s?.rv,G=Object.values(s?.gr||{}).s
 const story=()=>{const z=Z(),s=z.sg;if(!s?.log?.length)return'';const T={};for(const t of z.tro){if(t.n==='結婚證書')continue;const a=(t.p?18:15)+t.y;(T[a]||=[]).push(t.n)}const L=[...s.log.map((x,i)=>[x[0],x[1],i]),...Object.entries(T).map(([a,n])=>[+a,'拿下'+[...new Set(n)].slice(0,4).join('、')+(new Set(n).size>4?'等獎':''),500])].map(x=>/歲退休，|名人堂/.test(x[1])?[x[0],x[1],900+x[2]]:x).sort((a,b)=>a[0]-b[0]||a[2]-b[2]);
   return`<h3>你的故事</h3><div class="sgl">${L.map(([a,x])=>`<span><b>${a} 歲</b>${x}</span>`).join('')}</div>${z.stage==='ret'?'<p class="sge">這就是你的一生。</p>':''}`};
 const box=()=>card()+goal();
-return{CFG,CLASH,S,vs,duel,dare,paint,team,is,cup,toPro,tick,off,after,skipped,year,yearBox,graduate,clash,fxs,click,retire,fame,words,story,box,kind,fights,put,draftSay,stageSay,missSay,get rn(){const r=R();return r&&!r.out?r.n:''},get on(){const z=Z();return!!z?.sg?.q.length&&!z.G&&/^(hs|iv|pro)$/.test(z.stage)}};
+return{CFG,CLASH,S,log,vs,duel,dare,paint,team,is,cup,toPro,tick,off,after,skipped,year,yearBox,graduate,clash,fxs,click,retire,fame,words,story,box,kind,fights,put,draftSay,stageSay,missSay,get rn(){const r=R();return r&&!r.out?r.n:''},get on(){const z=Z();return!!z?.sg?.q.length&&!z.G&&/^(hs|iv|pro)$/.test(z.stage)}};
 };

@@ -33,6 +33,7 @@
 | `pro.js` | 職棒全部。每季結束時三圍以外的特性怎麼變在 `yearEnd()`，速度是 `CFG.trait` |
 | `love.js` | 感情線 |
 | `events.js` | 突發事件 |
+| `cards.js` | 事件卡，抽三張選一張 |
 | `story.js` | 故事線：章節、宿敵、球場衝突、打架名人堂、「你的故事」 |
 | `index.html` | `MO` 是特性加成，`byD()` 讀難度 |
 

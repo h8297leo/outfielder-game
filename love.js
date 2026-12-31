@@ -114,10 +114,9 @@ function split(){const l=L();l.ex.push({w:l.w,n:l.n});Object.assign(l,{st:0,hp:0
 // 高中談的感情跟著去職棒
 // 學妹學弟還沒畢業，先各自努力，等對方畢業（第二季）才會再出現
 function grad(){const l=L();l.e=null;l.see=0;if(l.cr){news('你和'+l.cr.n+'說好要保持聯絡，結果兩個人都忘了留電話');l.cr=null}if(!l.st)return;if(l.w==='jun'){const n=l.n;l.pal={w:l.w,n,f:l.f,j:l.j,hp:l.hp,nt:l.nt,first:l.first};Object.assign(l,{st:0,hp:0,no:0,d:0,due:0,wait:0});return put('part',{x:{n}})}put('grad')}
-/* 休賽季：約好的事佔一格，不去就是放鴿子 */
+/* 休賽季：約好的事是 12 月的一張卡（cards.js 的 b3），沒選就是放鴿子 */
 function offS(){const l=L();if(!l.st)return;l.due=1;l.pp=pick(PLACE);if(l.st===2)put('wed')}
 function seasonS(){const l=L();if(l.due&&l.st){l.due=0;news('你休賽季忘了跟'+l.n+'約好的事');stood()}l.due=0}
-const offB=()=>{const l=L();return l.st&&l.due?`<button data-lv="date">❤️ 跟${l.n}去${l.pp}<small>早就約好了，不去就是放鴿子${l.no?`，已經放了 ${l.no} 次`:''}</small></button>`:''};
 
 /* ==================== 跟比賽連在一起 ==================== */
 function gameOn(g){const l=L();if(l.see&&l.st){g.see=1;l.see=0}if(l.rage){g.rage=2;l.rage=0;g.lvr=1}}
@@ -177,6 +176,6 @@ const text=()=>{const l=L(),W=l.w&&(WHO[l.w].hs&&!HS()?'高中就認識的':'')+
 function speech(){const l=L(),z=K.Z,o=[];if(l.st){const k=l.first&&!/棒球/.test(l.first)?l.first.replace(/[「」]/g,''):'';if(k)o.push(l.first[0]==='「'?`你們知道這位球星第一次跟我說什麼嗎？「${k}」`:`你們知道我們怎麼認識的嗎？這位球星「${k}」。`);if(l.hs)o.push('我們高中就認識了，那時候這位球星的零用錢只有十塊。');if(l.kn)o.push(`只要被趕出場，回家就要跪，總共 ${l.kn} 次，算盤換了 ${Math.max(1,Math.ceil(l.kn/3))} 個。`);if(l.nt)o.push(`我被放過 ${l.nt} 次鴿子，每一次都說是總教練害的。`);if(l.wb)o.push('我們的婚紗照裡，有六個人躺在地上。');if(l.st===3)o.push('從明天開始在家洗碗，九局都要洗，沒有替補。');else o.push('你都退休了，到底什麼時候要求婚？');return`<h3>${l.n}上台爆料</h3><div class="lvp">${pic('happy')}<div class="nw">${o.slice(0,4).map(s=>`<span>${s}</span>`).join('')}</div></div>`}
   return l.ex.length?`<div class="nw">${l.ex.slice(-2).map(x=>`<span>💔 ${(EX[x.w]||'高中同學{n}說：「我只記得窗戶是誰打破的。」').replaceAll('{n}',x.n)}</span>`).join('')}</div>`:''}
 function click(d,has){const l=L();if(!has('lvx'))sure=0;
-  if(has('lv')){sfx('throw');if(d.lv==='date'){if(!l.due||K.Z.slot<1)return 1;l.due=0;K.Z.slot--;l.d++;set(9);put('date',{x:{p:l.pp}});l.e.r=fill(pick(['你和{n}去{p}，你贏了一個比你還大的娃娃，遊覽車放不下。','你和{n}去{p}，老闆認出你，問你什麼時候要退休。','你和{n}去{p}，{m}也剛好在，坐到你們中間。']));K.save();K.go('love')}else choose(+d.lv)}
+  if(has('lv')){sfx('throw');choose(+d.lv)}
   else if(has('lvn'))next();else if(has('lvq')){l.off=1;l.e=null;K.save();K.go(home())}else if(has('lvo')){l.off=0;K.save();K.render()}else if(has('lvx')){if(!sure){sure=1;K.render()}else{sure=0;news('你跟'+l.n+'分手了，火氣很大');split();K.save();K.render()}}else return;return 1}
-return{CFG,WHO,EV,WED,EVH,L,tick,grad,home,offS,seasonS,offB,gameOn,hr,after,text,speech,look,click,paint,put,plan,on:()=>!!K.Z?.love?.e}};
+return{CFG,WHO,EV,WED,EVH,L,tick,grad,home,offS,seasonS,gameOn,hr,after,text,speech,look,click,paint,put,plan,on:()=>!!K.Z?.love?.e}};
