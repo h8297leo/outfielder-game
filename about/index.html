@@ -6,39 +6,41 @@
 <meta name="claude:search" content="第一人稱卡通棒球網頁遊戲「野球大追擊」的介紹頁，版面像手機的應用程式商店：上面是球場大圖、圖示和遊玩按鈕，往下是可以左右滑的遊戲畫面、玩法介紹、特殊日、12 支球隊、更新內容和常見問題。">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="第一人稱卡通棒球遊戲。投球、打擊、蹲捕、守備都自己來，隊友漏接還能衝過去揍他。免費，打開網頁就能玩。">
-<meta name="theme-color" content="#58b9ec">
+<meta name="theme-color" content="#fffdf2">
 <meta property="og:title" content="野球大追擊">
 <meta property="og:description" content="第一人稱卡通棒球遊戲，免費，打開網頁就能玩">
 <meta property="og:image" content="https://h8297leo.github.io/outfielder-game/share.jpg">
 <meta property="og:url" content="https://h8297leo.github.io/outfielder-game/about/">
 <link rel="icon" type="image/png" sizes="48x48" href="../favicon-48.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=3">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Jersey+10&display=swap">
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#1a1c20;--sub:#62666e;--line:#e2e3e7;--soft:#f3f4f7;--go:#0a66e0;--goT:#fff;--g:max(20px,calc((100vw - 1120px)/2),env(safe-area-inset-left,0px))}
-:root[data-theme=dark]{color-scheme:dark;--bg:#111214;--ink:#f4f5f7;--sub:#a3a7b0;--line:#303238;--soft:#1d1f23;--go:#3d8dff;--goT:#06142b}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111214;--ink:#f4f5f7;--sub:#a3a7b0;--line:#303238;--soft:#1d1f23;--go:#3d8dff;--goT:#06142b}}
+:root{color-scheme:light;--bg:#fffdf2;--ink:#17324a;--sub:#4c6577;--line:#e6dfc6;--soft:#f3edd6;--go:#d8402d;--goT:#fff;--edge:#17324a;--st:#e0523f;--g:max(20px,calc((100vw - 1120px)/2),env(safe-area-inset-left,0px))}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f2233;--ink:#fffdf2;--sub:#a9bccb;--line:#28425a;--soft:#18324a;--go:#d8402d;--goT:#fff;--edge:#fffdf2;--st:#ff8370}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f2233;--ink:#fffdf2;--sub:#a9bccb;--line:#28425a;--soft:#18324a;--go:#d8402d;--goT:#fff;--edge:#fffdf2;--st:#ff8370}}
 *{box-sizing:border-box;min-width:0}
+h1,h2,h3,b{font-weight:400}
 html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.7 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;font-synthesis:none;overflow-x:clip}
 h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}
 ul{list-style:none}
 img{display:block;max-width:100%;height:auto}
-a{color:var(--go)}
+a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--go);outline-offset:3px}
+:focus-visible{outline:3px solid #2f8fd0;outline-offset:3px}
 [hidden]{display:none!important}
-.play{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 30px;border-radius:99px;background:var(--go);color:var(--goT);font-weight:500;font-size:17px;text-decoration:none;white-space:nowrap}
+.play{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 30px;border-radius:14px;border:2px solid var(--edge);box-shadow:0 3px 0 var(--edge);background:var(--go);color:var(--goT);font-size:19px;text-decoration:none;white-space:nowrap}
 .play:hover{filter:brightness(1.08)}
+.play:active{transform:translateY(3px);box-shadow:none}
 
 /* 上方列：捲過大按鈕之後，遊玩才出現 */
-#bar{position:sticky;top:0;z-index:5;height:calc(60px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) var(--g) 0;display:flex;align-items:center;gap:12px;background:var(--bg);border-bottom:1px solid var(--line)}
+#bar{position:sticky;top:0;z-index:5;height:calc(60px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) var(--g) 0;display:flex;align-items:center;gap:12px;background:var(--bg);border-bottom:2px dashed var(--st)}
 #bar img{width:36px;height:36px;border-radius:9px}
-#bar b{font-weight:500;margin-right:auto;white-space:nowrap}
+#bar b{margin-right:auto;white-space:nowrap}
 #bar nav{display:flex;gap:22px}
 #bar nav a{color:var(--ink);text-decoration:none;font-size:15px;line-height:44px}
-#bar nav a:hover{color:var(--go)}
-#bar .play{display:none;padding:0 22px;font-size:16px}#bar.on .play{display:inline-flex}
+#bar nav a:hover{color:var(--st)}
+#bar .play{display:none;padding:0 22px;font-size:17px;box-shadow:none}#bar.on .play{display:inline-flex}
 @media(max-width:720px){#bar nav{display:none}}
 
 #art{height:clamp(170px,min(36vw,46vh),440px);background:#7fd0f5}
@@ -46,28 +48,30 @@ button{font:inherit;color:inherit;cursor:pointer}
 #app{padding:0 var(--g);display:flex;gap:clamp(16px,3vw,32px);align-items:flex-start;margin-top:-32px}
 #app>div{padding-top:46px}
 #app>img{width:clamp(116px,17vw,196px);aspect-ratio:1;border-radius:22.5%;border:4px solid var(--bg);background:var(--bg);flex:none}
-#app h1{font-weight:600;font-size:clamp(25px,3.4vw,36px);line-height:1.15;white-space:nowrap}
+#app h1{font-size:clamp(29px,4vw,42px);line-height:1.15;white-space:nowrap}
 #app .t{color:var(--sub);font-size:clamp(15px,1.7vw,19px);line-height:1.4;margin:4px 0 14px}
 #app .r{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 #app .r span{color:var(--sub);font-size:14px;line-height:1.35}
 @media(max-width:560px){#app{align-items:center;padding-top:20px;margin-top:0}#app>div{padding:0}#art{height:230px}#app>img{border:0;border-radius:26px}}
 
-#facts{margin:28px var(--g) 0;padding:16px 0;border-block:1px solid var(--line);display:flex;overflow-x:auto;scrollbar-width:none}
-#facts::-webkit-scrollbar{display:none}
-#facts div{flex:1 0 104px;display:flex;flex-direction:column;align-items:center;text-align:center;border-left:1px solid var(--line);padding:0 8px}
+/* 數字排成球場記分板 */
+#facts{margin:28px var(--g) 0;padding:14px 0;background:#17553a;color:#fffdf2;border:3px solid var(--edge);border-radius:16px;display:grid;grid-template-columns:repeat(6,1fr)}
+#facts div{display:flex;flex-direction:column;align-items:center;text-align:center;border-left:2px solid #ffffff2e;padding:4px 6px}
 #facts div:first-child{border:0}
-#facts dt{color:var(--sub);font-size:13px}
-#facts dd{font-weight:500;font-size:20px;line-height:1.5;white-space:nowrap}
-#facts small{color:var(--sub);font-size:13px}
+#facts dt,#facts small{color:#d5e8d8;font-size:14px;line-height:1.5}
+#facts dd{color:#ffd23e;font-size:21px;line-height:1;white-space:nowrap;height:46px;display:flex;align-items:center;gap:4px}
+#facts dd i{font:400 46px/1 "Jersey 10",Huninn,sans-serif}
+@media(max-width:700px){#facts{grid-template-columns:repeat(3,1fr);row-gap:12px}#facts div:nth-child(4){border:0}}
 
 section{padding-top:clamp(36px,5vw,60px)}
 .h{padding:0 var(--g);display:flex;align-items:center;gap:12px;margin-bottom:16px}
-h2{font-weight:600;font-size:clamp(21px,2.1vw,25px);line-height:1.25;margin-right:auto}
+h2{font-size:clamp(24px,2.6vw,31px);line-height:1.25;margin-right:auto;display:flex;align-items:center;gap:10px}
+h2::before{content:"";flex:none;width:1.05em;height:1.05em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23fff' stroke='%2317324a' stroke-width='2.5'/%3E%3Cpath d='M7 6q7 10 0 20M25 6q-7 10 0 20' fill='none' stroke='%23e0523f' stroke-width='2.5' stroke-dasharray='3 2'/%3E%3C/svg%3E") center/contain no-repeat}
 .lead{padding:0 var(--g);margin:-8px 0 18px;color:var(--sub);text-wrap:pretty}
 .in{padding:0 var(--g)}
 .seg{display:flex;background:var(--soft);border-radius:99px;padding:3px}
-.seg button{border:0;background:none;border-radius:99px;min-height:44px;padding:0 18px;font-weight:500;font-size:15px}
-.seg button[aria-pressed=true]{background:var(--bg);font-weight:500;box-shadow:0 1px 4px #0003}
+.seg button{border:0;background:none;border-radius:99px;min-height:44px;padding:0 18px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 4px #0003}
 .ar{display:none;gap:8px}
 .ar button{width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);display:grid;place-items:center}
 .ar button:disabled{opacity:.35;cursor:default}
@@ -78,8 +82,8 @@ h2{font-weight:600;font-size:clamp(21px,2.1vw,25px);line-height:1.25;margin-righ
 .row>*{flex:none;scroll-snap-align:start}
 
 /* 遊戲畫面：圓角截圖，下面一行小字 */
-.shot img{width:100%;border-radius:20px;border:1px solid var(--line)}
-.shot figcaption{color:var(--sub);font-size:14px;margin-top:8px}
+.shot img{width:100%;border-radius:20px;border:3px solid var(--edge)}
+.shot figcaption{color:var(--sub);font-size:16px;margin-top:8px}
 #ph .shot{width:min(62vw,248px)}
 #pc .shot{width:min(86vw,640px)}
 #pc .shot img{border-radius:12px}
@@ -92,45 +96,45 @@ h2{font-weight:600;font-size:clamp(21px,2.1vw,25px);line-height:1.25;margin-righ
 @media(max-width:760px){#about .in{grid-template-columns:minmax(0,1fr)}}
 
 #modes ul{padding:0 var(--g);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:36px}
-#modes li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+#modes li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:center;padding:16px 0;border-top:2px dashed var(--line)}
 #modes li>img{width:112px;height:84px;object-fit:contain}
 #modes .top{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:clamp(20px,4vw,48px);background:var(--soft);border:0;border-radius:22px;padding:clamp(20px,3vw,34px);margin-bottom:16px}
 #modes .top>img{width:100%;height:auto}
-#modes .top h3{font-size:19px}
-h3{font-weight:500;font-size:17px;line-height:1.4}
-#modes p,.ev p,#days li p{color:var(--sub);font-size:15px;line-height:1.55}
+#modes .top h3{font-size:24px}
+h3{font-size:19px;line-height:1.4}
+#modes p,.ev p,#days li p{color:var(--sub);font-size:16px;line-height:1.55}
 @media(max-width:980px){#modes ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:660px){#modes ul,#modes .top{grid-template-columns:minmax(0,1fr)}#modes .top>img{width:min(280px,100%);margin:auto}}
 
 .ev{width:min(82vw,420px)}
-.ev>img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:20px;margin-bottom:10px;background:#000}
+.ev>img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:18px;border:3px solid var(--edge);margin-bottom:10px;background:#000}
 .ev .gl{object-position:50% 34%}
 #more{padding:0 var(--g);margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:36px}
-#more li{padding:12px 0;border-top:1px solid var(--line)}
+#more li{padding:12px 0;border-top:2px dashed var(--line)}
 
 #teams li{width:172px;text-align:center}
 #teams img{height:132px;margin:0 auto 8px;object-fit:contain}
 #teams p{font-size:14px;line-height:1.5;color:var(--sub)}
 
 #new ol{list-style:none;margin:0;padding:0}
-#new li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 24px;padding:16px 0;border-top:1px solid var(--line)}
+#new li{display:grid;grid-template-columns:190px minmax(0,1fr);gap:6px 20px;padding:16px 0;border-top:2px dashed var(--line)}
 #new time{color:var(--sub)}
 @media(max-width:600px){#new li{grid-template-columns:minmax(0,1fr)}}
 
-#faq details{border-top:1px solid var(--line)}
-#faq summary{min-height:56px;display:flex;align-items:center;gap:12px;font-weight:500;cursor:pointer;list-style:none}
+#faq details{border-top:2px dashed var(--line)}
+#faq summary{min-height:56px;display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
 #faq summary::-webkit-details-marker{display:none}
 #faq summary::after{content:"";width:9px;height:9px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 auto;flex:none}
 #faq details[open] summary::after{transform:rotate(225deg);margin-top:4px}
 #faq p{padding:0 0 18px;max-width:70ch;color:var(--sub)}
 
 #info dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}
-#info dl div{display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-top:1px solid var(--line)}
+#info dl div{display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-top:2px dashed var(--line)}
 #info dt{color:var(--sub);flex:none}
 #info dd{text-align:right}
 @media(max-width:760px){#info dl{grid-template-columns:minmax(0,1fr)}}
 
-footer{margin-top:clamp(40px,6vw,72px);border-top:1px solid var(--line);color:var(--sub);text-align:center;padding:28px 20px calc(28px + env(safe-area-inset-bottom,0px))}
+footer{margin-top:clamp(40px,6vw,72px);border-top:2px dashed var(--line);color:var(--sub);text-align:center;padding:28px 20px calc(28px + env(safe-area-inset-bottom,0px))}
 footer img{width:min(300px,80%);margin:0 auto 12px}
 footer p{font-size:14px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
@@ -144,10 +148,10 @@ footer p{font-size:14px}
 
 <dl id="facts">
 <div><dt>類別</dt><dd>運動</dd><small>棒球</small></div>
-<div><dt>積分模式</dt><dd>6 種</dd><small>1 到 9 局</small></div>
-<div><dt>賽季</dt><dd>30 場</dd><small>再打季後賽</small></div>
-<div><dt>球隊</dt><dd>12 隊</dd><small>各有主場</small></div>
-<div><dt>特殊日</dt><dd>16 種</dd><small>每季抽 4 種</small></div>
+<div><dt>積分模式</dt><dd><i>6</i>種</dd><small>1 到 9 局</small></div>
+<div><dt>賽季</dt><dd><i>30</i>場</dd><small>再打季後賽</small></div>
+<div><dt>球隊</dt><dd><i>12</i>隊</dd><small>各有主場</small></div>
+<div><dt>特殊日</dt><dd><i>16</i>種</dd><small>每季抽 4 種</small></div>
 <div><dt>語言</dt><dd>繁中</dd><small>台灣用語</small></div>
 </dl>
 
