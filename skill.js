@@ -12,7 +12,9 @@ const CFG={
   start:{avg:30,own:44,oth:23},             // 三圍起始平均、開局選到的那項、同一組的另外兩項
   // 每做一件事的表現分；ab 是出局的打數、in 是投一局、out 是打成滾地球或飛球出局；all 和 ph 是抓到一個出局、被打一支安打，投球三項都算
   w:{hr:2,rbi:.3,h:1.35,ab:-.25,bb:3,k:-.6,dg:1.2,pk:.25,in:.38,pbb:-.7,out:.12,all:.09,ph:-.22,two:.4},
-  foc:[1.15,.95],                             // 投球主打的那項、另外兩項乘多少
+  // 投手：投什麼就練什麼。mix 是投三項的倍率 [最低, 隨比例加多少]，acc 是按得準不準 [最低, 加多少]；pri 和 qn 是還沒自己投過時先算幾球
+  // first 是第一次選球種的起始差別 [強的那項, 其他兩項]；learn 是總共抓到幾個出局數可以學一種新球，max 最多會幾種
+  pit:{mix:[.35,1.3],acc:[.2,1.4],pri:20,qn:10,q0:.57,first:[14,-7],learn:[60,180,360,600,900],pick:3,max:6},
   hs:{gain:1,one:20,sum:55,at:65},       // 高中：倍率、單項一年最多、五項合計最多。(100 − 能力) ÷ at，越高越難長
   pro:{gain:1.9,one:13,need:{pow:6,bat:7,eye:7.5,ctl:6,spin:6},fade:.12,base:20}, // 職棒：表現分要超過 need 才會長；每年退 (能力 − base) × fade
   elite:{pow:45,powP:38,bat:36,eye:49,ctl:27,spin:29,up:4,from:70,age:34},        // 神級球季：表現分到多少那項不退步，能力 from 以上再多加 up，到幾歲為止
@@ -26,16 +28,24 @@ const Z=()=>K.Z,HS=()=>['hs','iv','draft','try','signed'].includes(Z().stage),av
 // 開局：選到三圍其中一項的人那項比較高，同一組的另外兩項比較低，兩組平均都是 30
 function init(tr){const S=CFG.start,o={};for(const k of KS)o[k]=S.avg;for(const G of[HIT,PIT])if(G.includes(tr))for(const k of G)o[k]=k===tr?S.own:S.oth;if(tr==='bat'||tr==='eye')o.ctl=o.spin=(S.avg*3-o.pow)/2;if(tr==='ctl'||tr==='spin')o.bat=o.eye=(S.avg*3-o.pow)/2;return o}
 // 舊存檔沒有控球和轉速，從起始平均開始；已經練到的都保留
-function gr(){const z=Z(),y=HS()?'h'+z.y:'p'+z.py,a=z.ab;for(const k of KS)if(!(a[k]>=0))a[k]=CFG.start.avg;if(z.gr?.y!==y){const old=!z.gr&&!HS()&&z.sx?.[z.T.findIndex(t=>t.f===z.club)]?.[z.me.n];z.gr={y,b:{},r:{},e:{}};for(const k of KS){z.gr.b[k]=a[k];z.gr.r[k]=z.gr.e[k]=0}
+function gr(){const z=Z(),y=HS()?'h'+z.y:'p'+z.py,a=z.ab;for(const k of KS)if(!(a[k]>=0))a[k]=CFG.start.avg;if(z.gr?.y!==y){const old=!z.gr&&!HS()&&z.sx?.[z.T.findIndex(t=>t.f===z.club)]?.[z.me.n];z.gr={y,b:{},r:{},e:{}};/* 投球習慣每年只留一半，換打法才會有感 */if(z.pm)for(const k in z.pm)z.pm[k]/=2;for(const k of KS){z.gr.b[k]=a[k];z.gr.r[k]=z.gr.e[k]=0}
   // 職棒打到一半的舊存檔：這一季已經打完的成績也算進來
   if(old)play({...old,po:old.o})}return z.gr}
+// 自己投的球：直球類、變化球類各幾球，按得多準。ks 球種、qs 每一球 0 到 1
+function thrown(ks,qs){const p=Z().pm||={f:0,b:0,q:0,n:0};ks.forEach((k,i)=>{p[X.DL.isF(k)?'f':'b']++;p.q+=qs[i]||0;p.n++})}
+// 投球三項的成長倍率。自動投的球照會的球種和自己投的習慣算
+function mix(){const z=Z(),P=CFG.pit,p=z.pm||{f:0,b:0,q:0,n:0},r=z.rep;if(!r?.length)return{pow:1,ctl:1,spin:1};const s=(r.filter(X.DL.isF).length/r.length*P.pri+p.f)/(P.pri+p.f+p.b),a=(P.q0*P.qn+p.q)/(P.qn+p.n);return{pow:P.mix[0]+P.mix[1]*s,spin:P.mix[0]+P.mix[1]*(1-s),ctl:P.acc[0]+P.acc[1]*a}}
+// 第一次選好球種。全部直球類球速最快，全部變化球類最會轉彎，混著選就比較平均。以前已經投過的人只記球種
+function rep(L){const z=Z();gr();z.rep=L;if(z.pz||(z.st?.po||0)+(z.tot?.po||0)>0)return;const[u,d]=CFG.pit.first,s=L.filter(X.DL.isF).length/L.length*2-1,m=Math.abs(s),w=s>0?'pow':'spin',v={pow:d*m,ctl:d*m,spin:d*m};if(!s)return;v[w]=u*m;for(const k of PIT){if(k==='pow'&&v[k]<0&&z.me.pos!=='P')continue;z.ab[k]=cl(z.ab[k]+v[k],5,100);z.gr.b[k]=cl(z.gr.b[k]+v[k],5,100)}}
+// 投得夠久就可以學新的球種
+const learn=()=>{const z=Z();return!!z.rep&&z.rep.length<CFG.pit.max&&(z.pz||0)>=(CFG.pit.learn[z.ln||0]??1e9)};
 // 一場的成績換成表現分。t 的代號和 career.js 的 st0() 一樣
-function raw(t){const w=CFG.w,v=k=>t[k]||0,F=Z().foc,D=v('po')*w.all+v('ph')*w.ph,f=(k,x)=>(x+=D)>0&&F?x*CFG.foc[F===k?0:1]:x;
+function raw(t){const w=CFG.w,v=k=>t[k]||0,M=mix(),D=v('po')*w.all+v('ph')*w.ph,f=(k,x)=>(x+=D)>0?x*M[k]:x;
   const ph=v('hr')*w.hr+v('rbi')*w.rbi,pp=f('pow',v('pk')*w.pk);
   // 又投又打的那場，力量以比較好的那邊為主，另一邊只算一部分，不然會長得太快
   return{pow:ph>0&&pp>0?Math.max(ph,pp)+Math.min(ph,pp)*w.two:ph+pp,bat:v('h')*w.h+(v('ab')-v('h'))*w.ab,eye:v('bb')*w.bb+v('k')*w.k+v('dg')*w.dg,ctl:f('ctl',v('po')/3*w.in+v('pbb')*w.pbb),spin:f('spin',(v('po')-v('pk'))*w.out)}}
 // 高中每場打完就更新；職棒先記著，季末 season() 再一次算
-function play(t,q=1){const g=gr(),r=raw(t);for(const k of KS)g.r[k]+=r[k]*q;if(HS())apply()}
+function play(t,q=1){const g=gr(),r=raw(t);Z().pz=(Z().pz||0)+(t.po||0);for(const k of KS)g.r[k]+=r[k]*q;if(HS())apply()}
 function apply(){const z=Z(),g=gr(),C=CFG.hs,d={};let s=0;for(const k of KS)s+=d[k]=Math.min(C.one,Math.max(0,g.r[k])*C.gain*(100-g.b[k])/C.at+g.e[k]);const f=Math.min(1,C.sum/(s||1));for(const k of KS)z.ab[k]=cl(g.b[k]+d[k]*f,0,100)}
 // 突發事件和板凳選擇題：三圍加 1，算進今年的上限
 function bump(k){if(!KS.includes(k))return 0;const z=Z(),g=gr();g.e[k]++;if(HS())apply();else z.ab[k]=Math.min(100,z.ab[k]+1);return 1}
@@ -65,8 +75,8 @@ function innings(n){const L={po:0,pk:0,pbb:0,ph:0};for(let i=0;i<n*3;){const r=d
 // 場上輪到你打或守的時候，對手也看三圍：投手的球速和準度、打者難不難纏
 const arm=n=>{const P=npc(n),L=lv();return{v:1+(P.pow-L)*.0015,c:(P.ctl-L)*.0015}},bat=n=>(npc(n).bat-lv())*.001;
 // 自己選球路時的本事：0 是同階段的平均，大約 -1 到 1；km 是直球大概的球速
-const mound=()=>{gr();const a=Z().ab,L=lv(),f=k=>cl((a[k]-L)/42,-1,1);return{p:f('pow'),c:f('ctl'),s:f('spin'),km:HS()?120+(Z().y||1)*5:143}};
+const mound=()=>{gr();const a=Z().ab,L=lv(),f=k=>cl((a[k]-L)/42,-1,1);return{rep:Z().rep,p:f('pow'),c:f('ctl'),s:f('spin'),km:HS()?120+(Z().y||1)*5:143}};
 // 職棒打到一半，照目前的速度，季末每一項會比門檻多多少
 const trend=()=>{const g=gr(),n=Math.max(1,Z().g);return Object.fromEntries(KS.map(k=>[k,g.r[k]*30/n-CFG.pro.need[k]]))};
-return{CFG,trend,mound,KS,init,gr,play,bump,season,best,ready,npc,lv,duel,odds,innings,arm,bat};
+return{CFG,trend,mound,thrown,rep,learn,mix,KS,init,gr,play,bump,season,best,ready,npc,lv,duel,odds,innings,arm,bat};
 };
