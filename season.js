@@ -644,7 +644,7 @@ function starOff(){if(!SG)return;const s=SG;SG=null;US.splice(0,US.length,...s.u
 // 對抗賽：riv 是跟你同隊的宿敵
 function starPlay(riv){const g=Z.G;if(!g.sg){g.sg=1;if(PQ&&Z.pm){g.pos=PO.includes(Z.pm)?Z.pm:drawPos();if(!PO.includes(Z.pm))g.news.push('這場抽到守'+PZ[g.pos])}if(riv)g.news.push('宿敵'+riv+'今天跟你同一隊')}wasB=false;next()}
 // 全壘打大賽的一個打席：慢慢投，不會有人被驅逐
-function starBat(g,k,n,news,cb){side('bat');busy=1;cheer(.4);DL.sea({...men(g),inn:1,us:0,opp:0,outs:0,bases:[0,0,0],ord:k,n,pw:1.14,gl:.8,rage:0,hbp:0,max:0,wo:0,wl:0,arm:{n:'餵球阿伯',s:'慢慢投，隨便你打',t:0,v:.8,c:.95},hits:hits(g),them:TEAMS[6].r,trash:TEAMS[6].t,tn:names(g),tot:()=>[0,0,0,0,0],news},cb)}
+function starBat(g,k,n,db,cb){side('bat');busy=1;cheer(.4);DL.sea({...men(g),inn:1,us:0,opp:0,outs:0,bases:[0,0,0],ord:k,n,pw:1.14,gl:.8,rage:0,hbp:0,max:0,wo:0,wl:0,arm:{n:'餵球阿伯',s:'慢慢投，隨便你打',t:0,v:.8,c:.95},hits:hits(g),them:TEAMS[6].r,trash:TEAMS[6].t,tn:names(g),tot:()=>[0,0,0,0,0],news:[],db},cb)}
 const AS=window.makeAllstar?.(X,{CFG,get Z(){return Z},SC:STC,save,team,roster,posOf,POSN,PZ,RIVAL,mvpV,gift,divN,capI,troI,side,enter:starOn,leave:starOff,pitch:starBat,playStar:starPlay,render(k){const y=el.scrollTop;render();el.scrollTop=k?y:0},home(v){back();view=v;render();show('sea');el.scrollTop=0},trophy(k,s){Z.tro.push({k,y:Z.y,s})},
   posSel:()=>PQ?`<label>守備<select id="seaP">${[...Object.entries(PM),...PO.map(k=>[k,PZ[k]+'，守整場'])].map(([k,t])=>`<option value="${k}"${k===(Z.pm||'')?' selected':''}>${t}</option>`).join('')}</select></label>`:''})||null;
 // 統計頁
