@@ -219,7 +219,7 @@ function begin(key){M0='play';S={key,ii:0,q:[],...base()};Object.defineProperty(
   X.enter('play');show('');toast('');if(key==='g')inning();else nextP()}
 // 打者和捕手模式借用這裡的打架：傳入兩隊名字，打完用 cb 回報
 const foeC=()=>{const f=CFG.foe[D()],m=S?.mad&&CFG.mad;return m?{d:f.d*m.d,w:f.w*m.w,cd:f.cd*m.cd}:f};
-function guest({us,them,final,names,hp=1,tough=1,mad=0,ref=1},cb){tn=names||TN;guestCb=cb;MATES=us;FOES=them;M0='play';S={key:'guest',ii:0,q:[],...base()};S.mad=mad;if(!ref){S.nref=1;S.fc=CFG.hpEach*hp}/* 對手就是裁判的時候，場上沒有另外勸架的裁判 */if(tough!==1){S.cap=CFG.hpEach*tough;S.men=S.men.map(m=>m.map(()=>S.cap))}/* 自由心證日比較難打倒 */if(hp!==1)S.men[1]=S.men[1].map(h=>Math.round(h*hp));// 血量比較多的球隊，賽季才有
+function guest({us,them,final,names,hp=1,tough=1,mad=0,ref=1,sec=0},cb){tn=names||TN;guestCb=cb;MATES=us;FOES=them;M0='play';S={key:'guest',ii:0,q:[],...base()};S.mad=mad;S.sec=sec;/* 打幾秒，沒給就照平常 */if(sec)S.fc=CFG.hpEach*hp;if(!ref){S.nref=1;S.fc=CFG.hpEach*hp}/* 對手就是裁判的時候，場上沒有另外勸架的裁判 */if(tough!==1){S.cap=CFG.hpEach*tough;S.men=S.men.map(m=>m.map(()=>S.cap))}/* 自由心證日比較難打倒 */if(hp!==1)S.men[1]=S.men[1].map(h=>Math.round(h*hp));// 血量比較多的球隊，賽季才有
   Object.defineProperty(S,'hp',{get(){return this.men.map(sum)}});X.enter('play');root.visible=true;
   E={ev:{n:'清空板凳',k:'rush',why:'',final:final?1:0},who:them[0],j:0};hs='';$('dhp').innerHTML='';/* 隊名每次都要換 */rush();hud()}
 function guestEnd(perf){const h=S.hp,cb=guestCb,mx=(S.cap||CFG.hpEach)*CFG.men,ko=[MATES,FOES].map((l,i)=>l.filter((n,j)=>S.men[i][j]<=0));guestCb=null;clear();toast('');M0='menu';phase='';S=null;B=null;[MATES,FOES]=OWN;tn=TN;hs='';cb({perf:Math.round(perf),win:h[0]>h[1],tie:h[0]===h[1],hp:h[0]/mx,ko})}
@@ -285,7 +285,7 @@ function stepT(){const q=pool[1][0],p=E.pick;focus(-8.5,7,3.6,1.7);put(q,-8.5,7,
    每個人有自己的血（B.men[隊][編號]），球隊血量是全隊相加。歸零就暈在原地 */
 const AC=[0,13],AR=7.2,ITEM={bat:{n:'球棒',use:'揮擊'},ball:{n:'球',use:'投擲'},bucket:{n:'水桶',use:'潑水'},mask:{n:'捕手面罩'}};
 function rush(){to('rush');S.st.rush++;toast('清空板凳！',[],1500);cheer(1);noise(500,.6,1,.1,1.2);fight()}
-function fight(){const f=!!E.ev.final;to('fight');sim(f?CFG.finalFight:CFG.fight,f);view='top';snapC=S.key==='fight'?1:0;vis('fpush',1);vis('fdod',1);vis('fblk',1);vis('fclk',1)}
+function fight(){const f=!!E.ev.final;to('fight');sim(S.sec||(f?CFG.finalFight:CFG.fight),f);view='top';snapC=S.key==='fight'?1:0;vis('fpush',1);vis('fdod',1);vis('fblk',1);vis('fclk',1)}
 const live=()=>M0==='play'&&!!S,dn=q=>q.st==='down'||q.st==='out';
 function sim(T0,final){const G=[],n=CFG.men,men=live()?S.men:[0,1].map(()=>Array(n).fill(CFG.hpEach));for(const t of[0,1])for(let i=0;i<n;i++){const q=pool[t][i],out=men[t][i]<=0,s=live()&&S.spot[t+'-'+i]||[(t?1:-1)*4,AC[1]-4+i];Object.assign(q,{k:i,st:out?'out':'free',t:0,cd:rnd(.8,2.4),vx:0,vy:0,z:0,on:1,tg:null,wp:null,rt:0,me:0,dc:0,by:null,hold:null,it:null,use:0,mask:0,spin:0,sta:1,bt:9,pz:'punchL',inv:0,t0:0,foe:t&&live()&&S.grudge[FOES[i]]?1:0,x:out?s[0]:AC[0]+(t?1:-1)*rnd(4.6,6.6),y:out?s[1]:AC[1]+(i-(n-1)/2)*(10/n)+rnd(-.4,.4),cur:[...POSE.idle]});G.push(q)}
   const u=pool[2][0];Object.assign(u,{st:'free',t:0,vx:0,vy:0,z:0,x:0,y:AC[1]+6,wx:0,wy:AC[1]+4,rt:0,on:1,me:0});for(const p of props)p.on=0;for(const s of shots)s.on=0;
@@ -367,7 +367,7 @@ function stepF(auto){const b=B,f=foeC();b.t+=DT;b.ct-=DT;const goT=1.3,gone=[0,1
     if(i<b.G.length){const[bg,fg]=bars[i],v=Math.min(1,b.men[q.team][q.k]/(S?.cap||CFG.hpEach)),on=!auto&&q.st!=='out';bg.visible=on;fg.visible=on&&v>0;if(on){const W=q.me?1.5:.95,H=q.me?.27:.15,y=(q.st==='down'?1.5:2.95)+q.z;bg.position.set(q.x,y,-q.y);bg.scale.set(W+.12,H+.12,1);fg.position.copy(bg.position);fg.center.set(W/2/(W*v),.5);fg.scale.set(W*v,H,1)}}});
   if(auto){cw.w=innerWidth<innerHeight?11:20;cw.x=0;cw.y=AC[1]+(innerWidth<innerHeight?1:0)}
   else{mark.visible=arrow.visible=m.st!=='out';mark.position.set(m.x,.05,-m.y);arrow.position.set(m.x,3.6+Math.sin(X.time()*6)*.12,-m.y);focus(cl(mix(AC[0],m.x,.7),-5,5),mix(AC[1],m.y,.55),innerWidth<innerHeight?10:17,0);
-    const r=rescue(),p=$('fpush'),it=!r&&m.it;p.classList.toggle('j',!!r);p.classList.toggle('it',!!it);txt(p.firstElementChild,r?'拉開':it?ITEM[it].use:'揮拳');txt(p.lastElementChild,it?'剩 '+m.use+' 次':r?'救隊友':'攻擊');$('fblk').style.setProperty('--s',Math.round(m.sta*100)+'%');$('fblk').classList.toggle('on',m.st==='block');txt($('fclk'),b.t<goT?'準備！':b.end?'':String(Math.max(1,Math.ceil(b.T+goT-b.t))))}}
+    const r=rescue(),p=$('fpush'),it=!r&&m.it;p.classList.toggle('j',!!r);p.classList.toggle('it',!!it);txt(p.firstElementChild,r?'拉開':it?ITEM[it].use:'揮拳');txt(p.lastElementChild,it?'剩 '+m.use+' 次':r?'救隊友':'攻擊');$('fblk').style.setProperty('--s',Math.round(m.sta*100)+'%');$('fblk').classList.toggle('on',m.st==='block');txt($('fclk'),b.t<goT?'準備！':b.end?'':b.T%1?Math.max(0,b.T+goT-b.t).toFixed(1):String(Math.max(1,Math.ceil(b.T+goT-b.t))))}}
 function bound(q){const x=q.x-AC[0],y=q.y-AC[1],r=hyp(x,y);if(r>AR){q.x=AC[0]+x/r*AR;q.y=AC[1]+y/r*AR}}
 
 /* ==================== 結算與畫面更新 ==================== */
