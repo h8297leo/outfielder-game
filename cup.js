@@ -5,7 +5,7 @@
 window.makeCup=function(K){
 const{X,V,HD,fc,add,news,shuf}=K,{pick,cl,rnd,cheer}=X;
 const CFG={rounds:5,own:8,teams:32,
-  grow:.3,                                 // 自動打的場，特性成長算幾倍
+  grow:1,                                  // 自動打的場，成長算幾倍（和自己打一樣）
   win:{base:.5,ab:.4,y:.02,r:.03,min:.4,max:.8}}; // 自動場的勝率：起始、能力、年級、每多一輪減多少
 // t 是介紹，w 冠軍、s 二到四名、l 其他名次時說的話
 const CUP=[
@@ -14,7 +14,7 @@ const CUP=[
  {n:'粉紅豹旗',s:'粉紅豹旗',c:'#e86a9c',t:'冠軍可以拿到一面粉紅色的大旗子',w:'旗子很漂亮，{m}直接拿去當棉被。',m:'沒有旗子，不過吉祥物讓你們抱了一下。',l:'你們只帶回一個粉紅色的橡皮擦。'}];
 const Z=()=>K.Z,GAMES=CUP.length*CFG.rounds,P=()=>Z().cp;
 const draw=()=>shuf(K.SC.map((_,i)=>i).filter(i=>i!==Z().sc)).slice(0,CFG.rounds);
-const fresh=(c,me,res)=>({y:Z().y,c,r:0,pl:1,sz:CFG.teams,op:draw(),me,log:[],res,show:null});
+const fresh=(c,me,res)=>({y:Z().y,c,r:0,pl:1,sz:CFG.teams,op:K.ST.cup(draw(),c),me,log:[],res,show:null});
 // 新學年抽籤；舊存檔打到一半的學年，從下一個盃開始接
 function ready(){const z=Z();if(z.stage!=='hs'||z.G||P()?.y===z.y)return;const c=Math.min(CUP.length-1,Math.ceil(z.g/CFG.rounds));if(z.g){z.g=c*CFG.rounds;news('學校改成打三大盃賽，接下來是'+CUP[c].n)}z.cp=fresh(c,c*3,[]);K.save()}
 const end=()=>P().c>=CUP.length,up=()=>P().pl===1;
@@ -31,9 +31,8 @@ function done(us,th,w,me){const p=P();p.log.push({r:rname(),o:opp(),us,th,w:w?1:
 
 /* ==================== 不是自己打的場 ==================== */
 const T=(n,p)=>{let k=0;while(n-->0)if(Math.random()<p)k++;return k};
-function sim(){const z=Z(),a=z.ab,s=z.st,o=opp(),p=P(),me=z.me.n,L={g:1,pa:pick([2,3,3,3])},c=(k,n=1)=>L[k]=(L[k]||0)+n,ev=[];
-  let hit=.2+a.bat*.0034;if(s.ab>=6)hit=hit*.6+Math.min(.7,s.h/s.ab)*.4;const hr=.1+a.pow*.004;
-  for(let i=0;i<L.pa;i++){if(Math.random()<.07+a.eye*.0012){c('bb');continue}c('ab');if(Math.random()<hit){c('h');if(Math.random()<hr){c('hr');c('rbi',pick([1,1,2]))}else if(Math.random()<.35)c('rbi')}else if(Math.random()<.35-a.eye*.0015)c('k')}
+function sim(){const z=Z(),a=z.ab,s=z.st,o=opp(),p=P(),me=z.me.n,up0=K.starts(),nb=K.noBat(),L={g:1,pa:nb?0:up0?pick([2,3,3,3]):1},c=(k,n=1)=>L[k]=(L[k]||0)+n,ev=[];
+  const O=K.SK.odds(s);for(let i=0;i<L.pa;i++){if(Math.random()<O.bb){c('bb');continue}c('ab');if(Math.random()<O.h){c('h');if(Math.random()<O.hr){c('hr');c('rbi',pick([1,1,2]))}else{const q=Math.random();if(q<.22)c('d2');else if(q<.22+K.d3(me))c('d3');if(Math.random()<.35)c('rbi')}}else if(Math.random()<O.k)c('k')}
   if((L.h||0)-(L.hr||0)+(L.bb||0)&&Math.random()<.08+a.spd*.005)c(Math.random()<.6+a.spd*.003?'sb':'sx');
   if(Math.random()<.02+Math.min(.22,(s.bw+s.bl)/Math.max(1,s.g)*.3)){const f=(K.fightN('s')+K.fightN('d')+K.fightN('m'))/300,ok=Math.random()<cl(.35+f*.6,.3,.9);c(ok?'bw':'bl');if(!ok)z.fx.eye=2;ev.push(ok?'打贏一場架':'打架打輸了')}
   const ab=(a.pow+a.bat+a.spd+a.eye+a.dive+a.cap)/600,W=CFG.win,w=Math.random()<cl(W.base+ab*W.ab+z.y*W.y-(up()?p.r:0)*W.r+((L.h||0)-1)*.04,W.min,W.max),rb=L.rbi||0;
@@ -42,11 +41,11 @@ function sim(){const z=Z(),a=z.ab,s=z.st,o=opp(),p=P(),me=z.me.n,L={g:1,pa:pick(
   // 聯盟個人成績：自己、隊友、對手和其他學校
   const M=z.mates.filter(m=>m.p!=='P'&&m.p!=='B').map(m=>m.n),i=K.mi();K.plus(i,me,L.h||0,L.hr||0,rb,L.bw?3:L.bl?-1:0,0,0,0,0,0,0,0,L.sb||0);for(let k=0;k<(L.ab||0);k++)K.bats(i,me,k<(L.h||0)?1:0);
   for(let k=us-rb;k-->0;){const n=pick(M),h=Math.random()<.17?1:0;K.plus(i,n,1,h,1);K.bats(i,n,1)}for(let k=0;k<12;k++)K.bats(i,pick(M),0);
-  const own=z.me.pos==='P'&&Math.random()<.4,ps=z.mates.filter(m=>m.p==='P');K.plus(i,own?me:ps[z.g%ps.length].n,0,0,0,0,0,0,K.CFG.innings,th);K.credit(o,th,us);K.league(o);
+  const own=up0&&z.me.pos==='P'&&Math.random()<.4,ps=z.mates.filter(m=>m.p==='P');if(!own)K.arm1(i,ps[z.g%ps.length].n,K.CFG.innings*3,th,w?1:0,0);K.credit(o,th,us);K.league(o);if(own){const q=K.SK.innings(K.CFG.innings);q.ph=Math.max(q.ph,th-q.pbb);Object.assign(L,q,{pg:1,gs:1,cg:1,sho:th?0:1,bf:q.po+q.ph+q.pbb,phr:Math.min(T(q.ph,.09),th),pr:th,er:th,eo:q.po,[w?'pw':'pl']:1});K.plus(i,me,0,0,0,0,0,0,K.CFG.innings,th,0,0,0,0,w?1:0,L.pk,0)}
   z.g++;for(const k in K.st0()){add(z.st,k,L[k]||0);add(z.tot,k,L[k]||0)}K.grow({...L,won:w?1:0},CFG.grow);K.trust(w?2:0);K.day();
-  const q={n:z.g,cn:CUP[p.c].s,r:rname(),o,us,th,w:w?1:0,txt:`${L.ab||0} 打數 ${L.h||0} 安打${L.hr?'，'+L.hr+' 支全壘打':''}${rb?'，'+rb+' 分打點':''}${L.sb?'，盜壘成功':''}${own?'，上場投球丟 '+th+' 分':''}${ev.length?'，'+ev.join('，'):''}`};q.end=done(us,th,w,0);return q}
+  const q={n:z.g,cn:CUP[p.c].s,r:rname(),o,us,th,w:w?1:0,txt:`${nb?'專心投球':(L.ab||0)+' 打數 '+(L.h||0)+' 安打'}${L.hr?'，'+L.hr+' 支全壘打':''}${rb?'，'+rb+' 分打點':''}${L.sb?'，盜壘成功':''}${own?'，先發投 '+K.CFG.innings+' 局、'+L.pk+' 次三振、丟 '+th+' 分':''}${ev.length?'，'+ev.join('，'):''}`};q.end=done(us,th,w,0);return q}
 // 一直打到輪到自己的那一場、該練拳了，或是這一盃結束
-function skip(){const z=Z(),L=[];do L.push(sim());while(!L.at(-1).end&&!z.wk&&!end()&&!mine());K.nicks();K.mods();K.R={L};K.save()}
+function skip(){const z=Z(),L=[];do L.push(sim());while(!L.at(-1).end&&!z.wk&&!end()&&!mine());K.nicks();K.mods();K.R={L};K.ST.skipped();K.save()}
 
 /* ==================== 畫面 ==================== */
 const road=(L,r,open)=>`<div class="rd5">${Array.from({length:CFG.rounds},(_,i)=>{const g=L[i];return`<span class="${g?g.w?'w':'x':open&&i===r?'on':''}"><b>${g?g.w?'贏':'輸':i+1}</b>${g?g.us+'：'+g.th:open&&i===r?'下一場':''}</span>`}).join('')}</div>`;
