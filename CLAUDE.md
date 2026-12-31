@@ -4,7 +4,7 @@
 
 這份說明給一起開發的每個 Claude 帳號看。**改某個模式之前，先讀 [docs/design.md](docs/design.md) 裡那一節**，裡面分清楚哪些是作者定的、哪些只是 Claude 的提議。說明和程式碼不一致時，以程式碼為準，並順手更新說明。
 
-**要接手生涯模式，先讀 [docs/career-handoff.md](docs/career-handoff.md)**：做到哪、哪些還沒決定。生涯在 PR 20，作者說可以才能合併。
+**要接手生涯模式，先讀 [docs/career-handoff.md](docs/career-handoff.md)**：做到哪、哪些還沒決定。
 
 這個 repo 是公開的。程式、文件、commit 和 PR 都不要寫個人資料、電腦路徑、email 或對話內容。
 
