@@ -472,11 +472,10 @@ function photo(c,f,cap){const g=c.getContext('2d'),k=club(f),t=new T.Color(k.c),
 function render(top){const y=el.scrollTop;el.innerHTML=(V[view]||V.hub)();el.scrollTop=top?0:y;for(const c of el.querySelectorAll('canvas[data-th]')){const[p,i]=c.dataset.th.split(':'),q=structuredClone(D.face);if(p==='pre')Object.assign(q,PRE[i][1]);else if(p==='acc'){q.acc=ACC.map((_,j)=>j==i?1:0)}else q[p]=+i;face(c,q,{cap:'',j:'#fff'})}
   for(const c of el.querySelectorAll('canvas[data-mood]')){const n=['face','info','trait'].includes(view);face(c,n?D.face:Z.me.face,n?{cap:'',j:'#fff',mood:c.dataset.mood}:{...(c.dataset.mood==='happy'||view==='hub'||view==='sit'?kit():{...kit()}),fx:fx(),mood:c.dataset.mood})}
   const p=$('crP');if(p){const f=view==='stage'?Z.draft.L[Z.draft.i-1].f:Z.club,q=view==='stage'?Z.draft.L[Z.draft.i-1]:Z.pick;photo(p,f,q?`第 ${q.r} 輪第 ${q.k} 順位`:'測試會錄取')}if(view==='train')trainUI(hint);P0.after();mark(el)}
-/* 專名號：句子裡的人名畫底線，球員都有姓，不會和句子裡的「掃把」「雞腿」弄混。
-   只有對象叫「豆漿」，NOPN 是文字裡真的在講豆漿的地方。人名單獨一格（名單、表格）不用畫 */
-const NOPN='喝豆漿|買豆漿|豆漿送你|豆漿賠'.split('|'),rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+/* 專名號：句子裡的人名畫底線，每個人都有姓，不會和句子裡的「掃把」「豆漿」弄混。人名單獨一格（名單、表格）不用畫 */
+const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 let PNK='',PNR=null;
-function pnRe(){const P=pro(),L=[Z.me.n,...Z.mates.map(m=>m.n),...(P?[...(Z.ros||[]).flat(),...Object.keys(Z.fe||{})]:NM),Z.love?.n,Z.sg?.rv?.n],k=L.join()+P;if(k===PNK)return PNR;PNK=k;const N=[...new Set(L)].filter(n=>n?.length>1).sort((a,b)=>b.length-a.length).map(rx),T=[...NOPN,...(Z.T||[]).map(t=>t.n),...SC.map(s=>s.n)].filter(n=>n?.length>1&&!L.includes(n)).map(rx);return PNR=new RegExp(`(${T.join('|')})|老K(?=教練)|${N.join('|')}`,'g')}
+function pnRe(){const P=pro(),L=[Z.me.n,...Z.mates.map(m=>m.n),...(P?[...(Z.ros||[]).flat(),...Object.keys(Z.fe||{})]:NM),Z.love?.n,Z.love?.c?.n,Z.love?.pal?.n,...(Z.love?.ex||[]).map(x=>x.n),Z.sg?.rv?.n],k=L.join()+P;if(k===PNK)return PNR;PNK=k;const N=[...new Set(L)].filter(n=>n?.length>1).sort((a,b)=>b.length-a.length).map(rx),T=[...(Z.T||[]).map(t=>t.n),...SC.map(s=>s.n)].filter(n=>n?.length>1&&!L.includes(n)).map(rx);return PNR=new RegExp(`(${T.join('|')})|老K(?=教練)|${N.join('|')}`,'g')}
 function mark(root){if(!on||!Z?.me||!Z.mates)return;const R=pnRe(),w=document.createTreeWalker(root,4),L=[];while(w.nextNode())L.push(w.currentNode);
   for(const t of L){const s=t.data,p=t.parentElement;if(s.trim().length<3||p.closest('u.pn,td,th,.st,textarea,style,svg'))continue;let i=0,hit=0;const f=document.createElement('span');for(const m of s.matchAll(R)){if(m[1]||m[0]===s.trim())continue;f.append(s.slice(i,m.index));const u=document.createElement('u');u.className='pn';u.textContent=m[0];f.append(u);i=m.index+m[0].length;hit=1}
     if(!hit)continue;f.append(s.slice(i));/^(inline-)?(flex|grid)$/.test(getComputedStyle(p).display)?t.replaceWith(f):t.replaceWith(...f.childNodes)}}
