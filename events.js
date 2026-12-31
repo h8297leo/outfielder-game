@@ -112,7 +112,7 @@ const tag=(f,g)=>[f.on?'多一個人上壘':'',f.out?'一人出局':'',f.rage?'�
 function choose(i,g){const e=g?g.ev:B().e;if(!e||e.r)return;const o=BY[e.id]?.[i+1];if(!o)return end(g);const f=o[2];sfx('throw');e.r=fill(o[1],e);e.f=f;apply(e,f,g);K.save();K.render(1)}
 function end(g){const e=g?g.ev:B().e,F=e?.f?.fight;if(F){if(g)g.ev=null;else B().e=null;K.save();return fight(F,g)}if(g){g.ev=null;K.save();K.dress();return K.next()}B().e=null;K.save();K.go('hub')}
 // 兩邊板凳都衝出來。them 是比賽外的對手名單
-function fight(them,g,o){const z=Z(),F=z.mates.filter(m=>!them?.includes(m.n)).sort((a,b)=>b.f-a.f||a.a-b.a).slice(0,5).map(m=>m.n);K.side('dug');K.hero(0);X.enter('play');DG.guest({us:[z.me.n,...F],them:g?K.crewG(g).slice(0,6):them,names:o?o.names:g?K.tn(g):['你們',HS()?'對方':'對手']},r=>{const t=g?g.t:null;if(r.win){t?t.bw++:add(z.tot,'bw');for(const m of z.mates)if(F.includes(m.n))m.f=Math.min(6,m.f+.4);if(!g)news('你們打贏了，回家的路上一直在講')}else if(!r.tie){t?t.bl++:add(z.tot,'bl');z.fx.eye=3;if(!g)news('你們打輸了，說好誰都不准講出去')}
+function fight(them,g,o){const z=Z(),F=z.mates.filter(m=>!(o&&them.includes(m.n))).sort((a,b)=>b.f-a.f||a.a-b.a).slice(0,5).map(m=>m.n);K.side('dug');K.hero(0);X.enter('play');DG.guest({us:[z.me.n,...F],them:g?K.crewG(g).slice(0,6):them,names:o?o.names:g?K.tn(g):['你們',HS()?'對方':'對手']},r=>{const t=g?g.t:null;if(r.win){t?t.bw++:add(z.tot,'bw');for(const m of z.mates)if(F.includes(m.n))m.f=Math.min(6,m.f+.4);if(!g)news('你們打贏了，回家的路上一直在講')}else if(!r.tie){t?t.bl++:add(z.tot,'bl');z.fx.eye=3;if(!g)news('你們打輸了，說好誰都不准講出去')}
     if(g&&!g.pk&&!g.star)K.plus(K.mi(),z.me.n,0,0,0,r.win?3:r.tie?0:-1);o?.cb(r);K.nicks();K.mods();K.save();if(g){K.dress();return K.next()}K.back();K.go(HS()?'hub':K.home0());show('car')});show('')}
 
 /* ==================== 畫面 ==================== */
