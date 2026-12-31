@@ -22,12 +22,13 @@ const CFG={
   // 盜壘：run 從起跑到下一個壘包幾秒、sign 投球前先打暗號的起跑時間、seen 太早打暗號被牽制的機率、pop 球過本壘後幾秒傳到壘包、far 揮空時捕手慢多少
   steal:{run:{easy:3.25,mid:3.15,pro:3.08},sign:.48,seen:.16,pop:2,luck:.25,far:.12},
   // 主審：miss 壞球看成好球、give 好球看成壞球（都只看邊邊角角的球），pit 投手遇到滿球數判決的機率，t 揍裁判幾秒、ko 幾拳打倒
+  // 質疑：衝過去後 ask 秒內沒出手就只算質疑；同一個主審被揍過 old 次以上，質疑時有 mad 的機率直接趕人
   // 自由心證日：tough 打架時每個人的血量倍數、ko 揍捕手幾拳才會倒、wild 亂揍一次對手火氣加多少
   free:{tough:1.6,ko:16,wild:.4},
   /* 躲避球日。打擊：T 球飛幾秒、ramp 每多一個壞球、hot 這局每丟一分變快多少、hint 飛到幾成出現紅圈、bluff 出手前瞄的地方是騙人的機率、aid 準星自己靠過去多快、wide 丟偏的機率、pb 沒打到人又有人在壘上時捕逸的機率
      投球：thr 球飛幾秒 [輕丟, 蓄滿]、charge 蓄滿幾秒、ai 打者閃開的機率、fool 假動作騙到的機率、swing 打者揮棒的機率、hit 揮棒打到的機率、foul 打到時變界外的機率 */
   dodge:{T:{easy:1.4,mid:1.18,pro:1},ramp:.95,hot:.985,hint:{easy:.06,mid:.14,pro:.26},bluff:{easy:.3,mid:.45,pro:.55},aid:{easy:.06,mid:.045,pro:.03},wide:.12,pb:.16,thr:[.95,.52],charge:.85,ai:{easy:.45,mid:.55,pro:.65},fool:.65,swing:.24,hit:.55,foul:.4},
-  ump:{miss:.45,give:.15,near:1.32,edge:.24,seaEdge:.36,bad:20,pit:.3,sea:.45,wrong:.5,t:4.5,ko:9},
+  ump:{miss:.45,give:.15,near:1.32,edge:.24,seaEdge:.36,bad:20,pit:.3,sea:.45,wrong:.5,t:4.5,ko:9,ask:3,old:3,mad:.5},
   opp:[0,0,0,0,1,1,1,2,2],             // 打者模式：對手每局得分抽這裡
   ours:[0,0,0,0,0,0,1,1],              // 捕手模式：我們每局得分抽這裡
   grade:{bat:[82,70,55],cat:[90,76,58],pit:[90,76,58]}
@@ -134,7 +135,7 @@ const PRAC={bat:{mix:{n:'混合練習',d:'各種球隨機出現，共 10 球'},f
 const total=()=>S.key==='mix'||bat()?10:6,game=()=>S.key==='g';
 
 /* ==================== 流程 ==================== */
-function begin(key){ev='';crew();timers=[];M='play';S={key,...base()};A=P=H=W=null;if(pit())stand();X.enter('play');show('');toast('');clear();hideAll();eT=0;
+function begin(key){ev='';crew();timers=[];M='play';S={key,...base(),um:pick(UMPS)};A=P=H=W=null;if(pit())stand();X.enter('play');show('');toast('');clear();hideAll();eT=0;
   if(game()){S.arms=shuf(ARMS).slice(0,3);S.hits=shuf(HIT);S.cat=0;S.spare=US.slice(3,3+CFG.bench);if(pit()){S.spare=US.slice(9,9+CFG.pit.bench);S.fb=3;S.rosin=CFG.pit.rosin;S.me=US[0]}inning()}
   else{S.arm=pick(ARMS);S.hits=shuf(HIT);card(PRAC[opt.side][key].n+'練習',[PRAC[opt.side][key].d+'。',bat()?(key==='eye'?'壞球不揮也能拿分。':'紅圈是進壘點，圈圈縮到最小時揮棒。'):'每次 100 分，共 '+total()+' 次。'],4,nextP)}}
 function card(h,l,t,f){go('card');clear();S.ct=t;S.cgo=f;$('sit').replaceChildren();for(const[k,s]of[['h2',h],...l.map(x=>['p',x])]){const n=document.createElement(k);n.textContent=s;$('sit').append(n)}const q=document.createElement('p');q.id='sitN';$('sit').append(q);$('sit').hidden=false;hud()}
@@ -169,7 +170,7 @@ const basesT=B=>S?.sw?S.sw.t:B[0]&&B[1]&&B[2]?'滿壘':B.some(x=>x)?B.map((x,i)=
 // 捕手要有人在壘上才好玩：快速帶過前面的打席，帶到有跑者的情況
 function seed(){const o=JSON.stringify([S.outs,S.bases,S.opp,S.ord,S.news]);for(let i=0;i<40;i++){others(pick([1,1,2,2,3]),1);if(S.bases.some(x=>x))return;[S.outs,S.bases,S.opp,S.ord,S.news]=JSON.parse(o)}}
 /* 賽季：一次只打一個打席（或接一個打者），d 帶進比賽狀況和兩隊的人，打完呼叫 cb(S,A) */
-function sea(d,cb){d={...d,sc:[],sbl:[],ejl:[]};if(!d.n)ev='';crew();timers=[];M='play';S={key:'g',...base(),...d,sea:cb};if(S.ko!==undefined)S.dn=S.ko;S.r0=S[side()];if(rl('hro'))hrOnly();A=P=H=W=null;X.enter('play');show('');toast('');clear();hideAll();eT=0;newPA();paCard()}
+function sea(d,cb){d={...d,sc:[],sbl:[],ejl:[]};if(!d.n)ev='';crew();timers=[];M='play';S={key:'g',...base(),...d,sea:cb};if(bat()||pit())S.um=umpNow(S.n);if(S.ko!==undefined)S.dn=S.ko;S.r0=S[side()];if(rl('hro'))hrOnly();A=P=H=W=null;X.enter('play');show('');toast('');clear();hideAll();eT=0;newPA();paCard()}
 // 全壘打才得分日：分數只有在全壘打時才會增加
 function hrOnly(){for(const k of['us','opp']){let v=S[k];Object.defineProperty(S,k,{get:()=>v,set:n=>{if(n<v||S.hrOn)v=n},enumerable:true,configurable:true})}}
 const foes=()=>(S.them||THEM).filter(n=>!S.gone?.includes(n));// 被驅逐的人不會再出現
@@ -418,29 +419,39 @@ function stealDone(){const{ok,pk,f}=W,B=S.bases,j=cl(1.15-W.p,0,1);A.run=null;W=
 
 /* ==================== 不服判決，揍裁判 ====================
    urun 衝過去、ump 五秒內一直揍、uend 被驅逐、urep 電視重播。真的誤判會改判，看錯的是你就維持原判 */
+// 主審有名字，會記得被你揍過幾次（存在 umps，所有模式共用）。now 是賽季和生涯這場的主審，打席編號變小就是新的一場
+const UMPS=['林老花','吳看錯','蔡沒看','甄準'],umps=()=>{const u=store.get('umps',{})||{};u.c||={};return u},umpNow=n=>{const u=umps();if(!UMPS.includes(u.now)||n<u.n)u.now=pick(UMPS);u.n=n;store.set('umps',u);return u.now},umpHate=()=>umps().c[S.um]||0;
+// 揍過就記一筆，然後換另一個主審
+function umpSwap(){const u=umps(),o=S.um;u.c[o]=(u.c[o]||0)+1;S.um=pick(UMPS.filter(n=>n!==o));if(S.sea)u.now=S.um;store.set('umps',u)}
 const UPH=['urun','ump','uend'],UP=[.55,-2.7],isU=()=>UPH.includes(phase);
 // 沒有人可以換上來時不能動手
 const canU=()=>!game()||rl('fre')&&bat()||(bat()?(S.sea?left():S.bench.length)>0:S.sea?S.pen.length>0&&S.out<S.max:S.spare.length>0);
 function umpBad(){return bat()?!P.zone:P.zone}
-function umpGo(){if($('lta').hidden||!canU())return;clear();toast('不服！',[(bat()?A.who:pit()&&game()?S.me:'你')+(rl('fre')?'衝向捕手':'衝向主審'),...pen(1)],1000);cheer(1);noise(500,.6,1,.1,1.2);if(bat())W={x:-.5,y:.6,yaw:Math.PI,pit:0,m:0,t:0,ball:[0,0,1],arr:{}};A.ump=1;A.u={t:0,n:0,cd:0,side:1,jab:9,bl:0,nx:rnd(.9,1.4),x0:W.x,y0:W.y,T:bat()?.7:1.5};W.th=0;W.has=0;W.g=[UP[0],UP[1],1.45];go('urun')}
-function umpHit(){const u=A.u;if(phase!=='ump'||u.cd>0||u.ko)return;u.side*=-1;u.jab=0;if(u.bl>0){u.cd=.45;sfx('glove');toast('擋住了！',[],350);return}u.cd=.17;u.n++;u.ow=.22;shake=.14;sfx('bat');sfx('drop');burst(UP[0]+u.side*.3,UP[1]+.3,0,4,1.7);if(u.n%3===1)(rl('fre')?hitter:ump).cap=0;toast(pick(['碰！','咚！','啪！','哎唷！']),[],320);
+function umpGo(){if($('lta').hidden||!canU())return;clear();toast('不服！',[(bat()?A.who:pit()&&game()?S.me:'你')+(rl('fre')?'衝向捕手':'衝向主審'+(game()?S.um:'')),...(game()&&!rl('fre')&&umpHate()?['他記得你，揍過他 '+umpHate()+' 次']:[])],1400);cheer(1);noise(500,.6,1,.1,1.2);if(bat())W={x:-.5,y:.6,yaw:Math.PI,pit:0,m:0,t:0,ball:[0,0,1],arr:{}};A.ump=1;A.u={t:0,n:0,cd:0,side:1,jab:9,bl:0,nx:rnd(.9,1.4),x0:W.x,y0:W.y,T:bat()?game()&&!rl('fre')&&umpHate()?1.2:.7:1.5};W.th=0;W.has=0;W.g=[UP[0],UP[1],1.45];go('urun')}
+function umpHit(){const u=A.u;if(phase!=='ump'||u.cd>0||u.ko)return;if(!u.tr){u.tr=1;u.t0=ph;u.pl=pen(1)}u.side*=-1;u.jab=0;if(u.bl>0){u.cd=.45;sfx('glove');toast('擋住了！',[],350);return}u.cd=.17;u.n++;u.ow=.22;shake=.14;sfx('bat');sfx('drop');burst(UP[0]+u.side*.3,UP[1]+.3,0,4,1.7);if(u.n%3===1)(rl('fre')?hitter:ump).cap=0;toast(pick(['碰！','咚！','啪！','哎唷！']),[],320);
   if(u.n>=(rl('fre')?CFG.free.ko:CFG.ump.ko)){u.ko=1;shake=.4;cheer(1);toast(rl('fre')?'捕手倒地！':'主審倒地！',[],1200);vis('lgo',0)}}
 function stepUmp(){const u=A.u;u.t+=DT;u.cd-=DT;u.jab+=DT;u.ow=(u.ow||0)-DT;gaze();
-  if(phase==='urun'){const k=cl(ph/u.T);W.x=mix(u.x0,UP[0],k);W.y=mix(u.y0,UP[1]+2,k);W.m=k<1?1:0;W.ph=(W.ph||0)+W.m*DT*6;if(k>=1){go('ump');u.t=0;W.m=0;vis('lgo',1);txt($('lgo'),'揍！');$('lgo').classList.add('y');vis('ltip',1)}return}
-  if(phase==='ump'){txt($('ltip'),'連按「揍！」　打中 '+u.n+' 下　剩 '+Math.max(0,Math.ceil(CFG.ump.t-ph))+' 秒');u.bl-=DT;if(!u.ko&&(u.nx-=DT)<=0){u.bl=rnd(.4,.65);u.nx=u.bl+rnd(.8,1.3)}
-    if(ph>CFG.ump.t||u.ko&&(u.kt=(u.kt||0)+DT)>1.1){clear();go('uend');if(!rl('fre'))noise(2600,8,.8,.02,.5);toast(rl('fre')?'看電視重播！':game()?'要被驅逐了！':'裁判生氣了！',[rl('fre')?(u.ko?'捕手躺在地上':u.n?'捕手抱著頭':'一拳都沒打到'):u.ko?'主審躺在地上比手勢':u.n?'主審抱著頭比手勢':'一拳都沒打到',...(game()&&!rl('fre')?['先看電視重播']:[])],1700)}return}
-  if(ph>1.8)umpRep()}
+  if(phase==='urun'){const k=cl(ph/u.T);W.x=mix(u.x0,UP[0],k);W.y=mix(u.y0,UP[1]+2,k);W.m=k<1?1:0;W.ph=(W.ph||0)+W.m*DT*6;if(k>=1){go('ump');toast('');/* 手機直向時會蓋住下面的說明 */u.t=0;W.m=0;vis('lgo',1);txt($('lgo'),'揍！');$('lgo').classList.add('y');vis('ltip',1)}return}
+  if(phase==='ump'){const q=game()&&!u.tr;if(q&&ph>CFG.ump.ask)return umpAsk();txt($('ltip'),q?'要揍就連按「揍！」，不揍只算質疑':'連按「揍！」　打中 '+u.n+' 下　剩 '+Math.max(0,Math.ceil(CFG.ump.t+(u.t0||0)-ph))+' 秒');u.bl-=DT;if(!u.ko&&(u.nx-=DT)<=0){u.bl=rnd(.4,.65);u.nx=u.bl+rnd(.8,1.3)}
+    if(ph>CFG.ump.t+(u.t0||0)||u.ko&&(u.kt=(u.kt||0)+DT)>1.1){clear();go('uend');if(!rl('fre'))noise(2600,8,.8,.02,.5);toast(rl('fre')?'看電視重播！':game()?'要被驅逐了！':'裁判生氣了！',[rl('fre')?(u.ko?'捕手躺在地上':u.n?'捕手抱著頭':'一拳都沒打到'):u.ko?'主審躺在地上比手勢':u.n?'主審抱著頭比手勢':'一拳都沒打到',...(game()&&!rl('fre')?['先看電視重播']:[])],1700)}return}
+  if(u.q){if(ph>2.4)askDone()}else if(ph>1.8)umpRep()}
+/* 衝過去但沒出手，只算質疑（作者定的）：維持原判、吃一次警告，不扣分也不罰款。
+   以前揍過很多次的同一個主審，才有機會直接趕人 */
+function umpAsk(){const u=A.u,o=bat()?A.who:S.me,f=rl('fre'),out=!f&&umpHate()>=CFG.ump.old&&luck(CFG.ump.mad),L=[];u.q=1;clear();go('uend');
+  if(out){if(bat()){if(A.end!=='k')off();const n=relieve(o);if(A.end!=='k'){A.who=n;A.tot=S.tot?.(n)}L.push(o+'被驅逐，換'+n+(A.end==='k'?'替補':'接著打'))}else{off();if(S.sea)seaSub();else S.me=S.spare.shift();S.slip=0;inc('ej');L.push(o+'被驅逐，換'+S.me+'上來投')}}
+  else L.push(f?'捕手：不然你來蹲':'維持原判，沒有被驅逐');A.UL=L;hud();if(!f)noise(2600,8,.8,.02,.5);toast(out?'又是你，出去！':f?'只是問問':'警告！',[f?'沒有出手，維持原判':out?S.um+'被你揍過 '+umpHate()+' 次，記仇了':S.um+'：'+pick(['再吵就請你出去','我看得很清楚','回去站好']),...(f?[]:L)],2300)}
+function askDone(){const L=A.UL;toast('');if(pit()){stand();W.zm=.2;W.g=[0,0,.95];W.pit=-.04;return jcEnd(0,2)}W=null;if(A.end==='k')return finishPA('三振…',...L);ready()}
 // 重播：先換人和改判，畫面停在好球帶和進壘點
 /* 打到一半被驅逐：st0 是驅逐前的紀錄，之後的成績都算替補的 */
 function off(){A.sub=1;A.st0={...S.st};A.add0=A.add}
 // 投手中途被驅逐，替補又接著守備時，把分數拆成 [原本的人, 替補]；沒有就回傳 null
 const split=(S,A)=>{if(!A.sub||A.sb===undefined||A.vs.length<=A.sb)return null;const f=(l,d)=>Math.max(0,Math.round([0,1,2].reduce((a,i)=>a+l.reduce((q,v)=>q+v[i],0)/Math.max(1,l.length),0)+d));return[f(A.vs.slice(0,A.sb),A.add0),f(A.vs.slice(A.sb),A.add-A.add0)]}
-function umpRep(){const U=CFG.ump,bad=umpBad(),u=A.u,L=['電視重播：'+(P.zone?'有進好球帶':'沒進好球帶')];go('urep');clear();snap=1;inc('uk');ev=bad?'ump':'uno';A.bad=bad;if(bad)bonus(Math.min(12,u.n+(u.ko?3:0)),'揍裁判');else bonus(-U.bad,'亂揍');
+function umpRep(){const U=CFG.ump,bad=umpBad(),u=A.u,L=['電視重播：'+(P.zone?'有進好球帶':'沒進好球帶')];go('urep');clear();snap=1;inc('uk');if(game()&&!rl('fre'))umpSwap();ev=bad?'ump':'uno';A.bad=bad;if(bad)bonus(Math.min(12,u.n+(u.ko?3:0)),'揍裁判');else bonus(-U.bad,'亂揍');
   // 賽季的「裁判收集者」：改判成功加 1 分，亂揍扣 1 分。只算例行賽
   const uc=S.sea&&!S.po&&!rl('fre')?'裁判收集 '+(bad?'+1':'-1'):'';if(uc)(S.uj||=[]).push([bat()?A.who:S.me,bad?1:-1]);const fn=S.sea&&!bad&&!rl('fre')?'罰款 '+S.fine+' 元':'';if(fn)S.uw=(S.uw||0)+1;
   if(bat()){W=null;if(bad){A.s--;A.b++;L.push('現在是 '+A.b+' 壞 '+A.s+' 好');if(A.end==='k'){A.end='';S.outs--}if(A.b>=4&&game())A.end='bb'}if(rl('fre')){if(u.ko)L.push(u.ko?'捕手被抬下去，換人蹲捕':'捕手沒倒，繼續蹲捕');if(!bad)L.push('捕手沒判錯，'+wild())}else if(game()){const o=A.who;if(bad)L.push('驅逐取消，'+o+'繼續打');else if(A.end==='k')/* 已經三振，這個打席是他自己的 */L.push(o+'被驅逐，由'+relieve(o)+'替補');else{off();A.who=relieve(o);A.tot=S.tot?.(A.who);L.push(o+'被驅逐，換'+A.who+'接著打')}}}
   else{stand();W.zm=.2;W.g=[0,0,.95];W.pit=-.04;if(game()){const o=S.me;if(bad)L.push('驅逐取消，'+o+'繼續投');else{off();if(S.sea)seaSub();else S.me=S.spare.shift();S.slip=0;inc('ej');L.push(o+'被驅逐，換'+S.me+'上來投')}}}
-  A.UL=L.slice(1);if(game()&&!rl('fre')){S.uf=bad?1:-1;L.push(bad?'新主審看起來很怕你':'新主審記仇了，會故意判你吃虧')}/* 1 怕你、-1 記仇，以最後一次為準 */if(uc||fn)L.push([uc,fn].filter(Boolean).join('，'));hud();toast(bad?'誤判！改判'+(bat()?'壞球':'好球'):rl('fre')?'重播是好球，不改判':'裁判沒看錯…',L,2600);cheer(bad?1:.4,bad?0:1)}
+  A.UL=L.slice(1);if(game()&&!rl('fre')){S.uf=bad?1:-1;L.push(bad?'新主審'+S.um+'，看起來很怕你':'新主審'+S.um+'記仇了，會故意判你吃虧')}/* 1 怕你、-1 記仇，以最後一次為準 */L.push(...(u.pl||[]));if(uc||fn)L.push([uc,fn].filter(Boolean).join('，'));hud();toast(bad?'誤判！改判'+(bat()?'壞球':'好球'):rl('fre')?'重播是好球，不改判':'裁判沒看錯…',L,2600);cheer(bad?1:.4,bad?0:1)}
 /* 自由心證日：重播證明對手沒判錯就是亂揍，對手火氣上升（和亂判共用），滿了換他們衝過來打 */
 const wild=()=>{S.ang=Math.min(1,(S.ang||0)+CFG.free.wild);return'亂揍！對手火氣升到 '+Math.round(S.ang*100)+'%'};
 function angGo(f){if(!FREE()||!bat()||!(S.ang>=1))return f();S.ang=0;const w=W,m=A.who;clear();toast('對手受夠了！',['換他們衝過來打',...pen(0)],1500);cheer(1);noise(500,.6,1,.1,1.2);go('riot');A.go2=()=>fight([m,...S.line.filter(n=>n!==m)].slice(0,6),foes().slice(0,6),q=>{W=w;bonus(Math.round(q.perf*.4),'打架');inc('win',q.win?1:0);(S.bj||=[]).push([m,brawlPt(q)]);if(!stays(q,0,m)&&S.bench.length){const nw=relieve(m);if(!A.end){off();A.who=nw;A.tot=S.tot?.(nw)}S.news.push(m+'倒下了，換'+nw+'上場')}hud();f()})}
@@ -464,7 +475,7 @@ function askB(n,o,m,f){if(!FREE()||W.jo!==undefined)return false;clear();JF({n:[
 /* 對手火氣滿了衝過來，等於他們不服這一球：打完看重播，亂判的就改回來，跟我們抗議的規則一樣 */
 function mobF(f){const m=pit()?S.me:S.line?.[S.at?.C]||'你';cheer(1);noise(500,.6,1,.1,1.2);fight([m,...[...(S.line||[]),...(S.spare||[])].filter(n=>n!==m)].slice(0,6),foes().slice(0,6),q=>{const w=W;if(pit()&&!stays(q,0,m)&&S.pen?.length){S.pout=[...(S.pout||[]),[m,S.opp,S.outs]];S.me=S.pen.shift();S.slip=0;W.jl=m+'倒下了，換'+S.me+'上來投'}else W.jl=q.win?'還打贏了':q.tie?'打成平手':'被打了一頓';bonus(Math.round(q.perf*.4),'打架');inc('win',q.win?1:0);inc('bp',brawlPt(q));f()})}
 function jcall(){const U=CFG.ump,st=S.uf&&game()?S.uf>0:Math.random()<(P.zone?U.wrong:.25)?!P.zone:P.zone;sfx('glove');A.end='';A.st=st;W.zm=.2;go('jc');toast(st?'好球！':'壞球！',[st?(S.uf>0&&!P.zone?'主審不敢看你':'打者站著看'):S.uf<0?'主審瞪著你':'主審搖頭'],1800);if(st)cheer(1);else if(canU()){umpBtn();vis('ltip',1);txt($('ltip'),'覺得他看錯了？')}}
-function jcEnd(st,u){clear();const L=u?A.UL:[];if(st){inc('sk');adv({},0);A.end='k';return evDone([36,36,18],u===1?'改判三振！':'三振！',...L)}const r=adv(HBM());A.end='bb';evDone(u?[14,16,8]:[26,24,14],u===3?'改判保送…':'保送…',...L,...lost(r))}
+function jcEnd(st,u){clear();const L=u?A.UL:[];if(st){inc('sk');adv({},0);A.end='k';return evDone([36,36,18],u===1?'改判三振！':'三振！',...L)}const r=adv(HBM());A.end='bb';evDone(u&&!A.u?.q?[14,16,8]:[26,24,14],u===3?'改判保送…':'保送…',...L,...lost(r))}
 
 /* ==================== 捕手 ==================== */
 const RUNK=k=>k==='steal'||k==='pick',LAST=()=>S.bases.every(x=>x);
