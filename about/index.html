@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>野球大追擊官網</title>
-<meta name="claude:search" content="第一人稱卡通棒球網頁遊戲「野球大追擊」的介紹頁，版面像手機的應用程式商店：上面是球場大圖、圖示和遊玩按鈕，往下是可以左右滑的遊戲畫面、玩法介紹、特殊日、12 支球隊、更新內容和常見問題。">
+<meta name="claude:search" content="第一人稱卡通棒球網頁遊戲「野球大追擊」的介紹頁，版面像手機的應用程式商店：上面是球場大圖、圖示和遊玩按鈕，往下是可以左右滑的遊戲畫面、玩法介紹、特殊日、明星賽、12 支球隊、更新內容和常見問題。">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="第一人稱卡通棒球遊戲。投球、打擊、蹲捕、守備都自己來，隊友漏接還能衝過去揍他。免費，打開網頁就能玩。">
 <meta name="theme-color" content="#fffdf2">
@@ -87,29 +87,32 @@ h2::before{content:"";flex:none;width:1.05em;height:1.05em;background:url("data:
 #pc .shot{width:min(86vw,640px)}
 #pc .shot img{border-radius:12px}
 
-#about .in{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(24px,5vw,72px)}
-#about p+p{margin-top:12px}
-#about .soon{align-self:start;background:var(--soft);border-radius:22px;padding:20px 22px}
-#about .soon img{width:min(230px,80%);margin:0 auto 10px;filter:grayscale(1);opacity:.7}
-#about .soon p{font-size:15px;color:var(--sub);margin:0;text-align:center}
-@media(max-width:760px){#about .in{grid-template-columns:minmax(0,1fr)}}
+#about .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+@media(max-width:860px){#about .in{grid-template-columns:minmax(0,1fr);gap:12px}}
 
 #modes ul{padding:0 var(--g);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:36px}
 #modes li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:center;padding:16px 0;border-top:2px dashed var(--line)}
 #modes li>img{width:112px;height:84px;object-fit:contain}
-#modes .top{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:clamp(20px,4vw,48px);background:var(--soft);border:0;border-radius:22px;padding:clamp(20px,3vw,34px);margin-bottom:16px}
-#modes .top>img{width:100%;height:auto}
+#modes .top{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;border:0;padding:0;margin-bottom:16px}
+#modes .top>div{background:var(--soft);border-radius:22px;padding:clamp(20px,3vw,32px)}
+#modes .top img{width:min(320px,100%);margin:0 auto 14px;aspect-ratio:2.1;object-fit:contain}
 #modes .top h3{font-size:24px}
 h3{font-size:19px;line-height:1.4}
 #modes p,.ev p,#days li p{color:var(--sub);font-size:16px;line-height:1.55}
 @media(max-width:980px){#modes ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:660px){#modes ul,#modes .top{grid-template-columns:minmax(0,1fr)}#modes .top>img{width:min(280px,100%);margin:auto}}
+@media(max-width:660px){#modes ul,#modes .top{grid-template-columns:minmax(0,1fr)}}
 
 .ev{width:min(82vw,420px)}
 .ev>img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:18px;border:3px solid var(--edge);margin-bottom:10px;background:#000}
 .ev .gl{object-position:50% 34%}
 #more{padding:0 var(--g);margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:36px}
 #more li{padding:12px 0;border-top:2px dashed var(--line)}
+
+#star .in{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:center}
+#star img{border-radius:18px;border:3px solid var(--edge)}
+#star li{padding:12px 0;border-top:2px dashed var(--line)}
+#star ul{margin-top:12px}#star li p{color:var(--sub);font-size:16px;line-height:1.55}
+@media(max-width:760px){#star .in{grid-template-columns:minmax(0,1fr)}}
 
 #teams li{width:172px;text-align:center}
 #teams img{height:132px;margin:0 auto 8px;object-fit:contain}
@@ -140,13 +143,13 @@ footer p{font-size:14px}
 </style>
 </head>
 <body>
-<header id="bar"><img src="img/icon.webp" alt=""><b>野球大追擊</b><nav aria-label="頁面內容"><a href="#modes">玩法</a><a href="#days">特殊日</a><a href="#teams">球隊</a><a href="#new">更新</a><a href="#faq">常見問題</a></nav><a class="play" href="../">遊玩</a></header>
+<header id="bar"><img src="img/icon.webp" alt=""><b>野球大追擊</b><nav aria-label="頁面內容"><a href="#modes">玩法</a><a href="#days">特殊日</a><a href="#star">明星賽</a><a href="#teams">球隊</a><a href="#new">更新</a><a href="#faq">常見問題</a></nav><a class="play" href="../">遊玩</a></header>
 <main>
 <div id="art"><img src="img/hero.webp" alt="從外野看出去的球場，手套在畫面下方，觀眾坐滿看台" width="2000" height="950"></div>
 <div id="app"><img src="img/icon.webp" alt="野球大追擊圖示" width="360" height="360"><div><h1>野球大追擊</h1><p class="t">第一人稱卡通棒球</p><div class="r"><a class="play" id="go" href="../">遊玩</a><span>網頁遊戲，免費</span></div></div></div>
 
 <dl id="facts">
-<div><dt>類別</dt><dd>運動</dd><small>棒球</small></div>
+<div><dt>生涯高中</dt><dd><i>3</i>年</dd><small>再打進職棒</small></div>
 <div><dt>積分模式</dt><dd><i>6</i>種</dd><small>1 到 9 局</small></div>
 <div><dt>賽季</dt><dd><i>30</i>場</dd><small>再打季後賽</small></div>
 <div><dt>球隊</dt><dd><i>12</i>隊</dd><small>各有主場</small></div>
@@ -157,14 +160,13 @@ footer p{font-size:14px}
 <section id="shots"><div class="h"><h2>遊戲畫面</h2><div class="seg" role="group" aria-label="裝置"><button data-v="ph" aria-pressed="true">手機</button><button data-v="pc" aria-pressed="false">電腦</button></div><div class="ar" data-for="shots"></div></div>
 <div class="row" id="ph" tabindex="0" aria-label="手機畫面"></div><div class="row" id="pc" tabindex="0" aria-label="電腦畫面" hidden></div></section>
 
-<section id="about"><div class="h"><h2>關於這個遊戲</h2></div><div class="in"><div>
+<section id="about"><div class="h"><h2>關於這個遊戲</h2></div><div class="in">
 <p>站上投手丘、蹲在本壘後面、守外野追高飛球，整場棒球都用第一人稱自己打。畫面是卡通風，手機和電腦都能玩。</p>
-<p>這裡的棒球火氣很大。隊友漏接，你有 5 秒可以衝過去揍他；換你失誤，他也會衝過來。被觸身球砸到可以衝上投手丘，覺得判決不公可以找主審理論，板凳清空就是全隊大亂鬥。</p>
-<p>想慢慢打，就建立自己的球隊、畫自己的隊徽，從例行賽一路拚到總冠軍。只有幾分鐘，就挑一種積分模式，挑戰自己的最高分。</p></div>
-<div class="soon"><img src="../logo-career.webp" alt="球星大追擊" loading="lazy" width="747" height="333"><p>生涯模式「球星大追擊」還在製作，<br>敬請期待。</p></div></div></section>
+<p>這裡的棒球火氣很大。隊友漏接，你有 5 秒可以衝過去揍他；換你失誤，他也會衝過來。被觸身球砸到可以衝上投手丘，板凳清空就是全隊大亂鬥。</p>
+<p>想慢慢打，可以帶自己的球隊拚總冠軍，或從高中新生一路打進職棒。只有幾分鐘，就挑一種積分模式，挑戰自己的最高分。</p></div></section>
 
 <section id="modes"><div class="h"><h2>玩法</h2></div><ul>
-<li class="top"><img src="../logo-season.webp" alt="" width="697" height="344"><div><h3>賽季大追擊</h3><p>建立球隊，打 30 場例行賽，拿到分區前兩名就進季後賽。每個打席和每一次守備都能自己來，也能交給隊友。打完有獎金可以逛商店，還有全壘打王、盜壘王、打架王等著你搶。</p></div></li>
+<li class="top"><div><img src="../logo-season.webp" alt="" width="697" height="344"><h3>賽季大追擊</h3><p>建立球隊、畫隊徽，打 30 場例行賽，拿到分區前兩名就進季後賽。每個打席和每一次守備都能自己來，也能交給隊友。球季中間還有明星賽，打完有獎金可以逛商店。</p></div><div><img src="../logo-career.webp" alt="" width="747" height="333"><h3>球星大追擊</h3><p>捏一張臉、選一個怪特性，從高中新生開始打。打盃賽、等選秀、進職棒，一路打到退休。路上有嘴巴很壞的宿敵、會記仇的隊友，還有不一定順利的戀愛。</p></div></li>
 <li><img src="../logo.webp" alt="" loading="lazy"><div><h3>草皮大追擊</h3><p>守外野。看箭頭追落點，飛身撲接，再傳回壘包。</p></div></li>
 <li><img src="../logo-infield.webp" alt="" loading="lazy"><div><h3>紅土大追擊</h3><p>守內野。接滾地球、補位、傳對壘包，擋路的隊友可以踢開。</p></div></li>
 <li><img src="../logo-fire.webp" alt="" loading="lazy"><div><h3>火球大追擊</h3><p>當投手。投完球還要接強襲球、補一壘、牽制跑者。</p></div></li>
@@ -183,10 +185,18 @@ footer p{font-size:14px}
 <article class="ev"><img src="img/e-fan.webp" alt="夜間球場，投手把球投過來" loading="lazy"><h3>球迷接殺日</h3><p>打進看台的球被球迷接到就出局，換你當球迷搶球。</p></article>
 </div><ul id="more"></ul></section>
 
+<section id="star"><div class="h"><h2>明星賽和大亂鬥</h2></div><div class="in"><img src="img/d-champ.webp" alt="兩隊明星在投手丘旁邊打成一團，右上角倒數計時" loading="lazy" width="1200" height="750"><div><p>賽季打完第 15 場，球迷會票選南北兩區的明星，連打三個活動。</p><ul>
+<li><h3>全壘打大賽</h3><p>比誰轟得多。飛進看台的球可能被球迷接走，剛好過牆的也可能被外野手沒收。</p></li>
+<li><h3>明星對抗賽</h3><p>南區對北區，你帶自己這一區的明星隊。</p></li>
+<li><h3>大亂鬥</h3><p>第一回合兩隊對打，第二回合打裁判。打贏裁判才是打架冠軍，輸了全部被驅逐。</p></li>
+</ul></div></div></section>
+
 <section id="teams"><div class="h"><h2>12 支球隊</h2><div class="ar" data-for="teams"></div></div>
 <p class="lead">每隊有自己的球風和主場。開季時，你的球隊會隨機取代其中一隊。</p><ul class="row" tabindex="0" aria-label="球隊"></ul></section>
 
 <section id="new"><div class="h"><h2>最近更新</h2></div><div class="in"><ol>
+<li><time datetime="2026-12-31">2026 年 12 月 31 日</time><p>生涯模式「球星大追擊」上線，從高中打到職棒退休。</p></li>
+<li><time datetime="2026-12-31">2026 年 12 月 31 日</time><p>賽季加入明星賽和大亂鬥。排行榜多了勝投王、三振王和救援王，球員也都有了姓。</p></li>
 <li><time datetime="2026-12-30">2026 年 12 月 30 日</time><p>賽季加入 16 種特殊日和特殊日練習。商店多了特殊日球具，以及更多球棒、手套和全壘打慶祝效果。</p></li>
 <li><time datetime="2026-12-30">2026 年 12 月 30 日</time><p>賽季開打前可以選一個守備位置守整場。12 支球隊和 12 座客場各有特色。</p></li>
 <li><time datetime="2026-12-30">2026 年 12 月 30 日</time><p>新增盜壘王和完整統計數據，商店的嗆聲風格增加到 7 種，可以先試聽。</p></li>
@@ -196,14 +206,14 @@ footer p{font-size:14px}
 <details open><summary>要怎麼開始玩？</summary><p>按「遊玩」就會打開遊戲，不用下載，也不用註冊。第一次玩會先帶你走一遍草皮大追擊的教學，可以跳過。</p></details>
 <details><summary>手機和電腦怎麼操作？</summary><p>手機用左手拖曳跑位，右手按畫面上的按鈕，直拿橫拿都可以。電腦用滑鼠，或用方向鍵、WASD 移動，空白鍵接球和揮棒，數字 1 到 4 傳壘包。</p></details>
 <details><summary>可以放到手機主畫面嗎？</summary><p>可以。先打開遊戲，再用瀏覽器的分享或選單，選「加入主畫面」，之後點圖示就能玩。</p></details>
-<details><summary>紀錄存在哪裡？</summary><p>賽季進度和最高分只存在你自己的瀏覽器裡。換手機或換瀏覽器不會跟著過去，清除瀏覽器資料時也會一起刪掉。</p></details>
+<details><summary>紀錄存在哪裡？</summary><p>賽季、生涯的進度和最高分只存在你自己的瀏覽器裡。換手機或換瀏覽器不會跟著過去，清除瀏覽器資料時也會一起刪掉。</p></details>
 </div></section>
 
 <section id="info"><div class="h"><h2>資訊</h2></div><div class="in"><dl>
 <div><dt>類別</dt><dd>運動遊戲</dd></div>
 <div><dt>價格</dt><dd>免費</dd></div>
 <div><dt>裝置</dt><dd>手機、平板、電腦的瀏覽器</dd></div>
-<div><dt>大小</dt><dd>約 2.6 MB</dd></div>
+<div><dt>大小</dt><dd>約 3.1 MB</dd></div>
 <div><dt>網路</dt><dd>打開遊戲時需要連線</dd></div>
 <div><dt>語言</dt><dd>繁體中文（台灣）</dd></div>
 <div><dt>難度</dt><dd>新手、一般、職棒</dd></div>
@@ -215,8 +225,8 @@ footer p{font-size:14px}
 {
 const $=(s,e=document)=>e.querySelector(s),all=(s,e=document)=>[...e.querySelectorAll(s)];
 /* 遊戲畫面：檔名、下面的小字、給看不到圖的人的說明。換圖只要換 img/ 裡同名的檔案 */
-const PH=[['bat','打擊','打者視角，球正飛過來'],['pit','投球','投手視角，球剛出手'],['punch','隊友衝過來算帳','隊友站在面前，拳頭已經舉起來'],['fight','板凳清空','兩隊在投手丘旁邊打成一團'],['out','外野守備','外野視角，箭頭指著落點'],['cat','蹲捕，抓盜壘','捕手視角，準備傳二壘或一壘'],['in','內野傳球','內野視角，四個傳球方向'],['season','賽季','賽季主畫面，第一場對諸羅火雞'],['glow','螢光球日','全場關燈，只有球具和壘包發光']];
-const PC=[['d-pit','投球','電腦版投手畫面'],['d-bat','打擊','電腦版打者畫面'],['d-fight','板凳清空','電腦版打架畫面'],['d-cat','蹲捕','電腦版捕手畫面']];
+const PH=[['bat','打擊','打者視角，球正飛過來'],['pit','投球','投手視角，球剛出手'],['punch','隊友衝過來算帳','隊友站在面前，拳頭已經舉起來'],['fight','板凳清空','兩隊在投手丘旁邊打成一團'],['out','外野守備','外野視角，箭頭指著落點'],['cat','蹲捕，抓盜壘','捕手視角，準備傳二壘或一壘'],['in','內野傳球','內野視角，四個傳球方向'],['season','賽季','賽季主畫面，第一場對諸羅火雞'],['c-face','生涯，先捏一張臉','捏臉畫面，有十幾張做好的臉可以挑'],['c-gift','生涯，選從小就會的事','特性清單，有阿嬤餵太飽、陀螺小霸王等'],['c-hub','生涯，高中盃賽','高中一年級，下一場比賽前的畫面'],['champ','大亂鬥','明星賽的大亂鬥，兩區明星打成一團'],['glow','螢光球日','全場關燈，只有球具和壘包發光']];
+const PC=[['d-pit','投球','電腦版投手畫面'],['d-bat','打擊','電腦版打者畫面'],['d-fight','板凳清空','電腦版打架畫面'],['d-cat','蹲捕','電腦版捕手畫面'],['d-champ','大亂鬥','電腦版大亂鬥畫面']];
 const fig=(a,w,h)=>a.map(([f,t,d],i)=>`<figure class="shot"><img src="img/${f}.webp" alt="${d}" width="${w}" height="${h}"${i>3?' loading="lazy"':''}><figcaption>${t}</figcaption></figure>`).join('');
 $('#ph').innerHTML=fig(PH,600,1298);$('#pc').innerHTML=fig(PC,1200,750);
 $('#more').innerHTML=[['自由心證日','沒有裁判，好壞球和出局都由守備的隊自己判。'],['一局決勝日','只打一局，一次有 9 個出局數。'],['贏一局得一分','每局得分多的隊拿 1 分，前兩局全輸也能翻盤。'],['位置大風吹','大風一吹，全隊的守備位置都打亂。'],['禁止揍人日','先動手的隊扣 1 分，記得拉住火大的隊友。'],['加倍球日','按下「加倍」，這個打席的得分和出局都乘 2。'],['攻守對調','今天換守備的隊得分，抓到出局就是安打。'],['慢壘規則日','每個打席從一好一壞開始，還能投慢壘球。'],['全壘打才得分日','只有全壘打能得分，壘上的人一起算。'],['觀眾點菜','每局的規則由觀眾決定，越大聲越有機會。'],['強迫取分日','一開局壘上就有人，沒得分反而倒扣。']].map(([n,t])=>`<li><h3>${n}</h3><p>${t}</p></li>`).join('');
