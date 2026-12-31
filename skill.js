@@ -9,7 +9,7 @@ const{X,add}=K,{cl}=X,KS=['pow','bat','eye','arm','ctl','spin'],HIT=['pow','bat'
 
 /* ==================== 可以調整的數值 ==================== */
 const CFG={
-  start:{avg:30,own:44,oth:23,pit:14,km:[137,140,143,146]}, // 三圍起始平均、開局選到的那項、同一組的另外兩項、選投手的人投球三項各多多少、同階段平均投手的直球球速（高一到高三、職棒）
+  start:{avg:30,own:44,oth:23,pit:14,km:[137,140,143,146],top:[70,22]}, // top 是練到超過多少以後球速再往上加、練滿多加幾公里（最快約 177，和對手最快的投手一樣）； 三圍起始平均、開局選到的那項、同一組的另外兩項、選投手的人投球三項各多多少、同階段平均投手的直球球速（高一到高三、職棒）
   // 投手和野手的差別，免得太容易二刀流：投手的 bat、eye 起始少多少；投手的打擊、野手去投球那場的投打成長剩幾倍（除以二是作者定的）；野手投球時球速打折多少
   role:{hit:8,gain:.5,onHill:20},
   // 每做一件事的表現分；ab 是出局的打數、in 是投一局、out 是打成滾地球或飛球出局；all 和 ph 是抓到一個出局、被打一支安打，投球三項都算
@@ -80,8 +80,8 @@ function odds(s){const a=Z().ab;gr();return{h:cl((.17+a.bat*.0022+((s.h||0)+3)/(
 function innings(n){const L={po:0,pk:0,pbb:0,ph:0};for(let i=0;i<n*3;){const r=duel('',Z().me.n);if(r==='bb')L.pbb++;else if(r==='k'||r==='out'){i++;L.po++;if(r==='k')L.pk++}else L.ph++}return L}
 // 場上輪到你打或守的時候，對手也看三圍：投手的球速和準度、打者難不難纏
 const arm=n=>{const P=npc(n),L=lv();return{v:1+(P.arm-L)*.0015,c:(P.ctl-L)*.0015}},bat=n=>(npc(n).bat-lv())*.001;
-// 自己選球路時的本事：0 是同階段的平均，大約 -1 到 1；km 是直球大概的球速
-const mound=()=>{gr();const a=Z().ab,L=lv(),f=k=>cl((a[k]-L)/42,-1,1);return{rep:Z().rep,p:cl((pitP()-L)/42,-1,1),c:f('ctl'),s:f('spin'),km:CFG.start.km[HS()?cl((Z().y||1)-1,0,2):3]}};
+// 自己選球路時的本事：0 是同階段的平均，大約 -1 到 1；km 是同階段平均的直球球速，v 是你的倍率
+const mound=()=>{gr();const a=Z().ab,L=lv(),f=k=>cl((a[k]-L)/42,-1,1),p=cl((pitP()-L)/42,-1,1),km=CFG.start.km[HS()?cl((Z().y||1)-1,0,2):3],[t0,t1]=CFG.start.top;return{rep:Z().rep,p,c:f('ctl'),s:f('spin'),km,v:1+.09*p+Math.max(0,pitP()-t0)/(100-t0)*t1/km}};
 // 職棒打到一半，照目前的速度，季末每一項會比門檻多多少
 const trend=()=>{const g=gr(),n=Math.max(1,Z().g);return Object.fromEntries(KS.map(k=>[k,g.r[k]*30/n-CFG.pro.need[k]]))};
 return{CFG,trend,mound,thrown,rep,learn,mix,KS,init,gr,play,bump,season,best,ready,npc,lv,duel,odds,innings,arm,bat,hitP,pitP};

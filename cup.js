@@ -31,7 +31,7 @@ function done(us,th,w,me){const p=P();p.log.push({r:rname(),o:opp(),us,th,w:w?1:
 
 /* ==================== 不是自己打的場 ==================== */
 const T=(n,p)=>{let k=0;while(n-->0)if(Math.random()<p)k++;return k};
-function sim(){const z=Z(),a=z.ab,s=z.st,o=opp(),p=P(),me=z.me.n,up0=K.starts(),L={g:1,pa:up0?pick([2,3,3,3]):1},c=(k,n=1)=>L[k]=(L[k]||0)+n,ev=[];
+function sim(){const z=Z(),a=z.ab,s=z.st,o=opp(),p=P(),me=z.me.n,up0=K.starts(),nb=K.noBat(),L={g:1,pa:nb?0:up0?pick([2,3,3,3]):1},c=(k,n=1)=>L[k]=(L[k]||0)+n,ev=[];
   const O=K.SK.odds(s);for(let i=0;i<L.pa;i++){if(Math.random()<O.bb){c('bb');continue}c('ab');if(Math.random()<O.h){c('h');if(Math.random()<O.hr){c('hr');c('rbi',pick([1,1,2]))}else{const q=Math.random();if(q<.22)c('d2');else if(q<.22+K.d3(me))c('d3');if(Math.random()<.35)c('rbi')}}else if(Math.random()<O.k)c('k')}
   if((L.h||0)-(L.hr||0)+(L.bb||0)&&Math.random()<.08+a.spd*.005)c(Math.random()<.6+a.spd*.003?'sb':'sx');
   if(Math.random()<.02+Math.min(.22,(s.bw+s.bl)/Math.max(1,s.g)*.3)){const f=(K.fightN('s')+K.fightN('d')+K.fightN('m'))/300,ok=Math.random()<cl(.35+f*.6,.3,.9);c(ok?'bw':'bl');if(!ok)z.fx.eye=2;ev.push(ok?'打贏一場架':'打架打輸了')}
@@ -43,7 +43,7 @@ function sim(){const z=Z(),a=z.ab,s=z.st,o=opp(),p=P(),me=z.me.n,up0=K.starts(),
   for(let k=us-rb;k-->0;){const n=pick(M),h=Math.random()<.17?1:0;K.plus(i,n,1,h,1);K.bats(i,n,1)}for(let k=0;k<12;k++)K.bats(i,pick(M),0);
   const own=up0&&z.me.pos==='P'&&Math.random()<.4,ps=z.mates.filter(m=>m.p==='P');if(!own)K.arm1(i,ps[z.g%ps.length].n,K.CFG.innings*3,th,w?1:0,0);K.credit(o,th,us);K.league(o);if(own){const q=K.SK.innings(K.CFG.innings);q.ph=Math.max(q.ph,th-q.pbb);Object.assign(L,q,{pg:1,gs:1,cg:1,sho:th?0:1,bf:q.po+q.ph+q.pbb,phr:Math.min(T(q.ph,.09),th),pr:th,er:th,eo:q.po,[w?'pw':'pl']:1});K.plus(i,me,0,0,0,0,0,0,K.CFG.innings,th,0,0,0,0,w?1:0,L.pk,0)}
   z.g++;for(const k in K.st0()){add(z.st,k,L[k]||0);add(z.tot,k,L[k]||0)}K.grow({...L,won:w?1:0},CFG.grow);K.trust(w?2:0);K.day();
-  const q={n:z.g,cn:CUP[p.c].s,r:rname(),o,us,th,w:w?1:0,txt:`${L.ab||0} 打數 ${L.h||0} 安打${L.hr?'，'+L.hr+' 支全壘打':''}${rb?'，'+rb+' 分打點':''}${L.sb?'，盜壘成功':''}${own?'，先發投 '+K.CFG.innings+' 局、'+L.pk+' 次三振、丟 '+th+' 分':''}${ev.length?'，'+ev.join('，'):''}`};q.end=done(us,th,w,0);return q}
+  const q={n:z.g,cn:CUP[p.c].s,r:rname(),o,us,th,w:w?1:0,txt:`${nb?'專心投球':(L.ab||0)+' 打數 '+(L.h||0)+' 安打'}${L.hr?'，'+L.hr+' 支全壘打':''}${rb?'，'+rb+' 分打點':''}${L.sb?'，盜壘成功':''}${own?'，先發投 '+K.CFG.innings+' 局、'+L.pk+' 次三振、丟 '+th+' 分':''}${ev.length?'，'+ev.join('，'):''}`};q.end=done(us,th,w,0);return q}
 // 一直打到輪到自己的那一場、該練拳了，或是這一盃結束
 function skip(){const z=Z(),L=[];do L.push(sim());while(!L.at(-1).end&&!z.wk&&!end()&&!mine());K.nicks();K.mods();K.R={L};K.ST.skipped();K.save()}
 
