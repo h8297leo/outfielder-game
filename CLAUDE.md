@@ -60,7 +60,7 @@ GitHub 的 `main` 是唯一的最新版。電腦或其他地方的副本都只�
 
 ### 存檔
 
-存在玩家自己瀏覽器的 localStorage，前面都有 `grass3d_`：`opt` 設定、`best` 最高分、`rank` 積分排行榜、`season` 賽季、`logo` 自己畫的隊徽、`tut` 看過哪些教學。
+存在玩家自己瀏覽器的 localStorage，前面都有 `grass3d_`：`opt` 設定、`best` 最高分、`rank` 積分排行榜、`season` 賽季、`logo` 自己畫的隊徽、`tut` 看過哪些教學、`umps` 每個主審被揍過幾次。
 
 已經有人在玩。改 `season` 的格式時一定要能讀舊存檔（參考 `season.js` 的 `grow()` 和 `seat()`），不能讓進行中的賽季壞掉。計分方式大改時換新的紀錄代號，不要和舊分數混在一起。現在的代號：外野 `g9`、內野 `gi9`、休息室 `gd9`、打者 `gb9`、捕手 `gc10`、投手 `gp1`。
 
