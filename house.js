@@ -5,10 +5,10 @@
 window.makeHouse=function({K,X}){
 const{cl,sfx}=X,{INK}=K,Z=()=>K.Z;
 /* ==================== 可以調整的價錢和選項 ==================== */
-const PAINT=10; // 換一種要錢的顏色
-const WALL=[['奶油白','#fff3d6'],['天空藍','#a9dcf5'],['薄荷綠','#b9ecc6'],['檸檬黃','#ffe66b',PAINT],['蜜桃粉','#ffc2cf',PAINT],['亮橘','#ffa654',PAINT],['葡萄紫','#c7b2f2',PAINT],['水泥灰','#c3cdd6',PAINT]],
- ROOF=[['磚紅','#d9523c'],['深藍','#2b5fb0'],['草綠','#3f9b57'],['香蕉黃','#ffcf3a',PAINT],['桃紅','#ff5f9e',PAINT],['紫色','#7d5bd0',PAINT],['巧克力','#7a4b2c',PAINT],['墨黑','#39434f',PAINT]],
- BIKE=[['紅色','#e8402f'],['藍色','#2b7fe0'],['黃色','#ffc21f'],['綠色','#35a35c'],['粉紅','#ff7fb0']];
+const PAINT=10,BPAINT=5; // 換房子的顏色、換腳踏車的顏色。只有每排第一個（一開始那套）不用錢
+const WALL=[['奶油白','#fff3d6'],['天空藍','#a9dcf5',PAINT],['薄荷綠','#b9ecc6',PAINT],['檸檬黃','#ffe66b',PAINT],['蜜桃粉','#ffc2cf',PAINT],['亮橘','#ffa654',PAINT],['葡萄紫','#c7b2f2',PAINT],['水泥灰','#c3cdd6',PAINT]],
+ ROOF=[['磚紅','#d9523c'],['深藍','#2b5fb0',PAINT],['草綠','#3f9b57',PAINT],['香蕉黃','#ffcf3a',PAINT],['桃紅','#ff5f9e',PAINT],['紫色','#7d5bd0',PAINT],['巧克力','#7a4b2c',PAINT],['墨黑','#39434f',PAINT]],
+ BIKE=[['紅色','#e8402f'],['藍色','#2b7fe0',BPAINT],['黃色','#ffc21f',BPAINT],['綠色','#35a35c',BPAINT],['粉紅','#ff7fb0',BPAINT]];
 // 每一格：代號、名字、價錢（0 是一開始就有）
 const HOUSE=[
  ['fl','樓層',[[1,'平房',0],[2,'兩層樓',200],[3,'三層樓',500],[4,'四層樓',1000],[5,'五層樓',2000]]],
@@ -16,15 +16,17 @@ const HOUSE=[
  ['wc','牆壁顏色',WALL.map(([n,c,p],i)=>[i,n,p||0,c])],
  ['rc','屋頂顏色',ROOF.map(([n,c,p],i)=>[i,n,p||0,c])],
  ['yd','院子',[['flower','花圃',30],['dog','狗和狗屋',50],['net','打擊練習網',120],['pool','游泳池',800],['statue','自己的銅像',1500]]]];
+const BK=['bk','腳踏車的顏色',BIKE.map(([n,c,p],i)=>[i,n,p||0,c])];
 const DEF={fl:1,rf:'gable',wc:0,rc:0,bk:0},WEAR=[['head','頭上'],['shades','眼睛'],['neck','脖子'],['back','背後'],['shoe','球鞋']];
-const hm=()=>{const z=Z();z.hm||={};for(const k in DEF)z.hm[k]??=DEF[k];z.hm.yd||={};z.hm.own||={};return z.hm};
+// 正在用的顏色一律算買過，以前免費換的不會不見
+const hm=()=>{const z=Z();z.hm||={};for(const k in DEF)z.hm[k]??=DEF[k];z.hm.yd||={};z.hm.own||={};for(const k of['wc','rc','bk'])z.hm.own[k+':'+z.hm[k]]=1;return z.hm};
 const rich=()=>!!Z().T,money=()=>Z().money||0;
 
 /* ==================== 狀態 ==================== */
 // tab 是打開的那一頁（沒有就是門口），pv 是點了還沒買的，先讓玩家看樣子
 let tab='',pv=null,was=0,hey=0,cur=null,szK='';
 const eq=s=>pv?.s===s?pv.id:Z().eq?.[s]||'',now=()=>{const h=hm(),o={fl:h.fl,rf:h.rf,wc:h.wc,rc:h.rc,bk:h.bk,yd:{...h.yd},car:eq('car')};if(pv){if(pv.s==='yd')o.yd[pv.id]=1;else if(pv.s in DEF)o[pv.s]=pv.id}return o};
-const item=(s,id)=>HOUSE.find(x=>x[0]===s)?.[2].find(x=>String(x[0])===String(id));
+const item=(s,id)=>(s==='bk'?BK:HOUSE.find(x=>x[0]===s))?.[2].find(x=>String(x[0])===String(id));
 
 /* ==================== 2D：自己一張畫布，不動到球場 ====================
    單位是公尺，x 往右，y 往上，0 是房子前面的地面，負的是前院（越負越靠近玩家）。線條粗細和捏臉一樣是深藍粗線 */
@@ -155,9 +157,9 @@ const cloud=(d,t,s)=>`<button data-hzgo="${d}"><svg viewBox="0 0 182 104" preser
 function sky(){const z=Z(),g=z.G&&z.G.k!=='pk'?'比賽打到一半':'';if(z.stage==='hs'){K.cup().ready();const e=K.cup().end();return cloud('sch','去學校',z.wk&&!z.G?'放學後練拳':'隊友和成績')+cloud('park','去球場',z.G?'比賽打到一半':z.wk?'打野團':e?'這一年打完了':'對'+K.SC[K.cup().opp()].s)}
  if(z.stage==='ret')return cloud('','翻相簿','你的生涯回顧');if(z.stage==='pro')return cloud('park','去球場',g||`職棒第 ${z.py} 季`);
  return({iv:cloud('','去見球探','他們在等你'),draft:cloud('','去選秀大會','穿好看一點'),signed:cloud('','去球隊報到','第一天上班'),try:cloud('','去測試會','記得帶手套')})[z.stage]||cloud('','出門','')}
-const price=(p,own)=>own?'已經有了':p?p+' 萬':'免費';
+const price=(p,own)=>own||!p?'已經有了':p+' 萬';
 function tile(s,id,n,p,own,on,c){const v=pv&&pv.s===s&&String(pv.id)===String(id);return`<button data-hzi="${s}:${id}" aria-pressed="${!!on}" class="${v?'pv':''}">${c?`<u style="background:${c}"></u>`:''}${n}<small>${on?'使用中':price(p,own)}</small></button>`}
-function list(){const h=hm(),z=Z(),W=K.P0.wears();if(tab==='car')return`<h4>腳踏車的顏色</h4>`+BIKE.map(([n,c],i)=>tile('bk',i,n,0,0,h.bk===i,c)).join('')+'<h4>停在車庫裡的車</h4>'+tile('car','','腳踏車',0,1,!z.eq?.car)+K.P0.garage().map(k=>{const x=W[k];return tile('car',k,x[1],x[2],z.own?.[k],z.eq?.car===k)}).join('');
+function list(){const h=hm(),z=Z(),W=K.P0.wears();if(tab==='car')return`<h4>腳踏車的顏色</h4>`+BK[2].map(([i,n,p,c])=>tile('bk',i,n,p,h.own['bk:'+i],h.bk===i,c)).join('')+'<h4>停在車庫裡的車</h4>'+tile('car','','腳踏車',0,1,!z.eq?.car)+K.P0.garage().map(k=>{const x=W[k];return tile('car',k,x[1],x[2],z.own?.[k],z.eq?.car===k)}).join('');
  if(tab==='me')return WEAR.map(([s,n])=>`<h4>${n}</h4>`+Object.values(W).filter(x=>x[4]===s).map(x=>tile(s,x[0],x[1],x[2],z.own?.[x[0]],z.eq?.[s]===x[0])).join('')).join('');
  return HOUSE.find(x=>x[0]===cat)[2].map(([id,n,p,c])=>tile(cat,id,n,p,h.own[cat+':'+id]||cat==='fl'&&id<h.fl,cat==='yd'?h.yd[id]:h[cat]===id,c)).join('')}
 function buyBar(){if(!pv)return`<p>${rich()?'點一下先看樣子，喜歡再買。':'打進職棒領到獎金，就能慢慢裝修。先點來看看樣子。'}</p>`;const p=cost();return rich()?`<button class="big" data-hzbuy ${money()<p?'disabled':''}>${money()<p?`還差 ${p-money()} 萬`:`買下「${pvN()}」　${p} 萬`}</button>`:`<button class="big" disabled>打進職棒再來買，${p} 萬</button>`}
@@ -166,9 +168,8 @@ function html(){const T2={house:'裝修房子',car:'車庫',me:'打扮自己'},m
  if(tab)return`<div class="hzt">${mo}</div><div class="hzp" role="group" aria-label="${T2[tab]}"><header><h3>${T2[tab]}</h3><button data-hzt="">好了</button></header>${tab==='house'?`<div class="tb" style="--n:5">${HOUSE.map(([k,n])=>`<button data-hzc="${k}" aria-pressed="${k===cat}">${n.replace('顏色','<br>顏色').replace('樣式','<br>樣式')}</button>`).join('')}</div>`:'<span></span>'}<div class="hzl">${list()}</div><div class="hzy">${buyBar()}</div></div>`;
  return`<div class="hzt"><button data-exit>回首頁</button>${mo}</div><div class="hzs">${sky()}</div><div class="hzb">${Object.entries(T2).map(([k,n])=>`<button data-hzt="${k}">${n}</button>`).join('')}</div>`}
 function re(){const l=document.querySelector('#car .hzl'),y=l?.scrollTop||0;K.render();const n=document.querySelector('#car .hzl');if(n)n.scrollTop=y}
-/* 點一格：有的、免費的直接換上，要錢的先試看 */
-function choose(s,id){const h=hm(),z=Z(),wear=!(s in DEF)&&s!=='yd';if(s==='bk'){h.bk=+id;pv=null}
- else if(wear){if(!id||z.own?.[id]){pv=null;z.eq||={};z.eq[s]=z.eq[s]===id&&s!=='car'?'':id;if(rich())K.dress()}else pv=pv?.id===id?null:{s,id}}
+/* 點一格：有的直接換上，沒有的先試看 */
+function choose(s,id){const h=hm(),z=Z(),wear=!(s in DEF)&&s!=='yd';if(wear){if(!id||z.own?.[id]){pv=null;z.eq||={};z.eq[s]=z.eq[s]===id&&s!=='car'?'':id;if(rich())K.dress()}else pv=pv?.id===id?null:{s,id}}
  else{const t=item(s,id),v=t[0],own=!t[2]||h.own[s+':'+v]||s==='fl'&&v<h.fl;if(!own)pv=pv&&pv.s===s&&pv.id===v?null:{s,id:v};else{pv=null;if(s==='yd')h.yd[v]=h.yd[v]?0:1;else h[s]=v;if(s==='fl')for(const x of item0('fl'))if(x[0]<=Math.max(v,h.mx||1))h.own['fl:'+x[0]]=1}}
  K.save();sync();re()}
 const item0=k=>HOUSE.find(x=>x[0]===k)[2];
