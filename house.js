@@ -42,7 +42,7 @@ function gearOf(){const f={...K.fx(),hold:eq('hold')};if(pv&&pv.s in WX.SLOT)f[F
 const play1=()=>{heyT=X.time();hey=heyT+(WX.DUR[eq('sig')]||2)},acting=t=>pv?.s==='sig'||hey>t;
 /* 人物是 body.js 畫的，跟比賽裡的守備球員同一種造型。回傳畫好的那一塊，y 是腳底離下緣多少 */
 const BD=window.makeBody({K,X});
-function myself(mood){const f=gearOf(),k=K.kit(),me=Z().me,W=K.P0.wears(),F=f.hc===undefined?me.face:{...me.face,hc:f.hc},gl=W[eq('glove')]?.[5]||['#e0873d','#b8642a'],q=BD.make({key:JSON.stringify([F,k.cap,k.l,f,me.no,gl,eq('bat'),fontK]),fx:f,hold:f.hold,sk:K.SKIN[F.skin],hair:K.hair3(F),draw:(g,m)=>K.feat(g,F,m,f),j:'#ffffff',pn:'#fffdf2',cp:k.cap,l:k.l,no:me.no,jc:k.jc,sock:k.cap,shoe:f.shoe||'#17324a',glove:gl,bat:W[eq('bat')]?.[5],w:[.86,1,1.12,1.26,.93][F.body],gear:K.P0.gear(f)},'me');q.face(mood);return q}
+function myself(mood){const f=gearOf(),k=K.kit(),me=Z().me,W=K.P0.wears(),F=f.hc===undefined?me.face:{...me.face,hc:f.hc},bare=f.hat==='bare',gl=W[eq('glove')]?.[5]||['#e0873d','#b8642a'],q=BD.make({key:JSON.stringify([F,k.cap,k.l,f,me.no,gl,eq('bat'),fontK]),fx:f,hold:f.hold,sk:K.SKIN[F.skin],hair:K.hair3(F,bare),draw:(g,m)=>{if(bare)K.bangs(g,F);K.feat(g,F,m,f)},j:'#ffffff',pn:'#fffdf2',cp:bare?'':k.cap,cc:k.cap,l:k.l,no:me.no,jc:k.jc,sock:k.cap,shoe:f.shoe||'#17324a',glove:gl,bat:W[eq('bat')]?.[5],w:[.86,1,1.12,1.26,.93][F.body],gear:K.P0.gear(f)},'me');q.face(mood);return q}
 const TALL=2.16,ROOM=3.5;let fontK=0;
 /* 另一半：結婚後都在，交往中照感情決定這次回家有沒有遇到（感情 80 就是八成）。離家出走時不會在。衣服照身分 */
 const CLO={rep:['#8f7bd8','#4b3f7d'],chk:['#ff9d2e','#7a4b2c'],mas:['#58cf9a','#2f7d5c'],mgr:['#ff5a45','#17324a'],chr:['#ffd23e','#e8402f'],riv:['#3f8fe8','#22304f'],cls:['#ff9fc0','#5a6fb0'],sen:['#9fd8f2','#39537f'],jun:['#fff0b8','#d9705a']};
@@ -97,7 +97,7 @@ function html(){const T2={house:'裝修房子',car:'車庫',me:'打扮自己',sf
  return`<div class="hzt"><button data-exit>回首頁</button>${mo}</div><div class="hzs">${sky()}</div><div class="hzb">${Object.entries(T2).map(([k,n])=>`<button data-hzt="${k}">${n}</button>`).join('')}</div>`}
 function re(){const l=document.querySelector('#car .hzl,#car .sfl'),y=l?.scrollTop||0;K.render();const n=document.querySelector('#car .hzl,#car .sfl');if(n)n.scrollTop=y}
 /* 點一格：有的直接換上，沒有的先試看 */
-function choose(s,id){const h=hm(),z=Z(),wear=!(s in DEF)&&s!=='yd';if(wear){if(!id||z.own?.[id]){pv=null;z.eq||={};z.eq[s]=z.eq[s]===id&&s!=='car'?'':id;if(rich())K.dress();if(s==='sig')play1()}else{pv=pv?.id===id?null:{s,id};heyT=X.time()}}
+function choose(s,id){const h=hm(),z=Z(),wear=!(s in DEF)&&s!=='yd';if(wear){if(!id||z.own?.[id]||!K.P0.wears()[id][2]){pv=null;z.eq||={};z.eq[s]=z.eq[s]===id&&s!=='car'?'':id;if(rich())K.dress();if(s==='sig')play1()}else{pv=pv?.id===id?null:{s,id};heyT=X.time()}}
  else{const t=item(s,id),v=t[0],own=!t[2]||h.own[s+':'+v]||s==='fl'&&v<h.fl;if(!own)pv=pv&&pv.s===s&&pv.id===v?null:{s,id:v};else{pv=null;if(s==='yd')h.yd[v]=h.yd[v]?0:1;else h[s]=v;if(s==='fl')for(const x of item0('fl'))if(x[0]<=Math.max(v,h.mx||1))h.own['fl:'+x[0]]=1}}
  K.save();re()}
 const item0=k=>HOUSE.find(x=>x[0]===k)[2];
