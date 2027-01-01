@@ -226,8 +226,10 @@ function begin(key){M0='play';S={key,ii:0,q:[],...base()};Object.defineProperty(
   X.enter('play');show('');toast('');if(key==='g')inning();else nextP()}
 // 打者和捕手模式借用這裡的打架：傳入兩隊名字，打完用 cb 回報
 // 生涯模式：MO.hp、MO.fhp 決定兩隊每個人上場時的血量
-// 打架統計：S.fs[隊][第幾個人] = {fh 打中, ft 被打中, fk 擊倒, fw 投擲}。打完把名字填上，交給 heard 裡登記的每個模式，也放進 cb 的 r.fs。tag 是這場架從哪裡來
-const heard=[],note=(q,k)=>{if(live()&&S.fs){const o=S.fs[q.team][q.k]||={};o[k]=(o[k]||0)+1}},fsOut=()=>{const t=S.tag,fs=[MATES,FOES].map((l,i)=>Object.fromEntries(Object.entries(S.fs[i]).map(([k,v])=>[l[k],v]).filter(x=>x[0])));for(const f of heard)f(fs,t);return fs};
+// 打架統計：S.fs[隊][第幾個人] = {fh 打中, ft 被打中, fk 擊倒, fw 投擲, fb 球棒打飛, fu 水桶潑中, fm 最高連擊}。打完把名字填上，交給 heard 裡登記的每個模式，也放進 cb 的 r.fs。tag 是這場架從哪裡來
+const heard=[],note=(q,k)=>{if(live()&&S.fs){const o=S.fs[q.team][q.k]||={};o[k]=(o[k]||0)+1}},
+  // 連擊：1.8 秒內接著打中就往上加，被打中就歸零，和畫面上跳的「連擊」同一種算法
+  combo=(q,o)=>{q.cb=B.t<q.cbT?q.cb+1:1;q.cbT=B.t+1.8;o.cbT=0;if(live()&&S.fs&&q.cb>1){const a=S.fs[q.team][q.k];a.fm=Math.max(a.fm||0,q.cb)}},fsOut=()=>{const t=S.tag,fs=[MATES,FOES].map((l,i)=>Object.fromEntries(Object.entries(S.fs[i]).map(([k,v])=>[l[k],v]).filter(x=>x[0])));for(const f of heard)f(fs,t);return fs};
 const mob=()=>{const m=X.mo;if(m.hp)S.men[0]=MATES.slice(0,CFG.men).map(m.hp);if(m.fhp)S.men[1]=FOES.slice(0,CFG.men).map(m.fhp)};
 const foeC=()=>{const f=byD(CFG.foe),m=S?.mad&&CFG.mad;return m?{d:f.d*m.d,w:f.w*m.w,cd:f.cd*m.cd}:f};
 function guest({us,them,final,names,hp=1,tough=1,mad=0,ref=1,sec=0,tag=''},cb){tn=names||TN;guestCb=cb;MATES=us;FOES=them;M0='play';S={key:'guest',ii:0,q:[],...base(),fs:[{},{}],tag};mob();S.mad=mad;S.sec=sec;/* 打幾秒，沒給就照平常 */if(sec)S.fc=CFG.hpEach*hp;if(!ref){S.nref=1;S.fc=CFG.hpEach*hp}/* 對手就是裁判的時候，場上沒有另外勸架的裁判 */if(tough!==1){S.cap=CFG.hpEach*tough;S.men=S.men.map(m=>m.map(()=>S.cap))}/* 自由心證日比較難打倒 */if(hp!==1)S.men[1]=S.men[1].map(h=>Math.round(h*hp));// 血量比較多的球隊，賽季才有
@@ -300,7 +302,7 @@ const AC=[0,13],AR=7.2,ITEM={bat:{n:'球棒',use:'揮擊'},ball:{n:'球',use:'�
 function rush(){to('rush');S.st.rush++;toast('清空板凳！',[],1500);cheer(1);noise(500,.6,1,.1,1.2);fight()}
 function fight(){const f=!!E.ev.final;to('fight');sim(S.sec||(f?CFG.finalFight:CFG.fight),f);view='top';snapC=S.key==='fight'?1:0;vis('fpush',1);vis('fdod',1);vis('fblk',1);vis('fclk',1)}
 const live=()=>M0==='play'&&!!S,dn=q=>q.st==='down'||q.st==='out';
-function sim(T0,final){const G=[],n=CFG.men,men=live()?S.men:[0,1].map(()=>Array(n).fill(CFG.hpEach));for(const t of[0,1])for(let i=0;i<n;i++){const q=pool[t][i],out=men[t][i]<=0,s=live()&&S.spot[t+'-'+i]||[(t?1:-1)*4,AC[1]-4+i];Object.assign(q,{k:i,st:out?'out':'free',t:0,cd:rnd(.8,2.4),vx:0,vy:0,z:0,on:1,tg:null,wp:null,rt:0,me:0,dc:0,by:null,hold:null,it:null,use:0,mask:0,spin:0,sta:1,bt:9,pz:'punchL',inv:0,t0:0,foe:t&&live()&&S.grudge[FOES[i]]?1:0,x:out?s[0]:AC[0]+(t?1:-1)*rnd(4.6,6.6),y:out?s[1]:AC[1]+(i-(n-1)/2)*(10/n)+rnd(-.4,.4),cur:[...POSE.idle]});G.push(q)}
+function sim(T0,final){const G=[],n=CFG.men,men=live()?S.men:[0,1].map(()=>Array(n).fill(CFG.hpEach));for(const t of[0,1])for(let i=0;i<n;i++){const q=pool[t][i],out=men[t][i]<=0,s=live()&&S.spot[t+'-'+i]||[(t?1:-1)*4,AC[1]-4+i];Object.assign(q,{k:i,st:out?'out':'free',t:0,cd:rnd(.8,2.4),vx:0,vy:0,z:0,on:1,tg:null,wp:null,rt:0,me:0,dc:0,by:null,hold:null,it:null,use:0,mask:0,spin:0,sta:1,bt:9,cb:0,cbT:0,pz:'punchL',inv:0,t0:0,foe:t&&live()&&S.grudge[FOES[i]]?1:0,x:out?s[0]:AC[0]+(t?1:-1)*rnd(4.6,6.6),y:out?s[1]:AC[1]+(i-(n-1)/2)*(10/n)+rnd(-.4,.4),cur:[...POSE.idle]});G.push(q)}
   const u=pool[2][0];Object.assign(u,{st:'free',t:0,vx:0,vy:0,z:0,x:0,y:AC[1]+6,wx:0,wy:AC[1]+4,rt:0,on:1,me:0});for(const p of props)p.on=0;for(const s of shots)s.on=0;
   B={G,u,men,t:0,T:T0,final,ko:0,dodge:0,par:0,res:0,hurt:0,out:0,ump:0,combo:0,ct:0,mdx:1,mdy:0,end:0,sp:1.2,stock:shuf(Object.entries(final?CFG.finalStock:CFG.stock).flatMap(([k,n])=>Array(n).fill(k))),me:G.find(q=>q.mine&&q.st!=='out')||G.find(q=>!q.team&&q.st!=='out')||G[0]};B.me.me=1;if(live()&&S.nref){B.nu=1;u.st='no';u.G.visible=false}for(let i=0;i<2;i++)spawn()}
 const foes=q=>B.G.filter(o=>o.team!==q.team&&!dn(o)),dst=(a,b)=>hyp(a.x-b.x,a.y-b.y);
@@ -326,7 +328,7 @@ function down(q,from,v=6,t=1.25){free(q);const d=dst(q,from)||1;q.st='down';q.t=
 function strike(q,o,k='fist',from=q){const C=CFG.dmg,f=foeC(),m=(CFG.mult[k]||1)*(S?.mad&&!q.team?CFG.mad.cut:1);if(dn(o)||o.inv>0)return;
   if(o.st==='block'){if(o.bt<CFG.block.parry){B.par++;S.st.par++;toast('完美格擋！',['對手暈頭轉向'],900);shake=.2;noise(2100,4,1,.001,.2);burst(o.x,o.y,0,6,1.6);if(k!=='ball'||dst(q,o)<3.2)stun(q,CFG.stun.parry);return}
     o.sta-=CFG.block.hit*m;burst(o.x,o.y,2,2,1.4);noise(260,2,.8,.001,.1);if(o.sta>0)return dmg(o,m*C.foeMe*f.d*CFG.block.cut,1,q);toast('防禦被打破！',[],800)}
-  note(q,'fh');note(o,'ft');
+  note(q,'fh');note(o,'ft');combo(q,o);if(k==='bat')note(q,'fb');if(k==='bucket')note(q,'fu');
   // 只有球棒會把人打飛，其他都在原地停一下
   if(CFG.knock[k])down(o,from,CFG.knock[k]);else if(k==='bucket')down(o,from,0,CFG.stun.bucket);else{lookAt(o,from.x,from.y);stun(o,CFG.stun[k]);burst(o.x,o.y,1,3,1.7);if(live())noise(420,1.4,q.me||o.me?1.1:.35,.001,.09)}
   if(q.me&&live()){B.combo=B.ct>0?B.combo+1:1;B.ct=1.8;B.ko++;S.st.ko++;shake=k==='bat'?.28:.12;if(B.combo>1)toast(B.combo+' 連擊！',[],700)}

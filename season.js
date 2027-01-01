@@ -143,7 +143,7 @@ function schedule(str){const rr=o=>Array.from({length:5},(_,r)=>{const a=[0,...[
   for(let g=1;g<=CFG.games;g++)out.push(g===15||g===25?big.pop():g%5===0?riv.pop():rest.pop());return out}
 /* 個人榮譽：Z.pl[隊][球員] = [安打, 全壘打, 打點, 打架積分, 守備次數, 守備總分, 投球局數, 失分, 打數, 有記打數的安打, 裁判積分]。
    後三項是後來才加的，舊存檔沒有。打擊率一律用「有記打數的安打 ÷ 打數」，不要拿第一項的安打來除，不然會超過 1 */
-const AW={mvp:['年度 MVP','分'],avg:['打擊王',''],hr:['全壘打王','支',1],hit:['安打王','支',0],rbi:['打點王','分',2],pit:['最好運投手',''],win:['勝投王','場'],so:['三振王','次'],sv:['救援王','場'],gold:['金手套','分',4],brawl:['打架王','分',3],ump:['裁判收集者','分',10],sb:['盜壘王','次'],...Object.fromEntries(SX.BR.map(([k,n,u])=>[k,[n,u]]))};
+const AW={mvp:['年度 MVP','分'],avg:['打擊王',''],hr:['全壘打王','支',1],hit:['安打王','支',0],rbi:['打點王','分',2],pit:['最好運投手',''],win:['勝投王','場'],so:['三振王','次'],sv:['救援王','場'],gold:['金手套','分',4],brawl:['打架王','分',3],ump:['裁判收集者','分',10],sb:['盜壘王','次'],...Object.fromEntries(SX.KING.map(([k,n,u])=>[k,[n,u]]))};
 // MVP 積分：安打 1、全壘打再加 3、打點 2、打架積分照算，守備平均每 10 分加 1（守備次數要夠）
 const tie=a=>a[1]*1000+a[2];// MVP 同分先比全壘打，再比打點
 const mvpV=(a,need)=>a[0]+a[1]*3+a[2]*2+a[3]+(a[4]>=need?Math.round(a[5]/a[4]/10):0);
@@ -156,7 +156,7 @@ const abNeed=()=>Math.max(Z.g>=CFG.games?CFG.lg.abEnd:CFG.lg.abMin,Math.ceil((Z.
 const ACE=NAMES.full('芋頭'),hurl=(o,i,R,inn,me=ACE,k=Z.g)=>{if(!i)return plus(o,me,[0,0,0,0,0,0,inn,R]),0;const[a,b]=staff(i,k),q=.52+gift(i,a,'e')*.28;let x=0;for(let k=0;k<R;k++)if(Math.random()<q)x++;plus(o,a,[0,0,0,0,0,0,inn*2/3,x]);plus(o,b,[0,0,0,0,0,0,inn/3,R-x]);return[[a,x],[b,R-x]]};
 const val=(k,v)=>k==='pit'?'防禦率 '+v:k==='avg'?'打擊率 '+v:v+' '+AW[k][1];
 const sinceT=()=>Z?.sg?`從第 ${Z.sg+1} 場開始算。`:'',SXK={sb:'sb',win:'w',so:'pk',sv:'sv',...Object.fromEntries(SX.FK.map(k=>[k,k]))},sinceF=()=>Z?.fq?`從第 ${Z.fq+1} 場開始算。`:'';
-const HOW={get avg(){return`打擊率最高的球員，現在要滿 ${abNeed()} 個打數才列入。`},mvp:'安打 1 分、全壘打再加 3 分、打點 2 分，加上打架積分和守備平均的十分之一。',pit:'防禦率是平均每 3 局失幾分，越低越好。',get win(){return'拿到勝投的場數。'+sinceT()},get so(){return'投手三振打者的次數。'+sinceT()},get sv(){return'領先 3 分以內上場，守住勝利投完比賽，就是一次救援成功。'+sinceT()},gold:'守備平均最高的球員，守備次數要夠。',brawl:'打贏 3 分，剩一半以上血量再加 1 分，打輸扣 1 分。',ump:'揍裁判揍到改判加 1 分，裁判沒看錯還亂揍扣 1 分。',get sb(){return'盜壘成功的次數，記在跑的人身上。'+sinceT()}};for(const[k,,,,d]of SX.BR)Object.defineProperty(HOW,k,{get:()=>d+sinceF(),enumerable:true});
+const HOW={get avg(){return`打擊率最高的球員，現在要滿 ${abNeed()} 個打數才列入。`},mvp:'安打 1 分、全壘打再加 3 分、打點 2 分，加上打架積分和守備平均的十分之一。',pit:'防禦率是平均每 3 局失幾分，越低越好。',get win(){return'拿到勝投的場數。'+sinceT()},get so(){return'投手三振打者的次數。'+sinceT()},get sv(){return'領先 3 分以內上場，守住勝利投完比賽，就是一次救援成功。'+sinceT()},gold:'守備平均最高的球員，守備次數要夠。',brawl:'打贏 3 分，剩一半以上血量再加 1 分，打輸扣 1 分。',ump:'揍裁判揍到改判加 1 分，裁判沒看錯還亂揍扣 1 分。',get sb(){return'盜壘成功的次數，記在跑的人身上。'+sinceT()}};for(const[k,,,,d]of SX.KING)Object.defineProperty(HOW,k,{get:()=>d+sinceF(),enumerable:true});
 const plus=(o,n,v)=>{const a=o[n]||=[0,0,0,0,0,0,0,0];v.forEach((x,i)=>a[i]=(a[i]||0)+x)};
 // 每個球員每季固定的能力，0 到 1
 const gift=(i,n,k)=>{let h=2166136261;for(const c of Z.y+'/'+i+NAMES.base(n)+k)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return((h^h>>>13)>>>0)/4294967296};
@@ -243,7 +243,7 @@ function chart(k,own){if(SXK[k]){const c=SXK[k];const L=[];(Z?.sx||[]).forEach((
   const c=AW[k][2],need=k==='gold'||k==='mvp'?Math.max(1,Math.ceil(Z.g*CFG.lg.gold)):0,L=[];(Z?.pl||[]).forEach((o,i)=>{if(own&&i)return;for(const n in o){const a=o[n];if(k==='pit'){if(a[6]&&a[6]>=Math.max(1,Z.g-(Z.pit||0))*CFG.innings*.1-.01)L.push({n,i,v:(a[7]*3/a[6]).toFixed(2)});continue}if(k==='avg'){if((a[8]||0)>=abNeed()&&a[9])L.push({n,i,v:a[9]>=a[8]?'1.000':(a[9]/a[8]).toFixed(3).slice(1),q:a[8]});continue}const v=k==='mvp'?mvpV(a,need):k==='gold'?a[4]>=need?Math.round(a[5]/a[4]):0:a[c];if(v>0||own&&k==='ump'&&v<0)L.push({n,i,v,q:k==='mvp'?tie(a):0})}});
   return order(L,k)}
 function order(L,k){L.sort((a,b)=>(k==='pit'?a.v-b.v:b.v-a.v)||(b.q||0)-(a.q||0)||a.i-b.i);L.forEach((x,i)=>{x.r=i&&L[i-1].v===x.v&&L[i-1].q===x.q?L[i-1].r:i+1});return L}
-const awards=()=>Z?.y?{y:Z.y,g:Z.g,late:Z.late||0,none:!Z.pl?.length,cats:Object.entries(AW).map(([k,[n,u]])=>{const L=chart(k),me=L.find(x=>!x.i),t=L.slice(0,5);if(me&&!t.includes(me))t.push(me);const q=a=>a.map(x=>({...x,s:team(x.i).n,cap:capI(x.i,28)}));return{k,n,u,d:HOW[k]||'',top:q(t),mine:q(chart(k,1).slice(0,9)),star:SX.FK.includes(k)&&Z.star?.fi?SX.starTop(Z.star.fi,k,AS.who).slice(0,9):null}})}:null;
+const awards=()=>Z?.y?{y:Z.y,g:Z.g,late:Z.late||0,none:!Z.pl?.length,cats:Object.entries(AW).map(([k,[n,u]])=>{const L=chart(k),me=L.find(x=>!x.i),t=L.slice(0,5);if(me&&!t.includes(me))t.push(me);const q=a=>a.map(x=>({...x,s:team(x.i).n,cap:capI(x.i,28)}));return{k,n,u,d:HOW[k]||'',top:q(t),mine:q(chart(k,1).slice(0,9))}})}:null;
 // 一季的成績，排行榜用。r：3 總冠軍、2 亞軍、1 打進季後賽
 function line(){const q=Z.rec[0],e=Z.end,f=Z.po?.r?Z.po.ser[0]:0;return{y:Z.y,n:Z.team.n,d:divN(0),w:q.w,l:q.l,t:q.t,p:rank(0).indexOf(0)+1,hr:Object.values(Z.st.hr).reduce((a,x)=>a+x,0),br:Z.st.br,r:!e?0:e.ch===0?3:f&&(f.a===0||f.b===0)?2:Z.po?.semi?.some(s=>s.a===0||s.b===0)?1:0}}
 // 歷季成績，好的在前；now 是還沒打完的這一季
@@ -667,7 +667,7 @@ const AS=window.makeAllstar?.(X,{CFG,get Z(){return Z},SC:STC,save,team,roster,p
   posSel:()=>PQ?`<label>守備<select id="seaP">${[...Object.entries(PM),...PO.map(k=>[k,PZ[k]+'，守整場'])].map(([k,t])=>`<option value="${k}"${k===(Z.pm||'')?' selected':''}>${t}</option>`).join('')}</select></label>`:''})||null;
 // 統計頁
 function stats(close){SX.open({title:'第 '+Z.y+' 季數據',back:'回賽季',close,need:abNeed(),data:i=>Z.sx?.[i],pos:(i,n)=>PZ[posOf(i,n)]||(n?'指定打擊':''),
-  note:!Z.sx?.length?'完整數據從下一季開始記錄。':(Z.fq>(Z.sg||0)?`打中、被打中、擊倒、投擲從第 ${Z.fq+1} 場開始記錄。`:'')+(Z.sg?`完整數據從第 ${Z.sg+1} 場開始記錄，之前的沒有算進來，所以會比排行榜少。球隊的勝敗是整季的。`:'')+'只算例行賽，打完一場才更新。電腦球隊互打的比賽是模擬的。',
+  note:!Z.sx?.length?'完整數據從下一季開始記錄。':(Z.fq>(Z.sg||0)?`打架的打中、擊倒、連擊這些從第 ${Z.fq+1} 場開始記錄。`:'')+(Z.sg?`完整數據從第 ${Z.sg+1} 場開始記錄，之前的沒有算進來，所以會比排行榜少。球隊的勝敗是整季的。`:'')+'只算例行賽，打完一場才更新。電腦球隊互打的比賽是模擬的。',
   teams:TEAMS.map((_,i)=>({i,s:team(i).s,n:team(i).n,cap:capI(i,44),me:!i,tm:Z.tm?.length?{...Z.rec[i],...Z.tm[i]}:null}))})}
 // 回到選單：背景放投手練投
 function back(){swT.hidden=true;au.hidden=true;X.env?.();X.enter('menu');side('bat')}
