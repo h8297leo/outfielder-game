@@ -269,6 +269,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <script src="album.js"></script>
 <script src="cup.js"></script>
 <script src="story.js"></script>
+<script src="house.js"></script>
 <script src="pro.js"></script>
 <script src="coach.js"></script>
 <script src="words.js"></script>
@@ -970,7 +971,7 @@ const beam=new T.Mesh(new T.CylinderGeometry(.45,.45,3.2,24,1,true),flat({color:
 const glare=new T.Sprite(new T.SpriteMaterial({map:tex(256,256,g=>{const q=g.createRadialGradient(128,128,8,128,128,128);q.addColorStop(0,'#fffef5');q.addColorStop(.42,'#fff8d4');q.addColorStop(1,'rgba(255,240,170,0)');g.fillStyle=q;g.fillRect(0,0,256,256)}),depthTest:false,depthWrite:false,transparent:true}));glare.renderOrder=9;S3.add(glare);
 const Eu=(x,y,z)=>new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'YXZ')),PO={g0:[V(-.165,-.36,-.52),Eu(-.75,.45,-.5)],g1:[V(-.02,-.17,-.6),Eu(-.62,.1,-.06)],h0:[V(.27,-.42,-.5),Eu(-.9,-.3,.35)],h1:[V(.19,-.23,-.55),Eu(-.7,-.55,.35)],hT:[V(.12,-.02,-.62),Eu(-1.2,.1,.1)]};
 const tv=V(0,0,0);
-function draw(){dzS.visible=false;if(dug())return DG.draw();if(duel())return DL.draw();
+function draw(){if(CR?.draw())return;dzS.visible=false;if(dug())return DG.draw();if(duel())return DL.draw();
   const W=innerWidth,H=innerHeight,bob=Math.sin(F.ph*1.6)*F.run;
   cam.position.set(F.x,C.h+bob*.045,-F.y);cam.rotation.set(C.pit,-C.yaw,C.roll+Math.sin(F.ph*.8)*F.run*.008,'YXZ');
   const base=cam.aspect<.8?68:54,fv=base*(1-.52*(C.zoom||0));if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}cam.updateMatrixWorld();dome.position.copy(cam.position);
