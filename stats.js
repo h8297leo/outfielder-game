@@ -40,14 +40,14 @@ function starH(D,f){const L=Object.keys(D||{}).filter(n=>FK.some(k=>D[n][k])).so
 
 /* ==================== 季後賽對戰表 ====================
    賽季和生涯共用。一個系列賽 s 是 {a, b 兩隊編號, w:[a 贏幾場, b 贏幾場], g:[[a 得分, b 得分], …]}，g 是這個功能以前打的就沒有。
-   tree({r 0 準決賽 1 總決賽, ser 現在的系列賽, semi 打完的準決賽, ch 總冠軍編號, n:[準決賽要贏幾場, 總決賽要贏幾場], team(i) 回傳 {s 簡稱, cap 隊徽 html, me}}) */
-const SEED=[['北區第一','南區第二'],['南區第一','北區第二']];
-function tree(o){const semi=o.semi||(o.r?[]:o.ser),fin=o.r?o.ser[0]:null,sum=s=>s.w[0]+s.w[1],done=(s,n)=>Math.max(...s.w)>=n;
+   tree({r 0 準決賽 1 總決賽, ser 現在的系列賽, semi 打完的準決賽, ch 總冠軍編號, n:[準決賽要贏幾場, 總決賽要贏幾場], team(i) 回傳 {s 簡稱, cap 隊徽 html, me}, div:[第一組分區, 第二組分區]，沒給就是北區、南區}) */
+const SEED=d=>[[d[0]+'第一',d[1]+'第二'],[d[1]+'第一',d[0]+'第二']];
+function tree(o){const lab=SEED(o.div||['北區','南區']),semi=o.semi||(o.r?[]:o.ser),fin=o.r?o.ser[0]:null,sum=s=>s.w[0]+s.w[1],done=(s,n)=>Math.max(...s.w)>=n;
   const side=(s,k,n,lab)=>{const i=s&&(k?s.b:s.a);if(i===undefined||i===null)return`<div class="poR"><i></i><span>還沒決定</span></div>`;const t=o.team(i),d=done(s,n),w=s.w[k]>=n;return`<div class="poR${t.me?' poY':''}${d?w?' win':' out':''}">${t.cap}<span>${esc(t.s)}${lab?`<small>${lab}</small>`:''}</span><b>${s.w[k]}</b></div>`};
   const card=(s,n,lab)=>`<div class="poM">${side(s,0,n,lab?.[0])}${side(s,1,n,lab?.[1])}</div>`;
   const f=fin||{a:semi[0]&&done(semi[0],o.n[0])?semi[0].w[0]>semi[0].w[1]?semi[0].a:semi[0].b:null,b:semi[1]&&done(semi[1],o.n[0])?semi[1].w[0]>semi[1].w[1]?semi[1].a:semi[1].b:null,w:[0,0]},c=o.ch===undefined||o.ch===null?null:o.team(o.ch);
   const games=(s,n,t)=>{if(!s||!sum(s))return'';const m=n*2-1,g=s.g||[],gap=sum(s)-g.length,L=Array.from({length:m},(_,k)=>k<gap?'？':g[k-gap]);return`<table class="poG"><tr><th>${t}</th>${L.map((_,k)=>`<th>第${k+1}場</th>`).join('')}</tr>${[s.a,s.b].map((i,k)=>{const q=o.team(i);return`<tr class="${q.me?'poY':''}"><td>${esc(q.s)}</td>${L.map(x=>`<td class="${x&&x!=='？'&&x[k]>x[1-k]?'w':''}">${!x?'':x==='？'?x:x[k]}</td>`).join('')}</tr>`}).join('')}</table>`};
-  return`<div class="poT"><div class="poA"><h4>準決賽<small>${o.n[0]*2-1} 戰 ${o.n[0]} 勝</small></h4>${semi.length?semi.map((s,k)=>card(s,o.n[0],SEED[k])).join(''):'<p>這次的準決賽是舊紀錄，沒有留下來。</p>'}</div><div class="poL" aria-hidden="true"></div><div class="poB"><h4>總決賽<small>${o.n[1]*2-1} 戰 ${o.n[1]} 勝</small></h4>${card(f,o.n[1])}<div class="poC${c?' on':''}"><small>總冠軍</small>${c?`${c.cap}<b>${esc(c.s)}</b>`:'<b>？</b>'}</div></div></div>${games(fin,o.n[1],'總決賽')}${semi.map(s=>games(s,o.n[0],'準決賽')).join('')}`}
+  return`<div class="poT"><div class="poA"><h4>準決賽<small>${o.n[0]*2-1} 戰 ${o.n[0]} 勝</small></h4>${semi.length?semi.map((s,k)=>card(s,o.n[0],lab[k])).join(''):'<p>這次的準決賽是舊紀錄，沒有留下來。</p>'}</div><div class="poL" aria-hidden="true"></div><div class="poB"><h4>總決賽<small>${o.n[1]*2-1} 戰 ${o.n[1]} 勝</small></h4>${card(f,o.n[1])}<div class="poC${c?' on':''}"><small>總冠軍</small>${c?`${c.cap}<b>${esc(c.s)}</b>`:'<b>？</b>'}</div></div></div>${games(fin,o.n[1],'總決賽')}${semi.map(s=>games(s,o.n[0],'準決賽')).join('')}`}
 // 季後賽的球隊成績：勝敗從主客場加起來，沒打過就不列。poNeed：比率要幾個打席才排前面，per 是一場幾個
 const poTm=t=>{const q=t&&{...t,w:v(t,'hw')+v(t,'aw'),l:v(t,'hl')+v(t,'al'),t:v(t,'ht')+v(t,'at')};return q&&q.w+q.l+q.t?q:null},
   poNeed=(tm,per)=>{const L=(tm||[]).map(poTm).filter(Boolean).map(t=>t.w+t.l+t.t);return Math.max(2,Math.ceil((L.length?Math.min(...L):1)*per))};
