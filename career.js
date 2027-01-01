@@ -476,7 +476,7 @@ const say=k=>{const t=TR.find(x=>x.k===k);return t.i+' '+t.q[lvOf(Z.ab[k])]};
 const fights=()=>`<h3>打架能力</h3><div class="st f3">${Object.entries(TN).map(([k,[n]])=>`<div>${n}<b>${fightN(k)}</b></div>`).join('')}</div>`;
 const restyle='<button class="lvs" data-restyle>換造型或改名字</button>';
 /* 主頁的分頁。綽號收在「我」裡面，戰績收在「成績」裡面。sink 把最後一顆大按鈕拿出來，固定在分頁上面 */
-const navK=()=>({nick:'me',rk:'st'})[tab]||tab,nav=()=>X.nav([['play','⚾','比賽'],['me','🙂','我'],['mate','👥','隊友'],['st','📊','成績'],...(pro()?[['shop','💰','花錢']]:[]),['prac','🏋️','練習']],navK(),'tab'),
+const navK=()=>({nick:'me',rk:'st'})[tab]||tab,nav=()=>X.nav([['play','ball','比賽'],['me','me','我'],['mate','mate','隊友'],['st','bars','成績'],...(pro()?[['shop','coin','花錢']]:[]),['prac','bat','練習']],navK(),'tab'),
  pages=b=>X.topB(HD,1)+`<div class="box">${navK()==='me'?seg('tab',[['me','我'],['nick','綽號']],tab):pro()&&navK()==='st'?seg('tab',[['st','我的成績'],['rk','球隊戰績']],tab):''}${tab==='prac'?pracB():b(tab)}</div>${navK()==='me'?pro()?'<button class="link" data-pret>宣布退休</button>':`<button class="link" data-reset>${sure?'再按一次，這個生涯就會刪掉':'重新開始生涯'}</button>`:''}`+nav(),
  sink=h=>{const m=h.match(/^([^]*)<button class="big"([^]*?<\/button>)\s*$/);return m?[m[1],'<button class="big go"'+m[2]]:[h,'']},
  newsB=()=>Z.news.length?`<div class="box"><h3>最近發生的事</h3><div class="nw">${Z.news.slice(0,3).map(x=>`<span>${x}</span>`).join('')}</div></div>`:'',
