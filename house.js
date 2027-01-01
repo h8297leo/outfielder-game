@@ -111,4 +111,4 @@ let drag=null;const el=document.getElementById('car');
 el.addEventListener('pointerdown',e=>{if(K.view!=='house'||e.target!==el)return;drag={x:e.clientX,m:0,p:panT};el.setPointerCapture(e.pointerId)});
 el.addEventListener('pointermove',e=>{if(!drag)return;const d=e.clientX-drag.x;drag.m=Math.max(drag.m,Math.abs(d));if(tab!=='me'&&tab!=='sf')panT=cl(drag.p-d/30,-5,6+H3.more()*3)});
 for(const n of['pointerup','pointercancel'])el.addEventListener(n,()=>{if(drag&&drag.m<6)play1();drag=null});
-return{draw,html,click,open(){tab='';pv=null;luck=Math.random()},hm,now}};
+return{art:SF.svg,draw,html,click,open(){tab='';pv=null;luck=Math.random()},hm,now}};

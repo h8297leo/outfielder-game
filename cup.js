@@ -26,7 +26,7 @@ const opp=()=>P().op[P().r];
 // 一場打完：贏了名次不變，輸了掉到後半段
 function done(us,th,w,me){const p=P();p.log.push({r:rname(),o:opp(),us,th,w:w?1:0,me:me?1:0});if(me)p.me++;p.sz/=2;if(!w)p.pl+=p.sz;p.r++;if(p.r<CFG.rounds)return'';
   const z=Z(),C=CUP[p.c],beat=p.log.filter(g=>g.w&&RN.includes(g.r)).map(g=>g.o),last=p.log.at(-1),ch=p.pl===1?z.sc:p.pl===2?last.o:pick(K.SC.map((_,i)=>i).filter(i=>i!==z.sc&&!beat.includes(i)));
-  const R={c:p.c,pl:p.pl,ch,log:p.log};if(p.pl===1){z.tro.push({n:C.n+'冠軍',y:z.y});K.trust(8);for(const m of z.mates)m.f=Math.min(6,m.f+.5)}news(p.pl===1?`你們拿下${C.n}冠軍！`:`${C.n}打完，你們是第 ${p.pl} 名`);
+  const R={c:p.c,pl:p.pl,ch,log:p.log};if(p.pl===1){z.tro.push({n:C.n+'冠軍',y:z.y});K.trust(8);for(const m of z.mates)m.f=Math.min(6,m.f+.5)}else if(p.pl===2)z.tro.push({n:C.n+'亞軍',y:z.y});news(p.pl===1?`你們拿下${C.n}冠軍！`:p.pl===2?`你們拿下${C.n}亞軍，領到一面銀牌`:`${C.n}打完，你們是第 ${p.pl} 名`);
   const res=[...p.res,{c:R.c,pl:R.pl,ch}],n=p.c+1;z.cp=n<CUP.length?fresh(n,p.me,res):{...p,c:n,r:0,log:[],res};z.cp.show={...R,x:pick(z.mates).n};z.wk=CFG.rest;return 1}
 
 /* ==================== 不是自己打的場 ==================== */
@@ -51,10 +51,12 @@ function skip(){const z=Z(),L=[];do L.push(sim());while(!L.at(-1).end&&!end()&&!
 const road=(L,r,open)=>`<div class="rd5">${Array.from({length:CFG.rounds},(_,i)=>{const g=L[i];return`<span class="${g?g.w?'w':'x':open&&i===r?'on':''}"><b>${g?g.w?'贏':'輸':i+1}</b>${g?g.us+'：'+g.th:open&&i===r?'下一場':''}</span>`}).join('')}</div>`;
 const card=()=>{const p=P(),C=CUP[p.c];return`<div class="cupb" style="--cc:${C.c}"><b>🏆 ${C.n}</b><span>${rname()}</span></div>${road(p.log,p.r,1)}`};
 const place=n=>n===1?'冠軍':n===2?'亞軍':n===3?'季軍':'第 '+n+' 名';
-const wins=()=>(P()?.res||[]).filter(r=>r.pl===1).map(r=>CUP[r.c].n+'冠軍');
-const results=()=>P()?.res.length?`<h3>今年的盃賽</h3><div class="nw">${P().res.map(r=>`<span>${r.pl===1?'🏆 ':''}${CUP[r.c].n}：${place(r.pl)}${r.pl===1?'':'，冠軍是'+K.SC[r.ch].n}</span>`).join('')}</div>`:'';
-V.cup=()=>{const s=P()?.show;if(!s)return V[K.view='hub']();const C=CUP[s.c],w=s.pl===1;return`<h2>${C.n}${w?'冠軍！':'結束'}</h2><div class="box"><div class="cupb" style="--cc:${C.c}"><b>${w?'🏆 ':''}${place(s.pl)}</b><span>${K.SC[Z().sc].n}</span></div><div class="me">${fc('fs',w?'happy':s.pl<5?'smirk':'sorry',184)}<p class="q">${(w?C.w:s.pl<5?C.m:C.l).replace('{m}',s.x)}</p></div>${road(s.log,-1)}<div class="nw">${s.log.map(g=>`<span>${g.r}　對${K.SC[g.o].s}，${g.us} 比 ${g.th} ${g.w?'贏':'輸'}</span>`).join('')}${w?'':`<span>冠軍是${K.SC[s.ch].n}</span>`}</div></div><button class="big" data-cupok>${w?'舉起來！':'回學校'}</button>`};
+const wins=()=>(P()?.res||[]).filter(r=>r.pl<3).map(r=>CUP[r.c].n+place(r.pl));
+const results=()=>P()?.res.length?`<h3>今年的盃賽</h3><div class="nw">${P().res.map(r=>`<span>${r.pl===1?'🏆 ':r.pl===2?'🥈 ':''}${CUP[r.c].n}：${place(r.pl)}${r.pl===1?'':'，冠軍是'+K.SC[r.ch].n}</span>`).join('')}</div>`:'';
+V.cup=()=>{const s=P()?.show;if(!s)return V[K.view='hub']();const C=CUP[s.c],w=s.pl===1;return`<h2>${C.n}${w?'冠軍！':'結束'}</h2><div class="box"><div class="cupb" style="--cc:${C.c}"><b>${w?'🏆 ':s.pl===2?'🥈 ':''}${place(s.pl)}</b><span>${K.SC[Z().sc].n}</span></div>${s.pl<3?`<div class="cpa">${K.art((w?['cup1','cup2','flag']:['med1','med2','med3'])[s.c])}</div>`:''}<div class="me">${fc('fs',w?'happy':s.pl<5?'smirk':'sorry',184)}<p class="q">${(w?C.w:s.pl<5?C.m:C.l).replace('{m}',s.x)}</p></div>${road(s.log,-1)}<div class="nw">${s.log.map(g=>`<span>${g.r}　對${K.SC[g.o].s}，${g.us} 比 ${g.th} ${g.w?'贏':'輸'}</span>`).join('')}${w?'':`<span>冠軍是${K.SC[s.ch].n}</span>`}</div></div><button class="big" data-cupok>${w?'舉起來！':'回學校'}</button>`};
 V.crep=()=>{const L=K.R?.L||[];return`<h2>校刊快報</h2><div class="box">${L.map(x=>`<div class="rp ${x.w?'w':''}"><b>${x.us}：${x.th}</b><em style="font-style:normal">${x.cn}${x.r}　對${K.SC[x.o].s}，${x.w?'贏':'輸'}</em><span>你 ${x.txt}。</span></div>`).join('')}</div><button class="big" data-hub>回學校</button>`};
 function click(d,has){if(has('cupok')){P().show=null;K.save();K.go('hub')}else if(has('cskip')){skip();K.go('crep')}else return;return 1}
+// 以前的亞軍沒有留紀錄，只有最近一學年的名次還在，補發獎牌
+{const z=Z(),p=z?.cp;if(p?.res&&z.tro){let k=0;for(const r of p.res){const n=CUP[r.c].n+'亞軍';if(r.pl===2&&!z.tro.some(t=>t.n===n&&t.y===p.y&&!t.p)){z.tro.push({n,y:p.y});k=1}}if(k)K.save()}}
 return{CFG,CUP,GAMES,ready,mine,opp,end,up,rname,done,sim,skip,card,results,wins,click,place,get show(){return P()?.show}};
 };
