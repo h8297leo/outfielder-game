@@ -7,6 +7,7 @@ const{T,store,opt,$,rnd,pick,cl,show,toast,cheer,sfx,noise,DG,DL,SN,SX,mo:MO}=X;
 
 /* ==================== 可以調整的數值 ==================== */
 const CFG={
+  ring:[1,.6,.3], // 高中三年打擊紅圈的濃淡，慢慢變淡（作者定的），職棒就沒有了
   hard:{hs:[0,.4,.8],pro:1,up:.1,max:1.6}, // 生涯沒有難度可選：高中三年、職棒第一季、之後每季加多少、最高。0 新手、1 一般、2 職棒
   years:3,games:15,innings:5,pick:3,       // 高中幾年、每年幾場（分成三個盃，見 cup.js）、一場幾局、打野團幾局
   train:.92,                               // 高中練拳每次進步打折。只有盃賽之間能練，次數見 cup.js 的 rest
@@ -214,7 +215,7 @@ const level=()=>pro()?Math.min(CFG.hard.max,CFG.hard.pro+CFG.hard.up*((Z.py||1)-
 // 腳程 0 到 1：自己看特性，隊友和對手天生固定。三壘安打的機會跟著腳程走，平均大約是安打的 3%
 const spd=n=>n===Z.me.n?Z.ab.spd/100:hash(Z.id+NAMES.base(n)+'spd'),d3=n=>.004+.055*spd(n)**1.5;
 function mods(){for(const k in MO)delete MO[k];if(!on||!Z?.me)return;SK.gr();const a=Z.ab,p=Z.punch,f=k=>a[k]/100;
-  Object.assign(MO,{lv:level(),nohint:pro(),kmb:SK.mound().km,me:Z.me.n,hb:Z.me.hb,hand:Z.me.hp,pow:.93+SK.hitP()*.0022,run:(.96+f('spd')*.3)*(Z.fx.tire>0?.94:1),spd,steal:.97+f('spd')*.17,aim:.94+f('bat')*.42,ctl:1.05-f('ctl')*.65,eye:.98+f('eye')*.22,cue:f('eye')*.16,reach:.97+dv()*.0042,talk:f('talk')*.7,fake:f('fake')*.75,wake:a.fake>=CFG.lv[0],
+  Object.assign(MO,{lv:level(),nohint:pro(),ring:CFG.ring[(Z.y||1)-1]??1,kmb:SK.mound().km,me:Z.me.n,hb:Z.me.hb,hand:Z.me.hp,pow:.93+SK.hitP()*.0022,run:(.96+f('spd')*.3)*(Z.fx.tire>0?.94:1),spd,steal:.97+f('spd')*.17,aim:.94+f('bat')*.42,ctl:1.05-f('ctl')*.65,eye:.98+f('eye')*.22,cue:f('eye')*.16,reach:.97+dv()*.0042,talk:f('talk')*.7,fake:f('fake')*.75,wake:a.fake>=CFG.lv[0],
     jab:.95+f('fist')*.25+p.s*.0055,dmg:.92+f('fist')*.3+p.d*.006,foot:.97+f('fist')*.1+p.m*.0035,
     fhp:()=>pro()?P0.fhp():21+Z.y*2,
     // 隊友幫忙打架的血量：好兄弟全力幫你，被揍太多次的只會站在旁邊看
