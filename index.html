@@ -13,14 +13,14 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Jersey+10&family=Noto+Sans+TC:wght@900&display=swap">
 <style>
 :root{color-scheme:only light;--ink:#17324a;--paper:#fffdf2;--red:#ff5a45;--deep:#c43524;--sun:#ffd23e;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;overflow:hidden;background:#58b9ec;color:var(--ink);font:500 16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+body{margin:0;overflow:hidden;background:#58b9ec;color:var(--ink);font:400 16px/1.5 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;font-synthesis:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+h2,h3,.big{-webkit-text-stroke:.4px}button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 [hidden]{display:none!important}
 h1,h2,p{margin:0}
@@ -67,7 +67,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 .bd b{font-size:20px;font-weight:900}
 .dots i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#cfd8dc;margin-right:3px;vertical-align:-1px}
 .dots i.on{background:var(--red)}
-#hud .bd{flex:0 1 330px;justify-content:space-between;padding:5px 10px}#hud .bd b{font-size:19px}#hudL span+span{margin-left:10px}#mini{width:52px;height:48px;flex:none}
+#hud .bd{flex:0 1 330px;justify-content:space-between;padding:5px 10px}#hud .bd b{font-size:19px}#hudL span+span{margin-left:10px}/* 比分數字和官網一樣用像素字 */#hudL b,#lsc b,#sea .vs b{font-family:"Jersey 10",Huninn,sans-serif;font-size:28px!important;line-height:22px}#sea .vs b{font-size:40px!important;line-height:1}#mini{width:52px;height:48px;flex:none}
 .ic{pointer-events:auto;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;padding:0}
 .ic svg{width:20px;height:20px;fill:var(--ink)}
 #goT{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:calc(8px + var(--st));font-weight:900;font-size:24px;line-height:1}
@@ -275,6 +275,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <script src="album.js"></script>
 <script src="cup.js"></script>
 <script src="story.js"></script>
+<script src="house.js"></script>
 <script src="pro.js"></script>
 <script src="coach.js"></script>
 <script src="words.js"></script>
@@ -979,7 +980,7 @@ const beam=new T.Mesh(new T.CylinderGeometry(.45,.45,3.2,24,1,true),flat({color:
 const glare=new T.Sprite(new T.SpriteMaterial({map:tex(256,256,g=>{const q=g.createRadialGradient(128,128,8,128,128,128);q.addColorStop(0,'#fffef5');q.addColorStop(.42,'#fff8d4');q.addColorStop(1,'rgba(255,240,170,0)');g.fillStyle=q;g.fillRect(0,0,256,256)}),depthTest:false,depthWrite:false,transparent:true}));glare.renderOrder=9;S3.add(glare);
 const Eu=(x,y,z)=>new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'YXZ')),PO={g0:[V(-.165,-.36,-.52),Eu(-.75,.45,-.5)],g1:[V(-.02,-.17,-.6),Eu(-.62,.1,-.06)],h0:[V(.27,-.42,-.5),Eu(-.9,-.3,.35)],h1:[V(.19,-.23,-.55),Eu(-.7,-.55,.35)],hT:[V(.12,-.02,-.62),Eu(-1.2,.1,.1)]};
 const tv=V(0,0,0);
-function draw(){dzS.visible=false;if(dug())return DG.draw();if(duel())return DL.draw();
+function draw(){if(CR?.draw())return;dzS.visible=false;if(dug())return DG.draw();if(duel())return DL.draw();
   const W=innerWidth,H=innerHeight,bob=Math.sin(F.ph*1.6)*F.run;
   cam.position.set(F.x,C.h+bob*.045,-F.y);cam.rotation.set(C.pit,-C.yaw,C.roll+Math.sin(F.ph*.8)*F.run*.008,'YXZ');
   const base=cam.aspect<.8?68:54,fv=base*(1-.52*(C.zoom||0));if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}cam.updateMatrixWorld();dome.position.copy(cam.position);
@@ -1036,7 +1037,7 @@ window.game={mo:MO,byD,get scenes(){return scenes},get dug(){return DG},get duel
 let fanK='';function fans(sd,c,o){side=sd;const k=c?c+o:'';if(k===fanK)return;fanK=k;CM.forEach((m,i)=>{m.userData.m0??=m.map;if(m.map!==m.userData.m0)m.map.dispose();const f=i?.68:.8,l=c&&'#'+new T.Color(c).lerp(new T.Color('#ffffff'),.45).getHexString();m.map=c?crowd(f,[c,c,c,l,l,'#ffffff','#ffffff',c,l,o]):m.userData.m0;m.needsUpdate=true})}
 const SKIN={bk:1};/* 商店買的比賽用球，bk 是看起來的大小，不影響判定 */
 // 主頁的分頁和上排按鈕，賽季和生涯共用。l 是 [代號, 圖示, 名字]，a 是按鈕的 data 名稱
-const nav=(l,v,a)=>`<div class="navs"></div><nav class="nav">${l.map(([k,i,t])=>`<button data-${a}="${k}" aria-pressed="${k===v}"><i>${i}</i>${t}</button>`).join('')}</nav>`,topB=h=>`<div class="top"><button data-exit>‹ 首頁</button>${h}<button data-words>小知識</button></div>`;
+const nav=(l,v,a)=>`<div class="navs"></div><nav class="nav">${l.map(([k,i,t])=>`<button data-${a}="${k}" aria-pressed="${k===v}"><i>${i}</i>${t}</button>`).join('')}</nav>`,topB=(h,c)=>`<div class="top"><button data-${c?'hzh>‹ 回家':'exit>‹ 首頁'}</button>${h}<button data-words>小知識</button></div>`;
 const TOOLS={nav,topB,/* 賽季和生涯第一次輪到某個位置時先教，教完呼叫 f 接著打；回傳 true 表示正在教 */teach(k,f){if(!CO?.fresh(k))return false;CO.run(k,0,f);return true},mo:MO,byD,dif,SKIN,lay,rdia,env:setEnv,round:setRound,PS,PX,fans,record,honors,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,time:()=>time,
   homer:()=>SN?.homer(),smack:k=>[...(SN?.smack(k)||[]),...(MO.say?.[k]||[])],waiting:()=>mode==='play'&&!paused&&(sit>0||duel()&&!DL.brawl&&DL.s.phase==='card'),enter(m){for(const x of FBTN)$(x).hidden=true;mode=m;paused=false;S=null;PL=null;sit=0;joy=null;keys={};stk()},stick(){let x=joy?joy.dx:0,y=joy?joy.dy:0;if(keys.l)x--;if(keys.r)x++;if(keys.u)y++;if(keys.d)y--;const m=hyp(x,y);return m>1?[x/m,y/m]:[x,y]}};
 DG=window.makeDugout?.(TOOLS);

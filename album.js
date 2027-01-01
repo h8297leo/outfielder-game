@@ -105,9 +105,9 @@ const fanBox=(L,t='球迷留言')=>L.length?`<h3>${t}</h3><div class="nw fan">${
 
 /* ==================== 畫卡片 600 x 840 ==================== */
 const IM={},img=u=>IM[u]||=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
-const mk=(w=600,h=840)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},FN='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
-function text(g,s,x,y,q,o={}){g.font=`${o.w||900} ${q}px ${FN}`;if(o.max)while(q>12&&g.measureText(s).width>o.max)g.font=`${o.w||900} ${--q}px ${FN}`;g.textAlign=o.al||'left';if(o.st!==0){g.lineJoin='round';g.lineWidth=q/4.5;g.strokeStyle=o.sc||INK;g.strokeText(s,x,y)}g.fillStyle=o.c||'#fff';g.fillText(s,x,y)}
-function wrap(g,s,x,y,w,q,lh,c=INK,max=3){g.font=`700 ${q}px ${FN}`;g.textAlign='left';g.fillStyle=c;const L=[''];for(const ch of s){const l=L.at(-1);if(g.measureText(l+ch).width>w&&!/[，。、！？」）]/.test(ch))L.push(ch);else L[L.length-1]=l+ch}L.slice(0,max).forEach((l,i)=>g.fillText(l,x,y+i*lh));return y+Math.min(max,L.length)*lh}
+const mk=(w=600,h=840)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},FN='Huninn,"PingFang TC","Microsoft JhengHei",sans-serif';
+function text(g,s,x,y,q,o={}){g.font=`${q}px ${FN}`;if(o.max)while(q>12&&g.measureText(s).width>o.max)g.font=`${--q}px ${FN}`;g.textAlign=o.al||'left';if(o.st!==0){g.lineJoin='round';g.lineWidth=q/4.5;g.strokeStyle=o.sc||INK;g.strokeText(s,x,y)}g.fillStyle=o.c||'#fff';g.fillText(s,x,y)}
+function wrap(g,s,x,y,w,q,lh,c=INK,max=3){g.font=`${q}px ${FN}`;g.textAlign='left';g.fillStyle=c;const L=[''];for(const ch of s){const l=L.at(-1);if(g.measureText(l+ch).width>w&&!/[，。、！？」）]/.test(ch))L.push(ch);else L[L.length-1]=l+ch}L.slice(0,max).forEach((l,i)=>g.fillText(l,x,y+i*lh));return y+Math.min(max,L.length)*lh}
 const rr=(g,x,y,w,h,r,f,s,lw=6)=>{g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=lw;g.stroke()}};
 const old=a=>({...(a>=36?{old:a>=41?2:1}:{}),...(a>=42?{hc:4}:{})});
 function head(o,w=600){const c=mk(w,w*1.1);K.face(c,Z().me.face,o);return c}
@@ -125,7 +125,7 @@ async function front(x){const z=Z(),R=x==='ret',k=K.club(R?z.club:x.f),kd=R?'ret
   if(kd==='champ'){g.font='120px sans-serif';g.textAlign='center';g.fillStyle='#000';g.fillText('🏆',486,620)}if(kd==='champ'||R||kd==='mvp')for(let i=0;i<44;i++){const h=n=>K.hash(z.id+'cf'+i+n);g.save();g.translate(34+h('x')*532,34+h('y')*600);g.rotate(h('r')*6);g.fillStyle=['#ffd23e','#ff5a45','#7fe0a0','#fff','#58b9ec'][i%5];g.fillRect(-8,-5,16,10);g.restore()}
   g.restore();rr(g,34,34,532,622,20,0,INK,8);
   const im=await img(k.im2||k.im||'');if(im){const s=Math.min(150/im.width,120/im.height);g.drawImage(im,50,50,im.width*s,im.height*s)}else text(g,k.s,54,100,42,{c:k.c,sc:'#fff'});
-  if(nm){g.font=`900 34px ${FN}`;const w=g.measureText(nm).width+44;rr(g,560-w,52,w,56,28,c1,INK,6);text(g,nm,560-w/2,92,34,{al:'center'})}
+  if(nm){g.font=`34px ${FN}`;const w=g.measureText(nm).width+44;rr(g,560-w,52,w,56,28,c1,INK,6);text(g,nm,560-w/2,92,34,{al:'center'})}
   rr(g,34,672,532,134,20,'#fffdf2',INK,8);text(g,z.me.n,58,738,56,{c:INK,st:0,max:250});text(g,`${no} 號　${K.PN[pos]}`,58,784,28,{c:INK,st:0,w:700,max:300});text(g,R?`打了 ${z.pp.length} 季`:`第 ${x.y} 季`,544,732,38,{al:'right',c:INK,st:0});text(g,R?`${z.hof?.age||age} 歲退休`:`${age} 歲`,544,784,30,{al:'right',c:INK,st:0,w:700});return c}
 function grid(g,L,y,n=4){L.forEach(([t,v],i)=>{const x=36+i%n*(528/n),Y=y+(i/n|0)*92;rr(g,x+3,Y,528/n-6,84,12,'#eef4f7');text(g,String(v),x+264/n,Y+45,34,{al:'center',c:INK,st:0,max:528/n-16});text(g,t,x+264/n,Y+73,20,{al:'center',c:INK,st:0,w:500})});return y+Math.ceil(L.length/n)*92}
 async function back(x){const z=Z(),R=x==='ret',L=R?z.car.me||{}:x.L,k=K.club(R?z.club:x.f),kd=R?'ret':kindOf(x),c1=KIND[kd][1]||k.c,c=mk(),g=c.getContext('2d');rr(g,4,4,592,832,34,c1,INK,8);rr(g,20,20,560,800,22,'#fffdf2',INK,6);
@@ -133,7 +133,7 @@ async function back(x){const z=Z(),R=x==='ret',L=R?z.car.me||{}:x.L,k=K.club(R?z
   let y=grid(g,[['出賽',g3(L,'g')],['打擊率',SX.r3(SX.F.avg(L))],['安打',g3(L,'h')],['全壘打',g3(L,'hr')],['打點',g3(L,'rbi')],['盜壘',g3(L,'sb')],['被三振',g3(L,'k')],['打架贏',g3(L,'bw')],...(g3(L,'o')?[['勝敗',g3(L,'w')+'－'+g3(L,'l')],['防禦率',SX.r2(SX.F.era(L,5))],['投球局數',SX.ip(L.o)],['三振',g3(L,'pk')]]:[])],118);
   const got=R?[...new Set(z.tro.filter(t=>t.p).map(t=>t.n))]:[['分區第 '+x.rk+' 名','四強','亞軍','總冠軍'][x.r],...(x.got||[])];y+=30;if(got.length)y=wrap(g,got.slice(0,6).join('、')+(got.length>6?'等 '+got.length+' 種獎':''),40,y,520,27,36,'#b0483c',2);
   const f=total(),fun=R?choose(FUN,f,2,'funR').map(a=>fill(a[1].replaceAll('今年','這輩子').replace('整季','每一季'),a[2]?a[2](f):'')):funny(x),room=y<450?2:1;y+=6;for(const s of fun.slice(0,room))y=wrap(g,'・'+s,40,y,496,27,37,INK,3)+4;
-  const F=R?bye(2):fansOf(x);let Y=Math.max(y+4,g3(L,'o')?590:560);text(g,'球迷留言',40,Y+4,24,{c:'#57758a',st:0});Y+=18;for(const[n,s]of F){if(Y>716)break;const n0=`${n}：「${s}」`;g.font=`700 24px ${FN}`;const ln=Math.ceil(g.measureText(n0).width/480+.12),h=ln*32+18;if(Y+h>812)break;rr(g,36,Y,528,h,14,'#dff1fb');wrap(g,n0,52,Y+34,496,24,32,INK,4);Y+=h+8}return c}
+  const F=R?bye(2):fansOf(x);let Y=Math.max(y+4,g3(L,'o')?590:560);text(g,'球迷留言',40,Y+4,24,{c:'#57758a',st:0});Y+=18;for(const[n,s]of F){if(Y>716)break;const n0=`${n}：「${s}」`;g.font=`24px ${FN}`;const ln=Math.ceil(g.measureText(n0).width/480+.12),h=ln*32+18;if(Y+h>812)break;rr(g,36,Y,528,h,14,'#dff1fb');wrap(g,n0,52,Y+34,496,24,32,INK,4);Y+=h+8}return c}
 async function both(x){const[a,b]=await Promise.all([front(x),back(x)]),c=mk(1260,900),g=c.getContext('2d');g.fillStyle='#2f8fd0';g.fillRect(0,0,1260,900);g.drawImage(a,20,20);g.drawImage(b,640,20);text(g,'野球大追擊　球星大追擊',630,890,20,{al:'center',st:0});return c}
 
 /* ==================== 看大張：翻面、換張、存成圖片 ==================== */
