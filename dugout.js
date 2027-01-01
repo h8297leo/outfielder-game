@@ -104,10 +104,12 @@ function proto(j,pn,cp,sk,sleeve,shoe='#17324a'){const P=new T.Group(),W=new T.G
   const c=bake([[sph(.415,0,7,0,1.4),cp],[at(new T.CylinderGeometry(.27,.27,.045,14),0,.09,.31),cp],[at(sph(.05),0,.41,0),cp]],.032);c.name='C';c.position.y=HEAD-.56;B.add(c);
   for(const s of[-1,1]){const A=bake([[sweep([[0,.02,0],[s*.05,-.2,0]],[.12,.105],.11,{n:6,m:8}),j],[sweep([[s*.04,-.17,0],[s*.06,-.4,0]],[.08,.075],.075,{n:6,m:8}),sleeve],[at(sph(.115),s*.06,-.47,0),sk]],.032,B);A.name=s<0?'AL':'AR';A.position.set(s*.29,.5,0);
     const L=bake([[sweep([[0,.03,0],[0,-.42,0]],[.14,.115],.13,{n:6,m:8}),pn],[sweep([[0,-.5,-.08],[0,-.5,.17]],.1,.08,{ref:[0,1,0],n:6,m:8}),shoe]],.032,W);L.name=s<0?'LL':'LR';L.position.set(s*.14,.62,0)}
+  // 蹲下時換這雙彎起來的腿，捕手用
+  const Q=[];for(const s of[-1,1])Q.push([sweep([[s*.13,.64,-.04],[s*.3,.76,.2],[s*.38,.74,.3],[s*.37,.6,.26],[s*.35,.44,.16]],[.14,.1],.12,{n:12,m:8}),pn],[sweep([[s*.34,.42,.06],[s*.4,.42,.32]],.1,.08,{ref:[0,1,0],n:6,m:8}),shoe]);const q=bake(Q,.032,W);q.name='LQ';q.visible=false;
   return P}
 const PR=[proto('#ffffff','#fffdf2','#1d62d8','#ffcfa3','#1d62d8'),proto('#ffffff','#fffdf2','#1d62d8','#c98f62','#1d62d8'),proto('#f0432f','#f6e7d2','#b32614','#ffcfa3','#f0432f'),proto('#f0432f','#f6e7d2','#b32614','#c98f62','#f0432f'),proto('#39434f','#8d99a6','#20272f','#ffd9b8','#39434f')];
 const shG=new T.CircleGeometry(.5,16),shM=flat({color:'#1d3a2a',transparent:true,opacity:.3,depthWrite:false});
-function guy(team,k){const G=PR[team>4?team:team===2?4:team*2+(k%3===1?1:0)].clone(true),q={G,team,x:0,y:0,face:0,pose:'idle',mood:'normal',z:0,ph:k*1.7,cur:[0,.15,0,.15,0,0,0,0,0,0],cap:1,cz:0};for(const n of['W','B','F','C','AL','AR','LL','LR'])q[n]=G.getObjectByName(n);
+function guy(team,k){const G=PR[team>4?team:team===2?4:team*2+(k%3===1?1:0)].clone(true),q={G,team,x:0,y:0,face:0,pose:'idle',mood:'normal',z:0,ph:k*1.7,cur:[0,.15,0,.15,0,0,0,0,0,0],cap:1,cz:0};for(const n of['W','B','F','C','AL','AR','LL','LR','LQ'])q[n]=G.getObjectByName(n);
   q.sh=new T.Mesh(shG,shM);q.sh.rotation.x=-Math.PI/2;q.sh.position.y=.03;G.add(q.sh);G.scale.setScalar(1.2);G.visible=false;root.add(G);return q}
 /* 生涯主角：o 是自己捏的臉（膚色 sk、球衣 j、褲子 pn、帽子 cp、體型 w、頭髮 hair(bake, sph, at)、表情 draw(g, mood)、帽子上的字 l），
    站在我們這隊的第 slot 個位置；o 是 null 就換回原本的隊友 */
@@ -119,7 +121,7 @@ let mine0=null,mineK='';const old0=[];function hero(o,slot=0){for(const i of[0,1
 const pool=[[],[],[]];for(let i=0;i<8;i++){pool[0].push(guy(0,i));pool[1].push(guy(1,i))}pool[2].push(guy(2,0));
 // 姿勢：左手 x,z、右手 x,z、左腳、右腳、上身前傾、側傾、整體後倒、高度
 const POSE={idle:[0,.18,0,.18,0,0,0,0,0,0],guard:[-1.35,.05,-1.35,.05,.15,-.15,.12,0,0,0],wind:[-.9,.3,.95,.5,-.3,.35,-.3,0,0,0],push:[-1.55,.02,-1.55,.02,.55,-.6,.42,0,0,0],fall:[-2.5,.9,-2.7,.9,-.35,.15,0,0,-1.5,.2],held:[-2.9,.5,-2.6,.6,.2,-.2,.1,.15,0,0],ouch:[.5,.5,.5,.5,.2,-.2,-.5,.1,0,0],punchL:[-1.6,-.2,.7,.3,.3,-.4,.3,.12,0,0],punchR:[.7,.3,-1.6,-.2,-.4,.3,.3,-.12,0,0],block:[-2.05,-.5,-2.05,-.5,.2,-.25,.22,0,0,-.04],hug:[-1.5,-.1,-1.5,-.1,.3,-.3,.3,0,0,0],
- hips:[.35,.75,.35,.75,0,0,-.18,0,0,0],bow:[.2,.1,-.9,-.1,0,0,.62,0,0,0],point:[.3,.6,-1.6,.1,0,.2,.08,0,0,0],shrug:[-.7,.95,-.7,.95,0,0,-.05,.15,0,0],up:[-2.95,.35,-2.95,.35,0,0,-.05,0,0,0],bat:[-1.2,-.5,-1.5,.15,-.25,.25,.15,0,0,0],lift:[-1.7,.1,-2.4,.2,-1.1,.1,-.15,0,0,0],pitch:[-.3,.5,-1.7,.1,.5,-.5,.6,0,0,0],slide:[-2.2,.9,-1.6,.9,-.2,-.5,.25,0,-1.05,.12],sit:[-.6,.1,-.6,.1,-1.5,-1.5,.1,0,0,-.35],dodge:[-1.2,.4,-1.2,.4,-.5,.6,.5,.5,0,0],sad:[.1,.02,.1,.02,0,0,.45,0,0,0],help:[.1,.2,-1.2,.05,.2,-.2,.55,0,0,0]};
+ hips:[.35,.75,.35,.75,0,0,-.18,0,0,0],bow:[.2,.1,-.9,-.1,0,0,.62,0,0,0],point:[.3,.6,-1.6,.1,0,.2,.08,0,0,0],shrug:[-.7,.95,-.7,.95,0,0,-.05,.15,0,0],up:[-2.95,.35,-2.95,.35,0,0,-.05,0,0,0],bat:[-1.2,-.5,-1.5,.15,-.25,.25,.15,0,0,0],squat:[-.55,.3,-1.45,-.05,0,0,.3,0,0,-.3],lift:[-1.7,.1,-2.4,.2,-1.1,.1,-.15,0,0,0],pitch:[-.3,.5,-1.7,.1,.5,-.5,.6,0,0,0],slide:[-2.2,.9,-1.6,.9,-.2,-.5,.25,0,-1.05,.12],sit:[-.6,.1,-.6,.1,-1.5,-1.5,.1,0,0,-.35],dodge:[-1.2,.4,-1.2,.4,-.5,.6,.5,.5,0,0],sad:[.1,.02,.1,.02,0,0,.45,0,0,0],help:[.1,.2,-1.2,.05,.2,-.2,.55,0,0,0]};
 function pose(q,rate=.22){const p=q.pose,t=X.time()+q.ph,c=q.cur;let P=POSE[p]||POSE.idle,o=[0,0,0,0,0,0,0,0,0,0];
   if(p==='run'){const a=Math.sin(t*15);P=[a*1.1,.2,-a*1.1,.2,-a*1.05,a*1.05,.2,0,0,Math.abs(Math.cos(t*15))*.08]}
   if(p==='walk'){const a=Math.sin(t*7);P=[a*.5,.2,-a*.5,.2,-a*.5,a*.5,0,a*.06,0,0]}
@@ -131,7 +133,7 @@ function pose(q,rate=.22){const p=q.pose,t=X.time()+q.ph,c=q.cur;let P=POSE[p]||
   if(p==='wave'){P=[-.1,.2,-2.8,.3+Math.sin(t*11)*.45,0,0,0,0,0,0]}
   if(p==='idle'||p==='hips')o[6]=Math.sin(t*2.4)*.03;if(p==='held'){o[0]=Math.sin(t*16)*.4;o[2]=-Math.sin(t*16)*.4}if(p==='bow')o[6]=Math.sin(t*5)*.12;
   for(let i=0;i<10;i++)c[i]+=(P[i]+o[i]-c[i])*rate;
-  q.AL.rotation.set(c[0],0,-c[1]);q.AR.rotation.set(c[2],0,c[3]);q.LL.rotation.x=c[4];q.LR.rotation.x=c[5];q.B.rotation.set(c[6],0,c[7]);q.W.rotation.x=c[8];q.W.position.y=c[9]+q.z;
+  q.AL.rotation.set(c[0],0,-c[1]);q.AR.rotation.set(c[2],0,c[3]);q.LL.rotation.x=c[4];q.LR.rotation.x=c[5];q.B.rotation.set(c[6],0,c[7]);q.W.rotation.x=c[8];q.W.position.y=c[9]+q.z;{const d=p==='squat'&&c[9]<-.14;if(q.LQ.visible!==d){q.LQ.visible=d;q.LL.visible=q.LR.visible=!d}}
   if(q.F.material!==(q.fT||faceT)[q.mood])q.F.material=(q.fT||faceT)[q.mood];
   // 帽子：被推倒時飛起來，站起來就戴回去
   if(q.cap<1){q.cap=Math.min(1,q.cap+DT/1.1);const u=q.cap;q.C.position.set(Math.sin(u*3)*.5,HEAD-.56+4.4*u*(1-u),-.8*Math.sin(u*Math.PI));q.C.rotation.set(-u*Math.PI*4,0,u*Math.PI*2)}else if(p==='bow'){q.C.position.set(.34,.05,.5);q.C.rotation.set(.3,0,0)}else{q.C.position.set(0,HEAD-.56,0);q.C.rotation.set(0,0,0)}
