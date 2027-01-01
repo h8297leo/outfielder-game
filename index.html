@@ -153,6 +153,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
   <h1 class="sr">野球大追擊</h1>
   <div class="modes"><button data-mode="sea"><img src="logo-season.webp" alt="賽季大追擊"></button><button data-mode="car"><img src="logo-career.webp" alt="球星大追擊"></button><button data-side="out"><img src="logo.webp" alt="草皮大追擊"></button><button data-side="in"><img src="logo-infield.webp" alt="紅土大追擊"></button><button data-side="pit"><img src="logo-fire.webp" alt="火球大追擊"></button><button data-side="bat"><img src="logo-bat.webp" alt="打擊區大追擊"></button><button data-side="dug"><img src="logo-dugout.webp" alt="休息室大追擊"></button><button data-side="cat"><img src="logo-catch.webp" alt="本壘板大追擊"></button></div>
   <button class="big alt" id="goR">排行榜</button>
+  <button id="goW" data-words>看不懂棒球？棒球小知識</button>
 </div>
 <div id="rank" class="screen" hidden><h2>排行榜</h2><div class="panel box"><div id="rkT"><button data-t="sea">賽季模式</button><button data-t="car">生涯模式</button><button data-t="score">積分模式</button></div><p id="rkN"></p><div id="rkP"></div><div id="rkL"></div></div><button class="big alt" id="rkB" style="width:min(440px,100%)">回首頁</button></div>
 <div id="menu" class="screen" hidden>
@@ -241,8 +242,8 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <li><b>止滑粉</b>　一場 3 次，每局第一球之前可以抹，那一局比較不會手滑。</li>
 <li><b>比賽</b>　守滿 9 局，每局處理 1 到 2 個打者，其他打席快速帶過。</li>
 <li><b>計分</b>　每個打者 100 分：接球 40、傳球 40、反應 20，失分和被驅逐扣分。</li>
-<li><b>鍵盤</b>　方向鍵或 WASD 移動，空白鍵接球、牽制、踢開和觸殺，T 閃球、抹止滑粉和揍裁判，1、2、3、4 傳壘包，5 不傳。</li></ul></div><button class="big" data-home style="width:min(440px,100%)">知道了</button></div>
-<div id="pause" class="screen" hidden><h2>暫停中</h2><div class="panel box"><button class="big" id="res">繼續</button><button class="big alt" id="reT">重看教學</button><button class="big alt" data-home>離開，回主選單</button></div></div>
+<li><b>鍵盤</b>　方向鍵或 WASD 移動，空白鍵接球、牽制、踢開和觸殺，T 閃球、抹止滑粉和揍裁判，1、2、3、4 傳壘包，5 不傳。</li></ul><button class="big alt" data-words>棒球詞看不懂？棒球小知識</button></div><button class="big" data-home style="width:min(440px,100%)">知道了</button></div>
+<div id="pause" class="screen" hidden><h2>暫停中</h2><div class="panel box"><button class="big" id="res">繼續</button><button class="big alt" id="reT">重看教學</button><button class="big alt" data-words>棒球小知識</button><button class="big alt" data-home>離開，回主選單</button></div></div>
 <div id="over" class="screen" hidden></div>
 <div id="load"><img src="logo-main.webp" alt="" style="width:min(620px,88vw);height:auto">球場準備中…</div>
 
@@ -270,6 +271,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <script src="story.js"></script>
 <script src="pro.js"></script>
 <script src="coach.js"></script>
+<script src="words.js"></script>
 <script src="home.js"></script>
 <script>
 if(!window.THREE)document.getElementById('load').textContent='3D 元件沒有載入，請確認網路後重新整理。';
@@ -462,11 +464,14 @@ function arriveIn(){const k=PL.thr,n=k.n,i=PL.asg[n],mine=dist([F.x,F.y],n)<2.1&
   if(!mate){if(k.ai&&PL.early!==undefined&&dist([F.x,F.y],n)>=2.1){PL.rush=PL.early;return looseIn(n,'傳太早了！')}return looseIn(n,'沒人補'+BN[n]+'！')}
   if(willDrop(n))return dropIt(i,...bp(n));
   PL.live='dead';sfx('glove');const c=heading(n);PL.tag={n,c,t:far+(c&&!forced(c,n)?.14:0)}}
-function tagIn(){const{n,c}=PL.tag;PL.tag=null;if(PL.over)return;const l=fre()&&(c&&c.tg===n?c:late(n));if(l&&!l.out)return callAt(n,l,v=>{if(v){outIn(l,n,forced(l,n));relayIn(n)}});if(!c)return;if(c.out||c.done||c.p===c.tg||c.tg!==n){toast('安全上壘');return}outIn(c,n,forced(c,n));relayIn(n)}
+function tagIn(){const{n,c}=PL.tag;PL.tag=null;if(PL.over)return;const l=fre()&&(c&&c.tg===n?c:late(n));if(l&&!l.out)return callAt(n,l,v=>{if(v){outIn(l,n,forced(l,n));relayIn(n)}});if(!c)return relayIn(n);if(c.out||c.done||c.p===c.tg||c.tg!==n){toast('安全上壘');return relayIn(n)}outIn(c,n,forced(c,n));relayIn(n)}
 function relayIn(n){if(PL.outs>=3)return;
   // 隊友接著轉傳，抓下一個
   const[x,y]=bp(n);let b=null;for(const r of alive()){if(r.p===r.tg||r.tg%1||r.tg===n)continue;const s=Math.abs(r.tg-r.p)*PATHLEN/r.sp-.4-dist([x,y],r.tg)/34-(forced(r,r.tg)?0:.14),i=PL.asg[r.tg];if(s>-.12&&(i!==undefined||dist([F.x,F.y],r.tg)<1.9)&&(!b||s>b.s))b={n:r.tg,s}}
   if(b){PL.live='mate';PL.mate={x,y,t:0,to:b.n,w:.36}}}
+// 外野傳回來以後，補壘的隊友看到別的跑者還在跑，會再轉傳去抓。這是隊友的功勞，不加你的傳殺分
+function relayOut(n){if(RO||PL.over||PL.outs>=3||!(n<5))return;const[x,y]=bp(n);let b=null;for(const r of alive()){if(r.p===r.tg||r.tg%1||r.tg===n||hrd()&&r.tg>3)continue;const T=dist([x,y],r.tg)/34,s=Math.abs(r.tg-r.p)*PATHLEN/r.sp-.36-T-(!PL.caught&&r.f&&r.tg===r.o+1?0:.14);if(s>0&&(!b||r.tg>b.n))b={n:r.tg,T}}
+  if(b){PL.rly=1;PL.live='throw';PL.thr={n:b.n,x,y,t:-.36,T:b.T,h:Math.min(6,1.23*b.T**2),rl:1};sfx('throw');toast('隊友轉傳！',[],700)}}
 // 你的球，投手或捕手也會跑過去湊熱鬧，但只站在旁邊擋路，不會真的接
 function fakeAt(h){const x=h.p[0]-PL.x0,y=h.p[1]-PL.y0,d=hyp(x,y)||1,q=ipos[h.i],s=(q[0]-h.p[0])*y-(q[1]-h.p[1])*x>0?1:-1;return[h.p[0]-x/d*1.6+s*y/d*1.1,h.p[1]-y/d*1.6-s*x/d*1.1]}
 // 隊友偶爾會太早傳：一場最多兩次、不連續，也不會在 9 局勝負關頭
@@ -596,7 +601,7 @@ function judge(){if(PL.b.inf)return judgeIn();
   if(hrOut)thr=0;else if(PL.outs>=3&&PL.caught&&!PL.thr||PL.caught&&!PL.R.some(r=>!r.bat))thr=30;
   else if(PL.thr)thr=Math.round(15*PL.good+15*cl(1-(PL.holdT-1.1)/2.4));else thr=got<99?5:0;
   if(PL.caught&&PL.b.hr>0){add+=20;L.push('沒收全壘打 +20')}else if(PL.caught&&PL.kind){add+=10;L.push('美技 +10')}
-  if(PL.kill){add+=20;L.push('傳殺 +20')}else if(PL.robbed){add+=20;L.push('傳得準 +20')}
+  if(PL.kill&&!PL.rly){add+=20;L.push('傳殺 +20')}else if(PL.robbed){add+=20;L.push('傳得準 +20')}
   let ex=0;if(!hrOut)for(const r of PL.R)if(!r.out)ex+=Math.max(0,Math.floor((r.done?4:r.tg)-r.o)-(PL.caught?0:1));
   if(ex){const m=Math.min(20,ex*5);add-=m;L.push('多推進 '+ex+' 個壘包 -'+m)}
   const total=Math.max(0,run+cat+thr+add);PL.sc={run,cat,thr,add,total};PL.lines=[...(S.key==='mix'?['這球是'+TYPES[PL.b.key].n]:[]),total+' 分　跑位 '+run+'・接球 '+cat+'・傳球 '+thr,...L];
@@ -656,10 +661,10 @@ function step(){SN?.tick();CR?.tick();
   }else if(PL.live==='held'&&!RO){PL.held+=DT;const f=fence(F.x,F.y),r=hyp(F.x,F.y),q=Math.min(.62,38/r+.28);PL.cut=[F.x*q,F.y*q]}
   else if(RO&&['held','throw','mate'].includes(PL.live)){if(PL.live==='held')PL.held+=DT;if(!PL.over)stepPeg()}
   else if(PL.live==='throw'&&PL.b.inf){PL.thr.t+=DT;if(PL.thr.t>=PL.thr.T)arriveIn()}
-  else if(PL.live==='throw'){const k=PL.thr;k.t+=DT;if(k.t>=k.T){const c=alive().find(r=>r.tg===k.n&&r.p!==r.tg);if(willDrop(k.n)){PL.robbed=!!c;const[x,y]=bp(k.n);dropIt(dnS([0,0,1,2,5,3][k.n]),x,y)}else{PL.live='dead';sfx('glove');
+  else if(PL.live==='throw'){const k=PL.thr;k.t+=DT;if(k.t>=k.T){const c=alive().find(r=>r.tg===k.n&&r.p!==r.tg);if(!k.rl&&willDrop(k.n)){PL.robbed=!!c;const[x,y]=bp(k.n);dropIt(dnS([0,0,1,2,5,3][k.n]),x,y)}else{PL.live='dead';sfx('glove');
       const force=c&&(PL.caught?!c.tagd:c.f&&k.n===c.o+1);PL.tag={t:c?(force?0:.14):0,c,force}}}}
   else if(PL.live==='dead'&&PL.tag&&PL.b.inf){PL.tag.t-=DT;if(PL.tag.t<=0)tagIn()}
-  else if(PL.live==='dead'&&PL.tag){PL.tag.t-=DT;if(PL.tag.t<=0){const{c,force}=PL.tag;PL.tag=null;const n=PL.thr?.n,l=fre()&&!PL.over&&PL.outs<3&&n<5&&(c||late(n));if(l&&!l.out)callAt(n,l,v=>{if(v)outIn(l,n,force||!PL.caught&&l.f&&n===l.o+1)});else if(c&&!PL.over&&PL.outs<3){if(!c.done&&!c.out&&c.p!==c.tg){c.out=1;S.st.kill++;PL.kill=BN[c.tg]+(force?'封殺！':'觸殺！');PL.outs++;if(force&&!PL.caught)PL.noRun=1;toast(PL.kill);cheer(1)}else toast('安全上壘')}}}
+  else if(PL.live==='dead'&&PL.tag){PL.tag.t-=DT;if(PL.tag.t<=0){const{c,force}=PL.tag;PL.tag=null;const n=PL.thr?.n,l=fre()&&!PL.over&&PL.outs<3&&n<5&&(c||late(n));if(l&&!l.out)callAt(n,l,v=>{if(v)outIn(l,n,force||!PL.caught&&l.f&&n===l.o+1)});else if(c&&!PL.over&&PL.outs<3){if(!c.done&&!c.out&&c.p!==c.tg){c.out=1;S.st.kill++;PL.kill=BN[c.tg]+(force?'封殺！':'觸殺！');PL.outs++;if(force&&!PL.caught)PL.noRun=1;toast(PL.kill);cheer(1)}else toast('安全上壘')}if(!fre())relayOut(n)}}
   if(!PL.over){
     if(!(PL.b.hr>0&&PL.i>PL.b.hr&&!PL.caught))runners();
     if(PL.outs>=3){if(PL.caught&&PL.o0===2)PL.noRun=1;PL.calm+=DT;if(PL.calm>.7)finish()}
@@ -754,7 +759,7 @@ function baseTags(play,W,H){const on=play&&inf()&&!RG,t=on?coverGo():0;let edge=
 const st0=()=>({catch:0,sp:0,kill:0,dp:0}),base0=()=>({n:0,pts:0,st:st0(),sum:{run:0,cat:0,thr:0},low:{v:999}});
 // 內外野守備的按鍵和提示，換到打擊、捕手、投手時一定要收起來
 const FBTN=['act','kick','pad','comp','off','wind','rg','yell','be','bt1','bt2','bt3','bt4'];
-function show(id){for(const s of['start','rank','stats','sea','car','menu','pick','help','pause','over'])if($(s))$(s).hidden=s!==id;$('hud').hidden=!!id;$('hlp').hidden=!!(SN?.on||CR?.on)||!CO;const u=duel(),d=dug()||u&&DL.brawl;$('hud').firstElementChild.style.visibility=d||u?'hidden':'';DG?.show(d&&!id);DL?.show(u&&!d&&!id);if(id)for(const x of['act','kick','pad','sit','stick','comp','off','wind','rg','yell','be','bt1','bt2','bt3','bt4'])$(x).hidden=true}
+function show(id){for(const s of['start','rank','stats','sea','car','menu','pick','help','words','pause','over'])if($(s))$(s).hidden=s!==id;$('hud').hidden=!!id;$('hlp').hidden=!!(SN?.on||CR?.on)||!CO;const u=duel(),d=dug()||u&&DL.brawl;$('hud').firstElementChild.style.visibility=d||u?'hidden':'';DG?.show(d&&!id);DL?.show(u&&!d&&!id);if(id)for(const x of['act','kick','pad','sit','stick','comp','off','wind','rg','yell','be','bt1','bt2','bt3','bt4'])$(x).hidden=true}
 function home(){CO?.stop();rageOff();paused=false;mode='menu';S=null;sit=0;joy=null;stk();toast('');sideUI();if(SN?.on)return SN.menu();if(CR?.on)return CR.menu();show('menu')}
 const snap=()=>{C.yaw=home0;C.pit=0;C.zoom=0;C.roll=0;C.h=1.7;C.c=0;C.lk=null};
 function startP(key){if(dug())return DG.begin(key);if(duel())return DL.begin(key);mode='play';paused=false;S={game:0,inf:inf(),key,order:(inf()?Object.keys(ITYPES):MIX).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),...base0()};show('');toast('');nextP()}
@@ -1019,7 +1024,7 @@ window.game={mo:MO,byD,get scenes(){return scenes},get dug(){return DG},get duel
 // 看台觀眾穿 c 的顏色，夾一點 o 的球迷；沒給就換回原本的觀眾
 let fanK='';function fans(sd,c,o){side=sd;const k=c?c+o:'';if(k===fanK)return;fanK=k;CM.forEach((m,i)=>{m.userData.m0??=m.map;if(m.map!==m.userData.m0)m.map.dispose();const f=i?.68:.8,l=c&&'#'+new T.Color(c).lerp(new T.Color('#ffffff'),.45).getHexString();m.map=c?crowd(f,[c,c,c,l,l,'#ffffff','#ffffff',c,l,o]):m.userData.m0;m.needsUpdate=true})}
 const SKIN={bk:1};/* 商店買的比賽用球，bk 是看起來的大小，不影響判定 */
-const TOOLS={mo:MO,byD,dif,SKIN,lay,rdia,env:setEnv,round:setRound,PS,PX,fans,record,honors,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,time:()=>time,
+const TOOLS={/* 賽季和生涯第一次輪到某個位置時先教，教完呼叫 f 接著打；回傳 true 表示正在教 */teach(k,f){if(!CO?.fresh(k))return false;CO.run(k,0,f);return true},mo:MO,byD,dif,SKIN,lay,rdia,env:setEnv,round:setRound,PS,PX,fans,record,honors,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,time:()=>time,
   homer:()=>SN?.homer(),smack:k=>[...(SN?.smack(k)||[]),...(MO.say?.[k]||[])],waiting:()=>mode==='play'&&!paused&&(sit>0||duel()&&!DL.brawl&&DL.s.phase==='card'),enter(m){for(const x of FBTN)$(x).hidden=true;mode=m;paused=false;S=null;PL=null;sit=0;joy=null;keys={};stk()},stick(){let x=joy?joy.dx:0,y=joy?joy.dy:0;if(keys.l)x--;if(keys.r)x++;if(keys.u)y++;if(keys.d)y--;const m=hyp(x,y);return m>1?[x/m,y/m]:[x,y]}};
 DG=window.makeDugout?.(TOOLS);
 if(DG)DL=window.makeDuel?.({...TOOLS,DG,fly,BASE,HOMEP,POS,person,put,rpos,ball,trl,mitt:gl,hand:hd});
@@ -1031,6 +1036,7 @@ if(!store.get('rank')){const b=store.get('best',{});for(const[k,q]of[['gb9','BAT
 CO=window.makeCoach?.({...TOOLS,DG,DL,startG,startP,coverGo,coverYaw,bp,intercept,target,bestBase,BN,world:()=>({PL,F,C,S,frm,frmA}),paused:()=>paused,resync(){frmA=null},lob:(x,y,key)=>Object.assign(solve(x,y,rnd(...TYPES[key].th)*Math.PI/180,{}),{key,o:{}}),
   tutor(key,ctx){mode='play';paused=false;joy=null;keys={};stk();S={game:0,tut:1,inf:inf(),key,order:[key],...base0()};newPlay(key,{outs:0,...ctx});snap();show('');hud();toast('')}});
 $('hlp').onclick=()=>{if(CO?.on)return;pauseT()};$('reT').onclick=$('goT').onclick=()=>{const k=opt.side;home();CO?.run(k)};
+window.makeWords?.(TOOLS);// 棒球小知識，在 words.js
 window.makeHome?.(TOOLS);// 加到主畫面的教學，在 home.js
 home();show('start');$('load').remove();
 const boot=d=>{if(d?.g){const s=JSON.parse(d.g);if(!s.k)return;CO?.stop();S=s;mode='play';opt.side=S.inf?'in':'out';sideUI();show('');ask()}};

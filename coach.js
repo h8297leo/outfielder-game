@@ -79,16 +79,19 @@ body.tut #hud .bd,body.tut #lsb,body.tut #lop,body.tut #ltip,body.tut #dcap,body
 const el=document.createElement('div');el.id='coach';el.hidden=true;el.innerHTML=`<div id="cring" hidden></div><div id="ctrk" hidden></div><svg id="chand" viewBox="0 0 78 86" hidden><path d="M24 12Q24 4 31 4T38 12V36L60 41Q70 44 68 54L64 74Q62 82 53 82H37Q30 82 26 76L10 54Q6 47 12 43T23 46L24 47Z" fill="#fff" stroke="#17324a" stroke-width="5" stroke-linejoin="round"/></svg><div id="cbox" class="box" aria-live="polite"></div><button id="cskip">跳過教學</button><div id="cfin" hidden></div>`;$('sit').before(el);
 
 /* ==================== 流程 ==================== */
-let on=null,li=0,si=0,live=false,wait=0,over=0,odd=0,tries=0,keep=null,first=false,shown='',an=0;
+let ret=null,on=null,li=0,si=0,live=false,wait=0,over=0,odd=0,tries=0,keep=null,first=false,shown='',an=0;
 const val=f=>typeof f==='function'?f():f,step=()=>on?.L[li]?.steps[si],total=()=>on.L.reduce((a,l)=>a+l.steps.length,0),nth=()=>on.L.slice(0,li).reduce((a,l)=>a+l.steps.length,0)+si+1;
 function bubble(h,n){const s=(n?`<small>${on.n}教學　${n} / ${total()}</small>`:'')+h;if(s!==shown){shown=s;$('cbox').innerHTML=s}$('cbox').hidden=!h}
 function lesson(){const L=on.L[li];si=0;live=false;wait=over=0;L.set();bubble(L.hi,nth())}
-function run(side,f){stop();keep={side:opt.side,dif:opt.dif,pos:opt.pos,ipos:opt.ipos};first=!!f;Object.assign(opt,{side,dif:'easy',pos:'CF',ipos:'SS'});X.sideUI();on=LES[side];on.k=side;li=tries=0;el.hidden=false;$('cfin').hidden=true;$('cskip').hidden=false;document.body.classList.add('tut');X.show('start');X.show('');lesson()}
+/* back 是賽季和生涯用的：教完或跳過時不回選單，呼叫它接著打。那時候生涯的能力加成和球場的特殊環境都先拿掉，教完由 back 那邊裝回去 */
+function run(side,f,back){stop();ret=back||null;if(ret){for(const k in X.mo)delete X.mo[k];X.env?.()}keep={side:opt.side,dif:opt.dif,pos:opt.pos,ipos:opt.ipos};first=!!f;Object.assign(opt,{side,dif:'easy',pos:'CF',ipos:'SS'});X.sideUI();on=LES[side];on.k=side;li=tries=0;el.hidden=false;$('cfin').hidden=true;$('cskip').hidden=false;document.body.classList.add('tut');X.show('start');X.show('');lesson()}
+/* 這個功能出現以前就在玩賽季或生涯的人，打過的位置不用再教。只在第一次更新後檢查一次 */
+{const t=store.get('tut',{}),s=store.get('season',null),c=store.get('career',null),go=z=>z&&(z.g>0||z.y>1||z.G);if(!t.v&&!t.sea&&!t.car&&(s||c)){t.v=1;if(go(s))for(const k in LES)t[k]=1;if(c?.me&&(go(c)||c.stage!=='hs')){const p=c.me.pos;t.bat=t.dug=1;t[p==='P'?'pit':p==='C'?'cat':/F$/.test(p)?'out':'in']=1}store.set('tut',t)}}
 function mark(k){const t=store.get('tut',{});t[k]=1;store.set('tut',t)}
 // 離開教學，把難度和守備位置還原；玩法停在剛教完的這一個
-function stop(){if(!on)return;const k=on.k;on=null;live=false;mark(k);Object.assign(opt,keep,{side:k});keep=null;el.hidden=true;document.body.classList.remove('tut');shown='';X.saveOpt()}
-function leave(to){const f=first;stop();X.home();if(to==='game')X.startG();else if(to==='prac')X.startP('mix');else if(to==='start'||f)X.show('start')}
-function done(){vis($('chand'),0);$('cbox').hidden=$('cring').hidden=$('ctrk').hidden=$('cskip').hidden=true;live=false;const c=$('cfin');c.innerHTML=`<h2>學會了！</h2><div class="panel box"><ul class="how">${on.more.map(x=>`<li>${x}</li>`).join('')}</ul><button class="big" data-g="game">開始比賽</button><button class="big alt" data-g="prac">先練習</button></div><button class="link" data-g="start">看其他玩法</button>`;c.hidden=false;X.cheer(1);X.toast('')}
+function stop(){if(!on)return;const k=on.k;on=null;live=false;mark(k);Object.assign(opt,keep,ret?{}:{side:k});keep=ret=null;el.hidden=true;document.body.classList.remove('tut');shown='';X.saveOpt()}
+function leave(to){const f=first,r=ret;stop();if(r){X.enter('play');return r()}X.home();if(to==='game')X.startG();else if(to==='prac')X.startP('mix');else if(to==='start'||f)X.show('start')}
+function done(){vis($('chand'),0);$('cbox').hidden=$('cring').hidden=$('ctrk').hidden=$('cskip').hidden=true;live=false;const c=$('cfin');c.innerHTML=`<h2>學會了！</h2><div class="panel box"><ul class="how">${on.more.map(x=>`<li>${x}</li>`).join('')}</ul>${ret?'<button class="big" data-g="back">回到比賽</button>':'<button class="big" data-g="game">開始比賽</button><button class="big alt" data-g="prac">先練習</button>'}</div>${ret?'':'<button class="link" data-g="start">看其他玩法</button>'}`;c.hidden=false;X.cheer(1);X.toast('')}
 $('cfin').onclick=e=>{const b=e.target.closest('[data-g]');if(b)leave(b.dataset.g)};$('cskip').onclick=()=>leave('');
 // 每格呼叫一次，回傳 true 表示遊戲這一格停住
 function tick(){if(!on)return false;if(!$('cfin').hidden)return true;const L=on.L[li],s=step();
