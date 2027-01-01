@@ -118,7 +118,7 @@ const sB=()=>A?handB(A.who):cg()?X.mo.hb||1:1,sP=()=>S?handP(pit()&&S.me||S.arm?
 const flip=(q,h)=>{const k=q.G.scale;k.x=-Math.abs(k.x)*h;for(const m of q.C.children)if(m.geometry?.type==='PlaneGeometry')m.scale.x=-h},
  // 揮棒時身體轉的角度（右打）：先看投手，往捕手那邊收一點，再經過本壘板轉向投手。左打乘 -1
  swF=u=>u<.3?1.9-u*3:1+(u-.3)*4.6;
-const clear=()=>{el.classList.toggle('atbat',bat());$('lgo').classList.remove('dg');$('lta').classList.remove('u','hot');el.classList.toggle('dgb',!!rl('dodge'));el.classList.remove('run');$('lgo').disabled=false;$('ltip').classList.remove('hi');for(const i of['comp','lgo','lta','lst','lth','ldg','lpad','lch','lpt','lbar','ltip','lsay','lme'])vis(i,0)};
+const clear=()=>{vis('lcg',cg());/* 調打擊圈的按鈕只有練習場有 */el.classList.toggle('atbat',bat());$('lgo').classList.remove('dg');$('lta').classList.remove('u','hot');el.classList.toggle('dgb',!!rl('dodge'));el.classList.remove('run');$('lgo').disabled=false;$('ltip').classList.remove('hi');for(const i of['comp','lgo','lta','lst','lth','ldg','lpad','lch','lpt','lbar','ltip','lsay','lme'])vis(i,0)};
 const go=p=>{phase=p;ph=0};
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const base=()=>({n:0,pts:0,sum:[0,0,0],low:{v:999},outs:0,bases:[0,0,0],us:0,opp:0,inn:1,news:[],st:{},hbp:0,line:US.slice(0,9),bench:US.slice(9,9+CFG.bench),ord:0,rage:0,used:[]});
@@ -150,9 +150,9 @@ const PRAC={bat:{mix:{n:'混合練習',d:'各種球隨機出現，共 10 球'},f
 const total=()=>cg()?Infinity:S.key==='mix'||bat()?10:6,game=()=>S.key==='g';
 
 /* ==================== 流程 ==================== */
-function begin(key){ev='';vis('lcg',0);crew();timers=[];M='play';S={key,...base(),um:pick(UMPS)};A=P=H=W=null;if(pit())stand();X.enter('play');show('');toast('');clear();hideAll();eT=0;
+function begin(key){ev='';crew();timers=[];M='play';S={key,...base(),um:pick(UMPS)};A=P=H=W=null;if(pit())stand();X.enter('play');show('');toast('');clear();hideAll();eT=0;
   if(game()){S.arms=shuf(ARMS).slice(0,3);S.hits=shuf(HIT);S.cat=0;S.spare=US.slice(3,3+CFG.bench);if(pit()){S.spare=US.slice(9,9+CFG.pit.bench);S.fb=3;S.rosin=CFG.pit.rosin;S.me=US[0]}inning()}
-  else{S.arm=pick(ARMS);S.hits=shuf(HIT);if(cg()){vis('lcg',1);card('打擊練習場',['沒有紅圈、沒有觸身球，也不算分數。','球種和球速每球隨機，揮完會告訴你太快還是太慢。','打擊圈的大小用左下角的按鈕調。'],4,nextP)}else card(PRAC[opt.side][key].n+'練習',[PRAC[opt.side][key].d+'。',bat()?(key==='eye'?'壞球不揮也能拿分。':'紅圈是進壘點，圈圈縮到最小時揮棒。'):'每次 100 分，共 '+total()+' 次。'],4,nextP)}}
+  else{S.arm=pick(ARMS);S.hits=shuf(HIT);if(cg())card('打擊練習場',['沒有紅圈、沒有觸身球，也不算分數。','球種和球速每球隨機，揮完會告訴你太快還是太慢。','打擊圈的大小用左下角的按鈕調。'],4,nextP);else card(PRAC[opt.side][key].n+'練習',[PRAC[opt.side][key].d+'。',bat()?(key==='eye'?'壞球不揮也能拿分。':'紅圈是進壘點，圈圈縮到最小時揮棒。'):'每次 100 分，共 '+total()+' 次。'],4,nextP)}}
 function card(h,l,t,f){go('card');clear();S.ct=t;S.cgo=f;$('sit').replaceChildren();for(const[k,s]of[['h2',h],...l.map(x=>['p',x])]){const n=document.createElement(k);n.textContent=s;$('sit').append(n)}const q=document.createElement('p');q.id='sitN';$('sit').append(q);$('sit').hidden=false;hud()}
 function skip(){if(phase==='card'&&ph>.4)S.ct=0;else if(phase==='res'&&ph>.7)ph=99}
 const setArm=()=>{armQ=arm[bat()?0:1];armQ.x=0;armQ.y=18.4;armQ.cur=[0,.18,0,.18,0,0,0,0,0,0]};
@@ -955,7 +955,7 @@ function over(){const g=game(),win=g&&S.us>S.opp,n=Math.max(1,S.n),avg=S.pts/n,t
 /* ==================== 操作 ==================== */
 const press=()=>{if(gs)return gs.press?.();if(phase==='hot')return hotHold();if(phase==='card'||phase==='res')return skip();if(phase==='ump')return umpHit();if(phase==='run')return runMore();if(bat())return swingNow();if(pit())return pitA(); if(phase==='fly')blockNow();else if(phase==='steal')stealThrow();else if(phase==='home')tagNow()};
 // 打擊練習場調打擊圈：從最小到最大分成 CFG.cage.n 段，記在 cage
-const cgSize=(d=0)=>{const[a,b]=CFG.cage.r,m=CFG.cage.n-1,v=store.get('cage',m/2),z=cl(Math.round(Number.isFinite(v)?v:m/2)+d,0,m),i=$('lcg').querySelector('i'),q=$('lcg').querySelectorAll('button');if(d)store.set('cage',z);X.mo.ringR=mix(a,b,z/m);i.style.width=i.style.height=18+20*z/m+'px';q[0].classList.toggle('no',!z);q[1].classList.toggle('no',z===m)};
+const cgSize=(d=0)=>{if(!cg())return;const[a,b]=CFG.cage.r,m=CFG.cage.n-1,v=store.get('cage',m/2),z=cl(Math.round(Number.isFinite(v)?v:m/2)+d,0,m),i=$('lcg').querySelector('i'),q=$('lcg').querySelectorAll('button');if(d)store.set('cage',z);X.mo.ringR=mix(a,b,z/m);i.style.width=i.style.height=18+20*z/m+'px';q[0].classList.toggle('no',!z);q[1].classList.toggle('no',z===m)};
 $('lcg').onpointerdown=e=>{e.preventDefault();const b=e.target.closest('button');if(b){X.snd();cgSize(+b.dataset.d)}};
 $('lgo').onpointerdown=e=>{e.preventDefault();X.snd();press()};$('lgo').addEventListener('pointerdown',e=>{if(DGP())try{$('lgo').setPointerCapture(e.pointerId)}catch{}});for(const k of['pointerup','pointercancel'])$('lgo').addEventListener(k,()=>dgThrow());addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='KeyJ')dgThrow()});$('lta').onpointerdown=e=>{e.preventDefault();X.snd();taunt()};$('lst').onpointerdown=e=>{e.preventDefault();X.snd();stealGo()};for(const i of['lth','lpad'])$(i).onpointerdown=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;e.preventDefault();X.snd();(i==='lth'?stealThrow:padThrow)(+b.dataset.n)};$('lpt').onpointerdown=e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();X.snd();ownPick(b.dataset.k)};$('lch').onclick=e=>{const b=e.target.closest('button');if(b)choose(+b.dataset.i)};
 const aimV=()=>['wait','wind','fly'].includes(phase);const topV=()=>['pop','home','field','cov'].includes(phase);
