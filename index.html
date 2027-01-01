@@ -126,6 +126,8 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 .pt em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 .how{display:grid;gap:8px;font-size:15px;padding:0;margin:0;list-style:none}
 #help .how:not(.all) li:nth-child(n+5):not(:last-child){display:none}@media(hover:none){#help .how:not(.all) li:last-child{display:none}}
+/* 手機橫過來：請玩家轉直。桌機的矮視窗和平板不會出現 */
+#rot{display:none}@media(orientation:landscape) and (max-height:500px) and (min-width:561px) and (max-width:960px) and (pointer:coarse){#rot{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#58b9ec;color:var(--ink);text-align:center;touch-action:none}#rot svg{width:120px;height:120px}#rot b{font-size:30px}#rot span{font-size:17px}}
 /* 賽季和生涯主頁：上面一排回首頁，下面一排分頁，手機橫向時分頁在左邊 */
 .top{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;width:min(560px,100%);flex:none}.top .hd{height:58px!important;justify-self:center;min-width:0}.top button{min-height:44px;padding:0 11px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:13px;font-weight:900;font-size:15px}
 .nav{position:fixed;z-index:4;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:7px 8px calc(9px + var(--sb));background:#8fd0f2;border-top:3px solid var(--ink)}.nav button{flex:0 1 104px;min-width:0;min-height:56px;padding:3px 0 2px;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);background:var(--paper);color:var(--ink);font-weight:900;font-size:15px;line-height:1.15}.nav svg{display:block;width:28px;height:28px;margin:0 auto}.nav button[aria-pressed=true]{background:var(--sun);transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
@@ -142,6 +144,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <svg id="off" viewBox="0 0 34 34" hidden><path d="M17 3L31 28H3Z" fill="#ff5a45" stroke="#17324a" stroke-width="4" stroke-linejoin="round"/></svg>
 <b class="bt" id="bt1" hidden></b><b class="bt" id="bt2" hidden></b><b class="bt" id="bt3" hidden></b><b class="bt" id="bt4" hidden></b>
 <div id="be" hidden><svg viewBox="0 0 34 34"><path d="M31 17L8 3V31Z" fill="#ffd23e" stroke="#17324a" stroke-width="4" stroke-linejoin="round"/></svg><b></b></div>
+<div id="rot" role="alert"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="38" y="14" width="44" height="80" rx="9" fill="#fffdf2" stroke="#17324a" stroke-width="6"/><path d="M54 84h12" stroke="#17324a" stroke-width="5" stroke-linecap="round"/><path d="M22 62a40 40 0 0 0 20 44M98 46a40 40 0 0 0-10-22" fill="none" stroke="#ffd23e" stroke-width="7" stroke-linecap="round"/></svg><b>請把手機轉直</b><span>野球大追擊要直著拿才能玩</span></div>
 <b id="yell" hidden></b>
 <div id="rg" class="box" hidden><span id="rgT"></span><b id="rgN">5</b><button id="rgS">算了</button></div>
 <div id="wind" class="box" hidden><svg viewBox="0 0 36 36"><path d="M18 32V5M8 15L18 4L28 15" fill="none" stroke="#2f8fd0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>風向</div>
@@ -855,6 +858,7 @@ addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0});
 addEventListener('blur',()=>{keys={};joy=null;stk()});document.addEventListener('contextmenu',e=>e.preventDefault());
 /* iPhone 按住拖曳時不要跳出系統的放大鏡。只擋球場和按下就生效的按鍵，其他按鍵靠 click，不能擋 */for(const n of['touchstart','touchmove'])document.addEventListener(n,e=>{if(e.cancelable&&e.target.closest?.('#c,#lgo,#lta,#lst,#lpt,#ldg,#act,#kick,#pad,.fb'))e.preventDefault()},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&!paused)pauseT()});
+/* 手機只能直著玩：橫過來時 #rot 蓋住畫面，比賽也先暫停。條件要和樣式裡的 #rot 一樣 */const rot=matchMedia('(orientation:landscape) and (max-height:500px) and (min-width:561px) and (max-width:960px) and (pointer:coarse)');
 function pauseT(){if(mode!=='play')return;paused=!paused;joy=null;keys={};stk();show(paused?'pause':'');$('reT').hidden=!!(SN?.on||CR?.on)||!CO;$('reT').textContent=CO?.on?'教學從頭來':S?.game||S?.key==='g'||duel()&&DL.s.S?.key==='g'||dug()&&DG.s.S?.key==='g'?'重看教學（這場會結束）':'重看教學';if(!paused&&(sit>0||duel()&&DL.s.phase==='card'))$('sit').hidden=false}
 $('rgS').onclick=()=>rageEnd(1);$('pz').onclick=pauseT;$('res').onclick=pauseT;$('goP').onclick=()=>show('pick');$('goG').onclick=startG;$('goH').onclick=()=>{document.querySelectorAll('#help .how').forEach(e=>e.classList.remove('all'));$('hAll').hidden=false;show('help');$('help').scrollTop=0};$('hAll').onclick=()=>{document.querySelectorAll('#help .how').forEach(e=>e.classList.add('all'));$('hAll').hidden=true};
 document.addEventListener('click',e=>{snd();if(e.target.closest('[data-home]'))home()});
@@ -1035,7 +1039,7 @@ let cw=0,ch=0;function size(){cw=$('c').clientWidth||innerWidth;ch=$('c').client
 addEventListener('resize',size);size();
 let last=0,acc=0,slow=0,off=false;
 function loop(t){if(off)return;requestAnimationFrame(loop);// 先排下一格，這一格出錯也不會停住
- const e=(t-last)/1000||0;last=t;if($('c').clientWidth!==cw||$('c').clientHeight!==ch)size();if(e<.2){slow+=((e>.024?1:0)-slow)*.02;if(slow>.7&&dpr>1){dpr=Math.max(1,dpr-.5);ren.setPixelRatio(dpr);size();slow=0}}acc+=Math.min(.1,e);try{while(acc>=DT){acc-=DT;step()}draw();CO?.draw()}catch(e){acc=0;if(!loop.e){loop.e=1;console.error(e)}}}
+ const e=(t-last)/1000||0;last=t;if($('c').clientWidth!==cw||$('c').clientHeight!==ch)size();if(e<.2){slow+=((e>.024?1:0)-slow)*.02;if(slow>.7&&dpr>1){dpr=Math.max(1,dpr-.5);ren.setPixelRatio(dpr);size();slow=0}}acc+=Math.min(.1,e);if(rot.matches&&mode==='play'&&!paused)pauseT();try{while(acc>=DT){acc-=DT;step()}draw();CO?.draw()}catch(e){acc=0;if(!loop.e){loop.e=1;console.error(e)}}}
 window.game={mo:MO,byD,get scenes(){return scenes},get dug(){return DG},get duel(){return DL},get season(){return SN},get career(){return CR},get coach(){return CO},sideUI,bestIn,step,draw,act,doThrow,intercept,bestBase,target,startP,startG,home,opt,get s(){return{mode,S,PL,F,C,sit,cam,ren,frm,frmA}},move(x,y){joy=x===null?null:{x:90,y:600,dx:x,dy:y}},stop(){off=true}};
 // 看台觀眾穿 c 的顏色，夾一點 o 的球迷；沒給就換回原本的觀眾
 let fanK='';function fans(sd,c,o){side=sd;const k=c?c+o:'';if(k===fanK)return;fanK=k;CM.forEach((m,i)=>{m.userData.m0??=m.map;if(m.map!==m.userData.m0)m.map.dispose();const f=i?.68:.8,l=c&&'#'+new T.Color(c).lerp(new T.Color('#ffffff'),.45).getHexString();m.map=c?crowd(f,[c,c,c,l,l,'#ffffff','#ffffff',c,l,o]):m.userData.m0;m.needsUpdate=true})}
