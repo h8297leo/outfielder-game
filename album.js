@@ -160,8 +160,10 @@ const ST=[['新人的日子',19,25],['每天都在打球',26,33],['還不想走'
 const part=([,a,b])=>Z().pp.filter(x=>x.age>=a&&x.age<=b);
 const sum=P=>{const o={};for(const x of P)SX.add(o,'me',x.L);return o.me||{}};
 const lines=(a,b)=>K.ST.lines().filter(x=>x[0]>=a&&x[0]<=b),story=L=>L.length?`<div class="sgl">${L.map(([a,x])=>`<span><b>${a} 歲</b><i>${x}</i></span>`).join('')}</div>`:'';
+// 這一章在同一隊連續待最久的那一段，相片的球衣、隊名和年齡都用它
+const stay=P=>{let b=[],c=[];for(const x of P){c=c.at(-1)?.f===x.f?[...c,x]:[x];if(c.length>=b.length)b=c}return b};
 // 相片：高中的操場或職棒的球場，球衣和樣子照那時候
-function snapP(c){const z=Z(),g=c.getContext('2d'),v=c.dataset.pg,H=v==='hs',P=H?null:part(ST[+v]),x=P?.at(-1),k=H?null:K.club(x.f),s=H?K.SC[z.sc]:null,col=H?s.c:k.c,no=x?.c?.no??z.me.no;g.fillStyle='#9fdcf7';g.fillRect(0,0,800,520);g.fillStyle='#fff';for(const[a,b,r]of[[120,90,34],[165,80,44],[215,94,32],[640,120,30],[680,108,42],[724,122,28]]){g.beginPath();g.arc(a,b,r,0,7);g.fill()}
+function snapP(c){const z=Z(),g=c.getContext('2d'),v=c.dataset.pg,H=v==='hs',P=H?null:stay(part(ST[+v])),x=P?.at(-1),k=H?null:K.club(x.f),s=H?K.SC[z.sc]:null,col=H?s.c:k.c,no=x?.c?.no??z.me.no;g.fillStyle='#9fdcf7';g.fillRect(0,0,800,520);g.fillStyle='#fff';for(const[a,b,r]of[[120,90,34],[165,80,44],[215,94,32],[640,120,30],[680,108,42],[724,122,28]]){g.beginPath();g.arc(a,b,r,0,7);g.fill()}
   if(H){g.fillStyle='#e8d3b0';g.fillRect(430,150,340,190);g.fillStyle='#7fa8bd';for(let i=0;i<5;i++)for(let j=0;j<2;j++)g.fillRect(452+i*64,176+j*70,40,40);g.fillStyle='#c9502f';g.fillRect(420,134,360,20)}else{g.fillStyle=col;g.fillRect(0,210,800,110);g.fillStyle='#ffffff44';for(let i=0;i<60;i++){g.beginPath();g.arc(14+i%30*27,236+(i/30|0)*38,9,0,7);g.fill()}}
   g.fillStyle='#5cb85c';g.fillRect(0,320,800,200);g.fillStyle='#d39a5f';g.beginPath();g.ellipse(560,470,260,70,0,0,7);g.fill();
   const o=H?{cap:s.c,l:s.l,j:'#fff',jc:s.c,no:z.me.no,mood:'normal'}:{...clubKit(k,no),mood:mood(x),fx:old(x.age)};g.drawImage(head(o),30,66,430,473);text(g,H?s.n:k.n,770,440,42,{al:'right',max:380});text(g,H?'十八歲的夏天':`${P[0].age===x.age?x.age:P[0].age+' 到 '+x.age} 歲`,770,490,32,{al:'right',c:'#ffd23e'})}
