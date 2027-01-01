@@ -2,7 +2,7 @@
    season.js 呼叫 makeAllstar(共用工具, 賽季的東西 H)。大亂鬥的打法在 champ.js，生涯也用那一份。
    狀態存在 H.Z.star：y 第幾季、s 現在是哪一步、v9 兩區每個位置的票選結果、us 和 th 兩隊 22 人名單、G 打到一半的對抗賽、end 整個結束了 */
 window.makeAllstar=function(X,H){
-const{$,pick,cl,cheer,sfx,show}=X,C=window.makeChamp?.(X),VT=window.VOTES;if(!C||!VT)return null;
+const{$,pick,cl,cheer,sfx,show,SX}=X,C=window.makeChamp?.(X),VT=window.VOTES;if(!C||!VT)return null;
 /* ==================== 可以調整的數值 ==================== */
 const CFG={
   derby:5,rate:[.36,.3],                         // 全壘打大賽每個人幾次出局、其他人每次打出去的機率（底、隨力量加多少）。被接走的機率在 scenes.js
@@ -44,8 +44,12 @@ function derbyEnd(){const q=Q();q.dr=[[q.bat,q.hr],...q.rv].sort((a,b)=>b[1]-a[1
 /* ==================== 明星對抗賽 ==================== */
 function game(){H.enter({G:Q().G,keep:1});H.playStar(Q().us.find(n=>H.roster(H.RIVAL).includes(n)))}
 // 打完由 season.js 的 finish() 叫
-function over(g,w,t){H.leave();const q=Q(),sx=g.sx[w||t?0:1],v=n=>{const s=sx[n];return(s.h||0)+(s.hr||0)*3+(s.rbi||0)*2+(s.o||0)*.3-(s.pr||0)*.5},b=Object.keys(sx).filter(n=>n!=='?').sort((a,b)=>v(b)-v(a))[0]||'';
+function over(g,w,t){H.leave();fiAdd(g.fi);const q=Q(),sx=g.sx[w||t?0:1],v=n=>{const s=sx[n];return(s.h||0)+(s.hr||0)*3+(s.rbi||0)*2+(s.o||0)*.3-(s.pr||0)*.5},b=Object.keys(sx).filter(n=>n!=='?').sort((a,b)=>v(b)-v(a))[0]||'';
   q.G=null;q.res={us:g.us,th:g.th,w:w?1:0,t:t?1:0,mvp:b};if(w){yen('game','明星對抗賽贏球');H.trophy('asg',H.divN(0)+' '+g.us+'：'+g.th)}q.s=4;home(1);cheer(w?1:.3)}
+
+/* ==================== 打架統計 ==================== */
+// 對抗賽和大亂鬥的打架都記在 q.fi：{名字: 數據}，不算進球季。who 是那個人哪一隊
+const fiAdd=fs=>{if(fs)SX.fold(Q().fi||={},fs)},who=n=>{const i=Array.from({length:12},(_,i)=>i).find(i=>H.roster(i).includes(n));return i===undefined?{s:'裁判',cap:'',i:-1}:{s:H.team(i).n,cap:H.capI(i,28),i,me:!i}},fiH=()=>SX.starH(Q()?.fi,who);
 
 /* ==================== 大亂鬥 ==================== */
 let pr=null;// 練習的大亂鬥，不存檔也沒有獎金
@@ -55,7 +59,7 @@ const box=()=>pr||Q();
 // 開票：每區票數最高的 6 人。你操控自己隊上票數最高的人，都沒選上就操控這一區的第一名
 function open(){const b=box(),A=poll(0).slice(0,C.CFG.n),B=poll(1).slice(0,C.CFG.n),me=(A.find(x=>!x.i)||A[0]).n,V=Object.fromEntries([...A,...B].map(x=>[x.n,x.v]));b.vt=[A,B];b.ch=C.vote({us:A.map(x=>x.n),them:B.map(x=>x.n),me,hot:n=>V[n]||0});done()}
 const done=()=>{if(!pr)H.save();H.render()};
-function fight(){const b=box();C.go(b.ch,nms(),u=>{H.enter({ump:u});H.side('dug')},r=>{H.leave();if(!pr){if(b.ch.r===2&&!b.ch.end&&r.win)yen('r1',NAME+'第一回合');if(b.ch.end==='win'){yen('ump','打贏裁判');H.trophy('brk',b.ch.us[0])}if(b.ch.end)b.s=6}home(1);cheer(r.win?1:.3)})}
+function fight(){const b=box();C.go(b.ch,nms(),u=>{H.enter({ump:u});H.side('dug')},r=>{H.leave();if(!pr){fiAdd(r.fs);if(b.ch.r===2&&!b.ch.end&&r.win)yen('r1',NAME+'第一回合');if(b.ch.end==='win'){yen('ump','打贏裁判');H.trophy('brk',b.ch.us[0])}if(b.ch.end)b.s=6}home(1);cheer(r.win?1:.3)})}
 
 /* ==================== 畫面 ==================== */
 function home(s){if(s&&!pr)H.save();H.home('star')}
@@ -66,7 +70,7 @@ function brawlH(){const b=box(),c=b.ch,top=pr?`<span class="tag y">練習　${NA
   if(!c)return`<div class="box">${top}<h2>球迷投票</h2><p>球迷要選他們最想看誰出來打架，兩區各選 ${C.CFG.n} 個人。</p><ul class="asr"><li>這一季打贏的架、揍對的裁判、全壘打越多，票就越多。</li><li>球隊戰績越好，票也越多。</li><li>你操控你們隊上票數最高的人。都沒選上的話，就操控${H.divN(0)}的第一名。</li></ul>${btn('open','開票')}</div>${pr?btn('px','回賽季','link'):skip()}`;
   const h=C.html(c,nms()),sr=b.vt.map((L,k)=>`<h3>${H.divN(k)}</h3>${L.map(x=>`<div class="asv${x.n===c.us[0]?' me':''}">${cap(x.i)}<span>${x.n}${x.n===c.us[0]?'<small>你操控他</small>':''}</span><em>${x.v.toLocaleString('en-US')} 票</em></div>`).join('')}`).join('');
   const M=b.win?.filter(x=>x[0].includes(NAME)||x[0]==='打贏裁判')||[];
-  return`<div class="box">${top}<h2>${c.r===1&&!c.end?'開票結果':h.h}</h2><p>${h.say}</p>${c.r===1&&!c.end?sr:''}<div class="asl">${h.box}</div>${c.end==='out'?'<p>只有今天被驅逐，球季照常出賽。</p>':''}${c.end&&!pr?`${c.end==='win'?`<div class="tr"><div>${H.troI('brk')}<br>打架冠軍<small>${c.us[0]}</small></div></div>`:''}${M.length?`<p>獎金 +${M.reduce((a,x)=>a+x[1],0)} 元。</p>`:''}`:''}${c.end?pr?btn('pr','再打一次')+btn('px','回賽季','big sec'):btn('next','看明星賽結果'):btn('go',h.btn)}</div>${c.end?'':pr?btn('px','回賽季','link'):skip(c.r>1?'不打了，看明星賽結果':'')}`}
+  return`<div class="box">${top}<h2>${c.r===1&&!c.end?'開票結果':h.h}</h2><p>${h.say}</p>${c.r===1&&!c.end?sr:''}<div class="asl">${h.box}</div>${c.end==='out'?'<p>只有今天被驅逐，球季照常出賽。</p>':''}${c.end&&!pr?`${c.end==='win'?`<div class="tr"><div>${H.troI('brk')}<br>打架冠軍<small>${c.us[0]}</small></div></div>`:''}${M.length?`<p>獎金 +${M.reduce((a,x)=>a+x[1],0)} 元。</p>`:''}${fiH()}`:''}${c.end?pr?btn('pr','再打一次')+btn('px','回賽季','big sec'):btn('next','看明星賽結果'):btn('go',h.btn)}</div>${c.end?'':pr?btn('px','回賽季','link'):skip(c.r>1?'不打了，看明星賽結果':'')}`}
 function html(){if(pr)return brawlH();const q=Q();if(!q)return'';
   if(q.s===0){const top=`<span class="tag y">明星賽</span>`;if(!q.v9)return`<div class="box">${top}${vsH()}<p>上半季打完了，你當選${H.divN(0)}的總教練。今天有三個活動：全壘打大賽、明星對抗賽，最後是${NAME}。</p><p>成績和勝敗都不算進球季，每個活動都可以跳過。</p>
     <h3>球迷票選明星隊</h3><ul class="asr"><li>兩區的名單都由球迷投票，每個位置票數最高的人先發，後面的人坐板凳。</li><li>這一季個人成績越好、球隊戰績越好，票就越多。</li></ul>${btn('vote','開票')}</div>${btn('all','今年不參加明星賽','link')}`;
@@ -76,11 +80,11 @@ function html(){if(pr)return brawlH();const q=Q();if(!q)return'';
   if(q.s===3)return`${q.dr&&!q.G?`<div class="box"><h2>${q.dr[0][0]===q.bat?'你是全壘打大賽冠軍！':'全壘打大賽結束'}</h2>${q.dr.map(([n,v],i)=>`<div class="asv${n===q.bat?' me':''}"><b>${i+1}</b><span>${n}</span><em>${v} 支</em></div>`).join('')}${q.ct?`<p>你在看台上接走了 ${q.ct} 支。</p>`:''}</div>`:''}<div class="box">${step(2,'明星對抗賽')}${vsH(q.G?q.G.us+'：'+q.G.th:'對')}<p>${H.CFG.innings} 局，規則和平常一樣，打到第 ${H.CFG.extra} 局還同分就算平手。贏球有獎盃和${cash('game')}</p>${q.G?'':H.posSel()}${btn('game',q.G?'繼續比賽':'開打')}</div>${skip()}`;
   const r=q.res;if(q.s===4)return`${r?`<div class="box"><h2>${r.w?'明星對抗賽贏球！':r.t?'明星對抗賽平手':'明星對抗賽輸球'}</h2>${vsH(r.us+'：'+r.th,r.mvp?`<p style="text-align:center">這場最好的球員是${r.mvp}。</p>`:'')}</div>`:''}${brawlH()}`;
   if(q.s===6)return brawlH();
-  const sum=q.win.reduce((a,x)=>a+x[1],0);return`<div class="box"><span class="tag y">明星賽結束</span>${sumH()}<h3>獎金 +${sum} 元</h3>${q.win.length?`<p>${q.win.map(x=>x[0]+' '+x[1]).join('、')}</p>`:''}<p>下半季從第 ${H.CFG.star+1} 場開始。</p>${btn('end','回到球季')}</div>`}
+  const sum=q.win.reduce((a,x)=>a+x[1],0);return`<div class="box"><span class="tag y">明星賽結束</span>${sumH()}${fiH()}<h3>獎金 +${sum} 元</h3>${q.win.length?`<p>${q.win.map(x=>x[0]+' '+x[1]).join('、')}</p>`:''}<p>下半季從第 ${H.CFG.star+1} 場開始。</p>${btn('end','回到球季')}</div>`}
 const mine=q=>{const L=q.v9[0].filter(x=>!x.i);return L.length?`你們隊有 ${L.length} 個人先發：${L.map(x=>x.n).join('、')}。`:'你們隊這次沒有人選上先發。'};
 // 戰績頁也會顯示這一段
 const sumH=()=>{const q=Q(),r=q.res,c=q.ch?.end;return`<table>${[['全壘打大賽',q.dr?q.dr[0][0]+'，'+q.dr[0][1]+' 支':'沒有參加'],['明星對抗賽',r?(r.w?'贏 ':r.t?'平手 ':'輸 ')+r.us+'：'+r.th:'沒有參加'],[NAME,c==='win'?'打架冠軍 '+q.ch.us[0]:c?'全部被驅逐，沒有冠軍':q.ch?'沒有打完':'沒有參加']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>`};
-const rank=()=>{const z=H.Z,q=z.star;return q?.end?`<h3>明星賽</h3>${q.end===2?'<p>這一季沒有參加。</p>':sumH()}`:z.g<=H.CFG.star&&z.y?`<h3>明星賽</h3><p>第 ${H.CFG.star} 場打完後舉行，南區對北區。有全壘打大賽、對抗賽和${NAME}。</p>`:''};
+const rank=()=>{const z=H.Z,q=z.star;return q?.end?`<h3>明星賽</h3>${q.end===2?'<p>這一季沒有參加。</p>':sumH()+fiH()}`:z.g<=H.CFG.star&&z.y?`<h3>明星賽</h3><p>第 ${H.CFG.star} 場打完後舉行，南區對北區。有全壘打大賽、對抗賽和${NAME}。</p>`:''};
 function click(d){const k=d.as;if(!k)return false;const q=Q();
   if(k==='px'){pr=null;H.home('hub')}else if(k==='pr'){pr={};H.home('star')}
   else if(k==='in'){pr=null;if(!q||q.y!==H.Z.y)begin();else if(q.s===2)q.s=3;H.home('star')}
@@ -98,4 +102,4 @@ const css=document.createElement('style');css.textContent=`#sea .asr{margin:0;pa
 #sea .asv{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;font-weight:700;font-size:16px;border-top:2px solid #dfeaf0;padding:5px 4px;min-height:36px}#sea .asv.me{background:#fff0b8}#sea .asv em{font-style:normal;font-variant-numeric:tabular-nums}#sea .asv small{display:block;font-size:13px}
 
 .asl{display:grid;gap:6px}.asl .ln{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:start;font-weight:900;border-top:2px solid #dfeaf0;padding:6px 0}.asl .ln small{display:block;font-weight:500;font-size:14px;line-height:1.45}.asl .ln em{font-style:normal;font-size:14px}.asl ul{margin:0;padding-left:1.2em;font-size:15px;line-height:1.5}#sea .big:disabled{opacity:.5}`;document.head.append(css);
-return{CFG,due,html,click,change,over,rank,home,get prac(){return!!pr},stop(){}}};
+return{CFG,who,due,html,click,change,over,rank,home,get prac(){return!!pr},stop(){}}};
