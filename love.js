@@ -3,7 +3,7 @@
    文字裡的 {n} 是對方、{m} 是隨機隊友、{t} 是別隊隊名、{p} 是約會地點。選項是 [文字, 感情加減, 結果]。 */
 window.makeLove=function(P){
 const{K,X,CFG:C0,nm,mi,mates,ros}=P,HS=()=>K.Z.stage==='hs',home=()=>HS()?(K.Z.love?.e?'love':'hub'):P.home(),{$,pick,cl,rnd,show,cheer,sfx,DG}=X,{V,add,ops,news}=K;
-const CFG={per:3,prop:62,dates:5,bye:3,kneel:2,start:34,wed:20,cr:{base:8,like:15,mid:6,bad:-9,n:3,ask:42,yes:56,no:-14,max:2}};// 一季幾件事、感情多好會求婚、求婚前至少幾件事、放鴿子幾次分手、一季最多跪幾次、剛交往的感情、滿幾歲才會求婚。cr 是還沒交往：剛認識的好感加多少、選到對方喜歡／普通／不喜歡的回答加減多少、至少相處幾次而且好感多少才會出現告白、多少才會答應、被拒絕扣多少、被拒絕幾次就算了
+const CFG={per:3,prop:62,dates:5,bye:3,kneel:2,start:34,wed:20,cr:{base:8,like:15,mid:6,bad:-9,n:3,ask:42,yes:56,no:-14,max:2,many:3,come:[1,.7,.45],miss:3,cap:30}};// 一季幾件事、感情多好會求婚、求婚前至少幾件事、放鴿子幾次分手、一季最多跪幾次、剛交往的感情、滿幾歲才會求婚。cr 是還沒交往：剛認識的好感加多少、選到對方喜歡／普通／不喜歡的回答加減多少、至少相處幾次而且好感多少才會出現告白、多少才會答應、被拒絕扣多少、被拒絕幾次就算了、最多同時認識幾個人、已經認識 0／1／2 個人時再遇到新的人的機會、沒被選到扣多少、跟別人交往後好感最多留多少
 
 /* ==================== 對象、事件和台詞 ==================== */
 const WHO={
@@ -71,6 +71,10 @@ const CRP=[
 const RX={g:['{n}笑了很久，走的時候還回頭看你。','{n}說下次換自己請你。','{n}把你的號碼設成常用。'],m:['{n}點點頭，說改天再聊。','{n}說還不錯，然後看了一下時間。'],b:['{n}笑得有一點勉強，說要先走了。','{n}安靜了一下，沒有接話。']};
 const CONF=[['直接說：「我喜歡你。」','r'],['「你缺不缺一個很會撿球的人？」','f'],['先記下對方喜歡吃的東西，準備好再說','k']];
 const YES='{n}沉默了三秒，你聽到自己的心跳比加油棒還大聲。然後{n}說：「好啊。」',NO=['{n}想了很久：「我們再當一陣子朋友，好不好？」','{n}說謝謝，然後說你人很好。你知道這句話的意思。'],BYE='{n}說：「你真的很好，可是我只把你當朋友。」你請自己吃了一塊雞排。';
+// 明確拒絕：說了以後這個人就不會再出現。RJ 是剛認識、RJN 是當了一陣子朋友、RJT 是對方先告白
+const NOPE='明確拒絕：',RJ=['{n}：「好喔。」然後很快樂地走了。這是你今天最乾脆的一球。','{n}說謝謝你講得這麼清楚，省下一張看板的錢。','{n}比了一個「出局」的手勢，自己先笑出來。'],RJM='牠點點頭，頭套歪了一邊，扶好以後轉身去對別人比愛心。',
+ RJN=['{n}安靜了一下：「謝謝你直接告訴我。」你們握了手，像比賽打完那樣。','{n}點點頭：「了解，那塊雞排我自己吃。」','{n}說沒關係，然後把你的號碼改成「講話很清楚的人」。'],RJT=['{n}深呼吸：「好，我知道了。」走了三步又回頭：「你鞋帶掉了。」','{n}說還好有問，不然要一直猜。你們在路口各走各的。'];
+const THEY=[['「我也是。」','y','你們兩個同時鬆了一口氣，然後一起撞到路牌。'],['「讓我想一下。」','','{n}說好，走的時候同手同腳。'],[NOPE+'「謝謝你，可是我只把你當朋友。」','x','']];
 const HR=['{n}把雞排拋到天上，旁邊五個人沾到胡椒粉','{n}抱著一個不認識的阿伯大叫','{n}的看板拿反了，但是跳得最高','{n}太激動，把隔壁的假髮扯下來了'];
 const SEE={hr:'{n}看到你的全壘打，叫到沒有聲音',ej:'{n}在看台上用看板把臉遮起來',bw:'{n}在看台上喊：「左邊！打左邊！」',k:'{n}跟旁邊的人說：「我不認識他。」',win:'{n}在門口等你，手上有兩塊雞排',lose:'{n}說：「沒關係，便當很好吃。」'};
 const CL=['拳擊場剛好今晚免費練拳。','{m}約你去揍沙包，說輸的人請客。','拳擊教練說今晚教祕密招式，只教一次。','沙包今天換新的，大家都在排隊。','你明天要對上很會打架的球隊，手有點癢。'],SQ=['{n}說下一場要來看你比賽，問你要不要做看板。','{n}買了下一場第一排的票，還多買一個位子放雞排。','{n}帶全家人來看你下一場比賽，問你要穿什麼顏色。'];
@@ -83,12 +87,14 @@ const EX={mgr:0,chr:0,riv:0,cls:0,sen:0,jun:0,rep:'前任{n}寫了一篇〈我�
 const LOOK={rep:[[12,13]],chk:[[15,17]],mas:[[16,9,14]],mgr:[[12,13],[9]],chr:[[16,15]],riv:[[15,12]],cls:[[13,14]],sen:[[14,13]],jun:[[17,16]]},look=(w,j)=>/學長|學弟/.test(j||'')?K.nice('m'):K.nice('f',...LOOK[w]);
 // 舊存檔的對象沒有姓，補上去。用過的名字才換，訊息和故事裡只換「和某某」「跟某某」和開頭的
 const FULL=Object.fromEntries(Object.values(WHO).flatMap(w=>[...w.N.map(n=>[n.slice(1),n]),['小'+w.N[0].slice(1),'徐小'+w.N[0].at(-1)]]));
-function sur(z,l){const lv=z.sg?.lv,O=[l,l.c,l.pal,l.e?.x,lv,...l.ex],b=o=>NAMES.base(o?.n),U=[...new Set(O.map(b).filter(n=>FULL[n]))];if(!U.length)return;for(const o of O)if(FULL[b(o)])o.n=FULL[b(o)];
+function sur(z,l){const lv=z.sg?.lv,O=[l,l.c,...l.crs,l.pal,l.e?.x,lv,...l.ex],b=o=>NAMES.base(o?.n),U=[...new Set(O.map(b).filter(n=>FULL[n]))];if(!U.length)return;for(const o of O)if(FULL[b(o)])o.n=FULL[b(o)];
   const R=new RegExp(`(^|和|跟)(${U.join('|')})`,'g'),t=s=>typeof s==='string'?s.replace(R,(_,a,n)=>a+FULL[n]):s;if(z.news)z.news=z.news.map(t);for(const x of z.sg?.log||[])x[1]=t(x[1]);if(l.e?.r)l.e.r=t(l.e.r)}
 const L=()=>{const z=K.Z,l=z.love||={};if(l.st===undefined)Object.assign(l,{st:0,w:'',n:'',hp:0,no:0,nt:0,kn:0,d:0,e:null,ex:[],met:{},ids:[],pl:[],y:0,off:0,rage:0,see:0});
+  // 以前一次只認識一個人（cr），現在可以同時認識好幾個（crs）。rj 是拒絕過或不再聯絡的人
+  if(!l.crs){l.crs=[];l.rj=[];if(l.cr){l.cr.n=FULL[l.cr.n]||l.cr.n;l.crs.push(l.cr)}delete l.cr}
   if(!l.sur){l.sur=1;sur(z,l)}
   // 舊存檔的對象是亂捏的臉，換成新的
-  for(const q of[l,l.c,l.pal])if(q?.w&&q.f&&!q.f.g)q.f=look(q.w,q.j);return l};
+  for(const q of[l,l.c,l.pal,...l.crs])if(q?.w&&q.f&&!q.f.g)q.f=look(q.w,q.j);return l};
 const any=()=>mates().length?pick(mates()).n:'隊友',team=()=>{const a=K.Z.T.map((_,i)=>i).filter(i=>i!==mi());return pick(a)};
 const fill=(s,x={})=>{const l=L(),e={...l.e?.x,...x};return s.replaceAll('{n}',e.n||l.n).replaceAll('{j}',e.j||l.j||'').replaceAll('{m}',e.m||'隊友').replaceAll('{t}',e.t??'對手').replaceAll('{p}',e.p||'吃火鍋')};
 const ctx=()=>({m:any(),t:HS()?'隔壁學校':nm(team()),p:pick(HS()?PLACE2:PLACE)});
@@ -99,21 +105,31 @@ const set=(d)=>{const l=L();l.hp=cl(l.hp+d,0,100)};
 function plan(){const z=K.Z,l=L(),y=HS()?'h'+z.y:z.py;if(l.y===y)return;l.y=y;l.kn1=0;l.pl=(HS()?[2,6,11]:[4,12,21]).slice(0,CFG.per).map(b=>b+(Math.random()*(HS()?2:5)|0)).filter(g=>g>=z.g);l.todo=K.shuf([z.py<3||Math.random()<.6?'see':'ev',z.py<3||Math.random()<.6?'clash':'ev','ev'])}
 // 球季中每次回到球隊時檢查
 function tick(){const z=K.Z,l=L();plan();l.free=0;if(l.e||z.G||!HS()&&z.ph!=='reg'||!l.pl.length||z.g<l.pl[0])return;while(l.pl.length&&z.g>=l.pl[0])l.pl.shift();
-  if(HS()&&z.y===3&&l.st&&l.w==='sen'&&!l.stay){l.stay=1;return put('stay')}if(l.pal){if(z.py<2)return;return put('back',{x:{n:l.pal.n}})}
-  if(!l.st){if(l.off||l.e)return;if(l.cr){const c=l.cr;if(HS()&&z.y===3&&c.w==='sen'){news(c.n+'畢業了，你們在走廊上說了再見');l.cr=null}else return put(c.c>=CFG.cr.n&&c.hp>=CFG.cr.ask?'conf':'near',{x:{n:c.n},i:near(c)})}const w=K.shuf(Object.keys(WHO).filter(w=>!!WHO[w].hs===HS()&&(!WHO[w].g||WHO[w].g.includes(z.y)))).sort((a,b)=>(l.met[a]||0)-(l.met[b]||0))[0];if((l.met[w]||0)>1&&Math.random()<.5)return;l.met[w]=(l.met[w]||0)+1;const t=w==='mas'?team():undefined,N=WHO[w].N.filter(n=>!l.ex.some(x=>x.n===n)&&n!==z.me.n&&!mates().some(m=>m.n===n)&&!z.ros?.some(r=>r.includes(n)));l.c={w,n:pick(N.length?N:['徐小'+WHO[w].N[0].at(-1)]),t,j:[].concat(WHO[w].j).at(Math.random()<.5?0:-1)};l.c.f=look(w,l.c.j);return put('meet',{x:{n:l.c.n,j:l.c.j,...(t!==undefined?{t:nm(t)}:{})}})}
+  if(HS()&&z.y===3&&l.st&&l.w==='sen'&&!l.stay){l.stay=1;return put('stay')}if(l.pal&&z.py>1&&!l.st)return put('back',{x:{n:l.pal.n}});
+  if(!l.st)return l.off?0:slot();
   if(!HS()&&l.st===1&&z.age>=CFG.wed&&l.hp>=CFG.prop&&l.d>=CFG.dates&&!(l.wait>z.py))return put('prop');
   const k=l.todo.shift()||'ev';if(k!=='ev')return put(k,k==='clash'?{h:pick(['s','d','m']),v:Math.random()*CL.length|0}:{v:Math.random()*(HS()?SQH:SQ).length|0});const D=HS()?EVH:l.st===3&&Math.random()<.7?WED:EV,ok=Object.keys(D).filter(i=>!D[i][2]||D[i][2]===l.w);let A=ok.filter(i=>!l.ids.includes(i));if(!A.length){l.ids=l.ids.filter(i=>!ok.includes(i));A=ok}const i=pick(A);l.ids.push(i);put('ev',{i})}
-// 相處的事件，看過的先不要重複
-function near(c){const D=HS()?CRH:CRP;c.s||=[];let A=D.map((_,i)=>i).filter(i=>!c.s.includes(i));if(!A.length){c.s=[];A=D.map((_,i)=>i)}return pick(A)}
+// 單身的時候：可能先遇到新的人，再跟已經認識的人相處。認識兩個人以上就自己選要找誰，skip 是剛剛才認識的人
+function slot(skip){const z=K.Z,l=L(),C=CFG.cr;if(HS()&&z.y===3)for(const c of l.crs.filter(c=>c.w==='sen')){news(c.n+'畢業了，你們在走廊上說了再見');l.crs=l.crs.filter(x=>x!==c)}
+  const n=l.crs.length;if(!skip&&n<C.many&&Math.random()<C.come[n]){const c=newcomer();if(c){l.c=c;return put('meet',{then:n?1:0,x:{n:c.n,j:c.j,...(c.t!==undefined?{t:nm(c.t)}:{})}})}}
+  const A=l.crs.filter(c=>c.n!==skip);if(A.length>1)put('pick',{ns:A.map(c=>c.n)});else if(A[0])talk(A[0])}
+function newcomer(){const z=K.Z,l=L(),names=w=>WHO[w].N.filter(n=>![...l.ex,...l.rj,...l.crs].some(x=>x.n===n)&&n!==z.me.n&&!mates().some(m=>m.n===n)&&!z.ros?.some(r=>r.includes(n)));
+  const w=K.shuf(Object.keys(WHO).filter(w=>!!WHO[w].hs===HS()&&(!WHO[w].g||WHO[w].g.includes(z.y))&&!l.crs.some(c=>c.w===w)&&!l.rj.some(c=>c.w===w&&c.y===l.y)&&names(w).length)).sort((a,b)=>(l.met[a]||0)-(l.met[b]||0))[0];
+  if(!w||(l.met[w]||0)>1&&Math.random()<.5)return;l.met[w]=(l.met[w]||0)+1;const j=[].concat(WHO[w].j).at(Math.random()<.5?0:-1);return{w,n:pick(names(w)),t:w==='mas'?team():undefined,j,f:look(w,j)}}
+// 跟一個人相處：好感夠了換成告白，有時候是對方先說
+function talk(c){const C=CFG.cr;put(c.c<C.n||c.hp<C.ask?'near':c.hp>=C.yes&&Math.random()<.5?'they':'conf',{x:{n:c.n},i:near(c)})}
+// 相處的事件，看過的先不要重複，也盡量不要跟別人遇到一樣的事
+function near(c){const D=HS()?CRH:CRP;c.s||=[];let A=D.map((_,i)=>i).filter(i=>!c.s.includes(i));if(!A.length){c.s=[];A=D.map((_,i)=>i)}const B=A.filter(i=>!L().crs.some(o=>o.s?.includes(i)));return pick(B.length?B:A)}
 const like=(w,t)=>LIKE[w][0]===t?1:LIKE[w][1]===t?-1:0;
-const drop=()=>{L().cr=null},feelT=c=>c.hp<18?'還記不太住你的背號':c.hp<34?'看到你會點頭':c.hp<CFG.cr.yes-6?'會主動找你聊天':'看到你會先整理頭髮';
+const who=e=>{const l=L();return l.crs.find(c=>c.n===e.x.n)||l.crs[0]},gone=c=>{const l=L();l.crs=l.crs.filter(x=>x!==c);l.rj.push({w:c.w,n:c.n,y:l.y})},refuse=c=>{gone(c);news('你跟'+c.n+'說清楚了，當朋友就好')};
+const feelT=c=>c.hp<18?'還記不太住你的背號':c.hp<34?'看到你會點頭':c.hp<CFG.cr.yes-6?'會主動找你聊天':'看到你會先整理頭髮';
 const data=e=>e.k==='ev'?EV[e.i]||WED[e.i]||EVH[e.i]:null;
 // 放鴿子
 function stood(){const l=L();l.no++;l.nt++;set(-10);if(l.no>=CFG.bye){if(l.st<3)put('bye');else{l.no=0;put('away')}return 1}}
 function split(){const l=L();l.ex.push({w:l.w,n:l.n});Object.assign(l,{st:0,hp:0,no:0,d:0,due:0,rage:1,see:0,wait:0})}
 // 高中談的感情跟著去職棒
 // 學妹學弟還沒畢業，先各自努力，等對方畢業（第二季）才會再出現
-function grad(){const l=L();l.e=null;l.see=0;if(l.cr){news('你和'+l.cr.n+'說好要保持聯絡，結果兩個人都忘了留電話');l.cr=null}if(!l.st)return;if(l.w==='jun'){const n=l.n;l.pal={w:l.w,n,f:l.f,j:l.j,hp:l.hp,nt:l.nt,first:l.first};Object.assign(l,{st:0,hp:0,no:0,d:0,due:0,wait:0});return put('part',{x:{n}})}put('grad')}
+function grad(){const l=L();l.e=null;l.see=0;if(l.crs.length){if(!l.st)news('你和'+l.crs.map(c=>c.n).join('、')+'說好要保持聯絡，結果大家都忘了留電話');l.crs=[]}if(!l.st)return;if(l.w==='jun'){const n=l.n;l.pal={w:l.w,n,f:l.f,j:l.j,hp:l.hp,nt:l.nt,first:l.first};Object.assign(l,{st:0,hp:0,no:0,d:0,due:0,wait:0});return put('part',{x:{n}})}put('grad')}
 /* 休賽季：約好的事是 12 月的一張卡（cards.js 的 b3），沒選就是放鴿子 */
 function offS(){const l=L();if(!l.st)return;l.due=1;l.pp=pick(PLACE);if(l.st===2)put('wed')}
 function seasonS(){const l=L();if(l.due&&l.st){l.due=0;news('你休賽季忘了跟'+l.n+'約好的事');stood()}l.due=0}
@@ -134,14 +150,19 @@ const BK=[['「你怎麼長高了？」',10,'{n}：「是你被打矮了。」�
 const PR=[['在本壘板求婚',14,'你滑壘跪下去，主審張開雙手：「Safe！」{n}說好！',1],['用大螢幕求婚',12,'螢幕上打成「請跟我們結婚」，全隊都站起來了。{n}笑著說好！',1],['「今天的雞排很好吃。」',-3,'{n}點點頭，把戒指型錄收起來。',0]];
 const TEASE=[['用嘴巴接{n}丟過來的花生',4,'你漏接了十二顆，隊友說跟平常一樣。'],['背著{n}做五十下伏地挺身',6,'你做了三下，{n}下來幫你做完。'],['唱隊歌給{n}聽',5,'全隊一起唱，餐廳經理把麥克風的插頭拔了。']];
 const crash=()=>{const z=K.Z,a=mates().filter(m=>m.a>=2||m.foe).sort((x,y)=>y.a-x.a);if(a.length)return{k:0,n:a.map(m=>m.n).slice(0,6)};const f=Object.keys(z.fe).find(n=>z.fe[n].foe);return f?{k:1,n:[f]}:{k:2,n:[]}};
-const opt=()=>{const l=L(),e=l.e;return{meet:()=>WHO[l.c.w].o,near:()=>(HS()?CRH:CRP)[e.i].slice(1),conf:()=>[...CONF,['再等一等','','你把話吞回去，說：「今天天氣真好。」外面在下雨。']],ev:()=>data(e)[1],kneel:()=>HS()?KH:KN,grad:()=>GR,stay:()=>ST,part:()=>PT,back:()=>BK,prop:()=>PR,see:()=>[['「看板做大一點！」',4,'{n}做了一塊跟房子一樣大的，後面三排的人都看不到。'],['「我會緊張，不要來。」',-2,'{n}還是會來，戴著墨鏡和假鬍子。']],clash:()=>[['去'+e.x.p,8,pick(HS()?['{n}笑得很開心，你的零用錢沒了。','你們聊到天黑，才發現最後一班公車開走了。','{n}說你今天沒有打人，很棒。']:['{n}玩得很開心，你的錢包很輕。','你們玩到很晚，隔天你站著睡著了。','{n}說你今天沒有打人，很棒。'])],['去練拳，放'+l.n+'鴿子',0,'{n}一個人在門口等了兩個小時。']],bye:()=>[['「再給我一次機會！」',0,'{n}搖搖頭，把合照剪成兩半，你的那一半比較小。'],['默默把東西收一收',0,'你只有一支球棒和一個便當盒。']],away:()=>[['帶全隊去道歉',0,'{m}在樓下唱歌，{n}怕被鄰居罵，只好回家了。'],['帶一卡車雞排去道歉',0,'{n}吃完才下樓，說：「下次要加辣。」']],wed:()=>e.s?[['掀桌，開打！',0,''],['敬他們一杯，拜託他們坐下',0,'他們喝完就哭了，抱著你說恭喜，還把紅包包得很厚。']]:TEASE,date:()=>[]}[e.k]()};
-const title=()=>{const e=L().e;return{meet:HS()?'放學之後':'比賽之後',grad:'❤️ 畢業了',part:'畢業了',stay:'新學期',back:'❤️ 好久不見',near:HS()?'放學之後':'比賽之後',conf:'❤️ 要不要說出來？',ev:'❤️ 感情線',kneel:HS()?'校門口':'回家了',prop:'❤️ 很重要的一天',see:'❤️ 感情線',clash:'今晚撞期了',bye:'💔 不好的消息',away:'家裡沒有人',wed:e.s?'有人來鬧場！':'結婚典禮',date:'❤️ 約會'}[e.k]};
-const ask=()=>{const l=L(),e=l.e,c=e.c;return{meet:()=>WHO[l.c.w].q,near:()=>(HS()?CRH:CRP)[e.i][0],conf:()=>'你和{n}走在一起，剛好四下無人。你覺得，好像可以說了。',ev:()=>data(e)[0],stay:()=>'{n}本來應該畢業了，結果留級，現在跟你同一班。',part:()=>'你要去職棒報到了，{n}還要在學校念一年書：「你先去，等我畢業再說。」',back:()=>'高中的{n}畢業了，拿著你那頂舊帽子來球場找你。',grad:()=>'你要去職棒報到了，{n}來車站送你。',kneel:()=>HS()?'你今天被趕出場，{n}在校門口等你，手上拿著一疊空白的紙。':'你今天被趕出場，{n}在家裡等你，地上已經放好算盤了。',prop:()=>'你和{n}交往很久了。{n}今天穿得很漂亮，一直看你。',see:()=>(HS()?SQH:SQ)[e.v||0],clash:()=>'你答應{n}今天晚上去{p}，可是'+CL[e.v||0],bye:()=>l.no>=CFG.bye?`你放了{n} ${CFG.bye} 次鴿子。{n}說：「我們到這裡就好。」`:'{n}說：「你比較適合跟球棒在一起。」',away:()=>'你又放鴿子了。桌上有一張紙條：「我去姊姊家住幾天，狗糧在櫃子裡。」',wed:()=>!e.s?'你和{n}在本壘板旁邊結婚，總教練當證婚人，隊友開始鬧洞房了。':c.k===0?`平常被你揍的${c.n.slice(0,3).join('、')}站到桌子上：「我們反對！」`:c.k===1?`死對頭${c.n[0]}帶了一整桌人來：「我們反對！」`:'隔壁桌也在辦喜事，他們說最後一盤龍蝦是他們的！',date:()=>''}[e.k]()};
-function choose(i){const l=L(),e=l.e;if(!e)return;const o=opt()[i];if(!o)return;const say=s=>{e.r=fill(s);e.m=o[1]<0?1:0;K.save();K.go('love')};
-  if(e.k==='meet'){if(o[1]){l.cr={...l.c,hp:CFG.cr.base+o[1],c:0,no:0,first:o[0]};news('你認識了'+l.c.n+'，隊友一直問你們是什麼關係');e.ok=1}return say(o[2])}
-  if(e.k==='near'){const c=l.cr,q=like(c.w,o[1]);c.c++;c.s.push(e.i);c.hp=cl(c.hp+(q>0?CFG.cr.like:q?CFG.cr.bad:CFG.cr.mid),0,100);let t=o[2]+pick(RX[q>0?'g':q?'b':'m']);if(c.hp<=0){t+='後來{n}越來越忙，你們就沒有再聯絡了。';drop()}e.x.n=c.n;e.f=c;say(t);e.m=q<0?1:0;return K.save()}
-  if(e.k==='conf'){const c=l.cr;e.x.n=c.n;e.f=c;if(!o[1])return say(o[2]);const ok=c.hp+like(c.w,o[1])*8>=CFG.cr.yes;if(ok){Object.assign(l,{st:1,w:c.w,n:c.n,f:c.f,t:c.t,j:c.j,hp:CFG.start+8,no:0,d:0,first:c.first,hs:HS()?1:0,cr:null});news(HS()?'你和'+c.n+'每天一起放學，隊友都在後面起鬨':'你開始跟'+c.n+'交往，隊友都在旁邊起鬨');return say(YES)}
-    c.no++;c.hp=cl(c.hp+CFG.cr.no,0,100);if(c.no>=CFG.cr.max||c.hp<=0){say(BYE);drop()}else say(pick(NO));e.m=0;e.sad=1;return K.save()}
+const opt=()=>{const l=L(),e=l.e;return{meet:()=>[...WHO[l.c.w].o,[NOPE+(l.c.w==='mas'?'對牠比一個大叉叉':'「不好意思，我沒有那個意思。」'),'x','']],pick:()=>[...e.ns.map(n=>[n,'','']),['今天誰都不找，回家睡覺','','你一覺睡到天亮，夢到自己在守外野，球一直沒有飛過來。']],they:()=>THEY,near:()=>[...(HS()?CRH:CRP)[e.i].slice(1),[NOPE+'「我們當朋友就好。」','x','']],conf:()=>[...CONF,['再等一等','','你把話吞回去，說：「今天天氣真好。」外面在下雨。'],[NOPE+'「我想清楚了，我們當朋友就好。」','x','']],ev:()=>data(e)[1],kneel:()=>HS()?KH:KN,grad:()=>GR,stay:()=>ST,part:()=>PT,back:()=>BK,prop:()=>PR,see:()=>[['「看板做大一點！」',4,'{n}做了一塊跟房子一樣大的，後面三排的人都看不到。'],['「我會緊張，不要來。」',-2,'{n}還是會來，戴著墨鏡和假鬍子。']],clash:()=>[['去'+e.x.p,8,pick(HS()?['{n}笑得很開心，你的零用錢沒了。','你們聊到天黑，才發現最後一班公車開走了。','{n}說你今天沒有打人，很棒。']:['{n}玩得很開心，你的錢包很輕。','你們玩到很晚，隔天你站著睡著了。','{n}說你今天沒有打人，很棒。'])],['去練拳，放'+l.n+'鴿子',0,'{n}一個人在門口等了兩個小時。']],bye:()=>[['「再給我一次機會！」',0,'{n}搖搖頭，把合照剪成兩半，你的那一半比較小。'],['默默把東西收一收',0,'你只有一支球棒和一個便當盒。']],away:()=>[['帶全隊去道歉',0,'{m}在樓下唱歌，{n}怕被鄰居罵，只好回家了。'],['帶一卡車雞排去道歉',0,'{n}吃完才下樓，說：「下次要加辣。」']],wed:()=>e.s?[['掀桌，開打！',0,''],['敬他們一杯，拜託他們坐下',0,'他們喝完就哭了，抱著你說恭喜，還把紅包包得很厚。']]:TEASE,date:()=>[]}[e.k]()};
+const title=()=>{const e=L().e;return{meet:HS()?'放學之後':'比賽之後',grad:'❤️ 畢業了',part:'畢業了',stay:'新學期',back:'❤️ 好久不見',near:HS()?'放學之後':'比賽之後',conf:'❤️ 要不要說出來？',they:'❤️ {n}有話要說'.replace('{n}',e.x.n),pick:'今天要找誰？',ev:'❤️ 感情線',kneel:HS()?'校門口':'回家了',prop:'❤️ 很重要的一天',see:'❤️ 感情線',clash:'今晚撞期了',bye:'💔 不好的消息',away:'家裡沒有人',wed:e.s?'有人來鬧場！':'結婚典禮',date:'❤️ 約會'}[e.k]};
+const ask=()=>{const l=L(),e=l.e,c=e.c;return{meet:()=>WHO[l.c.w].q,near:()=>(HS()?CRH:CRP)[e.i][0],conf:()=>'你和{n}走在一起，剛好四下無人。你覺得，好像可以說了。',they:()=>'{n}今天走路特別慢，走到一半停下來：「我想了很久，還是要講。我喜歡你。」',pick:()=>e.ns.join('、')+(HS()?'都在校門口等你一起放學。':'都傳訊息來，問你比賽完有沒有空。')+'你只有一雙腳。',ev:()=>data(e)[0],stay:()=>'{n}本來應該畢業了，結果留級，現在跟你同一班。',part:()=>'你要去職棒報到了，{n}還要在學校念一年書：「你先去，等我畢業再說。」',back:()=>'高中的{n}畢業了，拿著你那頂舊帽子來球場找你。',grad:()=>'你要去職棒報到了，{n}來車站送你。',kneel:()=>HS()?'你今天被趕出場，{n}在校門口等你，手上拿著一疊空白的紙。':'你今天被趕出場，{n}在家裡等你，地上已經放好算盤了。',prop:()=>'你和{n}交往很久了。{n}今天穿得很漂亮，一直看你。',see:()=>(HS()?SQH:SQ)[e.v||0],clash:()=>'你答應{n}今天晚上去{p}，可是'+CL[e.v||0],bye:()=>l.no>=CFG.bye?`你放了{n} ${CFG.bye} 次鴿子。{n}說：「我們到這裡就好。」`:'{n}說：「你比較適合跟球棒在一起。」',away:()=>'你又放鴿子了。桌上有一張紙條：「我去姊姊家住幾天，狗糧在櫃子裡。」',wed:()=>!e.s?'你和{n}在本壘板旁邊結婚，總教練當證婚人，隊友開始鬧洞房了。':c.k===0?`平常被你揍的${c.n.slice(0,3).join('、')}站到桌子上：「我們反對！」`:c.k===1?`死對頭${c.n[0]}帶了一整桌人來：「我們反對！」`:'隔壁桌也在辦喜事，他們說最後一盤龍蝦是他們的！',date:()=>''}[e.k]()};
+function choose(i){const l=L(),e=l.e;if(!e)return;const o=opt()[i];if(!o)return;const say=(s,m=o[1]<0)=>{e.r=fill(s);e.m=m?1:0;K.save();K.go('love')};
+  const no=(c,T)=>{e.sad=1;e.f=c;say(pick(T))};
+  if(e.k==='meet'){if(o[1]==='x'){l.rj.push({w:l.c.w,n:l.c.n,y:l.y});return no(l.c,l.c.w==='mas'?[RJM]:RJ)}if(o[1]){l.crs.push({...l.c,hp:CFG.cr.base+o[1],c:0,no:0,first:o[0]});news('你認識了'+l.c.n+'，隊友一直問你們是什麼關係');e.ok=1}return say(o[2])}
+  if(e.k==='pick'){const n=e.ns[i];if(!n)return say(o[2]);for(const c of l.crs.filter(c=>e.ns.includes(c.n)&&c.n!==n)){c.hp-=CFG.cr.miss;if(c.hp<=0){gone(c);news('你太久沒找'+c.n+'，就沒有再聯絡了')}}talk(l.crs.find(c=>c.n===n));return K.go('love')}
+  if(/near|conf|they/.test(e.k)){const c=who(e);if(!c){l.e=null;K.save();return K.go(home())}e.x.n=c.n;e.f=c;
+    if(o[1]==='x'){refuse(c);return no(c,e.k==='they'?RJT:RJN)}
+    if(e.k==='near'){const q=like(c.w,o[1]);c.c++;c.s.push(e.i);c.hp=cl(c.hp+(q>0?CFG.cr.like:q?CFG.cr.bad:CFG.cr.mid),0,100);let t=o[2]+pick(RX[q>0?'g':q?'b':'m']);if(c.hp<=0){t+='後來{n}越來越忙，你們就沒有再聯絡了。';gone(c)}return say(t,q<0)}
+    if(!o[1]){if(e.k==='they')c.hp=cl(c.hp-6,1,100);return say(o[2])}
+    if(e.k==='they'||c.hp+like(c.w,o[1])*8>=CFG.cr.yes){together(c);return say(e.k==='they'?o[2]:YES)}
+    c.no++;c.hp=cl(c.hp+CFG.cr.no,0,100);const end=c.no>=CFG.cr.max||c.hp<=0;if(end)gone(c);return no(c,end?[BYE]:NO)}
   if(e.k==='clash'&&i===1){if(!stood()){e.r=fill(o[2]);e.m=1;e.tr=e.h}else{l.tr=e.h}K.save();return K.go('love')}
   if(e.k==='wed'&&e.s&&i===0)return brawl(e.c);
   if(e.k==='wed'&&!e.s){set(o[1]);e.r=fill(o[2]);e.nx=1;K.save();return K.go('love')}
@@ -149,33 +170,37 @@ function choose(i){const l=L(),e=l.e;if(!e)return;const o=opt()[i];if(!o)return;
   if(e.k==='bye'){e.x.n=l.n;e.r=fill(o[2])+'下一場你一定會火氣特別大。';e.m=1;split();news('你被甩了，火氣很大');K.save();return K.go('love')}
   if(e.k==='away')set(20);if(e.k==='part'){return say(o[2])}if(e.k==='back'){const p=l.pal;l.pal=null;if(o[1]){Object.assign(l,{...p,st:1,no:0,d:1,hs:1})}else{l.ex.push({w:p.w,n:p.n});return say(o[2])}}if(e.k==='kneel'&&!HS())l.kn++;if(e.k==='see')l.see=1;if(e.k==='prop'){if(o[3]){l.st=2;news(l.n+'答應你的求婚，今年季後結婚！')}else l.wait=K.Z.py+1}
   set(o[1]);if(e.k!=='see')l.d++;if(l.hp<=0&&l.st<3){e.end=1}say(o[2])}
-function wedded(){const l=L();l.st=3;l.no=0;l.due=0;l.hp=Math.max(l.hp,70);K.Z.tro.push({n:'結婚證書',y:K.Z.py});news('你和'+l.n+'結婚了！紅包都拿去賠桌子');K.nicks()}
-function next(){const l=L(),e=l.e;if(!e)return K.go(home());if(e.nx){l.e={k:'wed',s:1,c:crash(),x:e.x};K.save();return K.go('love')}l.e=null;const tr=e.tr||l.tr&&e.k!=='clash'&&l.tr;l.tr='';if(e.end)put('bye');K.save();if(tr){l.free=1;K.hint=tr;return K.go('train')}K.go(home())}
+// 在一起以後，其他人還是朋友，不會再有進展。哪天分手了才會繼續
+function together(c){const l=L();l.crs=l.crs.filter(x=>x!==c);Object.assign(l,{st:1,w:c.w,n:c.n,f:c.f,t:c.t,j:c.j,hp:CFG.start+8,no:0,d:0,first:c.first,hs:HS()?1:0});for(const x of l.crs)x.hp=Math.min(x.hp,CFG.cr.cap);
+  if(l.crs.length)news(l.crs.map(x=>x.n).join('、')+'知道你有對象了，說要請你們吃雞排');news(HS()?'你和'+c.n+'每天一起放學，隊友都在後面起鬨':'你開始跟'+c.n+'交往，隊友都在旁邊起鬨')}
+function wedded(){const l=L();l.st=3;l.crs=[];l.no=0;l.due=0;l.hp=Math.max(l.hp,70);K.Z.tro.push({n:'結婚證書',y:K.Z.py});news('你和'+l.n+'結婚了！紅包都拿去賠桌子');K.nicks()}
+function next(){const l=L(),e=l.e;if(!e)return K.go(home());if(e.nx){l.e={k:'wed',s:1,c:crash(),x:e.x};K.save();return K.go('love')}l.e=null;const tr=e.tr||l.tr&&e.k!=='clash'&&l.tr;l.tr='';if(e.end)put('bye');else if(e.then&&!l.st)slot(l.c.n);K.save();if(tr){l.free=1;K.hint=tr;return K.go('train')}K.go(home())}
 // 婚禮上清空板凳
 function brawl(c){const z=K.Z,l=L(),F=mates().filter(m=>!c.n.includes(m.n)).sort((a,b)=>b.f-a.f).slice(0,4).map(m=>m.n),D=[c.k===2?'隔壁桌的新人':'','隔壁桌的舅舅','隔壁桌的伴郎','喝醉的親戚','上菜的服務生','婚禮攝影師','主持人'].filter(Boolean),T=[...c.n,...D].slice(0,6);while(F.length<4)F.push('花童');K.side('dug');K.hero(0);X.enter('play');
   DG.guest({us:[z.me.n,l.n,...F],them:T,names:['新人桌','鬧場桌']},r=>{if(r.win){add(z.tot,'bw');l.wb=1}else if(!r.tie){add(z.tot,'bl');z.fx.eye=2}for(const n of c.n){const m=mates().find(m=>m.n===n);if(m){m.a=r.win?1:Math.max(1,m.a-1);if(m.a<3)m.foe=0}}
     l.e.r=fill(r.win?'鬧場的人都躺在紅地毯上。{n}一拳打倒三個，還對鏡頭比讚。你們結婚了！':r.tie?'兩邊都打累了，坐下來一起吃甜湯。你們結婚了！':'你躺在蛋糕裡面，{n}把你拉起來，說：「我願意。」你們結婚了！');wedded();K.mods();K.save();K.back();K.go('love');show('car');cheer(1)});show('')}
 
 /* ==================== 畫面 ==================== */
-const css=document.createElement('style');css.textContent=`#car .lvp{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}#car .lvp canvas{width:92px;height:101px}#car .lvp.big2 canvas{width:128px;height:141px}#car .lvs{border:3px solid var(--ink);border-radius:12px;background:#fff;font-weight:900;font-size:15px;padding:6px 12px;min-height:44px}
+const css=document.createElement('style');css.textContent=`#car .lvp{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}#car .lvp canvas{width:92px;height:101px}#car .lvp.big2 canvas{width:128px;height:141px}#car .lvk{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin:8px 0}#car .lvk button{border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font-weight:900;font-size:13px;line-height:1.35;padding:6px 4px;display:grid;justify-items:center;align-content:start;gap:2px}#car .lvk canvas{width:76px;height:84px}#car .lvk b{font-size:16px}#car .lvs{border:3px solid var(--ink);border-radius:12px;background:#fff;font-weight:900;font-size:15px;padding:6px 12px;min-height:44px}
 .lvtv{position:fixed;z-index:30;left:50%;bottom:calc(120px + var(--sb,0px));transform:translateX(-50%);width:min(270px,70vw);background:#fffdf2;border:4px solid var(--ink);border-radius:16px;padding:6px 10px 8px;display:grid;justify-items:center;gap:2px;pointer-events:none;animation:lvtv .25s ease-out;font-weight:900;font-size:15px;line-height:1.35;text-align:center;color:var(--ink)}.lvtv b{background:var(--red);color:#fff;border-radius:8px;padding:0 10px;font-size:14px}.lvtv canvas{position:static;width:104px;height:114px}@keyframes lvtv{from{transform:translateX(-50%) scale(.6);opacity:0}}
 @media(orientation:landscape) and (max-height:560px){.lvtv{left:auto;right:12px;top:70px;bottom:auto;transform:none;width:230px;animation:none}.lvtv canvas{width:78px;height:86px}}@media(prefers-reduced-motion:reduce){.lvtv{animation:none}}`;document.head.append(css);
 // 對方的臉。吉祥物還沒拿下頭套時只畫頭套
-function draw(c,mood='normal',mask=0){const l=L(),q=/near|conf/.test(l.e?.k)&&!l.st?l.e.f||l.cr||l:l.pal&&/part|back/.test(l.e?.k)?l.pal:!l.e&&!l.st&&l.cr?l.cr:mask||!l.w?l.c||l:l,g=c.getContext('2d'),k=c.width/200,INK='#17324a';if(!q.f)return;
+function draw(c,mood='normal',mask=0,nn=''){const l=L(),e=l.e,q=nn?l.crs.find(x=>x.n===nn)||l:/near|conf|they/.test(e?.k)?e.f||who(e)||l:e?.k==='meet'?l.c:l.pal&&/part|back/.test(e?.k)?l.pal:l,g=c.getContext('2d'),k=c.width/200,INK='#17324a';if(!q.f)return;
   if(mask&&q.w==='mas'){const C=K.club(K.Z.T[q.t].f).c;g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,200,220);g.lineWidth=6;g.strokeStyle=INK;const E=(x,y,a,b,f)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fillStyle=f;g.fill();g.stroke()};E(48,44,28,30,C);E(152,44,28,30,C);E(48,46,13,15,'#ffd9d0');E(152,46,13,15,'#ffd9d0');E(100,206,62,50,C);E(100,106,82,74,C);E(100,134,44,34,'#fff4dc');E(68,88,17,21,'#fff');E(132,88,17,21,'#fff');g.fillStyle=INK;for(const x of[71,129]){g.beginPath();g.arc(x,92,9,0,7);g.fill()}E(100,120,12,9,INK);g.beginPath();g.arc(100,130,20,.3,2.84);g.stroke();return g.setTransform(1,0,0,1,0,0)}
   const j={rep:'#58b9ec',chk:'#ff8a3d',mas:q.t!==undefined?K.club(K.Z.T[q.t].f).c:'#7b45e0',mgr:'#f3f6f8',chr:'#ffd23e',riv:'#e8554d',cls:'#9fd3a8',sen:'#8fb7ff',jun:'#ffb3a0'}[q.w];K.face(c,q.f,{mood,j,fx:{}});g.setTransform(k,0,0,k,0,0);g.font='52px sans-serif';g.textAlign='center';g.fillText(WHO[q.w].e,166,206);g.setTransform(1,0,0,1,0,0)}
-const paint=()=>{for(const c of document.querySelectorAll('#car canvas[data-lvf]'))draw(c,c.dataset.lvf,c.dataset.mask==='1')},pic=(m,k=0)=>`<canvas width="256" height="282" data-lvf="${m}" data-mask="${k}" role="img" aria-label="對方的臉"></canvas>`;
+const paint=()=>{for(const c of document.querySelectorAll('#car canvas[data-lvf]'))draw(c,c.dataset.lvf,c.dataset.mask==='1',c.dataset.who)},pic=(m,k=0,n='')=>`<canvas width="256" height="282" data-lvf="${m}" data-mask="${k}" data-who="${n}" role="img" aria-label="對方的臉"></canvas>`;
 V.love=()=>{const l=L(),e=l.e;if(!e)return V[K.view=home()]();const bad=/bye|away|kneel/.test(e.k)||e.end,mk=e.k==='meet'&&!e.r?1:0,q=e.r||fill(ask());
+  if(e.k==='pick')return`<h2>${title()}</h2><div class="box"><p class="q">${q}</p>${e.r?'':`<div class="lvk">${e.ns.map((n,i)=>{const c=l.crs.find(c=>c.n===n);return c?`<button data-lv="${i}">${pic(c.hp>=34?'happy':'normal',0,n)}<b>${n}</b><span>${c.j||[].concat(WHO[c.w].j)[0]}，${feelT(c)}</span></button>`:''}).join('')}</div>${ops('lv',[[e.ns.length,opt()[e.ns.length][0]]],-1,'o1')}`}</div>${e.r?'<button class="big" data-lvn>繼續</button>':''}`;
   return`<h2>${title()}</h2><div class="box"><div class="lvp big2">${pic(e.sad?'sorry':e.m||bad&&!e.r?'angry':e.r?'happy':'normal',mk||(e.k==='meet'&&!e.ok)?1:0)}<p class="q">${q}</p></div>${e.r?'':ops('lv',opt().map((o,i)=>[i,fill(o[0])]),-1,'o1')}</div>${e.r?`<button class="big" data-lvn>${e.nx?'咦，後面怎麼那麼吵？':e.tr?'去練拳':'繼續'}</button>`:e.k==='meet'?'<button class="link" data-lvq>我只想打棒球，不要再介紹了</button>':''}`};
 // 球隊畫面「我」那一頁的感情欄
 let sure=0;
-const text=()=>{const l=L(),W=l.w&&(WHO[l.w].hs&&!HS()?'高中就認識的':'')+(l.j||[].concat(WHO[l.w].j)[0]);if(!l.st&&l.cr){const c=l.cr;return`<h3>感情</h3><div class="lvp">${pic(c.hp>=34?'happy':'normal')}<div class="nw"><span><b>${c.n}</b>，${c.j||[].concat(WHO[c.w].j)[0]}</span><span>還只是朋友，${feelT(c)}</span>${c.c?`<span>隊友偷偷告訴你：${HINT[LIKE[c.w][0]].replace('{n}',c.n)}</span>`:''}</div></div>`}
+const text=()=>{const l=L(),W=l.w&&(WHO[l.w].hs&&!HS()?'高中就認識的':'')+(l.j||[].concat(WHO[l.w].j)[0]);if(!l.st&&l.crs.length&&!l.off)return`<h3>感情</h3>${l.pal?`<div class="nw"><span>${l.pal.n}還在學校念書，每個禮拜寄一張寫錯字的卡片來</span></div>`:''}${l.crs.map(c=>`<div class="lvp">${pic(c.hp>=34?'happy':'normal',0,c.n)}<div class="nw"><span><b>${c.n}</b>，${c.j||[].concat(WHO[c.w].j)[0]}</span><span>還只是朋友，${feelT(c)}</span>${c.c?`<span>隊友偷偷告訴你：${HINT[LIKE[c.w][0]].replace('{n}',c.n)}</span>`:''}<button class="lvs" data-lvj="${c.n}">${sure===c.n?'再按一次，以後就不會再出現':'明確拒絕'}</button></div></div>`).join('')}`;
   if(!l.st)return`<h3>感情</h3><div class="nw"><span>${l.pal?l.pal.n+'還在學校念書，每個禮拜寄一張寫錯字的卡片來':l.off?'專心打棒球，誰都不要來煩你':l.ex.length?'單身，把'+l.ex.at(-1).n+'的合照剪掉了':'單身，每天抱著球棒睡覺'}</span></div>${l.off?'<button class="lvs" data-lvo>好啦，可以介紹對象</button>':''}`;
-  const s=l.hp>=75?'傳訊息給你都用愛心結尾':l.hp>=50?'會幫你把便當的雞腿留下來':l.hp>=25?'最近訊息只回「喔」':'已讀不回三天了';return`<h3>感情</h3><div class="lvp">${pic(l.hp>=50?'happy':l.hp>=25?'normal':'angry')}<div class="nw"><span><b>${l.n}</b>，${W}</span><span>${['',HS()?'每天一起放學':'交往中','說好今年季後結婚','你們結婚了'][l.st]}，${s}</span>${l.no?`<span>你放過 ${l.no} 次鴿子，${CFG.bye} 次就${l.st<3?'分手':'沒人幫你留門'}</span>`:''}${l.see?'<span>下一場會來看你比賽</span>':''}</div></div>${l.st<3?`<button class="lvs" data-lvx>${sure?'再按一次就真的分手':'說要分手'}</button>`:''}`};
+  const s=l.hp>=75?'傳訊息給你都用愛心結尾':l.hp>=50?'會幫你把便當的雞腿留下來':l.hp>=25?'最近訊息只回「喔」':'已讀不回三天了';return`<h3>感情</h3><div class="lvp">${pic(l.hp>=50?'happy':l.hp>=25?'normal':'angry')}<div class="nw"><span><b>${l.n}</b>，${W}</span><span>${['',HS()?'每天一起放學':'交往中','說好今年季後結婚','你們結婚了'][l.st]}，${s}</span>${l.no?`<span>你放過 ${l.no} 次鴿子，${CFG.bye} 次就${l.st<3?'分手':'沒人幫你留門'}</span>`:''}${l.see?'<span>下一場會來看你比賽</span>':''}${l.crs.length?`<span>還有聯絡的朋友：${l.crs.map(c=>c.n).join('、')}</span>`:''}</div></div>${l.st<3?`<button class="lvs" data-lvx>${sure===1?'再按一次就真的分手':'說要分手'}</button>`:''}`};
 // 退休時，另一半上台爆料
 function speech(){const l=L(),z=K.Z,o=[];if(l.st){const k=l.first&&!/棒球/.test(l.first)?l.first.replace(/[「」]/g,''):'';if(k)o.push(l.first[0]==='「'?`你們知道這位球星第一次跟我說什麼嗎？「${k}」`:`你們知道我們怎麼認識的嗎？這位球星「${k}」。`);if(l.hs)o.push('我們高中就認識了，那時候這位球星的零用錢只有十塊。');if(l.kn)o.push(`只要被趕出場，回家就要跪，總共 ${l.kn} 次，算盤換了 ${Math.max(1,Math.ceil(l.kn/3))} 個。`);if(l.nt)o.push(`我被放過 ${l.nt} 次鴿子，每一次都說是總教練害的。`);if(l.wb)o.push('我們的婚紗照裡，有六個人躺在地上。');if(l.st===3)o.push('從明天開始在家洗碗，九局都要洗，沒有替補。');else o.push('你都退休了，到底什麼時候要求婚？');return`<h3>${l.n}上台爆料</h3><div class="lvp">${pic('happy')}<div class="nw">${o.slice(0,4).map(s=>`<span>${s}</span>`).join('')}</div></div>`}
   return l.ex.length?`<div class="nw">${l.ex.slice(-2).map(x=>`<span>💔 ${(EX[x.w]||'高中同學{n}說：「我只記得窗戶是誰打破的。」').replaceAll('{n}',x.n)}</span>`).join('')}</div>`:''}
-function click(d,has){const l=L();if(!has('lvx'))sure=0;
+function click(d,has){const l=L();if(!has('lvx')&&!has('lvj'))sure=0;
   if(has('lv')){sfx('throw');choose(+d.lv)}
-  else if(has('lvn'))next();else if(has('lvq')){l.off=1;l.e=null;K.save();K.go(home())}else if(has('lvo')){l.off=0;K.save();K.render()}else if(has('lvx')){if(!sure){sure=1;K.render()}else{sure=0;news('你跟'+l.n+'分手了，火氣很大');split();K.save();K.render()}}else return;return 1}
+  else if(has('lvn'))next();else if(has('lvq')){l.off=1;l.e=null;K.save();K.go(home())}else if(has('lvo')){l.off=0;K.save();K.render()}else if(has('lvj')){const c=l.crs.find(c=>c.n===d.lvj);if(sure!==d.lvj)sure=d.lvj;else{sure=0;if(c)refuse(c);K.save()}K.render()}else if(has('lvx')){if(sure!==1){sure=1;K.render()}else{sure=0;news('你跟'+l.n+'分手了，火氣很大');split();K.save();K.render()}}else return;return 1}
 return{CFG,WHO,EV,WED,EVH,L,tick,grad,home,offS,seasonS,gameOn,hr,after,text,speech,look,click,paint,put,plan,on:()=>!!K.Z?.love?.e}};
