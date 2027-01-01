@@ -1,7 +1,7 @@
 /* 生涯的棒球三圍：打擊是力量、球棒控制、動態視力；投球是力量、控球、轉速控制。力量投打共用，所以總共五項。
    career.js 呼叫 makeSkill(K)。管三件事：玩家怎麼成長、其他球員的三圍、三圍怎麼影響自動計算的打席。
    畫面上絕對不顯示這些數值。
-   作者定的：玩家起始平均 30，其他先發高中畢業平均 60、職棒巔峰平均 80；玩家看自己的表現起伏，不會被拉向 80；
+   作者定的：玩家起始平均 30，其他球員高中每年平均 55、職棒每年平均 75，不會跟著玩家的年級變強；玩家看自己的表現起伏，不會被拉向 80；
    有人可能全 100，也有人可能畢業就先發，但不能大家都加滿。
    存在存檔的 gr：{y 哪一年, b 年初的能力, r 今年累積的表現分, e 今年事件加的} */
 window.makeSkill=function(K){
@@ -9,7 +9,7 @@ const{X,add}=K,{cl}=X,KS=['pow','bat','eye','arm','ctl','spin'],HIT=['pow','bat'
 
 /* ==================== 可以調整的數值 ==================== */
 const CFG={
-  start:{avg:30,own:44,oth:23,pit:14,km:[137,140,143,146],top:[70,22]}, // top 是練到超過多少以後球速再往上加、練滿多加幾公里（最快約 177，和對手最快的投手一樣）； 三圍起始平均、開局選到的那項、同一組的另外兩項、選投手的人投球三項各多多少、同階段平均投手的直球球速（高一到高三、職棒）
+  start:{avg:30,own:44,oth:23,pit:14,km:[138,146],top:[70,22]}, // top 是練到超過多少以後球速再往上加、練滿多加幾公里（最快約 177，和對手最快的投手一樣）； 三圍起始平均、開局選到的那項、同一組的另外兩項、選投手的人投球三項各多多少、同階段平均投手的直球球速（高中、職棒，每年都一樣）
   // 投手和野手的差別，免得太容易二刀流：投手的 bat、eye 起始少多少；投手的打擊、野手去投球那場的投打成長剩幾倍（除以二是作者定的）；野手投球時球速打折多少
   role:{hit:8,gain:.5,onHill:20},
   // 每做一件事的表現分；ab 是出局的打數、in 是投一局、out 是打成滾地球或飛球出局；all 和 ph 是抓到一個出局、被打一支安打，投球三項都算
@@ -22,7 +22,7 @@ const CFG={
   elite:{pow:45,arm:38,bat:36,eye:49,ctl:27,spin:29,up:4,from:70,age:34},        // 神級球季：表現分到多少那項不退步，能力 from 以上再多加 up，到幾歲為止
   ready:[60,12],                            // 畢業時三圍平均超過多少，職棒第一季就有機會直接先發（作者定的），再高多少一定先發。做人好不好只幫忙加減一點，見 pro.js 的 nature()
   rv:{hs:24,pro:12,min:70},                  // 宿敵：高中比大家的平均多多少；職棒比同年齡多多少，老了也不會低於多少
-  npc:{hs:[50,55,60],bench:8,var:18,pro:75,pvar:16} // 其他球員：高中三年的平均、板凳少多少、個人差異；職棒所有年齡的平均、個人差異
+  npc:{hs:55,bench:8,var:18,pro:75,pvar:16} // 其他球員：高中的平均（三年都一樣，作者定的）、板凳少多少、個人差異；職棒所有年齡的平均、個人差異
 };
 const Z=()=>K.Z,HS=()=>['hs','iv','draft','try','signed'].includes(Z().stage),avg=(a,L)=>L.reduce((s,k)=>s+a[k],0)/L.length;
 
@@ -62,7 +62,7 @@ const best=()=>{gr();return Math.max(avg(Z().ab,HIT),avg(Z().ab,PIT))},ready=(b=
 
 /* ==================== 其他球員 ==================== */
 // 現在這個階段大家的平均
-const lv=()=>HS()?CFG.npc.hs[cl((Z().y||1)-1,0,2)]:CFG.npc.pro;
+const lv=()=>HS()?CFG.npc.hs:CFG.npc.pro;
 const curve=a=>a<27?60+(a-19)*2.5:a<=32?80:80-(a-32)*2;
 const h=(...a)=>K.hash(Z().id+a.map(NAMES.base).join('/'));
 // 職棒用原本就有的天分（p 長打、c 巧打），強打者在排行榜和場上是同一批人。每過一季大一歲，太老就當成換了新人
@@ -81,7 +81,7 @@ function innings(n){const L={po:0,pk:0,pbb:0,ph:0};for(let i=0;i<n*3;){const r=d
 // 場上輪到你打或守的時候，對手也看三圍：投手的球速和準度、打者難不難纏
 const arm=n=>{const P=npc(n),L=lv();return{v:1+(P.arm-L)*.0015,c:(P.ctl-L)*.0015}},bat=n=>(npc(n).bat-lv())*.001;
 // 自己選球路時的本事：0 是同階段的平均，大約 -1 到 1；km 是同階段平均的直球球速，v 是你的倍率
-const mound=()=>{gr();const a=Z().ab,L=lv(),f=k=>cl((a[k]-L)/42,-1,1),p=cl((pitP()-L)/42,-1,1),km=CFG.start.km[HS()?cl((Z().y||1)-1,0,2):3],[t0,t1]=CFG.start.top;return{rep:Z().rep,p,c:f('ctl'),s:f('spin'),km,v:1+.09*p+Math.max(0,pitP()-t0)/(100-t0)*t1/km}};
+const mound=()=>{gr();const a=Z().ab,L=lv(),f=k=>cl((a[k]-L)/42,-1,1),p=cl((pitP()-L)/42,-1,1),km=CFG.start.km[HS()?0:1],[t0,t1]=CFG.start.top;return{rep:Z().rep,p,c:f('ctl'),s:f('spin'),km,v:1+.09*p+Math.max(0,pitP()-t0)/(100-t0)*t1/km}};
 // 職棒打到一半，照目前的速度，季末每一項會比門檻多多少
 const trend=()=>{const g=gr(),n=Math.max(1,Z().g);return Object.fromEntries(KS.map(k=>[k,g.r[k]*30/n-CFG.pro.need[k]]))};
 return{CFG,trend,mound,thrown,rep,learn,mix,KS,init,gr,play,bump,season,best,ready,npc,lv,duel,odds,innings,arm,bat,hitP,pitP};

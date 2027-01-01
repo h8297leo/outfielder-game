@@ -8,7 +8,8 @@ const{T,store,opt,$,rnd,pick,cl,show,toast,cheer,sfx,noise,DG,DL,SN,SX,mo:MO}=X;
 /* ==================== 可以調整的數值 ==================== */
 const CFG={
   ring:[1,.6,.3], // 高中三年打擊紅圈的濃淡，慢慢變淡（作者定的），職棒就沒有了
-  hard:{hs:[0,.4,.8],pro:1,up:.1,max:1.6}, // 生涯沒有難度可選：高中三年、職棒第一季、之後每季加多少、最高。0 新手、1 一般、2 職棒
+  hard:{hs:[0,.4,.8],pro:1,up:.1,max:1.6,foe:[.4,1]}, // foe 是對手投手的球速用哪一級 [高中, 職棒]，每年都一樣（作者定的）
+  // 生涯沒有難度可選：高中三年、職棒第一季、之後每季加多少、最高。0 新手、1 一般、2 職棒
   years:3,games:15,innings:5,pick:3,       // 高中幾年、每年幾場（分成三個盃，見 cup.js）、一場幾局、打野團幾局
   train:.92,                               // 高中練拳每次進步打折。只有盃賽之間能練，次數見 cup.js 的 rest
   start:{base:10,own:46},fade:6,floor:6,   // 三圍以外的特性：起始值、選到的特性、一年沒用到就退多少、最低。三圍在 skill.js
@@ -215,7 +216,7 @@ const level=()=>pro()?Math.min(CFG.hard.max,CFG.hard.pro+CFG.hard.up*((Z.py||1)-
 // 腳程 0 到 1：自己看特性，隊友和對手天生固定。三壘安打的機會跟著腳程走，平均大約是安打的 3%
 const spd=n=>n===Z.me.n?Z.ab.spd/100:hash(Z.id+NAMES.base(n)+'spd'),d3=n=>.004+.055*spd(n)**1.5;
 function mods(){for(const k in MO)delete MO[k];if(!on||!Z?.me)return;SK.gr();const a=Z.ab,p=Z.punch,f=k=>a[k]/100;
-  Object.assign(MO,{lv:level(),nohint:pro(),ring:CFG.ring[(Z.y||1)-1]??1,kmb:SK.mound().km,me:Z.me.n,hb:Z.me.hb,hand:Z.me.hp,pow:.93+SK.hitP()*.0022,run:(.96+f('spd')*.3)*(Z.fx.tire>0?.94:1),spd,steal:.97+f('spd')*.17,aim:.94+f('bat')*.42,ctl:1.05-f('ctl')*.65,eye:.98+f('eye')*.22,cue:f('eye')*.16,reach:.97+dv()*.0042,talk:f('talk')*.7,fake:f('fake')*.75,wake:a.fake>=CFG.lv[0],
+  Object.assign(MO,{lv:level(),plv:CFG.hard.foe[pro()?1:0],nohint:pro(),ring:CFG.ring[(Z.y||1)-1]??1,kmb:SK.mound().km,me:Z.me.n,hb:Z.me.hb,hand:Z.me.hp,pow:.93+SK.hitP()*.0022,run:(.96+f('spd')*.3)*(Z.fx.tire>0?.94:1),spd,steal:.97+f('spd')*.17,aim:.94+f('bat')*.42,ctl:1.05-f('ctl')*.65,eye:.98+f('eye')*.22,cue:f('eye')*.16,reach:.97+dv()*.0042,talk:f('talk')*.7,fake:f('fake')*.75,wake:a.fake>=CFG.lv[0],
     jab:.95+f('fist')*.25+p.s*.0055,dmg:.92+f('fist')*.3+p.d*.006,foot:.97+f('fist')*.1+p.m*.0035,
     fhp:()=>pro()?P0.fhp():21+Z.y*2,
     // 隊友幫忙打架的血量：好兄弟全力幫你，被揍太多次的只會站在旁邊看
@@ -312,7 +313,7 @@ const TIP={arm:['{m}偷看完練投：「今天的投手{n}，{t}。」','{m}問
 const armT=a=>{const T=k=>TIP[k][hash(NAMES.base(a.n)+k)*3|0],k=Object.entries(a.w).filter(x=>x[0]!=='fast').sort((x,y)=>y[1]-x[1])[0][0],v=a.v>=1.03?'fast':a.v<=.94?'slow':'',c=a.c>=.68?'good':a.c<=.57?'wild':'';return v&&c?T(v)+((v==='fast')===(c==='good')?'，':'，但是')+T(c):v||c?T(v||c)+'，'+T(k):T(k)};
 function tips(opp){const s=pro()?P0.str(opp):strH(opp),g={opp,inn:1,str:s},i=Z.g+(Z.y||1)*3+(Z.py||0)*5+(Z.po?.n||0),q=hash(Z.id+opp+'s'),L=[],say=(l,n,t)=>l[i%l.length].replace('{m}',Z.mates[(i*7+L.length*3)%Z.mates.length].n).replace('{n}',n).replace('{t}',t);
   if(pits()&&!Z.bn){const h=oppHits(g).sort((a,b)=>b.p+b.c-a.p-a.c),r=h.find(x=>x.n===ST.rn)||h[(q*97|0)%3];L.push(say(TIP.hit,r.n,r.s))}const a=armOf(g),w=pro()?s>=.65?1:s<=.45?-1:0:q>.75?1:q<.25?-1:0;L.push(say(TIP.arm,a.n,armT(a)));if(w)L.push((w>0?TIP.strong:TIP.weak)[(q*61|0)%3]);return`<div class="nw">${L.map(x=>`<span>${x}</span>`).join('')}</div>`}
-const strH=opp=>cl(.4+Z.y*.06+(opp===ST.team()?.2:hash(Z.id+opp+'s')*.2),.3,.8);
+const strH=opp=>cl(.52+(opp===ST.team()?.2:hash(Z.id+opp+'s')*.2),.3,.8);
 const common=g=>({inn:g.inn,us:g.us,opp:g.th,outs:g.outs,bases:[...g.bases],aw:g.aw,hf:bot(g)?'下':'上',line:[...g.line],bench:[...g.bench],spare:[...g.bench],at:{...g.at},pen:Z.mates.filter(m=>m.p==='P'&&m.n!==g.pit).map(m=>m.n),out:0,max:1,rel:(S,o)=>{const i=S.line.indexOf(o);return i<0?o:S.line[i]=S.bench.shift()||'替補'},relF:(j,no)=>crewG(g).find(n=>!no.includes(n))||'替補',gone:[],sub:{},used:[...g.used],hbp:g.hbp,uf:g.uf||0,n:g.n,hits:oppHits(g),them:crewG(g),trash:[...them(g).q,...TALK.PITCH.any,],...ST.duel(g),tn:tn(g),news:[...g.news],riv:g.riv||0,po:g.pk||Z.stage==='try'?1:0});
 // 打席、守備結束後把成績記下來。S.st 的代號見 duel.js
 function tally(g,S,A){const t=g.t,s=S.st;for(const k of['bb','k','sm','dg','hbp','act','sl','ln'])t[k]+=s[k]||0;if(s.uk){t.uk+=s.uk;const ok=A?.bad?1:-1;if(ok>0)t.ukr++;if(!g.pk)plus(mi(),Z.me.n,0,0,0,0,0,0,0,0,ok)}

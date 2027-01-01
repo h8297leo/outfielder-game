@@ -302,7 +302,7 @@ const saveOpt=()=>store.set('opt',{...opt,...SN?.keep,...CR?.keep,...CO?.keep});
 const MO={};// 生涯主角的特性加成，由 career.js 填；空的就是沒有加成
 // 難度：積分和賽季用玩家選的三級；生涯沒有難度可選，用 MO.lv（0 是新手、1 是一般、2 是職棒，可以有小數）在三級之間內插
 const mid3=(a,b,k)=>typeof a==='number'?a+(b-a)*k:Array.isArray(a)?a.map((x,i)=>mid3(x,b[i],k)):typeof a==='object'?Object.fromEntries(Object.keys(a).map(i=>[i,mid3(a[i],b[i],k)])):a;
-const byD=o=>MO.lv==null?o[opt.dif]:MO.lv<1?mid3(o.easy,o.mid,MO.lv):mid3(o.mid,o.pro,Math.min(1,MO.lv-1)),dif=()=>MO.lv==null?opt.dif:MO.lv<.3?'easy':MO.lv<1.7?'mid':'pro';
+const byD=(o,k=MO.lv)=>k==null?o[opt.dif]:k<1?mid3(o.easy,o.mid,k):mid3(o.mid,o.pro,Math.min(1,k-1)),dif=()=>MO.lv==null?opt.dif:MO.lv<.3?'easy':MO.lv<1.7?'mid':'pro';
 const opt=Object.assign({side:'out',ipos:'SS',pos:'LF',dif:'easy',mute:false},store.get('opt',{}));if(!POS[opt.pos])opt.pos='LF';
 // 每種球：u 往內野、w 往右的落點偏移，th 仰角
 const TYPES={
