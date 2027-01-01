@@ -1,6 +1,7 @@
 /* 生涯的家：一進生涯先看到自己穿球衣站在家門口，右邊是車庫，天空的雲是去學校、去球場的按鈕。由 career.js 建立。
    房子存在存檔的 hm：fl 樓層、rf 屋頂、wc 牆壁顏色、rc 屋頂顏色、bk 腳踏車顏色、yd 院子擺了什麼、own 買過的。
    車子和穿戴用職棒「花錢」那一頁的同一份（pro.js 的 SHOP，存在 own 和 eq），兩邊買的會一起出現。
+   更多裝飾品和人物動作在 wear.js。
    全部只換外觀，不影響球技。金額單位是萬元。 */
 window.makeHouse=function({K,X}){
 const{cl,sfx}=X,{INK}=K,Z=()=>K.Z;
@@ -17,14 +18,15 @@ const HOUSE=[
  ['rc','屋頂顏色',ROOF.map(([n,c,p],i)=>[i,n,p||0,c])],
  ['yd','院子',[['flower','花圃',30],['dog','狗和狗屋',50],['net','打擊練習網',120],['pool','游泳池',800],['statue','自己的銅像',1500]]]];
 const BK=['bk','腳踏車的顏色',BIKE.map(([n,c,p],i)=>[i,n,p||0,c])];
-const DEF={fl:1,rf:'gable',wc:0,rc:0,bk:0},WEAR=[['head','頭上'],['shades','眼睛'],['neck','脖子'],['back','背後'],['shoe','球鞋']];
+const DEF={fl:1,rf:'gable',wc:0,rc:0,bk:0};
+const WX=K.WX;// 打扮自己的名單、價錢和畫法都在 wear.js
 // 正在用的顏色一律算買過，以前免費換的不會不見
 const hm=()=>{const z=Z();z.hm||={};for(const k in DEF)z.hm[k]??=DEF[k];z.hm.yd||={};z.hm.own||={};for(const k of['wc','rc','bk'])z.hm.own[k+':'+z.hm[k]]=1;return z.hm};
 const rich=()=>!!Z().T,money=()=>Z().money||0;
 
 /* ==================== 狀態 ==================== */
 // tab 是打開的那一頁（沒有就是門口），pv 是點了還沒買的，先讓玩家看樣子
-let tab='',pv=null,was=0,hey=0,cur=null,szK='';
+let tab='',pv=null,was=0,hey=0,heyT=0,mc='act',cur=null,szK='';
 const eq=s=>pv?.s===s?pv.id:Z().eq?.[s]||'',now=()=>{const h=hm(),o={fl:h.fl,rf:h.rf,wc:h.wc,rc:h.rc,bk:h.bk,yd:{...h.yd},car:eq('car')};if(pv){if(pv.s==='yd')o.yd[pv.id]=1;else if(pv.s in DEF)o[pv.s]=pv.id}return o};
 const item=(s,id)=>(s==='bk'?BK:HOUSE.find(x=>x[0]===s))?.[2].find(x=>String(x[0])===String(id));
 
@@ -91,45 +93,38 @@ function yard(y){if(y.net){const x=-6.9;for(let i=0;i<=8;i++)L([[x-1.9+i*.475,0]
 function dog(t){const x=-2.75,b=-1.55,a=Math.sin(t*9)*.35;L([[x-.4,b+.35],[x-.62-a*.1,b+.72+Math.abs(a)*.1]],'#d9a35c',.12);O(x-.1,b+.3,.42,.32,'#d9a35c');for(const q of[-.3,.12])R(x+q,b-.05,.17,.25,'#d9a35c',.06);O(x+.25,b+.68,.34,.31,'#d9a35c');O(x+.02,b+.66,.12,.25,'#9a6238');O(x+.42,b+.58,.18,.13,'#fff3dc');O(x+.54,b+.62,.055,.045,INK,1);O(x+.3,b+.76,.04,.05,INK,1)}
 
 /* ==================== 自己：捏臉那張大頭，加上全身 ==================== */
-const BW=[.78,.92,1.08,1.24,.84],BX=90,BY=66,BH=390;let man=null,mk='';
+let mk='';
 // 穿戴還沒買的先試穿
-function gearOf(){const f={...K.fx()};if(pv&&WEAR.some(w=>w[0]===pv.s)){if(pv.s==='head')f.hat=pv.id;if(pv.s==='back')f.bk=pv.id;if(pv.s==='neck')f.neck=1;if(pv.s==='shades')f.shades=1;if(pv.s==='shoe')f.shoe=K.P0.wears()[pv.id][5]}return f}
-function paintMan(px,mood,arm,sw){const f=gearOf(),k=K.kit(),me=Z().me,z=Math.max(.3,px/BH);const c=man||=document.createElement('canvas'),w=Math.ceil((200+BX*2)*z),h=Math.ceil((BH+10)*z);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const q=c.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,w,h);
- const b=BW[me.face.body]||1,S=46*b,P=(fn,col)=>{q.beginPath();fn();if(col){q.fillStyle=col;q.fill()}q.stroke()},line=(pts,col,wd)=>{q.beginPath();pts.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.strokeStyle=INK;q.lineWidth=wd+10;q.stroke();q.strokeStyle=col;q.lineWidth=wd;q.stroke();q.strokeStyle=INK;q.lineWidth=5};
- const skin=K.SKIN[(f.hc===undefined?me.face:me.face).skin];
- K.face(c,me.face,{cap:k.cap,l:k.l,fx:f,mood,k:z,ox:BX,oy:BY,
-  back(){if(f.bk==='cape')P(()=>{q.moveTo(100-S*.7,164);q.quadraticCurveTo(100-S-34-sw*6,230,100-S-30-sw*12,290);q.quadraticCurveTo(100,306,100+S+30-sw*12,290);q.quadraticCurveTo(100+S+30-sw*6,230,100+S*.7,164);q.closePath()},'#e0301f');
-   if(f.bk==='wing')for(const s of[-1,1])for(const[x,y,r,a]of[[S+52,168,34,-.5],[S+48,192,30,-.1],[S+38,212,24,.3]])P(()=>q.ellipse(100+s*x,y,r,15,s*a,0,7),'#fff')},
-  body(){const X0=S*.45;for(const s of[-1,1]){P(()=>q.roundRect(100+s*X0-17,226,34,70,8),WH);P(()=>q.roundRect(100+s*X0-15,270,30,26,6),k.cap);P(()=>q.ellipse(100+s*(X0+6),302,25,12,0,0,7),f.shoe||'#2a323c')}
-   line([[100-S+4,180],[100-S-18,208],[100-S+2,232]],skin,15);P(()=>q.ellipse(100-S-1,234,21,18,-.3,0,7),'#b5652f');P(()=>{q.moveTo(100-S-8,224);q.lineTo(100-S-4,240)},0);
-   P(()=>q.roundRect(100-S,160,S*2,78,20),'#fff');q.save();q.beginPath();q.roundRect(100-S,160,S*2,78,20);q.clip();q.strokeStyle=k.cap;q.lineWidth=6;q.beginPath();q.moveTo(100,160);q.lineTo(100,182);q.stroke();q.restore();q.strokeStyle=INK;q.lineWidth=5;P(()=>q.roundRect(100-S,226,S*2,13,4),INK);P(()=>q.roundRect(91,225,18,15,3),'#ffd23e');
-   q.font='38px "Jersey 10",Huninn,sans-serif';q.textAlign='center';q.textBaseline='alphabetic';q.lineWidth=9;q.strokeStyle='#fff';q.strokeText(me.no,100,212);q.fillStyle=q.strokeStyle=k.jc;q.lineWidth=2;q.strokeText(me.no,100,212);q.fillText(me.no,100,212);q.strokeStyle=INK;q.lineWidth=5;
-   line(arm===null?[[100+S-4,180],[100+S+14,206],[100+S-4,226]]:[[100+S-4,182],[100+S+24,178],[100+S+32+arm*10,136]],skin,15);
-   for(const s of[-1,1])P(()=>q.ellipse(100+s*(S-2),178,15,16,s*.4,0,7),'#fff')}});
- // 頭上的東西蓋在帽子外面
- q.setTransform(z,0,0,z,BX*z,BY*z);q.lineJoin=q.lineCap='round';q.strokeStyle=INK;q.lineWidth=5;const hy=94-64*([1,.98,1.16,.94,1.04,1.05,1.04][me.face.shape]||1)*1.24;
- if(f.hat==='crown'){P(()=>{q.moveTo(64,hy+16);q.lineTo(56,hy-30);q.lineTo(80,hy-8);q.lineTo(100,hy-38);q.lineTo(120,hy-8);q.lineTo(144,hy-30);q.lineTo(136,hy+16);q.closePath()},'#ffcf3a');for(const[x,y]of[[56,-32],[100,-40],[144,-32]])P(()=>q.arc(x,hy+y,6,0,7),'#ff5a45')}
- if(f.hat==='prop'){line([[100,hy+4],[100,hy-14]],'#dfe7ec',5);const a=Math.cos(X.time()*9);P(()=>q.ellipse(100-22*a,hy-18,Math.abs(22*a)+4,7,0,0,7),'#ff5a45');P(()=>q.ellipse(100+22*a,hy-18,Math.abs(22*a)+4,7,0,0,7),'#ffd23e');P(()=>q.arc(100,hy-18,6,0,7),'#2b5fb0')}
- if(f.hat==='phone'){const w2=62*([1,1.04,.9,1.17,.95,.95,.96][me.face.shape]||1)+8;q.beginPath();q.ellipse(100,88,w2,100-hy,0,Math.PI,0);q.lineWidth=17;q.stroke();q.strokeStyle='#39434f';q.lineWidth=8;q.stroke();q.strokeStyle=INK;q.lineWidth=5;for(const s of[-1,1]){P(()=>q.roundRect(100+s*w2-14,76,28,48,12),'#ff5a45')}}
- return c}
+const FXK={head:'hat',back:'bk'};
+function gearOf(){const f={...K.fx()};if(pv&&pv.s in WX.SLOT)f[FXK[pv.s]||pv.s]=pv.s==='shoe'?K.P0.wears()[pv.id][5]:pv.id;return f}
+// 現在在做什麼動作：試看招牌動作時一直做，點自己時做一次，其他時候是平常站著的樣子
+const play1=()=>{heyT=X.time();hey=heyT+(WX.DUR[eq('sig')]||2)},acting=t=>pv?.s==='sig'||hey>t;
+/* 人物是 body.js 畫的，跟比賽裡的守備球員同一種造型。回傳畫好的那一塊，y 是腳底離下緣多少 */
+const BD=window.makeBody({K,X});
+function myself(mood){const f=gearOf(),k=K.kit(),me=Z().me,W=K.P0.wears(),F=f.hc===undefined?me.face:{...me.face,hc:f.hc},gl=W[eq('glove')]?.[5]||['#e0873d','#b8642a'],q=BD.make({key:JSON.stringify([F,k.cap,k.l,f,me.no,gl,fontK]),o:f,sk:K.SKIN[F.skin],hair:K.hair3(F),draw:(g,m)=>K.feat(g,F,m,f),j:'#ffffff',pn:'#fffdf2',cp:k.cap,l:k.l,no:me.no,jc:k.jc,sock:k.cap,shoe:f.shoe||'#17324a',glove:gl,w:[.84,1,1.14,1.3,.92][F.body],gear:K.P0.gear(f)},'me');q.face(mood);return q}
+const TALL=2.12,ROOM=3.5;let fontK=0;
+function man(px,mood,ac,t){const q=myself(mood);BD.put(q,WX.pose(ac,t,46));const m=px*.75/TALL;return[BD.shot([q],Math.round(m*3.2),Math.round(m*ROOM),ROOM),m]}
+function stamp(g,[[c,x,y,w,h],m],px,py,br=1){g.drawImage(c,x,y,w,h,px-w/2,py-(h-.12*m)*br,w,h*br)}
+/* 贏球畫面上的自己，一直做招牌動作 */
+let manT=0;function onRes(){const c=document.querySelector('#car canvas[data-man]');if(!c||!Z()?.me)return;const t=X.time();if(c.width!==276){c.width=276;c.height=300;manT=t;c.n=-1}const n=(t-manT)*20|0;if(c.n===n)return;c.n=n;const g=c.getContext('2d');g.clearRect(0,0,276,300);stamp(g,man(250,'happy',eq('sig')||'wave',t-manT),138,288)}
 function sync(){mk=''}
 // 字形晚一點才載入好，再畫一次
-document.fonts?.addEventListener?.('loadingdone',()=>{mk=bk=''});
+document.fonts?.addEventListener?.('loadingdone',()=>{mk=bk='';fontK++});
 
 /* ==================== 鏡頭：照畫面大小把房子放進按鈕中間的空位 ==================== */
 // s 是一公尺幾個像素，X0、Y0 是 cx 和地面在畫面哪裡，ch 是自己站的位置（公尺）和高度（像素）
 function shot(W,H){const ls=W>H,low=ls&&H<=560,sw=ls?Math.min(430,W*.47):0;top=now().fl*FH+.08+roofH[now().rf];
  if(!tab){const t0=low?H*.14:ls?H*.2:H*.26,Y0=low?H*.7:ls?H*.7:H*.66,s=Math.min((W-(ls?W*.14:10))/(ls?15:13.4),(Y0-t0)/top,H/9),f=H-(low?62:ls?104:112),h=(low?.5:ls?.36:.29)*H;return{cx:2.1,s,X0:ls?W*.52:W/2,Y0,ch:{x:2.1+(W*(ls?.24:.24)-(ls?W*.52:W/2))/s,y:-(f-Y0)/s,h}}}
  const Rw=W-sw,Rt=ls?(low?52:90):70,Rb=ls?H-20:H*.5-12,fit=(x0,x1,yt,yb,x,y,h)=>{const s=Math.min((Rw-20)/(x1-x0),(Rb-Rt)/(yt-yb));return{cx:(x0+x1)/2,s,X0:Rw/2,Y0:Rb+yb*s,ch:{x,y,h:h*s}}};
- if(tab==='me')return fit(-1.6,1.6,3.2,-.45,0,-.25,3);
+ if(tab==='me')return fit(-1.6,1.6,mc==='act'?3.9:3.2,-.45,0,-.25,3);
  if(tab==='car')return fit(more?2.2:2.6,more?Math.min(17.5,9+more*4.6):8.8,3.4,-2.5,3,-1.6,2.2);
  return cat==='yd'?fit(-9,8.7,Math.min(top,6),-5,-.7,-3.6,2.5):fit(-4.4,8.7,top+.3,-1.9,3.6,-1.5,2.1)}
 let cat='fl',bg=null,bk='',pan=0,panT=0,lastT=-1;
 const view=(W,H,v,q)=>{g.setTransform(v.s*q,0,0,v.s*q,(v.X0-v.cx*v.s)*q,v.Y0*q);g.lineJoin=g.lineCap='round';lw=Math.max(.085,2/v.s)};
-function draw(){const el=document.getElementById('car'),on=K.view==='house'&&!el.hidden&&Z()?.me;
+function draw(){onRes();const el=document.getElementById('car'),on=K.view==='house'&&!el.hidden&&Z()?.me;
  if(cvs.hidden===!!on)cvs.hidden=!on;if(!on){was=0;return false}
  const t=X.time(),W=cvs.clientWidth,H=cvs.clientHeight,q=Math.min(2,devicePixelRatio||1);if(!W||!H)return true;
- if(!was){was=1;cur=null;pan=panT=0;lastT=-1}const o=now();if(tab==='car')more=['bike',...K.P0.garage().filter(k=>Z().own?.[k])].filter(k=>k!==(o.car||'bike')).length;
+ if(!was){was=1;hey=0;cur=null;pan=panT=0;lastT=-1}const o=now();if(tab==='car')more=['bike',...K.P0.garage().filter(k=>Z().own?.[k])].filter(k=>k!==(o.car||'bike')).length;
  const a=shot(W,H),k=W+'x'+H;if(!cur||szK!==k){szK=k;cur={...a,ch:{...a.ch}}}let mv=0;const go=(p,b,n)=>{const d=b[n]-p[n];if(Math.abs(d)>(n==='x'||n==='y'||n==='cx'||n==='s'?.004:.15)){p[n]+=d*.16;mv=1}else p[n]=b[n]};
  for(const n of['cx','s','X0','Y0'])go(cur,a,n);for(const n of['x','y','h'])go(cur.ch,a.ch,n);if(Math.abs(panT-pan)>.005){pan+=(panT-pan)*.2;mv=1}
  // 沒有在移動鏡頭時一秒畫 20 張就夠，比較省電
@@ -138,9 +133,9 @@ function draw(){const el=document.getElementById('car'),on=K.view==='house'&&!el
  if(cvs.width!==bw||cvs.height!==bh){cvs.width=bw;cvs.height=bh}
  if(key!==bk){bk=key;bg||=document.createElement('canvas');if(bg.width!==bw||bg.height!==bh){bg.width=bw;bg.height=bh}g=bg.getContext('2d');view(W,H,v,q);if(tab==='me'){g.save();g.setTransform(q,0,0,q,0,0);g.fillStyle='#bfe6fb';g.fillRect(0,0,W,H);g.restore();O(0,-.3,1.5,.22,'#8fc9e6',1)}else{back(W,H,v);house(o);garage(o);yard(o.yd);cars(o)}g=G0}
  g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);view(W,H,v,q);if(o.yd.dog&&tab!=='me')dog(t);
- const wave=hey>t,mood=wave?'happy':Z().fx?.eye>0?'sorry':'smirk',c=cur.ch,br=Math.sin(t*2.4)*.008,m=paintMan(c.h*q,mood,wave?Math.sin(t*12):null,Math.sin(t*1.7));
- if(tab!=='me')O(c.x,c.y+.02,c.h/v.s*.24,c.h/v.s*.035,'#17324a40',1);
- g.setTransform(1,0,0,1,0,0);const px=(v.X0+(c.x-(tab==='me'?cur.cx+pan:v.cx))*v.s)*q,py=(v.Y0-c.y*v.s)*q,hh=m.height*(1+br),f=(BY+314)/(BH+10);g.drawImage(m,px-m.width/2,py-hh*f,m.width,hh);return true}
+ const on1=acting(t),mood=on1?'happy':Z().fx?.eye>0?'sorry':'smirk',c=cur.ch,br=Math.sin(t*2.4)*.008,P=WX.pose(on1?eq('sig')||'wave':eq('stand'),on1?Math.max(0,t-heyT):t,46),up=1-Math.min(.5,P.dy/240),m=man(c.h*q,mood,on1?eq('sig')||'wave':eq('stand'),on1?Math.max(0,t-heyT):t);
+ if(tab!=='me')O(c.x,c.y+.02,c.h/v.s*.17*up,c.h/v.s*.028*up,'#17324a40',1);
+ g.setTransform(1,0,0,1,0,0);stamp(g,m,(v.X0+(c.x-(tab==='me'?cur.cx+pan:v.cx))*v.s)*q,(v.Y0-c.y*v.s)*q,1+br);return true}
 
 /* ==================== 按鈕和裝修清單 ==================== */
 const css=document.createElement('style');css.textContent=`#hzC{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#car.hm{background:none;padding:0;overflow:hidden;display:block;touch-action:none}#car.hm>*{position:absolute}
@@ -160,27 +155,27 @@ function sky(){const z=Z(),g=z.G&&z.G.k!=='pk'?'比賽打到一半':'';if(z.stag
 const price=(p,own)=>own||!p?'已經有了':p+' 萬';
 function tile(s,id,n,p,own,on,c){const v=pv&&pv.s===s&&String(pv.id)===String(id);return`<button data-hzi="${s}:${id}" aria-pressed="${!!on}" class="${v?'pv':''}">${c?`<u style="background:${c}"></u>`:''}${n}<small>${on?'使用中':price(p,own)}</small></button>`}
 function list(){const h=hm(),z=Z(),W=K.P0.wears();if(tab==='car')return`<h4>腳踏車的顏色</h4>`+BK[2].map(([i,n,p,c])=>tile('bk',i,n,p,h.own['bk:'+i],h.bk===i,c)).join('')+'<h4>停在車庫裡的車</h4>'+tile('car','','腳踏車',0,1,!z.eq?.car)+K.P0.garage().map(k=>{const x=W[k];return tile('car',k,x[1],x[2],z.own?.[k],z.eq?.car===k)}).join('');
- if(tab==='me')return WEAR.map(([s,n])=>`<h4>${n}</h4>`+Object.values(W).filter(x=>x[4]===s).map(x=>tile(s,x[0],x[1],x[2],z.own?.[x[0]],z.eq?.[s]===x[0])).join('')).join('');
+ if(tab==='me')return WX.TABS.find(x=>x[0]===mc)[2].map(s=>{const[n,f]=WX.SLOT[s];return`<h4>${n}</h4>`+(f?tile(s,'',f,0,1,!z.eq?.[s]):'')+Object.values(W).filter(x=>x[4]===s).sort((a,b)=>a[2]-b[2]).map(x=>tile(s,x[0],x[1],x[2],z.own?.[x[0]],z.eq?.[s]===x[0],s==='shoe'?x[5]:0)).join('')}).join('');
  return HOUSE.find(x=>x[0]===cat)[2].map(([id,n,p,c])=>tile(cat,id,n,p,h.own[cat+':'+id]||cat==='fl'&&id<h.fl,cat==='yd'?h.yd[id]:h[cat]===id,c)).join('')}
 function buyBar(){if(!pv)return`<p>${rich()?'點一下先看樣子，喜歡再買。':'打進職棒領到獎金，就能慢慢裝修。先點來看看樣子。'}</p>`;const p=cost();return rich()?`<button class="big" data-hzbuy ${money()<p?'disabled':''}>${money()<p?`還差 ${p-money()} 萬`:`買下「${pvN()}」　${p} 萬`}</button>`:`<button class="big" disabled>打進職棒再來買，${p} 萬</button>`}
 const cost=()=>pv.s in DEF||pv.s==='yd'?item(pv.s,pv.id)[2]:K.P0.wears()[pv.id][2],pvN=()=>pv.s in DEF||pv.s==='yd'?item(pv.s,pv.id)[1]:K.P0.wears()[pv.id][1];
 function html(){const T2={house:'裝修房子',car:'車庫',me:'打扮自己'},mo=rich()?`<span class="mo">存款 ${money()} 萬</span>`:'<span></span>';
- if(tab)return`<div class="hzt">${mo}</div><div class="hzp" role="group" aria-label="${T2[tab]}"><header><h3>${T2[tab]}</h3><button data-hzt="">好了</button></header>${tab==='house'?`<div class="tb" style="--n:5">${HOUSE.map(([k,n])=>`<button data-hzc="${k}" aria-pressed="${k===cat}">${n.replace('顏色','<br>顏色').replace('樣式','<br>樣式')}</button>`).join('')}</div>`:'<span></span>'}<div class="hzl">${list()}</div><div class="hzy">${buyBar()}</div></div>`;
+ if(tab)return`<div class="hzt">${mo}</div><div class="hzp" role="group" aria-label="${T2[tab]}"><header><h3>${T2[tab]}</h3><button data-hzt="">好了</button></header>${tab==='house'?`<div class="tb" style="--n:5">${HOUSE.map(([k,n])=>`<button data-hzc="${k}" aria-pressed="${k===cat}">${n.replace('顏色','<br>顏色').replace('樣式','<br>樣式')}</button>`).join('')}</div>`:tab==='me'?`<div class="tb" style="--n:5">${WX.TABS.map(([k,n])=>`<button data-hzm="${k}" aria-pressed="${k===mc}">${n}</button>`).join('')}</div>`:'<span></span>'}<div class="hzl">${list()}</div><div class="hzy">${buyBar()}</div></div>`;
  return`<div class="hzt"><button data-exit>回首頁</button>${mo}</div><div class="hzs">${sky()}</div><div class="hzb">${Object.entries(T2).map(([k,n])=>`<button data-hzt="${k}">${n}</button>`).join('')}</div>`}
 function re(){const l=document.querySelector('#car .hzl'),y=l?.scrollTop||0;K.render();const n=document.querySelector('#car .hzl');if(n)n.scrollTop=y}
 /* 點一格：有的直接換上，沒有的先試看 */
-function choose(s,id){const h=hm(),z=Z(),wear=!(s in DEF)&&s!=='yd';if(wear){if(!id||z.own?.[id]){pv=null;z.eq||={};z.eq[s]=z.eq[s]===id&&s!=='car'?'':id;if(rich())K.dress()}else pv=pv?.id===id?null:{s,id}}
+function choose(s,id){const h=hm(),z=Z(),wear=!(s in DEF)&&s!=='yd';if(wear){if(!id||z.own?.[id]){pv=null;z.eq||={};z.eq[s]=z.eq[s]===id&&s!=='car'?'':id;if(rich())K.dress();if(s==='sig')play1()}else{pv=pv?.id===id?null:{s,id};heyT=X.time()}}
  else{const t=item(s,id),v=t[0],own=!t[2]||h.own[s+':'+v]||s==='fl'&&v<h.fl;if(!own)pv=pv&&pv.s===s&&pv.id===v?null:{s,id:v};else{pv=null;if(s==='yd')h.yd[v]=h.yd[v]?0:1;else h[s]=v;if(s==='fl')for(const x of item0('fl'))if(x[0]<=Math.max(v,h.mx||1))h.own['fl:'+x[0]]=1}}
  K.save();sync();re()}
 const item0=k=>HOUSE.find(x=>x[0]===k)[2];
 function buy(){if(!pv||!rich())return;const p=cost(),z=Z(),h=hm();if(money()<p)return;const{s,id}=pv;z.money-=p;if(s in DEF||s==='yd'){h.own[s+':'+id]=1;if(s==='yd')h.yd[id]=1;else{if(s==='fl')for(const x of item0('fl'))if(x[0]<=id)h.own['fl:'+x[0]]=1;h[s]=id}}else{z.own[id]=1;z.eq[s]=id;K.dress()}
- pv=null;sfx('throw');X.cheer(1);hey=X.time()+2;K.save();sync();re()}
+ pv=null;sfx('throw');X.cheer(1);if(s!=='stand')play1();K.save();sync();re()}
 function click(d,has){if(has('hzgo')){tab='';pv=null;K.tab=d.hzgo==='sch'&&(Z().G||!Z().wk)?'mate':'play';K.go(K.home0())}
- else if(has('hzh')){tab='';pv=null;K.go('house')}else if(has('hzt')){tab=d.hzt;pv=null;panT=0;sync();K.render(1)}else if(has('hzc')){cat=d.hzc;pv=null;sync();K.render(1)}
+ else if(has('hzh')){tab='';pv=null;K.go('house')}else if(has('hzm')){mc=d.hzm;pv=null;sync();K.render(1)}else if(has('hzt')){if(K.view!=='house')K.go('house');tab=d.hzt;pv=null;panT=0;sync();K.render(1)}else if(has('hzc')){cat=d.hzc;pv=null;sync();K.render(1)}
  else if(has('hzi')){const i=d.hzi.indexOf(':');choose(d.hzi.slice(0,i),d.hzi.slice(i+1))}else if(has('hzbuy'))buy();else return;return 1}
 /* 拖曳看左右，點一下會揮手 */
 let drag=null;const el=document.getElementById('car');
 el.addEventListener('pointerdown',e=>{if(K.view!=='house'||e.target!==el)return;drag={x:e.clientX,m:0,p:panT};el.setPointerCapture(e.pointerId)});
 el.addEventListener('pointermove',e=>{if(!drag)return;const d=e.clientX-drag.x;drag.m=Math.max(drag.m,Math.abs(d));if(tab!=='me'&&cur)panT=cl(drag.p-d/cur.s,-5,6+more*3)});
-for(const n of['pointerup','pointercancel'])el.addEventListener(n,()=>{if(drag&&drag.m<6)hey=X.time()+2;drag=null});
+for(const n of['pointerup','pointercancel'])el.addEventListener(n,()=>{if(drag&&drag.m<6)play1();drag=null});
 return{draw,html,click,open(){tab='';pv=null},hm,now}};

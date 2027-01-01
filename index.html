@@ -275,6 +275,8 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <script src="album.js"></script>
 <script src="cup.js"></script>
 <script src="story.js"></script>
+<script src="wear.js"></script>
+<script src="body.js"></script>
 <script src="house.js"></script>
 <script src="pro.js"></script>
 <script src="coach.js"></script>
@@ -285,7 +287,7 @@ if(!window.THREE)document.getElementById('load').textContent='3D 元件沒有載
 else setTimeout(()=>{
 const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),$=i=>document.getElementById(i);
 let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,mix=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
-let ren;try{ren=new T.WebGLRenderer({canvas:$('c'),antialias:true})}catch{$('load').textContent='這個瀏覽器無法顯示 3D 畫面。';return}
+let ren;try{ren=new T.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true});ren.setClearColor(0,1)}catch{$('load').textContent='這個瀏覽器無法顯示 3D 畫面。';return}
 let dpr=Math.min(2,devicePixelRatio||1);ren.setPixelRatio(dpr);ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
 const cam=new T.PerspectiveCamera(64,1,.05,600);
 function tex(w,h,f,o={}){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);if(!o.lin)t.colorSpace=T.SRGBColorSpace;t.wrapS=o.clampS?T.ClampToEdgeWrapping:T.RepeatWrapping;t.wrapT=o.rep?T.RepeatWrapping:T.ClampToEdgeWrapping;t.anisotropy=8;return t}
