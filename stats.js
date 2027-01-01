@@ -2,9 +2,11 @@
    一個球員是 {代號: 數字}，沒有的代號就是 0。累加用 add()，畫面用 open()。 */
 window.makeStats=function(X){
 const{$,show}=X;
+/* 兩個投手分一場的紀錄：丟的分不能比讓人上壘的次數多，不夠的從另一個人那邊換過來 */
+const even=y=>{const on=q=>(q.ph||0)+(q.pbb||0)+(q.phb||0);for(const[a,b]of[[y[0],y[1]],[y[1],y[0]]])while(on(a)<(a.pr||0)&&on(b)>(b.pr||0)){const k=['ph','pbb','phb'].find(k=>b[k]);b[k]--;a[k]=(a[k]||0)+1}return y};
 /* 代號：
    打擊 g 出賽、pa 打席、ab 打數、h 安打、d2 d3 二三壘安打、hr、rbi、r 得分、bb、hb 觸身球、sf 高飛犧牲打、k、sb、cs 盜壘失敗
-   投手 pg 出賽、w、l、sv 救援、o 抓到幾個出局、bf 面對幾個打者、pk 三振、pbb、phb、ph 被安打、pr 失分、er 自責分
+   投手 pg 出賽、w、l、sv 救援、o 抓到幾個出局、bf 面對幾個打者、pk 三振、pbb、phb、ph 被安打、pr 失分（作者定的：沒有自責分，失誤丟的分也算。舊存檔的 er 不用了）
    守備 ch 守備機會、e 失誤、as 阻殺盜壘
    打架 fh 打中、ft 被打中、fk 擊倒（打到暈倒）、fw 投擲（丟球）、fb 球棒打飛、fu 水桶潑中、fm 最高連擊（取最大）
    其他 bw bl 打架勝敗、uo 揍裁判改判、ux 亂揍、sl 手滑、ej 被驅逐、fn 罰款 */
@@ -12,15 +14,15 @@ const add=(o,n,d)=>{if(!n||n==='?')return;const a=o[n]||={};for(const k in d)if(
 const div=(a,b)=>b?a/b:null,r3=x=>x===null?'－':x>=1?x.toFixed(3):x.toFixed(3).slice(1),r2=x=>x===null?'－':x===Infinity?'∞':x.toFixed(2),ip=o=>(o/3|0)+(o%3?'.'+o%3:''),
  inf=(a,b)=>b?a/b:a?Infinity:null;
 const F={avg:a=>div(v(a,'h'),v(a,'ab')),obp:a=>div(v(a,'h')+v(a,'bb')+v(a,'hb'),v(a,'ab')+v(a,'bb')+v(a,'hb')+v(a,'sf')),slg:a=>div(v(a,'h')+v(a,'d2')+2*v(a,'d3')+3*v(a,'hr'),v(a,'ab')),ops:a=>v(a,'ab')?F.obp(a)+F.slg(a):null,
- era:a=>inf(v(a,'er')*9,v(a,'o')),whip:a=>inf((v(a,'ph')+v(a,'pbb'))*3,v(a,'o')),fp:a=>div(v(a,'ch')-v(a,'e'),v(a,'ch'))};
+ /* n 是一場幾局：賽季 3 局，生涯 5 局 */era:(a,n=3)=>inf(v(a,'pr')*n*3,v(a,'o')),whip:a=>inf((v(a,'ph')+v(a,'pbb'))*3,v(a,'o')),fp:a=>div(v(a,'ch')-v(a,'e'),v(a,'ch'))};
 // 欄位：[名稱, 代號或算法, 顯示方式, 越低越好]
 const n=k=>a=>v(a,k),c=(t,k,s,low)=>({t,k,f:F[k]||n(k),s:s||String,low});
 const G={bat:['打擊',[c('打擊率','avg',r3),c('安打','h'),c('全壘打','hr'),c('打點','rbi'),c('得分','r'),c('盜壘','sb'),c('盜壘失敗','cs'),c('出賽','g'),c('打席','pa'),c('打數','ab'),c('二壘安打','d2'),c('三壘安打','d3'),c('保送','bb'),c('觸身球','hb'),c('三振','k'),c('上壘率','obp',r3),c('長打率','slg',r3),c('OPS','ops',r3)],a=>v(a,'pa')||v(a,'g')||v(a,'r')||v(a,'sb')],
- pit:['投手',[c('防禦率','era',r2,1),c('勝','w'),c('敗','l'),c('救援','sv'),c('出賽','pg'),c('局數','o',ip),c('三振','pk'),c('保送','pbb'),c('觸身球','phb'),c('被安打','ph'),c('失分','pr'),c('自責分','er'),c('WHIP','whip',r2,1)],a=>v(a,'pg')||v(a,'bf')||v(a,'o')],
+ pit:['投手',[{...c('防禦率','era',r2,1),f:a=>F.era(a,O?.ip||3)},c('勝','w'),c('敗','l'),c('救援','sv'),c('出賽','pg'),c('局數','o',ip),c('三振','pk'),c('保送','pbb'),c('觸身球','phb'),c('被安打','ph'),c('失分','pr'),c('WHIP','whip',r2,1)],a=>v(a,'pg')||v(a,'bf')||v(a,'o')],
  fld:['守備',[c('守備率','fp',r3),c('守備機會','ch'),c('失誤','e'),c('阻殺盜壘','as')],a=>v(a,'ch')||v(a,'e')||v(a,'as')],
  fun:['打架裁判',[c('打架贏','bw'),c('打架輸','bl'),c('打中','fh'),c('被打中','ft'),c('擊倒','fk'),c('投擲','fw'),c('球棒打飛','fb'),c('水桶潑中','fu'),c('最高連擊','fm'),c('揍到改判','uo'),c('亂揍裁判','ux'),c('手滑','sl'),c('被驅逐','ej'),c('罰款','fn')],a=>['bw','bl','fh','ft','fk','fw','fb','fu','fm','uo','ux','sl','ej','fn'].some(k=>v(a,k))]};
 const T=[c('勝','w'),c('敗','l'),c('和','t'),{t:'勝率',k:'pct',f:a=>div(a.w+a.t/2,a.w+a.l+a.t),s:r3},c('得分','rs'),c('失分','ra'),{t:'主場',k:'home',f:a=>v(a,'hw')-v(a,'hl'),s:(x,a)=>`${v(a,'hw')}勝${v(a,'hl')}敗${v(a,'ht')?v(a,'ht')+'和':''}`},{t:'客場',k:'away',f:a=>v(a,'aw')-v(a,'al'),s:(x,a)=>`${v(a,'aw')}勝${v(a,'al')}敗${v(a,'at')?v(a,'at')+'和':''}`}];
-const RATE={avg:1,obp:1,slg:1,ops:1,era:2,whip:2,oba:2,fp:3},NOTE={bat:'比打擊率這類比率時，打席不夠的人排在後面。',pit:'防禦率是平均每 3 局（一場）的自責分。有失誤的那一球丟的分，和靠失誤上壘的人得的分，都不算自責分。',fld:'只算你親自處理的球。傳歪、漏接、該撿到卻沒撿到算失誤。',fun:'打中和被打中，拳頭、球棒、水桶、丟球都算，被擋下來不算。擊倒是把人打到暈倒，投擲是丟了幾次球，最高連擊是一場架裡連續打中最多幾下。罰款是亂揍裁判被罰的錢。',team:''};
+const RATE={avg:1,obp:1,slg:1,ops:1,era:2,whip:2,oba:2,fp:3},NOTE={bat:'比打擊率這類比率時，打席不夠的人排在後面。',pit:'防禦率是平均每 {ip} 局（一場）的失分，隊友失誤丟的分也算。',fld:'只算你親自處理的球。傳歪、漏接、該撿到卻沒撿到算失誤。',fun:'打中和被打中，拳頭、球棒、水桶、丟球都算，被擋下來不算。擊倒是把人打到暈倒，投擲是丟了幾次球，最高連擊是一場架裡連續打中最多幾下。罰款是亂揍裁判被罰的錢。',team:''};
 
 /* ==================== 打架統計 ====================
    賽季和生涯共用。BR 每項是 [代號, 排行榜名稱（空的就只在數據頁出現，不排名）, 單位, 欄位名稱, 說明, 明星賽表格的短名稱]。fm 是最高紀錄，合併時取最大，不相加 */
@@ -59,7 +61,7 @@ function table(){const C=cols(),L=rows();if(!L.length)return'<p>還沒有紀錄�
   return`<div class="stW"><table><tr><th>${kind==='team'?'球隊':'球員'}</th>${C.map(x=>`<th class="${x.k===key?'on':''}"><button data-c="${x.k}">${x.t}${x.k===key?(dir>0)!==!!x.low?' ▼':' ▲':''}</button></th>`).join('')}</tr>${L.map(x=>`<tr class="${x.t.me&&(!own||kind==='team')?'me':''}"><td>${kind==='team'?`<button data-tm="${x.t.i}">${esc(x.t.s)}</button>`:`<button data-p="${esc(x.p)}" data-i="${x.t.i}">${esc(x.p)}<small>${esc(x.t.s)}</small></button>`}</td>${C.map(q=>`<td class="${q.k===key?'on':''}">${q.s(q.f(x.a),x.a)}</td>`).join('')}</tr>`).join('')}</table></div>`}
 function player(){const t=O.teams.find(t=>t.i===who.i),a=O.data(who.i)?.[who.p]||{},P=O.pos?.(who.i,who.p),g=Object.keys(G).filter(k=>G[k][2](a)).map(k=>[G[k][0],full(k)]);
   return`<div class="box"><div class="stN">${t.cap||''}<span>${esc(who.p)}<small>${esc(t.n)}${P?'　'+P:''}</small></span></div>${g.map(q=>`<h3>${q[0]}</h3><div class="stG">${q[1].map(x=>`<div><b>${x.s(x.f(a),a)}</b>${x.t}</div>`).join('')}</div>`).join('')||'<p>還沒有紀錄。</p>'}<p>${esc(O.note||'')}</p></div><button class="big alt" data-l>回統計表</button>`}
-function render(){el.innerHTML=`<h2>${esc(O.title)}</h2>`+(who?player():`<div class="box"><div class="stT">${[...Object.entries(G).map(([k,q])=>[k,q[0]]),['team','球隊']].map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===kind}">${t}</button>`).join('')}</div>${kind==='team'?'':`<div class="stT o"><button data-o="" aria-pressed="${!own}">全聯盟</button><button data-o="1" aria-pressed="${own}">我的球隊</button></div>`}${table()}<p>點欄位名稱可以排序，點${kind==='team'?'球隊看球員':'球員看全部數據'}，左右滑看更多欄位。${NOTE[kind]}</p>${O.note?`<p>${esc(O.note)}</p>`:''}</div><button class="big alt" data-x>${esc(O.back||'返回')}</button>`)}
+function render(){el.innerHTML=`<h2>${esc(O.title)}</h2>`+(who?player():`<div class="box"><div class="stT">${[...Object.entries(G).map(([k,q])=>[k,q[0]]),['team','球隊']].map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===kind}">${t}</button>`).join('')}</div>${kind==='team'?'':`<div class="stT o"><button data-o="" aria-pressed="${!own}">全聯盟</button><button data-o="1" aria-pressed="${own}">我的球隊</button></div>`}${table()}<p>點欄位名稱可以排序，點${kind==='team'?'球隊看球員':'球員看全部數據'}，左右滑看更多欄位。${NOTE[kind].replace('{ip}',O.ip||3)}</p>${O.note?`<p>${esc(O.note)}</p>`:''}</div><button class="big alt" data-x>${esc(O.back||'返回')}</button>`)}
 const re=()=>{const w=el.querySelector('.stW'),x=w?.scrollLeft||0,y=el.scrollTop;render();el.scrollTop=y;const q=el.querySelector('.stW');if(q)q.scrollLeft=x};
 el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.k){kind=d.k;key=cols()[0].k;if(kind==='team')key='pct';dir=1;render()}else if('o'in d){own=!!d.o;re()}else if(d.c){if(key===d.c)dir=-dir;else{key=d.c;dir=1}re()}
@@ -69,5 +71,5 @@ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 // 點別隊：那一隊的打者和投手
 function team(t){const a=O;kind='bat';key='avg';dir=1;own=true;O={...a,title:t.n,teams:[{...t,me:1}],back:'回全聯盟',close(){O=a;own=false;kind='team';key='pct';render()}};render()}
 function open(o,k){O=o;who=null;kind=k||'bat';key=cols()[0].k;dir=1;own=false;render();show('stats');el.scrollTop=0}
-return{add,v,F,G,T,open,ip,r3,r2,BR,FK,KING,riot,fold,starH};
+return{add,v,even,F,G,T,open,ip,r3,r2,BR,FK,KING,riot,fold,starH};
 };
