@@ -222,7 +222,7 @@ function pace(){const z=Z(),s=S(),q=Math.floor(z.g/10);if(!PRO()||!q||q>2||s.pc=
 /* ==================== 打架 ==================== */
 const booked=()=>Z().pp?.at(-1)?.y===Z().py,lineN=()=>Z().sx?.[K.mi()]?.[Z().me.n]?.bw||0;
 const fights=()=>{const z=Z();return!z.car?z.tot.bw:Math.max(z.tot.bw,(z.hs?.bw||0)+(z.car.me?.bw||0)+(booked()?0:lineN()))};
-const goal=()=>{const n=fights(),t=CFG.fight.findIndex(x=>n<x);if(!n&&!Z().bn)return'';return`<div class="nw"><span>🥊 生涯打贏 ${n} 場架${S().bt?'，大家叫你「'+FT[S().bt-1]+'」':''}</span><span>${t<0?'已經沒有人敢站在你對面了':`再贏 ${CFG.fight[t]-n} 場，就是「${FT[t]}」`}</span></div>`};
+const goal=()=>{const n=fights(),t=CFG.fight.findIndex(x=>n<x);if(!n&&!Z().bn&&!K.X.SX.FK.some(k=>Z().tot[k]))return'';return`<div class="nw"><span>🥊 生涯打贏 ${n} 場架${S().bt?'，大家叫你「'+FT[S().bt-1]+'」':''}</span>${K.X.SX.FK.some(k=>Z().tot[k])?`<span>👊 一輩子${K.X.SX.BR.map(x=>x[3]+' '+(Z().tot[x[0]]||0)).join('、')}（場外和明星賽都算）</span>`:''}<span>${t<0?'已經沒有人敢站在你對面了':`再贏 ${CFG.fight[t]-n} 場，就是「${FT[t]}」`}</span></div>`};
 function brawl(){const s=S(),L=[],n=fights();while(s.bt<CFG.fight.length&&n>=CFG.fight[s.bt]){s.bt++;const t=FT[s.bt-1];for(const m of Z().mates)m.f=Math.min(6,m.f+.5);K.trust(3);L.push(`🥊 打贏第 ${CFG.fight[s.bt-1]} 場架，大家開始叫你「${t}」，隊友更挺你了`);log(`打贏第 ${CFG.fight[s.bt-1]} 場架，變成「${t}」`)}return L}
 // 最近過的是哪一種日子
 function kind(){const z=Z(),P=(z.pp||[]).slice(-2),pf=P.length?P.reduce((a,x)=>a+x.pf,0)/P.length:30,bw=P.length?P.reduce((a,x)=>a+(x.L.bw||0),0)/P.length:0;return fights()>=CFG.kind.bw&&(z.bn||bw>=CFG.kind.per&&pf<CFG.kind.star)?'thug':pf>=CFG.kind.star?'star':pf>=CFG.kind.ok?'ok':'low'}
@@ -245,7 +245,7 @@ function skipped(){born();for(const x of[...brawl(),...feel(),pace()].filter(Boo
 
 /* ==================== 一年結束 ==================== */
 function year(A){born();const s=S(),r=R(),L=[];s.ch=s.ch.filter(k=>!CLASH.some(c=>c[1]!=='any'&&k==='c'+c[0]));// 特別的衝突一年最多一次
-  if(r&&A){let a=0,b=0,t='',q='';for(const c of A.cats){const x=c.top[0];if(!x)continue;if(x.me){a++;q||=c.n}else if(is(x.i,x.n)){b++;t||=c.n}}r.aw[0]+=a;r.aw[1]+=b;if(r.met){if(b)L.push('⚡ '+fill(fresh(SAY.aw),{t}));if(a)L.push('⚡ '+fill(fresh(SAY.mine),{t:q}))}}
+  if(r&&A){let a=0,b=0,t='',q='';for(const c of A.cats){const x=c.top[0];if(!x||X.SX.FK.includes(c.k))continue;if(x.me){a++;q||=c.n}else if(is(x.i,x.n)){b++;t||=c.n}}r.aw[0]+=a;r.aw[1]+=b;if(r.met){if(b)L.push('⚡ '+fill(fresh(SAY.aw),{t}));if(a)L.push('⚡ '+fill(fresh(SAY.mine),{t:q}))}}
   const f=feel(1);L.push(...(f.length?f:[fill(fresh(FLAT))]));s.yl=L.slice(0,3)}
 const yearBox=()=>S().yl?.length?`<div class="nw">${S().yl.map(x=>`<span>${x}</span>`).join('')}</div>`:'';
 // 高中畢業

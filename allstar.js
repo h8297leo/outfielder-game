@@ -2,7 +2,7 @@
    season.js 呼叫 makeAllstar(共用工具, 賽季的東西 H)。大亂鬥的打法在 champ.js，生涯也用那一份。
    狀態存在 H.Z.star：y 第幾季、s 現在是哪一步、v9 兩區每個位置的票選結果、us 和 th 兩隊 22 人名單、G 打到一半的對抗賽、end 整個結束了 */
 window.makeAllstar=function(X,H){
-const{$,pick,cl,cheer,sfx,show}=X,C=window.makeChamp?.(X),VT=window.VOTES;if(!C||!VT)return null;
+const{$,pick,cl,cheer,sfx,show,SX}=X,C=window.makeChamp?.(X),VT=window.VOTES;if(!C||!VT)return null;
 /* ==================== 可以調整的數值 ==================== */
 const CFG={
   derby:5,rate:[.36,.3],                         // 全壘打大賽每個人幾次出局、其他人每次打出去的機率（底、隨力量加多少）。被接走的機率在 scenes.js
@@ -44,8 +44,12 @@ function derbyEnd(){const q=Q();q.dr=[[q.bat,q.hr],...q.rv].sort((a,b)=>b[1]-a[1
 /* ==================== 明星對抗賽 ==================== */
 function game(){H.enter({G:Q().G,keep:1});H.playStar(Q().us.find(n=>H.roster(H.RIVAL).includes(n)))}
 // 打完由 season.js 的 finish() 叫
-function over(g,w,t){H.leave();const q=Q(),sx=g.sx[w||t?0:1],v=n=>{const s=sx[n];return(s.h||0)+(s.hr||0)*3+(s.rbi||0)*2+(s.o||0)*.3-(s.pr||0)*.5},b=Object.keys(sx).filter(n=>n!=='?').sort((a,b)=>v(b)-v(a))[0]||'';
+function over(g,w,t){H.leave();fiAdd(g.fi);const q=Q(),sx=g.sx[w||t?0:1],v=n=>{const s=sx[n];return(s.h||0)+(s.hr||0)*3+(s.rbi||0)*2+(s.o||0)*.3-(s.pr||0)*.5},b=Object.keys(sx).filter(n=>n!=='?').sort((a,b)=>v(b)-v(a))[0]||'';
   q.G=null;q.res={us:g.us,th:g.th,w:w?1:0,t:t?1:0,mvp:b};if(w){yen('game','明星對抗賽贏球');H.trophy('asg',H.divN(0)+' '+g.us+'：'+g.th)}q.s=4;home(1);cheer(w?1:.3)}
+
+/* ==================== 打架統計 ==================== */
+// 對抗賽和大亂鬥的打架都記在 q.fi：{名字: 數據}，不算進球季，明星賽全部打完才顯示。who 是那個人哪一隊
+const fiAdd=fs=>{if(fs)SX.fold(Q().fi||={},fs)},who=n=>{const i=Array.from({length:12},(_,i)=>i).find(i=>H.roster(i).includes(n));return i===undefined?{s:'裁判'}:{s:H.team(i).n,me:!i}},fiH=()=>SX.starH(Q()?.fi,who);
 
 /* ==================== 大亂鬥 ==================== */
 let pr=null;// 練習的大亂鬥，不存檔也沒有獎金
@@ -55,7 +59,7 @@ const box=()=>pr||Q();
 // 開票：每區票數最高的 6 人。你操控自己隊上票數最高的人，都沒選上就操控這一區的第一名
 function open(){const b=box(),A=poll(0).slice(0,C.CFG.n),B=poll(1).slice(0,C.CFG.n),me=(A.find(x=>!x.i)||A[0]).n,V=Object.fromEntries([...A,...B].map(x=>[x.n,x.v]));b.vt=[A,B];b.ch=C.vote({us:A.map(x=>x.n),them:B.map(x=>x.n),me,hot:n=>V[n]||0});done()}
 const done=()=>{if(!pr)H.save();H.render()};
-function fight(){const b=box();C.go(b.ch,nms(),u=>{H.enter({ump:u});H.side('dug')},r=>{H.leave();if(!pr){if(b.ch.r===2&&!b.ch.end&&r.win)yen('r1',NAME+'第一回合');if(b.ch.end==='win'){yen('ump','打贏裁判');H.trophy('brk',b.ch.us[0])}if(b.ch.end)b.s=6}home(1);cheer(r.win?1:.3)})}
+function fight(){const b=box();C.go(b.ch,nms(),u=>{H.enter({ump:u});H.side('dug')},r=>{H.leave();if(!pr){fiAdd(r.fs);if(b.ch.r===2&&!b.ch.end&&r.win)yen('r1',NAME+'第一回合');if(b.ch.end==='win'){yen('ump','打贏裁判');H.trophy('brk',b.ch.us[0])}if(b.ch.end)b.s=6}home(1);cheer(r.win?1:.3)})}
 
 /* ==================== 畫面 ==================== */
 function home(s){if(s&&!pr)H.save();H.home('star')}
@@ -76,7 +80,7 @@ function html(){if(pr)return brawlH();const q=Q();if(!q)return'';
   if(q.s===3)return`${q.dr&&!q.G?`<div class="box"><h2>${q.dr[0][0]===q.bat?'你是全壘打大賽冠軍！':'全壘打大賽結束'}</h2>${q.dr.map(([n,v],i)=>`<div class="asv${n===q.bat?' me':''}"><b>${i+1}</b><span>${n}</span><em>${v} 支</em></div>`).join('')}${q.ct?`<p>你在看台上接走了 ${q.ct} 支。</p>`:''}</div>`:''}<div class="box">${step(2,'明星對抗賽')}${vsH(q.G?q.G.us+'：'+q.G.th:'對')}<p>${H.CFG.innings} 局，規則和平常一樣，打到第 ${H.CFG.extra} 局還同分就算平手。贏球有獎盃和${cash('game')}</p>${q.G?'':H.posSel()}${btn('game',q.G?'繼續比賽':'開打')}</div>${skip()}`;
   const r=q.res;if(q.s===4)return`${r?`<div class="box"><h2>${r.w?'明星對抗賽贏球！':r.t?'明星對抗賽平手':'明星對抗賽輸球'}</h2>${vsH(r.us+'：'+r.th,r.mvp?`<p style="text-align:center">這場最好的球員是${r.mvp}。</p>`:'')}</div>`:''}${brawlH()}`;
   if(q.s===6)return brawlH();
-  const sum=q.win.reduce((a,x)=>a+x[1],0);return`<div class="box"><span class="tag y">明星賽結束</span>${sumH()}<h3>獎金 +${sum} 元</h3>${q.win.length?`<p>${q.win.map(x=>x[0]+' '+x[1]).join('、')}</p>`:''}<p>下半季從第 ${H.CFG.star+1} 場開始。</p>${btn('end','回到球季')}</div>`}
+  const sum=q.win.reduce((a,x)=>a+x[1],0);return`<div class="box"><span class="tag y">明星賽結束</span>${sumH()}${fiH()}<h3>獎金 +${sum} 元</h3>${q.win.length?`<p>${q.win.map(x=>x[0]+' '+x[1]).join('、')}</p>`:''}<p>下半季從第 ${H.CFG.star+1} 場開始。</p>${btn('end','回到球季')}</div>`}
 const mine=q=>{const L=q.v9[0].filter(x=>!x.i);return L.length?`你們隊有 ${L.length} 個人先發：${L.map(x=>x.n).join('、')}。`:'你們隊這次沒有人選上先發。'};
 // 戰績頁也會顯示這一段
 const sumH=()=>{const q=Q(),r=q.res,c=q.ch?.end;return`<table>${[['全壘打大賽',q.dr?q.dr[0][0]+'，'+q.dr[0][1]+' 支':'沒有參加'],['明星對抗賽',r?(r.w?'贏 ':r.t?'平手 ':'輸 ')+r.us+'：'+r.th:'沒有參加'],[NAME,c==='win'?'打架冠軍 '+q.ch.us[0]:c?'全部被驅逐，沒有冠軍':q.ch?'沒有打完':'沒有參加']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>`};
