@@ -695,7 +695,7 @@ function back(){swT.hidden=true;au.hidden=true;X.env?.();X.enter('menu');side('b
 function menu(){if(GU)return guEnd(null);starOff();AS?.stop();au.hidden=true;X.env?.();view=Z?.y?view==='res'||view==='star'?view:'hub':'new';render();show('sea');el.scrollTop=0}
 function open(){on=true;keep={side:opt.side,pos:opt.pos,ipos:opt.ipos};R=null;view='hub';tab='play';redo=0;fill4();if(!Z?.y)draft||={n:'藍莓隊',c:COLS[0],l:'C'};else dress();back();menu()}
 function close(){starOff();pracEnd();on=false;swT.hidden=true;X.env?.();Object.assign(opt,keep);keep=null;dress(1);X.enter('menu');X.sideUI();show('start')}
-return{CFG,TEAMS,POOL,dress,
+return{CFG,TEAMS,POOL,dress,troI,
   // 12 支職棒球隊，自己的球隊取代掉的那一隊換成自己的隊名和隊徽
   clubs:()=>POOL.map(t=>Z?.lg?.o===t.f?{...t,own:1,n:Z.team.n,s:Z.team.n.slice(0,4),c:Z.team.c,l:Z.team.l,im:BD.own?.s,im2:BD.own?.n}:{...t,im:LG[t.f]&&'teams/'+t.f+'.png',im2:LG[t.f]&&'teams/'+t.f+'-name.png'}),
   open,close,menu,guest,homer,smack,auto,play,

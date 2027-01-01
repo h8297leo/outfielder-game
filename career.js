@@ -118,14 +118,14 @@ const randFace=()=>({...Object.fromEntries(Object.entries(FP).filter(([,x])=>x[1
 /* 好看的臉：m 男生、f 女生。hair 是只能從哪幾種髮型裡挑，acc 是一定要有的配件 */
 const NICE={m:{hair:[5,6,7,8,9,10,11],brow:[4,6,6],eye:[5,7,8],mouth:[5,8,7],shape:[4,6,6]},f:{hair:[12,13,14,15,16,17],brow:[5,5,6],eye:[5,6,6,8],mouth:[5,6,6,7],shape:[4,5,5,0]}};
 const nice=(k,hair,acc=[])=>{const N=NICE[k],a=ACC.map((_,i)=>acc.includes(i)?1:0);if(k==='f'&&Math.random()<.6)a[5]=1;if(Math.random()<.15)a[6]=1;if(Math.random()<.25)a[7]=1;if(k==='f'&&Math.random()<.3)a[8]=1;return{shape:pick(N.shape),hair:pick(hair||N.hair),brow:pick(N.brow),eye:pick(N.eye),mouth:pick(N.mouth),body:pick([1,4,4]),skin:pick([0,0,1,2,4,4,5]),hc:pick([0,0,0,1,1,9,2,5,6]),ec:pick([0,0,0,1,2,3,5]),acc:a,g:1}};
-const INK='#17324a',WX=window.makeWear({INK});// 裝飾品和動作，在 wear.js
+const INK='#17324a',WX=window.makeWear({INK,sweep:X.sweep});// 裝飾品和動作，在 wear.js
 /* 五官畫在 256×256 的格子裡，3D 角色的臉和畫面上的大頭照共用。fx.eye 黑眼圈 */
 function feat(g,F,mood='normal',fx={}){const EC=EYEC[F.ec||0];g.save();g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle=INK;
   const L=(w,...p)=>{g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()},A=(x,y,r,a,b,w=11)=>{g.lineWidth=w;g.beginPath();g.arc(x,y,r,a,b);g.stroke()},E=(x,y,a,b,c)=>{g.fillStyle=c||INK;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()};
   if(fx.eye){E(78,102,37,34,'#7a4b9c88');E(78,108,28,22,'#4b2d7a88')}
   for(const s of[-1,1]){const x=128+s*50;
     if(mood==='dizzy'){L(13,x-19,76,x+19,114);L(13,x+19,76,x-19,114)}
-    else if(mood==='happy'&&F.eye!==3||F.eye===4&&mood==='sorry')A(x,106,20,Math.PI*1.1,Math.PI*1.9,13);
+    else if(mood==='nap')A(x,90,20,Math.PI*.1,Math.PI*.9,12);else if(mood==='happy'&&F.eye!==3||F.eye===4&&mood==='sorry')A(x,106,20,Math.PI*1.1,Math.PI*1.9,13);
     else if(F.eye===1)L(13,x-21,100,x+21,96);
     else if(F.eye===2){E(x,98,24,21,INK);E(x,98,19,16,'#fff');E(x,98,8,8);L(11,x-25,86,x+25,86)}
     else if(F.eye===3){E(x,96,28,32,INK);E(x,96,22,26,'#fff');E(x,99,16,20,'#d9481f');E(x,99,9,12);E(x+7,89,6,7,'#fff')}

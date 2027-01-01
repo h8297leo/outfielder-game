@@ -277,6 +277,8 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <script src="story.js"></script>
 <script src="wear.js"></script>
 <script src="body.js"></script>
+<script src="home3d.js"></script>
+<script src="shelf.js"></script>
 <script src="house.js"></script>
 <script src="pro.js"></script>
 <script src="coach.js"></script>
@@ -1050,7 +1052,7 @@ const IC=Object.fromEntries(Object.entries({
  mate:'<path d="M17 28c0-7 2-9 6-9s6 2 6 9z" fill="#ff5a45"/><circle cx="23" cy="13" r="5" fill="#ffd9b0"/><path d="M3 28c0-8 3-10 8-10s8 2 8 10z" fill="#2b7fe0"/><circle cx="11" cy="11" r="6" fill="#ffd9b0"/>',
  coin:'<circle cx="16" cy="16" r="12" fill="#ffd23e"/><path d="M16 9v14M20 12c-2-2-8-2-8 1s8 3 8 6-6 3-8 1" fill="none"/>'}).map(([k,v])=>[k,`<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#17324a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${v}</svg>`]));
 const nav=(l,v,a)=>`<div class="navs"></div><nav class="nav">${l.map(([k,i,t])=>`<button data-${a}="${k}" aria-pressed="${k===v}">${IC[i]}${t}</button>`).join('')}</nav>`,topB=(h,c)=>`<div class="top"><button data-${c?'hzh>‹ 回家':'exit>‹ 首頁'}</button>${h}<button data-words>小知識</button></div>`;
-const TOOLS={nav,topB,/* 賽季和生涯第一次輪到某個位置時先教，教完呼叫 f 接著打；回傳 true 表示正在教 */teach(k,f){if(!CO?.fresh(k))return false;CO.run(k,0,f);return true},mo:MO,byD,dif,SKIN,lay,rdia,env:setEnv,round:setRound,PS,PX,fans,record,honors,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,time:()=>time,
+const TOOLS={nav,topB,/* 賽季和生涯第一次輪到某個位置時先教，教完呼叫 f 接著打；回傳 true 表示正在教 */teach(k,f){if(!CO?.fresh(k))return false;CO.run(k,0,f);return true},mo:MO,byD,dif,SKIN,lay,rdia,env:setEnv,round:setRound,PS,PX,fans,record,honors,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,skyT,time:()=>time,
   homer:()=>SN?.homer(),smack:k=>[...(SN?.smack(k)||[]),...(MO.say?.[k]||[])],waiting:()=>mode==='play'&&!paused&&(sit>0||duel()&&!DL.brawl&&DL.s.phase==='card'),enter(m){for(const x of FBTN)$(x).hidden=true;mode=m;paused=false;S=null;PL=null;sit=0;joy=null;keys={};stk()},stick(){let x=joy?joy.dx:0,y=joy?joy.dy:0;if(keys.l)x--;if(keys.r)x++;if(keys.u)y++;if(keys.d)y--;const m=hyp(x,y);return m>1?[x/m,y/m]:[x,y]}};
 DG=window.makeDugout?.(TOOLS);
 if(DG)DL=window.makeDuel?.({...TOOLS,DG,fly,BASE,HOMEP,POS,person,put,rpos,ball,trl,mitt:gl,hand:hd});
