@@ -23,6 +23,8 @@ const CFG={
   ready:[60,12],                            // 畢業時三圍平均超過多少，職棒第一季就有機會直接先發（作者定的），再高多少一定先發。做人好不好只幫忙加減一點，見 pro.js 的 nature()
   rv:{hs:24,pro:12,min:70},                  // 宿敵：高中比大家的平均多多少；職棒比同年齡多多少，老了也不會低於多少
   // 打擊圈：r 是最小和最大的半徑（公尺；最小是畫面上球的 2 倍，最大直徑 45 公分），球棒控制減掉對手平均，差 low 以下最小，每多 step 大一級，共 n 級到最大（級距和最小最大是作者定的，low 未確認）
+  // 揮棒時機：早或晚幾秒內都打得到。只看球棒控制和對手平均的差距，分 3 級：低超過 gap 分、差距在 gap 分以內、高超過 gap 分（作者定的）
+  swing:{gap:10,w:[.115,.13,.15]},
   ring:{r:[.125,.225],low:-40,step:5,n:10,y1:5}, // y1 是高一的紅利：和對手的差距少算幾分（作者定的，一級）
   npc:{hs:55,bench:8,var:18,pro:75,pvar:16} // 其他球員：高中的平均（三年都一樣，作者定的）、板凳少多少、個人差異；職棒所有年齡的平均、個人差異
 };
@@ -65,7 +67,7 @@ const best=()=>{gr();return Math.max(avg(Z().ab,HIT),avg(Z().ab,PIT))},ready=(b=
 /* ==================== 其他球員 ==================== */
 // 現在這個階段大家的平均
 const lv=()=>HS()?CFG.npc.hs:CFG.npc.pro;
-const ring=(b,L=lv())=>{const C=CFG.ring,k=cl(Math.floor((b-L-C.low)/C.step+1e-9),0,C.n);return C.r[0]+(C.r[1]-C.r[0])*k/C.n};
+const ring=(b,L=lv())=>{const C=CFG.ring,k=cl(Math.floor((b-L-C.low)/C.step+1e-9),0,C.n);return C.r[0]+(C.r[1]-C.r[0])*k/C.n},swingW=(b,L=lv())=>{const C=CFG.swing,d=b-L;return C.w[d<-C.gap?0:d>C.gap?2:1]};
 const curve=a=>a<27?60+(a-19)*2.5:a<=32?80:80-(a-32)*2;
 const h=(...a)=>K.hash(Z().id+a.map(NAMES.base).join('/'));
 // 職棒用原本就有的天分（p 長打、c 巧打），強打者在排行榜和場上是同一批人。每過一季大一歲，太老就當成換了新人
@@ -87,5 +89,5 @@ const arm=n=>{const P=npc(n),L=lv();return{v:1+(P.arm-L)*.0015,c:(P.ctl-L)*.0015
 const mound=()=>{gr();const a=Z().ab,L=lv(),f=k=>cl((a[k]-L)/42,-1,1),p=cl((pitP()-L)/42,-1,1),km=CFG.start.km[HS()?0:1],[t0,t1]=CFG.start.top;return{rep:Z().rep,p,c:f('ctl'),s:f('spin'),km,v:1+.09*p+Math.max(0,pitP()-t0)/(100-t0)*t1/km}};
 // 職棒打到一半，照目前的速度，季末每一項會比門檻多多少
 const trend=()=>{const g=gr(),n=Math.max(1,Z().g);return Object.fromEntries(KS.map(k=>[k,g.r[k]*30/n-CFG.pro.need[k]]))};
-return{CFG,ring,trend,mound,thrown,rep,learn,mix,KS,init,gr,play,bump,season,best,ready,npc,lv,duel,odds,innings,arm,bat,hitP,pitP};
+return{CFG,ring,swingW,trend,mound,thrown,rep,learn,mix,KS,init,gr,play,bump,season,best,ready,npc,lv,duel,odds,innings,arm,bat,hitP,pitP};
 };

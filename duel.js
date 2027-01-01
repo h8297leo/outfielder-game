@@ -320,7 +320,7 @@ const early=te=>te<-.35?'揮太快':te>.35?'揮太慢':'';
 function cross(){// 球到本壘
   const sw=P.sw;if(P.db&&!sw)return dgCross();if(P.hb&&P.dg&&!sw){A.np++;inc('dg');A.dec.push(1);if(game())bonus(4,'閃球');return pitchEnd('slip','',['算一顆壞球',...armSlip()])}
   A.np++;if(P.hb&&!sw)return hitByPitch();
-  if(sw){const w=byD(CFG.bat.win,X.mo.plv),R=batR(),e=sw.t-P.T,r=hyp(sw.x-P.px,sw.z-P.pz)/R;A.dec.push(P.zone?1:0);
+  if(sw){const w=X.mo.win||byD(CFG.bat.win,X.mo.plv),/* 生涯的揮棒時機（X.mo.win）看和對手平均差多少 */R=batR(),e=sw.t-P.T,r=hyp(sw.x-P.px,sw.z-P.pz)/R;A.dec.push(P.zone?1:0);
     if(P.hb||P.sl||Math.abs(e)>w||r>1.5)return pitchEnd('miss',X.mo.nohint?early(e/w)||'時機剛好，沒打準':Math.abs(e)>w?(e<0?'揮太早':'揮太晚'):r>1.5?'沒瞄準':'');
     const te=e/w,q=cl((1-te*te*.7)*(1-Math.pow(r/1.5,2)*.75));A.q=Math.max(A.q,q);A.te=te;A.r=r;A.tw=early(te)||'時機剛好';const az=te*52*sB()+rnd(-4,4),th=18-(sw.z-P.pz)/R*30+rnd(-5,5);
     sfx('bat');shake=.12+q*.12;burstBall(q);if(Math.abs(az)>44||r>1.4||RND&&luck(.36-.22*q)){if(!RND)return foul(te,q);/* 圓形場沒有界外：沒咬好的球往兩側和後面飛，照樣要跑壘 */return inPlay(fly(rnd(13,24),rnd(4,46)*Math.PI/180,(luck(.7)?Math.sign(az)||1:-(Math.sign(az)||1))*rnd(48,172)*Math.PI/180,{}),q)}
