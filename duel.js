@@ -110,7 +110,7 @@ let on=false,M='menu',S=null,phase='',ph=0,A=null,P=null,H=null,W=null,brawl=nul
 const bat=()=>opt.side==='bat',pit=()=>opt.side==='pit',dif=X.dif,byD=X.byD,cur={x:0,z:.92},keys=()=>X.stick(),swing={t:9,x:0,z:0};
 let armQ=arm[0],eT=0,drag=null;
 // 現在的打者和投手是左是右。flip 把角色左右翻面，帽子上的字不翻
-const sB=()=>A?handB(A.who):1,sP=()=>S?handP(pit()&&S.me||S.arm?.n||''):1,batR=()=>byD(CFG.bat.r)*(X.mo.aim||1)*(rl('eye')||1)*(S?.tut||!A||!S?.arm?1:1-CFG.hand.edge*sB()*sP());
+const sB=()=>A?handB(A.who):1,sP=()=>S?handP(pit()&&S.me||S.arm?.n||''):1,hdE=()=>S?.tut||!A||!S?.arm?1:1-CFG.hand.edge*sB()*sP(),/* 生涯的打擊圈（X.mo.ringR）看和對手平均差多少，左右投調整後也不超過最小和最大 */batR=()=>(X.mo.ringR?cl(X.mo.ringR*hdE(),...X.mo.ringL):byD(CFG.bat.r)*hdE())*(rl('eye')||1);
 /* 人偶面向自己的 +z，模型裡拿球和拿球棒的那隻手其實是左手，所以右投右打（h=1）要鏡射，左投左打才照原樣 */
 const flip=(q,h)=>{const k=q.G.scale;k.x=-Math.abs(k.x)*h;for(const m of q.C.children)if(m.geometry?.type==='PlaneGeometry')m.scale.x=-h},
  // 揮棒時身體轉的角度（右打）：先看投手，往捕手那邊收一點，再經過本壘板轉向投手。左打乘 -1
@@ -315,7 +315,7 @@ const early=te=>te<-.35?'揮太快':te>.35?'揮太慢':'';
 function cross(){// 球到本壘
   const sw=P.sw;if(P.db&&!sw)return dgCross();if(P.hb&&P.dg&&!sw){A.np++;inc('dg');A.dec.push(1);if(game())bonus(4,'閃球');return pitchEnd('slip','',['算一顆壞球',...armSlip()])}
   A.np++;if(P.hb&&!sw)return hitByPitch();
-  if(sw){const w=byD(CFG.bat.win),R=batR(),e=sw.t-P.T,r=hyp(sw.x-P.px,sw.z-P.pz)/R;A.dec.push(P.zone?1:0);
+  if(sw){const w=byD(CFG.bat.win,X.mo.plv),R=batR(),e=sw.t-P.T,r=hyp(sw.x-P.px,sw.z-P.pz)/R;A.dec.push(P.zone?1:0);
     if(P.hb||Math.abs(e)>w||r>1.5)return pitchEnd('miss',X.mo.nohint?early(e/w)||'時機剛好，沒打準':Math.abs(e)>w?(e<0?'揮太早':'揮太晚'):r>1.5?'沒瞄準':'');
     const te=e/w,q=cl((1-te*te*.7)*(1-Math.pow(r/1.5,2)*.75));A.q=Math.max(A.q,q);A.te=te;A.r=r;const az=te*52*sB()+rnd(-4,4),th=18-(sw.z-P.pz)/R*30+rnd(-5,5);
     sfx('bat');shake=.12+q*.12;burstBall(q);if(Math.abs(az)>44||r>1.4||RND&&luck(.36-.22*q)){if(!RND)return foul(te,q);/* 圓形場沒有界外：沒咬好的球往兩側和後面飛，照樣要跑壘 */return inPlay(fly(rnd(13,24),rnd(4,46)*Math.PI/180,(luck(.7)?Math.sign(az)||1:-(Math.sign(az)||1))*rnd(48,172)*Math.PI/180,{}),q)}
