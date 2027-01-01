@@ -22,7 +22,7 @@ const GAME=[
  ['bat','f','{o}忘記帶球棒，拿掃把上場。',['借他一支','{o}說謝謝，然後輕輕點一下就出局了。',{out:1,tr:2}],['「很好看，打吧。」','{o}用掃把打出安打，順便掃了一壘。',{on:1,odd:1}],['跟裁判檢舉','裁判翻了規則：「沒有寫不行。」',{tr:-1}]],
  ['itch','b','對手投手背很癢，抓不到。',['好心告訴他位置','「左邊，再左邊。」他抓完很感動，球都投得很客氣。',{slow:1}],['跟著一起抓','全隊都開始癢，板凳像一群猴子。',{fr:2,odd:1}],['「是不是沒有洗澡？」','投手的臉紅了，握球握得很用力。',{rage:1,ab:'talk'}]],
  ['pie','b','{o}在一壘偷吃炸雞，手都是油。',['跟他要一塊','兩個人在壘包旁邊聊了起來，投手沒人可以傳。',{on:1,eat:1}],['跟裁判說','裁判也過去拿了一塊。',{odd:1}],['比他大口','你從口袋拿出飯糰，全場叫好。',{ab:'pow',eat:1}]],
- ['kite','f','天上飛來一個風箏，外野手都在看風箏。',['「看球！」','你一喊，{o}也抬頭看風箏，被三振。',{out:1,ab:'cap'}],['跟著看','真的很漂亮，是一條魚。',{fr:1,on:1}],['把線接過來','你一手拉風箏一手接球，看台大聲拍手。',{ab:'dive',odd:1}]],
+ ['kite','f','天上飛來一個風箏，外野手都在看風箏。',['「看球！」','你一喊，{o}也抬頭看風箏，被三振。',{out:1,k:1,ab:'cap'}],['跟著看','真的很漂亮，是一條魚。',{fr:1,on:1}],['把線接過來','你一手拉風箏一手接球，看台大聲拍手。',{ab:'dive',odd:1}]],
  ['pants','b','{m}滑壘的時候褲子破了一個大洞。',['站在他後面擋','兩個人像連體嬰一樣走回休息區。',{fr:2}],['拿膠帶貼','貼得太緊，他現在跑步像企鵝。',{an:1,odd:1}],['「轉過去給投手看！」','對手投手笑到手軟，球變慢了。',{slow:1}]],
  // 高中
  ['princ','bh','校長走上投手丘，拿起麥克風：「我簡單講三點。」',['帶頭鼓掌','校長很高興，又多講七點。對手投手的手都冷了。',{slow:1}],['「校長要不要投一球？」','校長投了一球，砸到自己的腳，你們保送上壘。',{on:1,odd:1}],['坐下來聽','你是全校唯一記得第二點的人。',{tr:5}]],
@@ -32,7 +32,7 @@ const GAME=[
  ['soup','ah','家長會推來三大鍋綠豆湯，比賽暫停。',['喝五碗','你跑步的時候，肚子裡有海浪的聲音。',{eat:1,ab:'pow'}],['先端給{c}','{c}：「這個學生有教養。」',{tr:4}],['分一鍋給對手','對手喝太飽，投手的球都慢下來了。',{slow:1,fr:1}]],
  ['tune','bh','樂隊把加油歌吹得像搖籃曲。',['借一支小喇叭來吹','你吹出來像放屁，對手投手笑到沒有力氣。',{slow:1,odd:1}],['跟著跳舞','對手看到忘記守備，你們有人上壘了。',{on:1}],['請他們換一首','換成畢業歌，全隊哭成一團。',{fr:2}]],
  ['shirt','ah','{m}穿錯了，穿成女排的球衣。',['「很適合你。」','{m}也覺得，整場都跳得特別高。',{fr:1,ab:'talk'}],['跟他換','現在換你像女排隊長，看台都在拍照。',{fr:2,odd:1}],['去跟女排借一整套','全隊都換了，{c}以為走錯場地。',{odd:2,tr:-2}]],
- ['chalk','fh','{o}上場前一直背英文單字。',['考他一個','他想得太認真，三振了都不知道。',{out:1,ab:'talk'}],['借他你的筆記','你的筆記畫滿了便當，他看餓了。',{odd:1,fr:1}],['一起背','你學會了「strike」是什麼意思。',{ab:'eye'}]],
+ ['chalk','fh','{o}上場前一直背英文單字。',['考他一個','他想得太認真，三振了都不知道。',{out:1,k:1,ab:'talk'}],['借他你的筆記','你的筆記畫滿了便當，他看餓了。',{odd:1,fr:1}],['一起背','你學會了「strike」是什麼意思。',{ab:'eye'}]],
  ['alum','ah','看台上的老校友說：「我們那時候沒有手套！」',['把手套丟給他','他接到了，還教你怎麼用一隻手接。',{ab:'dive'}],['「那你們有球嗎？」','老校友想了很久：「好像也沒有。」',{ab:'talk',odd:1}],['請他坐到板凳','他講了四十年前的故事，{c}也聽到哭。',{tr:3,fr:1}]],
  ['duck','fh','學校池塘的鴨子排隊走過內野。',['帶牠們走','你走在最前面，牠們以為你是媽媽。',{odd:2}],['「讓牠們先過。」','{o}等到睡著，被裁判叫醒時已經兩好球，最後出局。',{out:1}],['學鴨子叫','整個內野都在叫，沒有人知道誰是真的。',{fr:2,ab:'talk'}]],
  ['tidy','ah','掃地時間到了，主任叫兩隊一起掃紅土。',['認真掃','紅土太漂亮，沒有人敢踩。',{tr:4}],['把垃圾掃到對手那邊','對手拿掃把衝過來了！',{fight:1}],['拿掃把練揮棒','主任說你的姿勢比掃地好。',{ab:'bat'}]],
@@ -106,13 +106,13 @@ function apply(e,f,g){const z=Z(),M=K.shuf(z.mates);K.ST.fxs(f);
   if(f.ab)K.bump(f.ab);if(f.pun){const k=pick(['s','d','m']);z.punch[k]=Math.min(100,z.punch[k]+f.pun*2)}
   if(f.odd)g?g.t.odd+=f.odd:add(z.tot,'odd',f.odd);if(f.eat)g?g.t.eat+=1:add(z.tot,'eat');if(f.bump)z.fx.bump=2;if(f.eye)z.fx.eye=2;
   if(!HS()){if(f.mo)z.money=Math.max(0,(z.money||0)+f.mo);if(f.wear)z.wear=cl((z.wear||0)+f.wear,0,100)}
-  if(g){if(f.on){const b=g.bases;if(!b[0])b[0]=1;else if(!b[1])b[1]=1;else if(!b[2])b[2]=1}if(f.out)g.outs++;if(f.rage)g.rage=Math.min(3,(g.rage||0)+1);if(f.slow)g.slow=(g.slow||1)*.92}
+  if(g){if(f.on){const b=g.bases;if(!b[0])b[0]=1;else if(!b[1])b[1]=1;else if(!b[2])b[2]=1}if(f.out)g.outs++;K.happen(g,f,e.x.o);if(f.rage)g.rage=Math.min(3,(g.rage||0)+1);if(f.slow)g.slow=(g.slow||1)*.92}
   K.nicks();K.mods()}
 const tag=(f,g)=>[f.on?'多一個人上壘':'',f.out?'一人出局':'',f.rage?'對手投手火氣上升':'',f.slow?'對手投手的球變慢了':'',!HS()&&f.mo?(f.mo>0?'賺到 ':'花掉 ')+Math.abs(f.mo)+' 萬':'',f.pun?'打架能力進步了':'',f.fr?'隊友跟你更熟了':'',f.an?fill('{m}不太高興',g):'',f.tr>0?'教練更信任你':f.tr<0?'教練搖搖頭':''].filter(Boolean);
 function choose(i,g){const e=g?g.ev:B().e;if(!e||e.r)return;const o=BY[e.id]?.[i+1];if(!o)return end(g);const f=o[2];sfx('throw');e.r=fill(o[1],e);e.f=f;apply(e,f,g);K.save();K.render(1)}
 function end(g){const e=g?g.ev:B().e,F=e?.f?.fight;if(F){if(g)g.ev=null;else B().e=null;K.save();return fight(F,g)}if(g){g.ev=null;K.save();K.dress();return K.next()}B().e=null;K.save();K.go('hub')}
 // 兩邊板凳都衝出來。them 是比賽外的對手名單
-function fight(them,g,o){const z=Z(),F=z.mates.filter(m=>!(o&&them.includes(m.n))).sort((a,b)=>b.f-a.f||a.a-b.a).slice(0,5).map(m=>m.n);K.side('dug');K.hero(0);X.enter('play');DG.guest({us:[z.me.n,...F],them:g?K.crewG(g).slice(0,6):them,names:o?o.names:g?K.tn(g):['你們',HS()?'對方':'對手']},r=>{const t=g?g.t:null;if(r.win){t?t.bw++:add(z.tot,'bw');for(const m of z.mates)if(F.includes(m.n))m.f=Math.min(6,m.f+.4);if(!g)news('你們打贏了，回家的路上一直在講')}else if(!r.tie){t?t.bl++:add(z.tot,'bl');z.fx.eye=3;if(!g)news('你們打輸了，說好誰都不准講出去')}
+function fight(them,g,o){const z=Z(),F=z.mates.filter(m=>!(o&&them.includes(m.n))).sort((a,b)=>b.f-a.f||a.a-b.a).slice(0,5).map(m=>m.n);K.side('dug');K.hero(0);X.enter('play');DG.guest({us:[z.me.n,...F],them:g?K.crewG(g).slice(0,6):them,tag:g?'game':'',names:o?o.names:g?K.tn(g):['你們',HS()?'對方':'對手']},r=>{const t=g?g.t:null;if(r.win){t?t.bw++:add(z.tot,'bw');for(const m of z.mates)if(F.includes(m.n))m.f=Math.min(6,m.f+.4);if(!g)news('你們打贏了，回家的路上一直在講')}else if(!r.tie){t?t.bl++:add(z.tot,'bl');z.fx.eye=3;if(!g)news('你們打輸了，說好誰都不准講出去')}
     if(g&&!g.pk&&!g.star)K.plus(K.mi(),z.me.n,0,0,0,r.win?3:r.tie?0:-1);o?.cb(r);K.nicks();K.mods();K.save();if(g){K.dress();return K.next()}K.back();K.go(HS()?'hub':K.home0());show('car')});show('')}
 
 /* ==================== 畫面 ==================== */

@@ -344,7 +344,7 @@ function rushed(){fight([A.who,...S.line.filter(n=>n!==A.who)].slice(0,6),[A.arm
   const st=stays(r,0,A.who),sub=st?A.who:A.rb=relieve(A.who);force();A.end='rush';A.fight=r;const L=[st?A.who+'沒倒下，自己上一壘':A.who+bye()+'，換'+sub+'上一壘',...(A.sl||[]).slice(1)];if(r.win&&!stays(r,1,A.arm0)){S.slip=0;S.arm=S.fixArm={...WILD,n:(S.wild===A.arm0&&S.wild2)||S.wild||WILD.n};L.push('投手也打到退場，換上'+S.arm.n)}L.push(...ptL(r));S.rage=0;setArm();hud();finishPA(r.win?'打贏了！':r.tie?'打成平手':'打輸了…',...L)})}
 // 打架積分：打贏 3 分、贏的時候剩一半以上血量加 1 分、打輸扣 1 分
 const brawlPt=r=>r.win?r.hp>=.5?4:3:r.tie?0:-1,ptL=r=>S.sea?['打架積分 '+(brawlPt(r)>0?'+':'')+brawlPt(r)]:[];
-function fight(us,them,cb){hideAll();clear();toast('');brawl=cb;own.visible=false;DG.guest({us,them,names:S.tn,hp:fx('hp'),tough:rl('fre')?CFG.free.tough:1,mad:rl('wind')?1:0},r=>{brawl=null;own.visible=true;hideAll();DG.kit.root.visible=true;X.enter('play',1);show('');cb(r)});show('')}
+function fight(us,them,cb){hideAll();clear();toast('');brawl=cb;own.visible=false;DG.guest({us,them,tag:'duel',names:S.tn,hp:fx('hp'),tough:rl('fre')?CFG.free.tough:1,mad:rl('wind')?1:0},r=>{brawl=null;own.visible=true;hideAll();DG.kit.root.visible=true;X.enter('play',1);show('');cb(r)});show('')}
 
 /* ==================== 打出去的球：九個守備員各自去追，誰最快誰處理 ==================== */
 const D2=(p,b)=>hyp(p[0]-b[0],p[1]-b[1]),B4=[BASE[0],BASE[1],BASE[2],BASE[3],BASE[0]];
