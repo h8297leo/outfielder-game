@@ -100,7 +100,7 @@ const NSK=['.T','.old','love','own','eq','hm'];
 if(Z?.me&&!Z.sur){Z=NAMES.swap(Z,n=>n===Z.me.n?undefined:NAMES.known(n),NSK);for(const k of Array.isArray(Z.news)?[1]:[])Z.news=Z.news.map(s=>{const m=Z.mates.find(m=>s.startsWith(NAMES.base(m.n)));return m&&typeof s==='string'?m.n+s.slice(NAMES.base(m.n).length):s});Z.sur=1;store.set('career',Z)}
 // 自己改名：回傳不能改的原因，可以改就回傳空字串
 function rename(n){const o=Z.me.n;if(!n||n===o)return'';if(/^[\x00-\x7f]{1,5}$/.test(o)&&!/[A-Z][a-z]/.test(o)||JSON.stringify(Z).includes('"'+n+'"'))return'這個名字已經有人用了，換一個';Z=NAMES.swap(Z,x=>x===o?n:undefined,NSK);return''}
-let P0=null,EVT=null,CD=null,CU=null,SK=null,ST=null,HM=null;// 家 house.js、 職棒 pro.js、突發事件 events.js、事件卡 cards.js、盃賽 cup.js、三圍 skill.js
+let P0=null,EVT=null,CD=null,CU=null,SK=null,ST=null,HM=null;// 裝飾品 wear.js、家 house.js、 職棒 pro.js、突發事件 events.js、事件卡 cards.js、盃賽 cup.js、三圍 skill.js
 const pro=()=>!!Z?.T&&Z.stage!=='hs',mi=()=>pro()?P0.mi():Z.sc,TMS=()=>pro()?P0.teams():SC;
 const save=()=>store.set('career',Z),st0=()=>({pa:0,ab:0,h:0,hr:0,bb:0,k:0,rbi:0,sb:0,sx:0,hbp:0,dg:0,sm:0,act:0,bw:0,bl:0,uk:0,ukr:0,sp:0,good:0,ln:0,sl:0,ej:0,fn:0,fp:0,odd:0,sit:0,tea:0,eat:0,bad:0,po:0,pk:0,pbb:0,ph:0,/* 投球：出賽、失分、自責分（已經不用）、有記失分的出局數（舊存檔沒有）、勝、敗 */pg:0,pr:0,er:0,eo:0,pw:0,pl:0,/* 先發、完投、完封、救援、面對打者、觸身球、被全壘打 */gs:0,cg:0,sho:0,sv:0,bf:0,phb:0,phr:0,d2:0,d3:0,/* 打架：打中、被打中、擊倒、投擲、打飛、潑水、最高連擊 */fh:0,ft:0,fk:0,fw:0,fb:0,fu:0,fm:0,w:0,l:0,t:0,g:0}),
   add=(o,k,n=1)=>{o[k]=k==='fm'?Math.max(o[k]||0,n):(o[k]||0)+n},school=()=>TMS()[mi()],shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),clean=s=>String(s).replace(/[<>&"'`\\]/g,'').trim().slice(0,6),mate=n=>Z.mates.find(m=>m.n===n);
@@ -118,14 +118,14 @@ const randFace=()=>({...Object.fromEntries(Object.entries(FP).filter(([,x])=>x[1
 /* 好看的臉：m 男生、f 女生。hair 是只能從哪幾種髮型裡挑，acc 是一定要有的配件 */
 const NICE={m:{hair:[5,6,7,8,9,10,11],brow:[4,6,6],eye:[5,7,8],mouth:[5,8,7],shape:[4,6,6]},f:{hair:[12,13,14,15,16,17],brow:[5,5,6],eye:[5,6,6,8],mouth:[5,6,6,7],shape:[4,5,5,0]}};
 const nice=(k,hair,acc=[])=>{const N=NICE[k],a=ACC.map((_,i)=>acc.includes(i)?1:0);if(k==='f'&&Math.random()<.6)a[5]=1;if(Math.random()<.15)a[6]=1;if(Math.random()<.25)a[7]=1;if(k==='f'&&Math.random()<.3)a[8]=1;return{shape:pick(N.shape),hair:pick(hair||N.hair),brow:pick(N.brow),eye:pick(N.eye),mouth:pick(N.mouth),body:pick([1,4,4]),skin:pick([0,0,1,2,4,4,5]),hc:pick([0,0,0,1,1,9,2,5,6]),ec:pick([0,0,0,1,2,3,5]),acc:a,g:1}};
-const INK='#17324a';
+const INK='#17324a',WX=window.makeWear({INK,sweep:X.sweep});// 裝飾品和動作，在 wear.js
 /* 五官畫在 256×256 的格子裡，3D 角色的臉和畫面上的大頭照共用。fx.eye 黑眼圈 */
 function feat(g,F,mood='normal',fx={}){const EC=EYEC[F.ec||0];g.save();g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle=INK;
   const L=(w,...p)=>{g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()},A=(x,y,r,a,b,w=11)=>{g.lineWidth=w;g.beginPath();g.arc(x,y,r,a,b);g.stroke()},E=(x,y,a,b,c)=>{g.fillStyle=c||INK;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()};
   if(fx.eye){E(78,102,37,34,'#7a4b9c88');E(78,108,28,22,'#4b2d7a88')}
   for(const s of[-1,1]){const x=128+s*50;
     if(mood==='dizzy'){L(13,x-19,76,x+19,114);L(13,x+19,76,x-19,114)}
-    else if(mood==='happy'&&F.eye!==3||F.eye===4&&mood==='sorry')A(x,106,20,Math.PI*1.1,Math.PI*1.9,13);
+    else if(mood==='nap')A(x,90,20,Math.PI*.1,Math.PI*.9,12);else if(mood==='happy'&&F.eye!==3||F.eye===4&&mood==='sorry')A(x,106,20,Math.PI*1.1,Math.PI*1.9,13);
     else if(F.eye===1)L(13,x-21,100,x+21,96);
     else if(F.eye===2){E(x,98,24,21,INK);E(x,98,19,16,'#fff');E(x,98,8,8);L(11,x-25,86,x+25,86)}
     else if(F.eye===3){E(x,96,28,32,INK);E(x,96,22,26,'#fff');E(x,99,16,20,'#d9481f');E(x,99,9,12);E(x+7,89,6,7,'#fff')}
@@ -156,7 +156,7 @@ function feat(g,F,mood='normal',fx={}){const EC=EYEC[F.ec||0];g.save();g.lineCap
   if(a[4]||fx.nose){g.fillStyle='#fff';g.strokeStyle='#b9c4cc';g.lineWidth=4;g.beginPath();g.roundRect(133,134,15,30,5);g.fill();g.stroke();E(140,138,8,6,'#e0332b')}
   // 職棒才有：皺紋、墨鏡
   if(fx.old){for(const q of[-1,1]){L(5,128+q*84,92,128+q*96,84);L(5,128+q*84,102,128+q*98,102)}L(5,92,34,164,34);if(fx.old>1){L(5,98,22,158,22);L(5,84,150,78,176);L(5,172,150,178,176)}}
-  if(fx.shades){g.fillStyle='#17202b';for(const q of[-1,1]){g.beginPath();g.roundRect(128+q*50-40,72,80,50,16);g.fill()}L(12,90,84,166,84);g.strokeStyle='#fff8';L(7,60,88,74,82);L(7,160,88,174,82);g.strokeStyle=INK}
+  WX.feat(g,fx);if(fx.shades==='shades'){g.fillStyle='#17202b';for(const q of[-1,1]){g.beginPath();g.roundRect(128+q*50-40,72,80,50,16);g.fill()}L(12,90,84,166,84);g.strokeStyle='#fff8';L(7,60,88,74,82);L(7,160,88,174,82);g.strokeStyle=INK}
   g.restore()}
 /* 大頭照：o 是 {mood, cap 帽子顏色, l 帽上的字, j 球衣, no 背號, fx, bg} */
 const HW=[1,1.04,.9,1.17,.95,.95,.96],HH=[1,.98,1.16,.94,1.04,1.05,1.04],BW=[.72,.9,1.12,1.3,.8];
@@ -187,7 +187,7 @@ function face(c,F,o={}){if(o.fx?.hc!==undefined)F={...F,hc:o.fx.hc};const g=c.ge
   // 身體
   if(o.body)o.body();else P(()=>{g.moveTo(cx-bw,224);g.quadraticCurveTo(cx-bw,168,cx-22,160);g.lineTo(cx+22,160);g.quadraticCurveTo(cx+bw,168,cx+bw,224)},o.j||'#fff');
   if(o.no!==undefined){g.font='900 34px "Noto Sans TC",sans-serif';g.textAlign='center';g.fillStyle=o.jc||INK;g.fillText(o.no,cx,212)}
-  if(o.fx?.neck){g.save();g.lineWidth=11;g.beginPath();g.ellipse(cx,160,34,22,0,.1,Math.PI-.1);g.stroke();g.lineWidth=6;g.strokeStyle='#ffcf3a';g.stroke();g.restore()}
+  WX.neck(g,o.fx?.neck,o.cap||INK);if(o.fx?.neck==='neck'){g.save();g.lineWidth=11;g.beginPath();g.ellipse(cx,160,34,22,0,.1,Math.PI-.1);g.stroke();g.lineWidth=6;g.strokeStyle='#ffcf3a';g.stroke();g.restore()}
   for(const s of[-1,1])P(()=>g.ellipse(cx+s*w,cy+6,10,14,0,0,7),sk);P(head,sk);
   // 頭髮
   g.save();g.beginPath();head();g.clip();g.fillStyle=hc;if(F.hair===0||F.hair===3)g.fillRect(0,0,200,cy-h*.55);if(F.hair===1){g.beginPath();g.ellipse(cx,cy-h*.62,w*1.2,h*.5,0,0,7);g.fill();g.fillRect(cx-w-4,cy-h,13,h*1.05);g.fillRect(cx+w-9,cy-h,13,h*1.05)}if(F.hair===2){g.fillRect(0,0,200,cy-h*.36);g.fillRect(cx-w-4,cy-h,16,h*1.25);g.fillRect(cx+w-12,cy-h,16,h*1.25)}if(F.hair===4){g.fillRect(cx-w-4,cy-h*.5,14,h*.75);g.fillRect(cx+w-10,cy-h*.5,14,h*.75)}g.restore();
@@ -208,7 +208,7 @@ function hair3(F){return(bake,sph,at)=>{const c=HAIRC[F.hc],b=Math.PI/2+.98,bl=M
 const kit=(me=Z.me)=>{const c=Z?.club&&['signed','pro','ret'].includes(Z.stage)?club(Z.club):school();return{cap:c.c,l:c.l,j:'#fff',jc:c.c,no:me.no}};
 const fx=()=>({eye:Z?.fx?.eye>0,bump:Z?.fx?.bump>0,...(pro()?P0.look():{})});
 /* 把自己放進 3D 場景：打架和坐板凳看得到 */
-function hero(slot=0){const f=fx(),F=f.hc===undefined?Z.me.face:{...Z.me.face,hc:f.hc},k=kit();DG.hero({key:JSON.stringify([F,k.cap,k.l,f]),shoe:f.shoe,neck:f.neck,j:'#ffffff',pn:'#fffdf2',cp:k.cap,sl:k.cap,sk:SKIN[F.skin],w:[.84,1,1.12,1.28,.92][F.body],l:k.l,hair:hair3(F),draw:(g,m)=>feat(g,F,m,f),add:P0.gear(f)},slot)}
+function hero(slot=0){const f=fx(),F=f.hc===undefined?Z.me.face:{...Z.me.face,hc:f.hc},k=kit();DG.hero({key:JSON.stringify([F,k.cap,k.l,f]),shoe:f.shoe,neck:f.neck==='neck',act:WX.ACT[Z.eq?.sig],j:'#ffffff',pn:'#fffdf2',cp:k.cap,sl:k.cap,sk:SKIN[F.skin],w:[.84,1,1.12,1.28,.92][F.body],l:k.l,hair:hair3(F),draw:(g,m)=>feat(g,F,m,f),add:P0.gear(f)},slot)}
 
 /* ==================== 特性怎麼影響比賽 ==================== */
 // 生涯沒有難度可選：每個人都一樣，高中一年級最好上手，每年自然變難一點。0 是新手、1 是一般、2 是職棒
@@ -505,7 +505,7 @@ const V={
  /* 第一次玩生涯：先用一頁說明怎麼進行，看過就不再出現 */
  intro(){return HD+`<div class="box"><h2>生涯怎麼玩？</h2><ul class="how" style="padding:0"><li><b>目標</b>　從高中一年級打起，三年後參加選秀，一路打進職棒。</li><li><b>你只管自己</b>　輪到你打擊，或球打向你的時候才換你上場，隊友的部分自動帶過。<b>第一次遇到的玩法，會先停下來教你。</b></li><li><b>怎麼變強</b>　常做什麼，什麼就會進步。遊戲不會顯示棒球能力的數字，你要從表現感覺出來。</li><li><b>比賽之間</b>　可以練拳、打野團，也會遇到各種事情，你怎麼選，隊友和教練都會記得。</li><li><b>隨時可以離開</b>　下次會從同一個地方接著打。</li></ul><button class="big" data-int>知道了</button><button class="big alt" data-words>先看棒球小知識</button></div>`},
  res(){const{g,w,d,ups,nk,sc,co}=R,n=Math.max(g.ls[0].length,g.ls[1].length),row=i=>`<tr><td>${tn(g)[i]}</td>${Array.from({length:n},(_,k)=>`<td>${g.ls[i][k]??''}</td>`).join('')}<td>${i?g.th:g.us}</td></tr>`,t=g.t;
-   return`<h2>${w?'贏了！':d?'平手':'輸了…'}</h2><div class="box">${R.cr?`<span class="tag">${R.cr}</span>`:''}<table>${g.aw?row(0)+row(1):row(1)+row(0)}</table><div class="me">${fc('fs',w?'happy':d?'normal':'sorry',184)}<div><p>${co}</p></div></div>${stats(t,1)}
+   return`<h2>${w?'贏了！':d?'平手':'輸了…'}</h2><div class="box">${R.cr?`<span class="tag">${R.cr}</span>`:''}<table>${g.aw?row(0)+row(1):row(1)+row(0)}</table><div class="me">${w?'<canvas class="fs" data-man role="img" aria-label="你的招牌動作"></canvas>':fc('fs',d?'normal':'sorry',184)}<div><p>${co}</p></div></div>${stats(t,1)}
    ${ups.length||nk.length||sc.length?`<div class="nw">${ups.map(k=>{return`<span>${say(k)}</span>`}).join('')}${nk.map(x=>`<span>新綽號：${x}</span>`).join('')}${sc.map(([f,v])=>`<span>${club(f).n}球探${v>=3?'一直拍手':v>=1?'寫了筆記':'在滑手機'}</span>`).join('')}</div>`:''}${R.x?`<div class="nw"><span>${R.x}</span></div>`:''}</div><button class="big" data-hub>${pro()?'回球隊':'回學校'}</button>`},
  sit(){const s=Z.G.sit,q=SIT[s.q];return`<h2>板凳時間</h2><div class="box"><p>${s.ok?'剛剛那件事你看得很準，教練點點頭。':'剛剛那件事你看走眼了，教練嘆了一口氣。'}</p><div class="me">${fc('fs','smirk',184)}<p class="q">${q[0]}</p></div>${s.r===undefined?ops('sit',q.slice(1).map((x,i)=>[i,x[0]]),-1,'o1'):`<div class="nw"><span>${q[s.r+1][1]}</span></div><button class="big" data-cont>回到比賽</button>`}</div>`},
  train(){return`<h2>${TN[hint][0]}</h2><div class="box"><div id="crT"></div></div>`},
@@ -570,7 +570,7 @@ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disa
 // 在學校直接打起來
 function brawlMate(m){side('dug');hero(0);const F=Z.mates.filter(x=>x!==m),us=F.slice().sort((a,b)=>b.f-a.f||a.a-b.a).slice(0,5),th=F.filter(x=>!us.includes(x)).slice(0,5);X.enter('play');DG.guest({us:[Z.me.n,...us.map(x=>x.n)],them:[m.n,...th.map(x=>x.n)],names:['你',m.n]},r=>{if(r.win){add(Z.tot,'bw');m.a=2;m.foe=0;grow({bw:1});news('你打贏'+m.n+'，他服氣了')}else if(!r.tie){add(Z.tot,'bl');Z.fx.eye=3;if(pro())P0.hurt(3);grow({bl:1});news(m.n+'回揍你，你多了一個黑眼圈')}nicks();mods();save();back();go(home0());show('car')});show('')}
 const KIT={X,arm1,CFG,TR,CL,NM,F8,PN,AW,NICK,V,HD,TN,SKIN,INK,get Z(){return Z},get view(){return view},set view(v){view=v},get tab(){return tab},set tab(v){tab=v},set R(v){R=v},get R(){return R},set hint(v){hint=v},
-  cageB,pages,sink,newsB,nav,randFace,nice,fkH,save,go,render,back,play,side,hero,dress,mods,club,clubs,seg,ops,fc,stats,pitBox,d3,logo,levels,fights,fightN,say,mates,trustT,title,kit,fx,face,feat,trust,news,grow,hillPro,bump,starts,noBat,two,role,tips,mates0:()=>Z.mates||[],get SK(){return SK},get ST(){return ST},get P0(){return P0},home0:()=>home0(),crewOf,nicks,coachSay,buddy,sock,shuf,clean,add,st0,lvOf,hash,crewG,them,mvpV,awards,photo,isMe,bot,force,adv,armOf,common,newGame,slot,walked,free(){busy=0},get sure(){return sure},next,plus,bats,credit,league,day,SC,mi,tn,coach,happen,result,arms,events:()=>EVT,cup:()=>CU,cards:()=>CD};SK=window.makeSkill(KIT);ST=window.makeStory(KIT);P0=window.makePro(KIT);EVT=window.makeEvents(KIT);CD=window.makeCards(KIT);CU=window.makeCup(KIT);HM=window.makeHouse({K:KIT,X});
+  WX,hair3,cageB,pages,sink,newsB,nav,randFace,nice,fkH,save,go,render,back,play,side,hero,dress,mods,club,clubs,seg,ops,fc,stats,pitBox,d3,logo,levels,fights,fightN,say,mates,trustT,title,kit,fx,face,feat,trust,news,grow,hillPro,bump,starts,noBat,two,role,tips,mates0:()=>Z.mates||[],get SK(){return SK},get ST(){return ST},get P0(){return P0},home0:()=>home0(),crewOf,nicks,coachSay,buddy,sock,shuf,clean,add,st0,lvOf,hash,crewG,them,mvpV,awards,photo,isMe,bot,force,adv,armOf,common,newGame,slot,walked,free(){busy=0},get sure(){return sure},next,plus,bats,credit,league,day,SC,mi,tn,coach,happen,result,arms,events:()=>EVT,cup:()=>CU,cards:()=>CD};SK=window.makeSkill(KIT);ST=window.makeStory(KIT);P0=window.makePro(KIT);EVT=window.makeEvents(KIT);CD=window.makeCards(KIT);CU=window.makeCup(KIT);HM=window.makeHouse({K:KIT,X});
 return{CFG,TR,SC,CL,PRE,nice,hero,open,close,menu,awards,auto,face,randFace,get pro(){return P0},get events(){return EVT},get cards(){return CD},get skill(){return SK},get cup(){return CU},get story(){return ST},get house(){return HM},draw:()=>HM.draw(),
   tick(){const v=on&&!SN.on&&!busy&&!MO.cage&&Z?.stage!=='try'&&X.waiting();if(au.hidden===v)au.hidden=!v},
   get on(){return on},get keep(){return keep},get Z(){return Z},set Z(v){Z=v},get view(){return view},get D(){return D},go,render};
