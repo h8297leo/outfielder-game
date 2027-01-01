@@ -156,7 +156,7 @@ const abNeed=()=>Math.max(Z.g>=CFG.games?CFG.lg.abEnd:CFG.lg.abMin,Math.ceil((Z.
 const ACE=NAMES.full('芋頭'),hurl=(o,i,R,inn,me=ACE,k=Z.g)=>{if(!i)return plus(o,me,[0,0,0,0,0,0,inn,R]),0;const[a,b]=staff(i,k),q=.52+gift(i,a,'e')*.28;let x=0;for(let k=0;k<R;k++)if(Math.random()<q)x++;plus(o,a,[0,0,0,0,0,0,inn*2/3,x]);plus(o,b,[0,0,0,0,0,0,inn/3,R-x]);return[[a,x],[b,R-x]]};
 const val=(k,v)=>k==='pit'?'防禦率 '+v:k==='avg'?'打擊率 '+v:v+' '+AW[k][1];
 const sinceT=()=>Z?.sg?`從第 ${Z.sg+1} 場開始算。`:'',SXK={sb:'sb',win:'w',so:'pk',sv:'sv'};
-const HOW={get avg(){return`打擊率最高的球員，現在要滿 ${abNeed()} 個打數才列入。`},mvp:'安打 1 分、全壘打再加 3 分、打點 2 分，加上打架積分和守備平均的十分之一。',get pit(){return'防禦率是平均每 3 局的自責分，越低越好。靠失誤得的分不算。'+sinceT()},get win(){return'拿到勝投的場數。'+sinceT()},get so(){return'投手三振打者的次數。'+sinceT()},get sv(){return'領先 3 分以內上場，守住勝利投完比賽，就是一次救援成功。'+sinceT()},gold:'守備平均最高的球員，守備次數要夠。',brawl:'打贏 3 分，剩一半以上血量再加 1 分，打輸扣 1 分。',ump:'揍裁判揍到改判加 1 分，裁判沒看錯還亂揍扣 1 分。',get sb(){return'盜壘成功的次數，記在跑的人身上。'+sinceT()}};
+const HOW={get avg(){return`打擊率最高的球員，現在要滿 ${abNeed()} 個打數才列入。`},mvp:'安打 1 分、全壘打再加 3 分、打點 2 分，加上打架積分和守備平均的十分之一。',get pit(){return'防禦率是平均每 3 局丟幾分，越低越好。隊友失誤丟的分也算。'+sinceT()},get win(){return'拿到勝投的場數。'+sinceT()},get so(){return'投手三振打者的次數。'+sinceT()},get sv(){return'領先 3 分以內上場，守住勝利投完比賽，就是一次救援成功。'+sinceT()},gold:'守備平均最高的球員，守備次數要夠。',brawl:'打贏 3 分，剩一半以上血量再加 1 分，打輸扣 1 分。',ump:'揍裁判揍到改判加 1 分，裁判沒看錯還亂揍扣 1 分。',get sb(){return'盜壘成功的次數，記在跑的人身上。'+sinceT()}};
 const plus=(o,n,v)=>{const a=o[n]||=[0,0,0,0,0,0,0,0];v.forEach((x,i)=>a[i]=(a[i]||0)+x)};
 // 每個球員每季固定的能力，0 到 1
 const gift=(i,n,k)=>{let h=2166136261;for(const c of Z.y+'/'+i+NAMES.base(n)+k)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return((h^h>>>13)>>>0)/4294967296};
@@ -181,7 +181,7 @@ const gx=(g,s,n,d)=>SX.add(g.sx[s],n,d);
 // 比賽中途更新的存檔：壘上的人不知道是誰，用 ? 代替
 function game0(g){if(g.sx)return;g.sx=[{},{}];g.rn=g.bases.map(x=>x?'?':0);g.ue=[];g.part=1}
 // 得分：sc 是 [名字, 是不是因為失誤, 投手]。h 是 1 表示我們打擊
-function runs(g,h,sc,pit){for(const[n,u,p]of sc){gx(g,h?0:1,n,{r:1});gx(g,h?1:0,p||pit,{pr:1,er:u||g.ue.includes(n)?0:1})}}
+function runs(g,h,sc,pit){for(const[n,u,p]of sc){gx(g,h?0:1,n,{r:1});gx(g,h?1:0,p||pit,{pr:1})}}
 const HK={'1b':{h:1},'2b':{h:1,d2:1},'3b':{h:1,d3:1},hr:{h:1,hr:1},bb:{bb:1},hb:{hb:1},k:{k:1},sf:{sf:1}},PH={'1b':{ph:1},'2b':{ph:1},'3b':{ph:1},hr:{ph:1},bb:{pbb:1},hb:{phb:1},k:{pk:1}};
 // 一個打席的結果 e：1b 2b 3b hr bb hb k sf out fc（野手選擇）er（失誤上壘）
 function pa(g,h,who,pit,e,o,rbi){g.lp=e;if(h)g.fp=pit;gx(g,h?0:1,who,{pa:1,rbi,...(['bb','hb','sf'].includes(e)?{}:{ab:1}),...HK[e]});gx(g,h?1:0,pit,{bf:1,o,...PH[e]});if(e==='er')g.ue.push(who);
@@ -225,7 +225,7 @@ function duo(a,b,s){const L=CFG.lg,Q=[credit(a,s[0],s[1]),credit(b,s[1],s[0])],I
     const ru=[...new Set(on)];if(ru.length&&Math.random()<L.sb*(club(I[z]).sb||1)){const n=lot(ru,n=>.05+gift(i,n,'s')**4*2);if(Math.random()<L.sbOk)SX.add(o,n,{sb:1});else{SX.add(o,n,{cs:1});d.cs++}}
     while(left-->0){if(!on.length){const n=pick(q.b);SX.add(o,n,{bb:1,pa:1});d.bb++;on.push(n)}SX.add(o,on.splice(Math.random()*on.length|0,1)[0],{r:1})}return d});
   Q.forEach((q,z)=>{const o=Z.sx[I[z]],d=D[1-z],w=s[z]-s[1-z],p=q.P,o1=Math.round(q.outs*2/3),y=[{},{}];for(const[k,t]of[['pk','k'],['pbb','bb'],['phb','hb'],['ph','h']]){y[0][k]=T(d[t],.66);y[1][k]=d[t]-y[0][k]}p.forEach((x,i)=>y[i].pr=x[1]);SX.even(y);
-    const wi=w>0?(Math.random()<.7?0:1):w<0?(p[1][1]>p[0][1]?1:0):-1;p.forEach(([n,r],i)=>SX.add(o,n,{pg:1,o:i?q.outs-o1:o1,pr:r,er:T(r,.92),...y[i],bf:(i?q.outs-o1:o1)+y[i].ph+y[i].pbb+y[i].phb,...(wi===i?(w>0?{w:1}:{l:1}):{}),...(i&&w>0&&w<4&&!wi?{sv:1}:{}),sl:T(1,.12)}));
+    const wi=w>0?(Math.random()<.7?0:1):w<0?(p[1][1]>p[0][1]?1:0):-1;p.forEach(([n,r],i)=>SX.add(o,n,{pg:1,o:i?q.outs-o1:o1,pr:r,...y[i],bf:(i?q.outs-o1:o1)+y[i].ph+y[i].pbb+y[i].phb,...(wi===i?(w>0?{w:1}:{l:1}):{}),...(i&&w>0&&w<4&&!wi?{sv:1}:{}),sl:T(1,.12)}));
     q.b.slice(0,8).forEach((n,i)=>SX.add(o,n,{ch:1+T(1,.4),as:i?0:d.cs}));if(Math.random()<L.er)SX.add(o,pick(q.b.slice(0,8)),{ch:1,e:1});for(const n in q.M)SX.add(o,n,q.M[n])})}
 if(Z?.y&&!Z.sx){if(Z.end)Z.sx=Z.tm=[];else sx0()}
 
@@ -302,7 +302,7 @@ const scr=g=>!g.half===!!rl(g).swap?'us':'th',snap0=g=>{g.s0={us:g.us,th:g.th,ou
 function settle(g){const L=rl(g),s=g.s0,e=g.lp;if(!L.dbl&&!L.swap&&!L.fan)return;if(s&&g.ord+g.oo!==s.pa){if(L.dbl)double(g,s,e);if(L.swap&&e)swap(g,s,e);if(L.fan&&e==='hr'&&s.k)fanHr(g,s);g.gp=0}g.lp='';g.fn0=0;snap0(g)}
 function double(g,s,e){const D=g.db||=[L5(g),L5(g)],me=g.dbu&&D[0]>0?1:0,op=D[1]>0&&Math.random()<L5p(g,s)?1:0,m=(me+1)*(op+1),k=g.half?'us':'th';g.dbu=0;if(m<2)return;D[0]-=me;D[1]-=op;
   let r=g[k]-s[k],o=g.outs-s.outs;const r0=r,x=(NB[e]||0)*(m-1);if(x){const B=[0,0,0],N=[0,0,0];g.bases.forEach((b,i)=>{if(!b)return;if(i+x>2)r++;else{B[i+x]=1;N[i+x]=g.rn[i]}});g.bases=B;g.rn=N}
-  g[k]=s[k]+r*m;g.outs=Math.min(3,s.outs+o*m);/* 多的出局和失分也算在投手身上 */{const u=Math.max(0,r*m-r0);gx(g,g.half?1:0,g.half?g.fp||foeP(g):g.ace||ACE,{o:Math.max(0,g.outs-s.outs-o),pr:u,er:e==='er'?0:u})}const t=[r?(r*m)+' 分':'',o>0?(g.outs-s.outs)+' 個出局':'',x&&NB[e]*m<4&&!r?BN[NB[e]*m].replace('安打','')+'打':''].filter(Boolean).join('、')||'結果沒有差別',w=me&&op?'兩隊都按了，四倍！':me?'你按的加倍球！':'對手按了加倍球！';flash(w,t);g.news.push(w.slice(0,-1)+'，'+t)}
+  g[k]=s[k]+r*m;g.outs=Math.min(3,s.outs+o*m);/* 多的出局和失分也算在投手身上 */{const u=Math.max(0,r*m-r0);gx(g,g.half?1:0,g.half?g.fp||foeP(g):g.ace||ACE,{o:Math.max(0,g.outs-s.outs-o),pr:u})}const t=[r?(r*m)+' 分':'',o>0?(g.outs-s.outs)+' 個出局':'',x&&NB[e]*m<4&&!r?BN[NB[e]*m].replace('安打','')+'打':''].filter(Boolean).join('、')||'結果沒有差別',w=me&&op?'兩隊都按了，四倍！':me?'你按的加倍球！':'對手按了加倍球！';flash(w,t);g.news.push(w.slice(0,-1)+'，'+t)}
 const L5=g=>rl(g).dbl,L5p=(g,s)=>.17+s.any*.06+(g.inn>=lastI(g)?.1:0);
 function swap(g,s,e){const w=!g.half,who=w?'我們':'對手';Object.assign(g,{us:s.us,th:s.th,outs:s.outs,bases:g.vb||[0,0,0],rn:g.vr||[0,0,0]});let t='';
   if(['out','sf','fc','k'].includes(e)){const k=scr(g),a=g[k],q=Math.random(),n=g.gp===2&&e!=='k'||!w&&q<.03?4:e!=='k'&&(g.gp||q<(w?0:.15))?2:1;g.half^=1;adv(g,n,'守備');g.half^=1;const r=g[k]-a;t=(n>3?'沒收全壘打':n>1?(w?'你們':'對手')+'美技':e==='k'?'三振':(w?'你們':'對手')+'抓到出局')+'！算'+who+BN[n]+(r?'，得 '+r+' 分':'')}

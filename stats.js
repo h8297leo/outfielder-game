@@ -6,22 +6,22 @@ const{$,show}=X;
 const even=y=>{const on=q=>(q.ph||0)+(q.pbb||0)+(q.phb||0);for(const[a,b]of[[y[0],y[1]],[y[1],y[0]]])while(on(a)<(a.pr||0)&&on(b)>(b.pr||0)){const k=['ph','pbb','phb'].find(k=>b[k]);b[k]--;a[k]=(a[k]||0)+1}return y};
 /* 代號：
    打擊 g 出賽、pa 打席、ab 打數、h 安打、d2 d3 二三壘安打、hr、rbi、r 得分、bb、hb 觸身球、sf 高飛犧牲打、k、sb、cs 盜壘失敗
-   投手 pg 出賽、w、l、sv 救援、o 抓到幾個出局、bf 面對幾個打者、pk 三振、pbb、phb、ph 被安打、pr 失分、er 自責分
+   投手 pg 出賽、w、l、sv 救援、o 抓到幾個出局、bf 面對幾個打者、pk 三振、pbb、phb、ph 被安打、pr 失分（作者定的：沒有自責分，失誤丟的分也算。舊存檔的 er 不用了）
    守備 ch 守備機會、e 失誤、as 阻殺盜壘
    其他 bw bl 打架勝敗、uo 揍裁判改判、ux 亂揍、sl 手滑、ej 被驅逐、fn 罰款 */
 const add=(o,n,d)=>{if(!n||n==='?')return;const a=o[n]||={};for(const k in d)if(d[k])a[k]=(a[k]||0)+d[k];return a},v=(a,k)=>a?.[k]||0;
 const div=(a,b)=>b?a/b:null,r3=x=>x===null?'－':x>=1?x.toFixed(3):x.toFixed(3).slice(1),r2=x=>x===null?'－':x===Infinity?'∞':x.toFixed(2),ip=o=>(o/3|0)+(o%3?'.'+o%3:''),
  inf=(a,b)=>b?a/b:a?Infinity:null;
 const F={avg:a=>div(v(a,'h'),v(a,'ab')),obp:a=>div(v(a,'h')+v(a,'bb')+v(a,'hb'),v(a,'ab')+v(a,'bb')+v(a,'hb')+v(a,'sf')),slg:a=>div(v(a,'h')+v(a,'d2')+2*v(a,'d3')+3*v(a,'hr'),v(a,'ab')),ops:a=>v(a,'ab')?F.obp(a)+F.slg(a):null,
- /* n 是一場幾局：賽季 3 局，生涯 5 局 */era:(a,n=3)=>inf(v(a,'er')*n*3,v(a,'o')),whip:a=>inf((v(a,'ph')+v(a,'pbb'))*3,v(a,'o')),fp:a=>div(v(a,'ch')-v(a,'e'),v(a,'ch'))};
+ /* n 是一場幾局：賽季 3 局，生涯 5 局 */era:(a,n=3)=>inf(v(a,'pr')*n*3,v(a,'o')),whip:a=>inf((v(a,'ph')+v(a,'pbb'))*3,v(a,'o')),fp:a=>div(v(a,'ch')-v(a,'e'),v(a,'ch'))};
 // 欄位：[名稱, 代號或算法, 顯示方式, 越低越好]
 const n=k=>a=>v(a,k),c=(t,k,s,low)=>({t,k,f:F[k]||n(k),s:s||String,low});
 const G={bat:['打擊',[c('打擊率','avg',r3),c('安打','h'),c('全壘打','hr'),c('打點','rbi'),c('得分','r'),c('盜壘','sb'),c('盜壘失敗','cs'),c('出賽','g'),c('打席','pa'),c('打數','ab'),c('二壘安打','d2'),c('三壘安打','d3'),c('保送','bb'),c('觸身球','hb'),c('三振','k'),c('上壘率','obp',r3),c('長打率','slg',r3),c('OPS','ops',r3)],a=>v(a,'pa')||v(a,'g')||v(a,'r')||v(a,'sb')],
- pit:['投手',[{...c('防禦率','era',r2,1),f:a=>F.era(a,O?.ip||3)},c('勝','w'),c('敗','l'),c('救援','sv'),c('出賽','pg'),c('局數','o',ip),c('三振','pk'),c('保送','pbb'),c('觸身球','phb'),c('被安打','ph'),c('失分','pr'),c('自責分','er'),c('WHIP','whip',r2,1)],a=>v(a,'pg')||v(a,'bf')||v(a,'o')],
+ pit:['投手',[{...c('防禦率','era',r2,1),f:a=>F.era(a,O?.ip||3)},c('勝','w'),c('敗','l'),c('救援','sv'),c('出賽','pg'),c('局數','o',ip),c('三振','pk'),c('保送','pbb'),c('觸身球','phb'),c('被安打','ph'),c('失分','pr'),c('WHIP','whip',r2,1)],a=>v(a,'pg')||v(a,'bf')||v(a,'o')],
  fld:['守備',[c('守備率','fp',r3),c('守備機會','ch'),c('失誤','e'),c('阻殺盜壘','as')],a=>v(a,'ch')||v(a,'e')||v(a,'as')],
  fun:['打架裁判',[c('打架贏','bw'),c('打架輸','bl'),c('揍到改判','uo'),c('亂揍裁判','ux'),c('手滑','sl'),c('被驅逐','ej'),c('罰款','fn')],a=>['bw','bl','uo','ux','sl','ej','fn'].some(k=>v(a,k))]};
 const T=[c('勝','w'),c('敗','l'),c('和','t'),{t:'勝率',k:'pct',f:a=>div(a.w+a.t/2,a.w+a.l+a.t),s:r3},c('得分','rs'),c('失分','ra'),{t:'主場',k:'home',f:a=>v(a,'hw')-v(a,'hl'),s:(x,a)=>`${v(a,'hw')}勝${v(a,'hl')}敗${v(a,'ht')?v(a,'ht')+'和':''}`},{t:'客場',k:'away',f:a=>v(a,'aw')-v(a,'al'),s:(x,a)=>`${v(a,'aw')}勝${v(a,'al')}敗${v(a,'at')?v(a,'at')+'和':''}`}];
-const RATE={avg:1,obp:1,slg:1,ops:1,era:2,whip:2,oba:2,fp:3},NOTE={bat:'比打擊率這類比率時，打席不夠的人排在後面。',pit:'防禦率是平均每 {ip} 局（一場）的自責分。有失誤的那一球丟的分，和靠失誤上壘的人得的分，都不算自責分。',fld:'只算你親自處理的球。傳歪、漏接、該撿到卻沒撿到算失誤。',fun:'罰款是亂揍裁判被罰的錢。',team:''};
+const RATE={avg:1,obp:1,slg:1,ops:1,era:2,whip:2,oba:2,fp:3},NOTE={bat:'比打擊率這類比率時，打席不夠的人排在後面。',pit:'防禦率是平均每 {ip} 局（一場）的失分，隊友失誤丟的分也算。',fld:'只算你親自處理的球。傳歪、漏接、該撿到卻沒撿到算失誤。',fun:'罰款是亂揍裁判被罰的錢。',team:''};
 
 const css=document.createElement('style');css.textContent=`
 #stats{background:#2f8fd0e6;color:#fff;z-index:2;gap:12px}#stats>.box{width:min(760px,100%);padding:12px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);color:var(--ink)}#stats p{margin:0;font-size:14px;font-weight:500;line-height:1.5}

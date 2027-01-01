@@ -97,17 +97,17 @@ const hot0=i=>ros(i).find(n=>Z().fe[n]?.a>=3);
 const G1=(g,s,n,o)=>SX.add(g.bx[s],n,o),foeP=g=>g.fix?.n||K.crewG(g)[9+(g.inn>3?1:0)];
 function plus(i,n,v){const g=Z().G;if(!g?.bx)return;const s=i===mi()?0:1,u=v[8]||0,o={bp:v[3],uo:u>0?u:0,ux:u<0?-u:0};if(s||n!==me())Object.assign(o,{h:v[0],hr:v[1],rbi:v[2],fc:v[4],fs:v[5],ab:v[9],sb:v[11]});G1(g,s,n,o)}
 const KEY={三振:'k',保送:'bb',二壘安打:'d2',三壘安打:'d3'};
-function sim(g,h,n,w,runs,outs){const s=h?0:1,k=KEY[w],hit=/安打|全壘打/.test(w);G1(g,s,n,{pa:1,[k||'x']:k?1:0});G1(g,1-s,h?foeP(g):g.pit,{bf:1,o:outs,pr:runs,er:runs-(h?0:g.un||0),pk:k==='k'?1:0,pbb:k==='bb'?1:0,ph:hit?1:0,phr:w==='全壘打'?1:0})}
+function sim(g,h,n,w,runs,outs){const s=h?0:1,k=KEY[w],hit=/安打|全壘打/.test(w);G1(g,s,n,{pa:1,[k||'x']:k?1:0});G1(g,1-s,h?foeP(g):g.pit,{bf:1,o:outs,pr:runs,pk:k==='k'?1:0,pbb:k==='bb'?1:0,ph:hit?1:0,phr:w==='全壘打'?1:0})}
 function autoBat(g){const r=roll(),t=g.t,a=g.us,o=g.outs;t.pa++;if(r==='bb'){t.bb++;K.force(g,'us')}else{t.ab++;if(r==='k'||r==='out'){g.outs++;if(r==='k')t.k++}else{t.h++;if(r==='hr')t.hr++;if(r==='d2'||r==='d3'){G1(g,0,me(),{[r]:1});add(t,r)}K.adv(g,{h:1,d2:2,d3:3,hr:4}[r],'us')}}
-  const q=g.us-a;t.rbi+=q;K.arms(g,1,g.outs-o,q,0,r==='k'?1:0);G1(g,1,foeP(g),{bf:1,o:g.outs-o,pr:q,er:q,pk:r==='k'?1:0,pbb:r==='bb'?1:0,ph:/^(h|d2|d3|hr)$/.test(r)?1:0,phr:r==='hr'?1:0});g.news.push(me()+{bb:'保送',k:'三振',out:'出局',h:'一壘安打',d2:'二壘安打',d3:'三壘安打',hr:'全壘打'}[r]);g.news=g.news.slice(-3);g.ord++}
-function bat(g,S,A,runs,outs,su){const e=A.end,b=A.R?.bases,hit=e==='hit'||e==='hr';if(!su&&e==='hr')LV.hr(g);if(!su&&e==='hit')G1(g,0,me(),{d2:b===2?1:0,d3:b===3?1:0});if(!su&&A.sac)G1(g,0,me(),{sf:1});G1(g,1,foeP(g),{bf:A.nob?0:1,o:Math.max(0,outs),pr:Math.max(0,runs),er:Math.max(0,runs),ph:hit?1:0,phr:e==='hr'?1:0,pk:e==='k'?1:0,pbb:e==='bb'||e==='cs'&&!A.nob?1:0,phb:e==='hbp'||e==='rush'?1:0})}
+  const q=g.us-a;t.rbi+=q;K.arms(g,1,g.outs-o,q,r==='k'?1:0);G1(g,1,foeP(g),{bf:1,o:g.outs-o,pr:q,pk:r==='k'?1:0,pbb:r==='bb'?1:0,ph:/^(h|d2|d3|hr)$/.test(r)?1:0,phr:r==='hr'?1:0});g.news.push(me()+{bb:'保送',k:'三振',out:'出局',h:'一壘安打',d2:'二壘安打',d3:'三壘安打',hr:'全壘打'}[r]);g.news=g.news.slice(-3);g.ord++}
+function bat(g,S,A,runs,outs,su){const e=A.end,b=A.R?.bases,hit=e==='hit'||e==='hr';if(!su&&e==='hr')LV.hr(g);if(!su&&e==='hit')G1(g,0,me(),{d2:b===2?1:0,d3:b===3?1:0});if(!su&&A.sac)G1(g,0,me(),{sf:1});G1(g,1,foeP(g),{bf:A.nob?0:1,o:Math.max(0,outs),pr:Math.max(0,runs),ph:hit?1:0,phr:e==='hr'?1:0,pk:e==='k'?1:0,pbb:e==='bb'||e==='cs'&&!A.nob?1:0,phb:e==='hbp'||e==='rush'?1:0})}
 // 突發事件和盜壘出局，算在當時的投手身上
 function ev(g,o,b){G1(g,g.half?1:0,g.half?foeP(g):g.pit,o);if(b)G1(g,g.half?0:1,b,{pa:1,ab:o.pbb?0:1,h:o.ph,k:o.pk,bb:o.pbb})}
 // L 是每個投手各抓幾個出局、丟幾分，見 career.js 的 parts()
 function foe(g,S,A,n,runs,outs,L){let k,err=0;if(A){const e=A.end;if(e==='hbp'&&S.st.hbp)g.t.hbp=Math.max(0,g.t.hbp-S.st.hbp);k=A.nob?'':e==='k'?'k':e==='bb'?'bb':e==='hbp'?'hb':!A.bto?'out':A.er?'er':A.hit||!A.bo?['','1b','2b','3b','hr'][A.bto]:'out';err=A.er?1:0}
   else{const q=S.play,b=q?.mv.find(m=>!m[0])?.[1]??0;err=q&&(q.eu||q.et!==undefined)?1:0;k=!q?'out':q.hr?'hr':!b?(q.ca||q.inf?'out':'1b'):q.inf&&err?'er':q.inf&&outs>0&&!q.ca?'out':['','1b','2b','3b','hr'][b];if(q?.eu)G1(g,0,me(),{e:1})}
   runs=Math.max(0,runs);outs=Math.max(0,outs);const hit=/^(1b|2b|3b|hr)$/.test(k);if(k)G1(g,1,n,{pa:1,ab:k==='bb'||k==='hb'?0:1,h:hit?1:0,d2:k==='2b'?1:0,d3:k==='3b'?1:0,hr:k==='hr'?1:0,k:k==='k'?1:0,bb:k==='bb'?1:0,hb:k==='hb'?1:0,rbi:err?0:runs});
-  for(const[p,o,r,u,f]of L)G1(g,0,p,{o,pr:r,er:r-u,...(f?{bf:k?1:0,ph:hit?1:0,phr:k==='hr'?1:0,pk:k==='k'?1:0,pbb:k==='bb'?1:0,phb:k==='hb'?1:0}:{})})}
+  for(const[p,o,r,f]of L)G1(g,0,p,{o,pr:r,...(f?{bf:k?1:0,ph:hit?1:0,phr:k==='hr'?1:0,pk:k==='k'?1:0,pbb:k==='bb'?1:0,phb:k==='hb'?1:0}:{})})}
 // 打完：得分、勝敗、守備補齊
 function closeG(g){const t=g.t,z=Z(),m=me(),w=g.us-g.th;if(g.in||t.pa)G1(g,0,m,{g:1,pa:t.pa,ab:t.ab,h:t.h,hr:t.hr,bb:t.bb,k:t.k,rbi:t.rbi,sb:t.sb,cs:t.sx,hb:t.hbp,bw:t.bw,bl:t.bl,sl:t.sl,ej:t.ej,fn:t.ej*CFG.fine+(t.uk-t.ukr)*CFG.fine2,fc:t.fn,fs:t.fp,ch:t.fn});
   g.line.forEach((n,i)=>{if(n!==m)G1(g,0,n,{g:1,ch:i<8?1:0,fc:i<8&&Math.random()<.6?1:0});});K.crewG(g).slice(0,9).forEach((n,i)=>G1(g,1,n,{g:1,ch:i<8?1:0,fc:i<8&&Math.random()<.6?1:0}));
@@ -131,7 +131,7 @@ const SUM=(D,k)=>Object.values(D).reduce((a,x)=>a+(x[k]||0),0);
 const share=a=>{const A=Z().ab,L=K.SK.lv();return cl(.34+(a==='pk'?K.SK.pitP()-L:a==='pbb'?L-A.ctl:a==='ph'?L-A.spin:0)*.004,.1,.65)};
 // 投手：先發投三分之二，後援投完。D 是對手的打擊，own 是你自己有上去投
 function hurl(i,D,ra,w,own){const r=ros(i),k=Z().g,P=[r[9+k%6],r[9+(k+3)%6]],out={};if(own)P[own-1]=me();let x=0;for(let q=ra;q-->0;)if(Math.random()<.62)x++;const y=[{pr:x,o:10},{pr:ra-x,o:5}];for(const[a,b]of[['pk','k'],['pbb','bb'],['phb','hb'],['ph','h']]){const n=SUM(D,b);y[0][a]=T(n,own?1-share(a):.66);y[1][a]=n-y[0][a]}{const n=SUM(D,'hr');SX.even(y);const x=cl(T(n,.66),Math.max(0,n-Math.min(y[1].ph,y[1].pr)),Math.min(n,y[0].ph,y[0].pr));y[0].phr=x;y[1].phr=n-x;y[0].gs=1}
-  const wi=w>0?(Math.random()<.7?0:1):-1,li=w<0?(y[1].pr>y[0].pr?1:0):-1;P.forEach((n,q)=>SX.add(out,n,{pg:1,...y[q],er:T(y[q].pr,.92),bf:y[q].o+y[q].ph+y[q].pbb+y[q].phb,w:wi===q?1:0,l:li===q?1:0,sv:q&&w>0&&w<4&&!wi?1:0,sl:T(1,.12)}));return out}
+  const wi=w>0?(Math.random()<.7?0:1):-1,li=w<0?(y[1].pr>y[0].pr?1:0):-1;P.forEach((n,q)=>SX.add(out,n,{pg:1,...y[q],bf:y[q].o+y[q].ph+y[q].pbb+y[q].phb,w:wi===q?1:0,l:li===q?1:0,sv:q&&w>0&&w<4&&!wi?1:0,sl:T(1,.12)}));return out}
 const RUN=[0,1,1,2,2,2,3,3,4,5,6];
 function score(i,j){const f=d=>Math.max(0,pick(RUN)+Math.round(d*3+rnd(-.5,.5))),d=Z().ts[i].s-Z().ts[j].s;let a=f(d),b=f(-d);if(a===b&&Math.random()<.85)Math.random()<.5+d?a++:b++;return[a,b]}
 function tally(i,j,a,b,home){for(const[k,x,y,h]of[[i,a,b,home],[j,b,a,!home]]){const r=Z().rec[k],t=Z().tm[k],q=x>y?'w':x<y?'l':'t';r[q]++;t.rs+=x;t.ra+=y;add(t,(h?'h':'a')+q)}}
@@ -229,7 +229,7 @@ function starEnd(g,w,d){const z=Z(),t=g.t,v=t.h+t.hr*2+t.rbi+t.sp+t.bw*2,mvp=w&&
 const trophy=n=>Z().tro.push({n,y:Z().py,p:1});
 
 /* ==================== 一季結束 ==================== */
-const arr=q=>[g3(q,'h'),g3(q,'hr'),g3(q,'rbi'),g3(q,'bp'),g3(q,'fc'),g3(q,'fs'),g3(q,'o')/3,g3(q,'pr'),g3(q,'uo')-g3(q,'ux'),g3(q,'ab'),g3(q,'h'),g3(q,'sb'),g3(q,'w'),g3(q,'pk'),g3(q,'sv'),g3(q,'pr')-g3(q,'er')];
+const arr=q=>[g3(q,'h'),g3(q,'hr'),g3(q,'rbi'),g3(q,'bp'),g3(q,'fc'),g3(q,'fs'),g3(q,'o')/3,g3(q,'pr'),g3(q,'uo')-g3(q,'ux'),g3(q,'ab'),g3(q,'h'),g3(q,'sb'),g3(q,'w'),g3(q,'pk'),g3(q,'sv')];
 const rows=()=>(Z().sx||[]).map(D=>Object.fromEntries(Object.entries(D).map(([n,q])=>[n,arr(q)])));
 const perf=q=>cl((g3(q,'h')+g3(q,'hr')*3+g3(q,'rbi')*1.6+g3(q,'sb')*1.2+g3(q,'bp')*.8+g3(q,'w')*3+Math.max(0,g3(q,'o')*.35-g3(q,'pr')*.7))*.37+(g3(q,'fc')?q.fs/q.fc*.1:0),0,100);
 function book(q){const z=Z(),L=line();SX.add(z.car,'me',L);z.pp.push({y:z.py,age:z.age,f:z.club,L:{...L},pf:Math.round(perf(L)),c:AL.snap(),...q})}
