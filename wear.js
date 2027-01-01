@@ -5,20 +5,22 @@ window.makeWear=function({INK,sweep}){
 /* ==================== 可以調整的名單和價錢 ==================== */
 // 每一行：代號、名字、價錢、說明、哪一格（同一格只能用一個）、顏色。打架時 3D 的自己也會戴著
 const LIST=[
- ['party','派對帽',40,'','head'],['ear','貓耳朵',120,'','head'],['duck','黃色小鴨',180,'','head'],['halo','天使光環',350,'','head'],
+ ['party','派對帽',40,'','head'],['ear','貓耳朵',120,'','head'],['duck','黃色小鴨',180,'','head'],['halo','天使光環',350,'','head'],['mask','捕手面罩',150,'','head'],
  ['dive','潛水鏡',60,'','shades'],['heart','愛心眼鏡',100,'','shades'],['star','星星眼鏡',150,'','shades'],['mono','單片眼鏡',260,'','shades'],
  ['black','眼下黑膠',20,'','paint'],['cat','貓鬍鬚',40,'','paint'],['bolt','閃電彩繪',80,'','paint'],
  ['bow','紅領結',40,'','neck'],['scarf','加油圍巾',70,'','neck'],['lei','花圈',90,'','neck'],['medal','大金牌',400,'','neck'],
  ['band','紅白護腕',30,'','wrist',['#ff5a45','#fff']],['rain','彩色手環',50,'','wrist',['#ffd23e','#35b56a','#3f8fe8']],['watch','大金錶',900,'','wrist',['#ffcf3a']],
  ['bag','小學生書包',60,'','back'],['guitar','吉他',300,'','back'],['bfly','蝴蝶翅膀',500,'','back'],['jet','噴射背包',1500,'','back'],
  ['shoeB','天空藍球鞋',60,'','shoe','#4cb8ff'],['shoeG','青蛙綠球鞋',60,'','shoe','#58cf5a'],['shoeAu','黃金球鞋',1000,'','shoe','#e0a21c'],
+ // 手上拿的，家門口和贏球畫面看得到，打架時會先放下
+ ['hbat','拄著球棒',30,'','hold'],['hstick','加油棒',40,'','hold'],['hball','一桶棒球',60,'','hold'],['hbase','抱著壘包',80,'','hold'],['hflag','加油大旗',100,'','hold'],['hhorn','大聲公',120,'','hold'],['hbase2','頭頂壘包',150,'','hold'],['hhome','拔走的本壘板',300,'','hold'],
  // 平常站著的樣子，在家門口看得到
  ['hips','手插腰',30,'','stand'],['cross','雙手抱胸',60,'','stand'],['warm','原地熱身',80,'','stand'],['toss','拋球玩',100,'','stand'],['phone2','滑手機',120,'','stand'],['nap','站著打瞌睡',150,'','stand'],['shoulder','扛著球棒',200,'','stand'],
  // 招牌動作：點自己、贏球和打贏架的時候會做
  ['thumb','比讚',40,'','sig'],['hop','握拳跳',80,'','sig'],['sky','手指天空',120,'','sig'],['flex','秀肌肉',180,'','sig'],['dance','左右搖擺',250,'','sig'],['spin','原地轉圈',350,'','sig'],['toss2','甩棒',600,'','sig'],['flip','後空翻',1200,'','sig']];
 // 打扮自己的分頁：代號、名字、裡面有哪幾格。free 是一開始就有、不用錢的那個
-const TABS=[['act','動作',['stand','sig']],['hd','頭上',['head']],['fc','臉上',['shades','paint']],['bd','身上',['neck','back']],['hf','手腳',['wrist','shoe']]];
-const SLOT={stand:['平常站著','輕鬆站'],sig:['招牌動作（點自己、贏球時會做）','揮手'],head:['頭上'],shades:['眼睛'],paint:['臉上彩繪'],neck:['脖子'],back:['背後'],wrist:['手腕'],shoe:['球鞋']};
+const TABS=[['act','動作',['stand','sig']],['hd','頭上',['head']],['fc','臉上',['shades','paint']],['bd','身上',['neck','back']],['hd2','手上',['hold']],['hf','手腳',['wrist','shoe']]];
+const SLOT={stand:['平常站著','輕鬆站'],sig:['招牌動作（點自己、贏球時會做）','揮手'],head:['頭上'],shades:['眼睛'],paint:['臉上彩繪'],hold:['手上拿的','空手'],neck:['脖子'],back:['背後'],wrist:['手腕'],shoe:['球鞋']};
 const BY=Object.fromEntries(LIST.map(x=>[x[0],x]));
 
 /* ==================== 2D：臉上，256×256 的格子，3D 的臉也用這張 ==================== */
@@ -64,6 +66,21 @@ function pose(id,t){const o={L:REST,R:RESTR,dy:0,rot:0,tilt:0,feet:0};switch(id)
  case'toss2':{const u=t%2.2;o.it='bat';if(u<.35){o.R=[[24,210],[16,184]];o.a=.5}else{const k=Math.min(1,(u-.35)/1.1);o.R=[[24,158],[38,118]];o.fly=k;o.L=[[32,206],[-4,226]]}break}
  case'flip':{const u=Math.min(1,(t%1.5)/.95);o.rot=-u*u*(3-2*u);o.dy=sin(u*Math.PI)*120;o.L=o.R=u>0&&u<1?[[20,200],[8,226]]:[[26,160],[34,118]];break}}
  return o}
+/* 手上拿的東西。m 是拿法：hand 右手、two 兩手各一個、hug 抱在胸前、top 頂在頭上。P 是平常的手勢，r 是做動作時東西轉多少 */
+const HOLD={hbat:{m:'hand',R:[[20,206],[26,222]],r:[.12,0,2.95]},hstick:{m:'two',r:[-.15,0,-.3]},hball:{m:'hand',R:[[16,208],[20,232]],r:[0,0,0]},hbase:{m:'hug',r:[.1,0,.2]},hflag:{m:'hand',R:[[26,206],[34,174]],r:[-.1,0,-.12]},hhorn:{m:'hand',R:[[32,196],[6,158]],fr:1,r:[-.1,1.05,0]},hbase2:{m:'top'},hhome:{m:'hug',r:[.1,0,.2]}};
+// 把拿東西的手勢加到動作上。sig 是正在做招牌動作：手照動作走，東西跟著右手
+function carry(o,id,sig,t){const h=HOLD[id];if(!h||o.it)return o;o.hold=id;if(h.m==='top'){if(!o.rot)o.L=o.R=[[32,136],[13,70]];o.f=o.fr=0;return o}if(sig){o.hang=1;return o}
+ if(h.m==='hug'){o.L=[[20,214],[-4,214]];o.R=[[20,214],[-5,214]];o.f=1;o.z2=.15}else if(h.m==='two'){const a=sin(t*6)*9;o.L=[[24,204],[22+a,172]];o.R=[[24,204],[22+a,172]];o.f=0}else{if(o.f)o.L=REST;o.R=h.R;o.f=0;o.fr=h.fr}return o}
+// 一個東西的形狀，原點是手掌（頂在頭上的是頭頂）。two 的左右手顏色不同
+function held(id,T,sweep,sph,at,c,bat,s=1){const cyl=(a,b,h,n=14,...x)=>new T.CylinderGeometry(a,b,h,n,...x),box=(x,y,z)=>new T.BoxGeometry(x,y,z);switch(id){
+ case'hbat':return[[sweep([[0,-.1,0],[0,.2,0],[0,.78,0]],[.045,.1],.1,{n:12,m:12}),bat[0]],[at(sph(.065).scale(1,.6,1),0,-.11,0),bat[1]]];
+ case'hstick':return[[sweep([[0,-.12,0],[0,.3,0],[0,.72,0]],.1,.1,{n:8,m:10}),s<0?'#3f8fe8':'#ff5a45'],[at(cyl(.106,.106,.07),0,.36,0),'#fffdf2']];
+ case'hball':return[[at(cyl(.25,.19,.36),0,-.4,.03),'#3f8fe8'],[at(cyl(.262,.262,.06),0,-.24,.03),'#fffdf2'],[sweep([[-.23,-.22,.03],[-.17,-.03,.03],[0,.02,.03],[.17,-.03,.03],[.23,-.22,.03]],.022,.022,{n:10,m:6}),'#56636f'],...[[-.1,-.2,.1],[.1,-.2,.1],[0,-.2,-.08],[0,-.13,.04]].map(([x,y,z])=>[at(sph(.1),x,y,z),'#ffffff'])];
+ case'hbase':return[[box(.74,.74,.17),'#ffffff'],[at(box(.12,.76,.19),0,0,0),'#dfe7ec']];
+ case'hbase2':return[[at(box(.84,.19,.8),0,.1,0),'#ffffff'],[at(box(.86,.05,.1),0,.1,0),'#dfe7ec']];
+ case'hhome':{const q=new T.Shape();q.moveTo(-.38,.34);q.lineTo(.38,.34);q.lineTo(.38,-.05);q.lineTo(0,-.42);q.lineTo(-.38,-.05);q.closePath();return[[new T.ExtrudeGeometry(q,{depth:.12,bevelEnabled:false}).translate(0,0,-.06),'#ffffff'],[at(sph(.07).scale(1.5,.8,.5),-.2,-.28,.07),'#b5713a'],[at(sph(.05).scale(1.4,1,.5),.24,.22,.07),'#b5713a']]}
+ case'hflag':return[[sweep([[0,-.45,0],[0,.5,0],[0,1.2,0]],.03,.03,{n:6,m:8}),'#e8b266'],[at(sph(.06),0,1.22,0),'#ffd23e'],[at(box(.72,.5,.03),.38,.9,0),c],[at(box(.72,.12,.04),.38,.9,0),'#fffdf2']];
+ case'hhorn':return[[at(cyl(.09,.24,.36).rotateX(-Math.PI/2),0,.1,.2),'#fffdf2'],[at(cyl(.25,.25,.07).rotateX(Math.PI/2),0,.1,.39),'#ff5a45'],[at(cyl(.17,.17,.02).rotateX(Math.PI/2),0,.1,.43),'#39434f'],[at(cyl(.11,.11,.14).rotateX(Math.PI/2),0,.1,-.03),'#ff5a45'],[at(box(.06,.14,.07),0,-.04,0),'#39434f']]}}
 // 一個動作做多久（秒）
 const DUR={flip:1.5,toss2:2.2,spin:Math.PI/4*3,hop:Math.PI/7*4};
 /* ==================== 3D：家門口、打架和坐板凳時的自己 ==================== */
@@ -73,6 +90,7 @@ function gear(f,T,q,bake,sph,at,cap){const B=(a,p)=>p.add(bake(a,.02)),cyl=(a,b,
  if(f.hat==='ear')B([-1,1].flatMap(s=>[[at(new T.ConeGeometry(.16,.36,4),s*.26,.42,0),'#39434f'],[at(new T.ConeGeometry(.09,.22,4),s*.26,.41,.08),'#ff9fc0']]),q.C);
  if(f.hat==='duck')B([[at(sph(.2).scale(1,.7,1.2),0,.5,-.02),'#ffd23e'],[at(sph(.13),0,.69,.12),'#ffd23e'],[at(sph(.06).scale(1.3,.5,1),0,.67,.26),'#ff8a1e']],q.C);
  if(f.hat==='halo')B([[at(tor(.27,.04),0,.66,0),'#ffe066']],q.C);
+ if(f.hat==='mask'){const c='#39434f',arc=(y,z)=>[sweep([[-.34,y,.19],[-.2,y,z-.05],[0,y,z],[.2,y,z-.05],[.34,y,.19]],.026,.026,{n:10,m:6}),c];B([[sweep(Array.from({length:13},(_,i)=>{const a=i*Math.PI/6,x=Math.sin(a)*.35;return[x,-.09+Math.cos(a)*.27,.46-x*x*2.2]}),.045,.045,{n:20,m:6}),'#e0322b'],arc(.07,.49),arc(-.2,.5),[sweep([[0,.17,.45],[0,-.1,.53],[0,-.35,.45]],.026,.026,{n:8,m:6}),c],...[-1,1].map(s=>[sweep([[s*.34,-.02,.22],[s*.43,.02,0],[s*.3,.08,-.32]],.03,.03,{n:8,m:6}),'#e0322b'])],q.C)}
  if(f.neck==='bow')B([[at(new T.ConeGeometry(.1,.17,10).rotateZ(-Math.PI/2),-.1,.42,.25),'#ff5a45'],[at(new T.ConeGeometry(.1,.17,10).rotateZ(Math.PI/2),.1,.42,.25),'#ff5a45'],[at(sph(.05),0,.42,.27),'#d9382a']],q.B);
  if(f.neck==='scarf')B([[at(tor(.25,.085),0,.5,.02),cap],[at(new T.BoxGeometry(.14,.36,.06),.14,.28,.27),cap]],q.B);
  if(f.neck==='lei')B(Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return[at(sph(.075),Math.sin(a)*.27,.47-Math.cos(a)*.09,Math.cos(a)*.26+.03),['#ff7fb0','#fff','#ffd23e'][i%3]]}),q.B);
@@ -85,4 +103,4 @@ function gear(f,T,q,bake,sph,at,cap){const B=(a,p)=>p.add(bake(a,.02)),cyl=(a,b,
  const w=f.wrist&&BY[f.wrist]?.[5];if(w&&q.AL)for(const[a,s]of[[q.AL,-1],[q.AR,1]])B(w.map((c,i)=>q.arms?[at(cyl(.1,.1,w.length>1?.05:.09),0,.17-i*.05,0),c]:[at(cyl(.1,.1,w.length>1?.055:.09),s*.055,-.37+i*.055,0),c]),a)}
 // 招牌動作在 3D 用哪個姿勢（dugout.js 的 POSE）
 const ACT={thumb:'point',hop:'jump',sky:'sky',flex:'flex',dance:'dance',spin:'spin',toss2:'up',flip:'jump'};
-return{LIST,BY,TABS,SLOT,DUR,ACT,feat,neck,pose,gear}};
+return{LIST,BY,TABS,SLOT,DUR,ACT,feat,neck,pose,gear,HOLD,carry,held}};
