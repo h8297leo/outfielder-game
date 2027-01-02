@@ -188,7 +188,7 @@ function cup(op,c){born();const r=R(),z=Z();if(!r||!HS())return op;const p=[[3,4
 function toPro(){const z=Z(),s=S(),r=s.rv;s.hm=z.mates.map(m=>({n:m.n,bro:m.bro||0,foe:m.foe||0}));if(!r)return;const d=z.draft?.L.find(p=>p.rv),me=z.T.findIndex(t=>t.f===z.club);let i=d?z.T.findIndex(t=>t.f===d.f):-1;if(i<0)i=pick(z.T.map((_,k)=>k).filter(k=>k!==me));
   const used=new Set(z.ros.flat());z.ros.forEach(L=>L.forEach((n,k)=>{if(n===r.n){const x=NM.find(q=>!used.has(q)&&q!==z.me.n)||n+'二號';used.add(x);L[k]=x}}));
   const no=i===me?K.F8.indexOf(z.me.pos):-1;z.ros[i][[3,2,4,5].find(k=>k!==no&&!z.fe[z.ros[i][k]])??3]=r.n;delete z.fe[r.n]}
-const perf=g=>{const t=g.t;return!g.in&&!t.pa||Z().bn?(t.bw?3:1):t.hr||t.h>1||t.sp>1||g.first&&g.pos==='P'&&g.th<=2?2:!t.h&&!t.bb&&!t.sp?0:1};
+const perf=g=>{const t=g.t;return!g.in&&!t.pa||Z().bn?(t.bw?3:1):t.hr||t.h>1||t.sp>1||g.first&&g.pos==='P'&&!g.job&&!g.pull&&g.th<=2||t.sv?2:!t.h&&!t.bb&&!t.sp?0:1};
 // 自己和他打完一場。第一次見面和高中最後一次會變成故事頁，其他時候是一句話
 function met(g,w,d){const r=R(),s=S(),z=Z();if(!r||g.opp!==team())return'';const even=g.us===g.th,first=!r.met;r.met=1;if(d||even)r.d++;else w?r.w++:r.l++;const near=even||r.w===r.l&&Math.abs(g.us-g.th)<2,last=HS()&&z.y===3&&z.cp?.c>2;
   if(g.t.bw||g.t.bl)rel(-1);if(g.rvr){r.hd||=[0,0];r.hd[0]+=g.rvr[0];r.hd[1]+=g.rvr[1]}
