@@ -617,6 +617,8 @@ function homeEnd(){if(W.has&&askB(4,W.out,.3,()=>{W.out=W.jo;homeEnd()}))return;
    球自動投，偶爾手滑；玩的是投手守備。W 從頭到尾都是你自己：x、y 位置，yaw、pit 看的方向，g 是要看的地方 */
 const ump=guy(2,0),fld=arm[1],dugout=new T.Group(),bench=[],junk=new T.Group();ump.G.scale.setScalar(1.45);let pfv=68,duT=9;
 bake([[at(new T.BoxGeometry(9,.25,3.2),0,2.75,0),'#b32614'],[at(new T.BoxGeometry(9,2.7,.2),0,1.35,1.5),'#8fa3b0'],[at(new T.BoxGeometry(.2,2.7,3),-4.4,1.35,0),'#8fa3b0'],[at(new T.BoxGeometry(.2,2.7,3),4.4,1.35,0),'#8fa3b0'],[at(new T.BoxGeometry(8,.18,.7),0,.62,.8),'#c98a3c'],[at(new T.BoxGeometry(9,.12,.12),0,1,-1.5),'#ffd23e']],.03,dugout);own.add(dugout);
+// 生涯買的座位放在板凳前面，是你的位置，所以那一格沒有隊友。對手的休息區沒有
+const seat=new T.Group();seat.position.set(-3,0,.1);seat.rotation.y=Math.PI-.6;seat.scale.setScalar(1.25);dugout.add(seat);
 bake([[new T.CylinderGeometry(.3,.22,.45,14),'#35a7e8']],.03,junk);own.add(junk);
 const DP=s=>[s*17,3.5],DUGL=['砸翻了便當，午餐沒了','水桶被打翻，大家都濕了','教練的帽子飛走了','飲料架倒了一排'];
 for(let i=0;i<5;i++){bench.push([guy(0,i),guy(1,i)]);bench[i].forEach(q=>q.G.scale.setScalar(1.35))}
@@ -624,7 +626,7 @@ const rattle=()=>{duT=0;shake=.25;sfx('drop');noise(300,2,1.4,.001,.3)};
 // 飛進休息區的球：s 是 1 往一壘側（對手），-1 往三壘側（我們）
 function dugPath(s,T0){const d=DP(s);return{k:'fast',px:d[0],pz:1.3,T:T0,t:0,at(u){const w=cl(u);return[mix(-.4,d[0],w),mix(17,d[1],w),mix(2.2,1.3,w)+6*w*(1-w)]}}}
 function drawDug(){const s=pit()?1:-1,d=DP(s),a=Math.atan2(-d[0],-(18.4-d[1]));dugout.position.set(d[0],0,-d[1]);dugout.rotation.y=Math.atan2(d[0],18.4-d[1]);duT+=1/60;
-  const c=Math.cos(dugout.rotation.y),n=Math.sin(dugout.rotation.y);bench.forEach((b,i)=>{const q=b[pit()?1:0],o=(i-2)*1.5,hit=duT<2.4;q.x=d[0]+o*c+.55*n;q.y=d[1]+o*n-.55*c;q.face=dugout.rotation.y+Math.PI;q.pose=hit?(i===2?'fall':i%2?'jump':'dodge'):i===3?'hips':'sit';q.mood=hit?(i===2?'dizzy':'shout'):'normal';
+  const c=Math.cos(dugout.rotation.y),n=Math.sin(dugout.rotation.y);const sit=!pit()&&X.mo.chair;X.chairs.put(seat,sit||'',.035);bench.forEach((b,i)=>{const q=b[pit()?1:0];if(sit&&i===0){q.G.visible=false;return}const o=(i-2)*1.5,hit=duT<2.4;q.x=d[0]+o*c+.55*n;q.y=d[1]+o*n-.55*c;q.face=dugout.rotation.y+Math.PI;q.pose=hit?(i===2?'fall':i%2?'jump':'dodge'):i===3?'hips':'sit';q.mood=hit?(i===2?'dizzy':'shout'):'normal';
     if(phase==='riot'){const u=cl((ph-i*.07)/1.75)*.8,tx=(i-2)*1.1,ty=pit()?17.2:17;q.x=mix(q.x,tx,u);q.y=mix(q.y,ty,u);q.pose='run';q.mood='shout';pose(q,.25);q.G.rotation.y=Math.atan2(tx-q.x,q.y-ty)}else pose(q,.2)});
   junk.visible=true;const u=Math.min(duT,1.1),h=duT<1.1?1.2+5*u-4.9*u*u:.25;junk.position.set(d[0]-1.6*c*(1-u*.5)-2*n*u,Math.max(.25,duT>5?.25:h),-(d[1]-1.6*n)-2.2*u*c);junk.rotation.set(duT<9?u*7:0,0,u*4)}
 const stand=()=>W={x:0,y:18.1,yaw:Math.PI,pit:-.03,t:0,T:1,m:0,has:1,ball:[0,0,1],arr:{},g:[0,0,1.2],zm:.5};

@@ -64,6 +64,7 @@ GitHub 的 `main` 是唯一的最新版。電腦或其他地方的副本都只�
 | `body.js` | 家門口和贏球畫面上的人物（自己和另一半），造型跟 `dugout.js` 的角色一樣，手臂可以擺動作。由 `house.js` 建立 |
 | `wear.js` | 生涯的裝飾品和人物動作：名單、價錢、樣子和姿勢。由 `career.js` 建立，存在存檔的 `own` 和 `eq` |
 | `shapes.js` | 有造型的手套、球棒和比賽用球（平底鍋、熱狗、板球等），賽季和生涯共用。`season.js` 的 `ITEMS` 用 `m`、`pro.js` 的 `SHOP` 用第 7 格指定造型 |
+| `chairs.js` | 生涯休息室的座位：名單、價錢和造型在最上面。家裡試看、球員卡和比賽的休息室共用。由 `index.html` 建立，其他檔案用 `X.chairs`，正在用的是 `X.mo.chair` |
 | `shelf.js` | 生涯的獎盃獎項收藏櫃，只讀存檔，不另外存東西。由 `house.js` 建立 |
 | `parks.js` | 12 支電腦球隊的主場外觀，賽季打客場才出現 |
 | `squad.js` | 生涯職棒請的啦啦隊：樣子、站位和舞步在最上面。由 `index.html` 的 `X.squad(顏色)` 建立，`season.js` 的 `dress()` 開關 |

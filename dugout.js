@@ -169,6 +169,9 @@ const bangs=[];for(let i=0;i<17;i++){const s=new T.Sprite(M.bang);s.visible=fals
 const frame=new T.Group(),fans=[];root.add(frame);bake([[new T.BoxGeometry(9,.42,.1),'#1b4f9c'],[at(new T.BoxGeometry(9,.07,.12),0,-.24,0),'#ffd23e']],.012,frame).position.set(0,1.12,-1);const rail=bake([[new T.CylinderGeometry(.035,.035,9,8).rotateZ(Math.PI/2),'#ffd23e'],...[-3,-2,-1,0,1,2,3].map(i=>[at(new T.CylinderGeometry(.022,.022,1,8),i*.55+.27,-.5,0),'#ffd23e'])],.01,frame);
 for(let i=0;i<4;i++){const g=bake([[sph(.17),i%2?'#c98f62':'#ffcfa3'],[at(sph(.182,0,7,0,1.6),0,.01,0),'#1d62d8'],[at(sph(.02),0,.19,0),'#1d62d8'],[sweep([[0,-.1,0],[0,-.5,0]],[.13,.26],.16,{n:6,m:10}),'#ffffff']],.012,frame);fans.push(g)}
 
+// 生涯買的座位（X.mo.chair，造型在 chairs.js）：取代最右邊那個隊友，那是你的位置。只在休息室往外看的畫面出現，打架時收起來
+const SQ=new T.Quaternion().setFromEuler(new T.Euler(.32,-.5,0)),seat=new T.Group();seat.visible=false;root.add(seat);
+
 /* ==================== 鏡頭 ==================== */
 const DUG=[-17,4],cf={x:0,y:14,z:1.4,w:7},cw={...cf};let view='dug',snapC=1,over01=0,shake=0;
 const focus=(x,y,w=5,z=1.5)=>{cw.x=x;cw.y=y;cw.w=w;cw.z=z};
@@ -179,7 +182,8 @@ function camera(){const a=cam.aspect,P=V(DUG[0],2.3,-DUG[1]),tall=a<.8;
   const L=V(cf.x,cf.z-vh*(tall?(innerHeight<740?.02:.1):low?.13:a>1?-.02:.07),-cf.y),f2=46,W=cf.w,D2=Math.max(W/a,W*.62)/2/Math.tan(f2*Math.PI/360),P2=V(cf.x*.7,D2*.8,-cf.y+D2*.62+(tall?(innerHeight<740?.2:1.2):low?-1.3:-.6)),L2=V(cf.x*.7,0,-cf.y+(tall?(innerHeight<740?.2:1.2):low?-1.3:-.6));
   const u=over01<.005?0:over01>.995?1:over01,fv=mix(f1,f2,u);P.lerp(P2,u);L.lerp(L2,u);if(shake>0){P.x+=rnd(-.08,.08);P.y+=rnd(-.08,.08)}
   cam.position.copy(P);cam.up.set(0,1,0);cam.lookAt(L);if(Math.abs(cam.fov-fv)>.005){cam.fov=fv;cam.updateProjectionMatrix()}cam.updateMatrixWorld();dome.position.copy(P);
-  frame.visible=u<.35&&M0!=='menu';if(frame.visible){const q=Math.tan(fv*Math.PI/360);frame.position.copy(P);frame.quaternion.copy(cam.quaternion);frame.scale.set(q*2,q*2,2);frame.position.y+=0;rail.position.set(0,a<.8?-.47:-.7,-1.03);frame.children[0].position.y=a<.8?1.13:1.2;const n=a<.8?3:4;fans.forEach((g,i)=>{g.visible=i<n;const wd=Math.min(a,1.5);g.scale.setScalar(.62);g.position.set((i-(n-1)/2)*wd*(n===3?.66:.38),(a<.8?-.4:-.62)+Math.max(0,Math.sin(X.time()*(phase==='banter'?9:3)+i*2))*(phase==='banter'?.07:.025),-1.02-i*.01)})}}
+  frame.visible=u<.35&&M0!=='menu';const sit=frame.visible&&M0==='play'&&X.mo.chair?X.chairs.put(seat,X.mo.chair,.035):null;seat.visible=!!sit;if(frame.visible){const q=Math.tan(fv*Math.PI/360);frame.position.copy(P);frame.quaternion.copy(cam.quaternion);frame.scale.set(q*2,q*2,2);frame.position.y+=0;rail.position.set(0,a<.8?-.47:-.7,-1.03);frame.children[0].position.y=a<.8?1.13:1.2;const n=a<.8?3:4;if(sit){const k=q*1.75,sz=a<.8?.2:.27;seat.scale.setScalar(k*sz);pv.set(Math.min(a,1.5)*(a<.8?.62:.6)*k,(a<.8?-.6:-.9)*k,-1.75).applyQuaternion(cam.quaternion);seat.position.copy(P).add(pv);seat.quaternion.copy(cam.quaternion).multiply(SQ)}
+  fans.forEach((g,i)=>{g.visible=i<n-(sit?1:0);const wd=Math.min(a,1.5);g.scale.setScalar(.62);g.position.set((i-(n-1)/2)*wd*(n===3?.66:.38),(a<.8?-.4:-.62)+Math.max(0,Math.sin(X.time()*(phase==='banter'?9:3)+i*2))*(phase==='banter'?.07:.025),-1.02-i*.01)})}}
 const pv=V(0,0,0);function bubble(i,q,s){const e=says[i];if(!s){if(!e.hidden)e.hidden=true;return}txt(e,s);pv.set(q.x,q.z+2.75,-q.y).project(cam);const w=innerWidth,h=innerHeight;if(e.hidden)e.hidden=false;const bw=e.offsetWidth,bh=e.offsetHeight,low=h<560,x=cl((pv.x*.5+.5)*w-bw/2,low?Math.min(340,w*.44)+18:8,w-bw-(low?118:8)),y=cl((.5-pv.y*.5)*h-bh-10,low?8:h<740&&w<h?100:176,h*.62);e.style.transform=`translate(${x|0}px,${y|0}px)`}
 
 /* ==================== 場上事件 ====================
