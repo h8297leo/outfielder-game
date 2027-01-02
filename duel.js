@@ -143,7 +143,7 @@ let ev='';const EVK={hr:'hr',h:'hit',k:'k',sk:'k',cs:'cs',sb:'sb',sl:'slip',hbp:
 const inc=(k,n=1)=>{S.st[k]=(S.st[k]||0)+n;if(n&&EVK[k]&&!(k==='h'&&ev==='hr'))ev=EVK[k];if(k==='oej')ev=''};
 const gap=()=>S.us-S.opp,load=()=>S.bases.every(x=>x),luck=p=>Math.random()<p;
 // 對手開口：h 是 1 由打者說，0 由投手說。先講剛發生的事，再看比數和死對頭，不然各隊講自己的特色
-function foeSay(h){if(h&&A.who===S.rvn&&luck(.8))return fresh(S.rvs);const L=h?TK.BAT:TK.PITCH,t=S.tk||{},q=ev;ev='';if(q&&L[q]&&luck(.75))return fresh(L[q],t[q]);if(!h&&A.s===2)return fresh(L.two);if(h&&load()&&luck(.4))return fresh(L.load);if(S.riv&&luck(.25))return fresh(L.riv);if(Math.abs(gap())>=3&&luck(.3))return fresh(gap()<0?L.lead:L.trail);const own=h?t.h:S.trash;return own&&luck(.65)?fresh(own):fresh(L.any)}
+function foeSay(h){if(h&&A.who===S.rvn&&luck(.8))return fresh(S.rvs);const L=h?TK.BAT:TK.PITCH,t=S.tk||{},q=ev;ev='';if(q&&L[q]&&luck(.75))return fresh(L[q],t[q]);if(!h&&A.s===2)return fresh(L.two);if(h&&load()&&luck(.4))return fresh(L.load);if(S.riv&&luck(.25))return fresh(S.rvl&&luck(.6)?S.rvl:L.riv);if(Math.abs(gap())>=3&&luck(.3))return fresh(gap()<0?L.lead:L.trail);const own=h?t.h:S.trash;return own&&luck(.65)?fresh(own):fresh(L.any)}
 // 我們的打者挑釁
 // 賽季裝了嗆聲風格時，大多數的話都用那個風格講
 const styL=(k,p=.85)=>{const l=S.sea&&X.smack?.(k)||[];const ok=l.length&&luck(p);if(A)A.sty=ok&&X.mo.sty||'';return ok?l:null},
