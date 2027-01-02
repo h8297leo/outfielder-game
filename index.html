@@ -305,6 +305,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <script src="coach.js"></script>
 <script src="words.js"></script>
 <script src="home.js"></script>
+<script src="save.js"></script>
 <script>
 if(!window.THREE)document.getElementById('load').textContent='3D 元件沒有載入，請確認網路後重新整理。';
 else setTimeout(()=>{
@@ -329,7 +330,7 @@ const DT=1/60,WH=3,BASE=[[0,0],[19.4,19.4],[0,38.8],[-19.4,19.4],[0,0]],BN=['','
 /* 板球日的圓形場：白線是圓心 (0,30)、半徑 73 的圓，本壘在場內，四面都能打。RO 開著時沒有界外，多四個守備員 */
 let RO=0;const RC=[30,73],PX={SL:{n:'左側外野',r:50,a:-84},SR:{n:'右側外野',r:50,a:84},BL:{n:'左後外野',r:30,a:-142},BR:{n:'右後外野',r:30,a:142}};
 const fence=(x,y)=>{if(RO){const r=hyp(x,y)||1,b=y/r*RC[0];return b+Math.sqrt(b*b+RC[1]*RC[1]-RC[0]*RC[0])}const r=hyp(x,y)||1,u=x/r,v=y/r,a=u*u/5776+v*v/5929,b=-90*v/5929,c=2025/5929-1;return(-b+Math.sqrt(b*b-4*a*c))/(2*a)};
-const store={get(k,d){try{return JSON.parse(localStorage.getItem('grass3d_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('grass3d_'+k,JSON.stringify(v))}catch{}}};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('grass3d_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('grass3d_'+k,JSON.stringify(v))}catch{store.bad?.()}}};
 const DIF={easy:{n:'新手',reach:1.5,aid:1,run:6.9,arm:38,m:[-.95,-.1],hint:1},mid:{n:'一般',reach:1.15,aid:1,run:7.5,arm:36,m:[-.8,.05],hint:0},pro:{n:'職棒',reach:.95,aid:0,run:8,arm:35,m:[-.65,.15],hint:0}};
 const POS={LF:{n:'左外野',r:85,a:-27},CF:{n:'中外野',r:95,a:0},RF:{n:'右外野',r:85,a:27}},POSR={LF:{...POS.LF,r:70,a:-34},CF:{...POS.CF,r:80},RF:{...POS.RF,r:70,a:34},...PX},PS=()=>RO?POSR:POS;
 const saveOpt=()=>store.set('opt',{...opt,...SN?.keep,...CR?.keep,...CO?.keep});let SN=null,CR=null;// SN 是賽季模式，在 season.js；CR 是生涯模式，在 career.js
@@ -1089,6 +1090,7 @@ CO=window.makeCoach?.({...TOOLS,DG,DL,startG,startP,coverGo,coverYaw,bp,intercep
 $('reT').onclick=$('goT').onclick=()=>{const k=opt.side;home();CO?.run(k)};
 window.makeWords?.(TOOLS);// 棒球小知識，在 words.js
 window.makeHome?.(TOOLS);// 加到主畫面的教學，在 home.js
+window.makeSave?.(TOOLS);// 備份進度，在 save.js
 home();show('start');$('load').remove();
 const boot=d=>{if(d?.g){const s=JSON.parse(d.g);if(!s.k)return;CO?.stop();S=s;mode='play';opt.side=S.inf?'in':'out';sideUI();show('');ask()}};
 window.claude?.hot?.snapshot?.(()=>mode==='play'&&S?.game&&S.snap?{g:S.snap}:{});
