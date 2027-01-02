@@ -107,17 +107,25 @@ function ask(o,k){const s=CFG.ask[k]?.[1];if(!s||o.x||left(o)<1||full(o))return;
 const arbR=o=>{const c=Z().con.sal,[l,x,y]=CFG.limit,a=Math.max(o.sal,o.ov?r10(c*(1-(c>l?y:x))):0);/* 砍超過減薪上限的，最多只能判到上限 */return[a,Math.max(a,Math.min(P.top,Math.max(o.a||0,r10(a*CFG.arb.min))))]};
 function judge(){const z=Z(),A=CFG.arb,Y=z.pp.slice(-3),n=crowns(z.pp.at(-1)),st=Y.length>2?Y.filter(x=>x.pf>=60).length/3:0,ej=z.pp.at(-1)?.L?.ej||0,p=yp()/100,W=[[p*A.pf,`今年成績${p>=.7?'很好':p>=.45?'還可以':'普通'}`],[Math.min(1,n/5)*A.aw,n?`拿了 ${n} 個獎`:'沒有拿獎'],[st*A.st,st===1?'連續三年都穩定':'還要看能不能穩定'],[-Math.min(1,ej/4)*A.ej,ej?`被趕出場 ${ej} 次，扣一點`:'']];
  return[cl(A.base+W.reduce((a,x)=>a+x[0],0)+rnd(-A.luck,A.luck),0,1),W.map(x=>x[1]).filter(Boolean).join('，')]}
-/* 以前的仲裁沒有看原本的年薪，常常砍掉一大半。打開生涯時從新聞找出來，補到那年冬天老闆最多肯給的價錢，少領的也補。新聞改掉就不會再補一次 */
+/* 以前的仲裁沒有看原本的年薪，常常砍掉一大半。打開生涯時從新聞找出來，年薪補到「老闆最多肯給」和「被砍到」的中間（作者定的），但不低於原本的年薪；受影響的每一年，少領的也照中間補。新聞改掉就不會再補一次 */
 const BAD=/^年薪仲裁結果出來了，年薪 (\d+) 萬，少了 (\d+)%/;
-function repair(){const z=Z();if(z?.stage!=='pro'||!z.con||!z.pp?.length)return'';const L=(z.news||[]).map((s,i)=>[i,...(String(s).match(BAD)||[]).slice(1).map(Number)]).filter(x=>x.length>1);if(!L.length)return'';
+// 第一版直接補到最高，太多了，照中間改回來。s 是補到多少、m 是還了多少，由 m 推回原本的年薪 B（砍完大約剩 55%）
+const TOO=/^聯盟承認仲裁算錯了，你的年薪補回 (\d+) 萬，少領的 (\d+) 萬/,cut1=.55,mid=(a,b)=>Math.ceil((a+b)/20)*10;
+function redo(i,s,m){const z=Z(),c=z.con,k=c.ag?1-CFG.cut:1;if(c.sal!==s)return'';const g=m/k,paid=g>s*.6,B=paid?(2*s-g)/(1+cut1):s-g,S=B*cut1,n=Math.min(s,Math.max(r10(B),mid(s,S))),y=Math.round((mid(s,B)-B+(paid?n-S:0))*k);
+ c.sal=n;z.money=Math.max(0,z.money+y-m-(!paid&&z.ph!=='off'?Math.round((s-n)*k):0));return said(i,n,y)}
+// 寫成新聞，也當成卡片上的字
+function said(i,n,m){const z=Z();if(z.ph==='deal'&&z.dl?.k==='home'&&z.of?.[0])z.of=[homeO()];/* 正在談下一張約，球隊照補回的年薪重新開價 */const T=`仲裁重新算過，你的年薪改成 ${wan(n)}`+(m?`，以前少領的總共還你 ${wan(m)}`:'');z.news.splice(i,1);z.news.unshift(T);K.save();return T}
+function repair(){const z=Z();if(z?.stage!=='pro'||!z.con||!z.pp?.length)return'';const T0=(z.news||[]).findIndex(s=>TOO.test(s));if(T0>=0)return redo(T0,...z.news[T0].match(TOO).slice(1).map(Number));const L=(z.news||[]).map((s,i)=>[i,...(String(s).match(BAD)||[]).slice(1).map(Number)]).filter(x=>x.length>1);if(!L.length)return'';
  const c=z.con,S=L[0][1],now=c.sal===S,paid=!(now&&z.ph==='off'),over=now&&c.left<=0,keep={sal:c.sal,pp:z.pp,py:z.py,dl:z.dl,of:z.of},was=Math.max(...L.map(x=>x[1]/(1-(x[2]+.5)/100)));let s=was;
  if(over&&z.pp.length>1)z.pp=z.pp.slice(0,-1);z.py=z.pp.at(-1).y;c.sal=was;z.dl={k:'home'};const o=homeO();z.of=[o];const t=cards(o).map(x=>x[3]).sort((a,b)=>b-a).slice(0,CFG.cards).reduce((a,b)=>a+b,0);
  if(!o.ov)s=Math.max(s*(1-CFG.limit[1]),o.c+t);z.pp=keep.pp;z.py=keep.py;z.dl=keep.dl;z.of=keep.of;s=Math.min(P.top,Math.ceil(s*(1-(CLA.find(x=>x[0]===c.cl)?.[4]||0))/10)*10);
- c.sal=Math.max(keep.sal,s);let m=0;/* 只找到一次，可是前一年也拿了一堆獎，前一次的新聞大概被擠掉了，多補一年 */if(L.length<2&&crowns(z.pp.at(over?-3:-2))>2)m+=Math.max(0,Math.round(s-was));L.forEach((x,i)=>{if(i||paid)m+=Math.max(0,Math.round((s-x[1])*(c.ag?1-CFG.cut:1)))});z.money+=m;K.trust(-CFG.arbT);
- if(z.ph==='deal'&&z.dl?.k==='home'&&z.of?.[0])z.of=[homeO()];/* 正在談下一張約，球隊照補回的年薪重新開價 */
- const T=`聯盟承認仲裁算錯了，你的年薪補回 ${wan(c.sal)}`+(m?`，少領的 ${wan(m)}也還你`:'');for(const[i]of L.slice(1))z.news[i]='以前那次仲裁也算錯了，聯盟已經道歉';z.news[L[0][0]]=T;z.news.unshift(...z.news.splice(L[0][0],1));K.save();return T}
+ const n=Math.max(keep.sal,Math.min(s,Math.max(r10(was),mid(s,S))));c.sal=n;let m=0;/* 只找到一次，可是前一年也拿了一堆獎，前一次的新聞大概被擠掉了，多補一年 */if(L.length<2&&crowns(z.pp.at(over?-3:-2))>2)m+=Math.max(0,Math.round(mid(s,was)-was));L.forEach((x,i)=>{if(i||paid)m+=Math.max(0,Math.round(((i?mid(s,x[1]):n)-x[1])*(c.ag?1-CFG.cut:1)))});z.money+=m;K.trust(-CFG.arbT);
+ for(const[i]of L.slice(1))z.news[i]='以前那次仲裁也算錯了，聯盟已經道歉';return said(L[0][0],n,m)}
+// 談過的合約，記在 cx：打完第幾季、球隊、原本年薪、新年薪、幾年、球隊最後開多少、你最高喊多少、h 1 仲裁 2 換隊
+const hist=()=>{const L=Z().cx||[];return L.length?`<h3>合約紀錄</h3><div>${L.slice().reverse().map(x=>`<div class="ln"><span>第 ${x.y} 季打完，${x.t}<small>${x.h===1?'仲裁，':x.h===2?'換隊，':''}原本 ${wan(x.was)}，球隊開 ${wan(x.o)}${x.a?`，你喊到 ${wan(x.a)}`:''}</small></span><em>${wan(x.sal)}${x.n>1?`<small>${x.n} 年約</small>`:''}</em></div>`).join('')}</div>`:''};
 // 簽約。con 是新合約
 function done(k,con,how){const z=Z(),o=z.of[k],a=z.con.sal,d=Math.round((con.sal/a-1)*100),fa=z.dl.k==='fa',mv=o.i!==mi(),t=nm(o.i),q=!o.n&&!o.u.length&&!how;if(fa)z.fa0=z.pp.length;const oldT=nm(mi());z.dl=null;at=0;
+ (z.cx||=[]).push({y:z.pp.length,t:z.T[o.i].s,was:a,sal:con.sal,n:con.left,o:o.sal,a:o.a||0,h:how?1:mv?2:0});
  if(q&&!mv)K.trust(CFG.quick);if(how)K.trust(CFG.arbT);
  K.news(`${how||(mv?'簽下新合約':q?'一次就簽名':'談了好幾次終於簽名')}，${con.left>1?con.left+' 年約，':''}年薪 ${wan(con.sal)}，${d>0?'漲了 '+d+'%':d<0?'少了 '+-d+'%':'跟去年一樣'}（記者猜的）`);
  if(fa&&mv&&z.age+1<P.old)K.news(t+'照規定，把明年一個選秀權補償給'+oldT);sign(k,con)}
@@ -177,4 +185,4 @@ function click(d,has){const z=Z(),tr=()=>{K.render();document.getElementById('ca
  if(has('dlr')){if(kind()==='home'&&o.ov){z.dl={k:'free'};z.of=market('free');at=-1;if(!z.of.length)z.ph='none';K.save();K.go(z.ph)}return 1}
  if(has('dlj')){if(kind()==='home'&&left(o)<1){const[a,b]=arbR(o),[q,t]=judge(),s=Math.min(P.top,r10(a+(b-a)*q));K.news('仲裁委員說：'+t);done(0,{left:1,sal:s,cl:'',ag:SP.on('agent')?1:0,v:2},'仲裁結果出來了')}return 1}
  if(has('dls')){if(!o.x)done(at,{left:yr,sal:pay(o.sal),cl:cla,ag:SP.on('agent')?1:0,v:2});return 1}}
-return{repair,arbR,CFG,CLA,page,room:o=>tuOn()?tutor():room(o),rook,rookSign,begin,paint,click,wage,bonus,conX,faT,faIn,fix,ask,card,cards,pay}};
+return{hist,repair,arbR,CFG,CLA,page,room:o=>tuOn()?tutor():room(o),rook,rookSign,begin,paint,click,wage,bonus,conX,faT,faIn,fix,ask,card,cards,pay}};
