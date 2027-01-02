@@ -1,7 +1,7 @@
 /* 官網評論區和審核頁共用。資料放在 Firebase 的 Firestore：
    inbox 是剛送出、還沒審的留言，只有作者讀得到；comments 是作者審過的，大家都看得到。
    FB 是 Firebase 專案的公開設定，不是密碼，能不能讀寫由 firestore.rules 決定。projectId 空白時，官網不顯示評論區。 */
-window.FB={apiKey:'',authDomain:'',projectId:''};
+window.FB={apiKey:'AIzaSyAaMX9JEeuV31DW_ydFiObU4PDqijWiIIc',authDomain:'outfielder-games.firebaseapp.com',projectId:'outfielder-games'};
 window.BOARD=(()=>{
 const F=window.FB,N=12,T=200,root='projects/'+F.projectId+'/databases/(default)/documents',url='https://firestore.googleapis.com/v1/'+root,key='key='+encodeURIComponent(F.apiKey);
 const call=async(path,body,tok)=>{const r=await fetch(url+path,{method:body?'POST':'GET',headers:{...body&&{'Content-Type':'application/json'},...tok&&{Authorization:'Bearer '+tok}},body:body&&JSON.stringify(body)});if(!r.ok)throw Object.assign(new Error('firestore '+r.status),{status:r.status});return r.json()};
