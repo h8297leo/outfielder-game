@@ -8,10 +8,11 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
     function good(d) {
-      return d.keys().hasOnly(['n', 't', 'at']) && d.keys().hasAll(['n', 't', 'at'])
+      return d.keys().hasOnly(['n', 't', 'at', 's']) && d.keys().hasAll(['n', 't', 'at'])
         && d.n is string && d.n.size() >= 1 && d.n.size() <= 12
         && d.t is string && d.t.size() >= 1 && d.t.size() <= 200
-        && d.at is timestamp;
+        && d.at is timestamp
+        && (!('s' in d) || (d.s is int && d.s >= 1 && d.s <= 5));
     }
     // 還沒審的：誰都能送，只有作者能看和刪
     match /inbox/{id} {
