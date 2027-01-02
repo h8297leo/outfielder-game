@@ -68,7 +68,7 @@ function swap(i,a,j,b){const z=Z(),n=ros(i)[a],m=ros(j)[b],w=mi();for(const[k,x,
 const sub=(i,k,n)=>{ros(i)[k]=n;if(i===mi()&&k<21)mates()[k]=mk(n,slotP(k))};// 換掉名單上的一個人
 
 /* ==================== 新的一季 ==================== */
-function season(){const z=Z();z.py++;z.age=CFG.age+z.py-1;z.g=0;z.G=null;z.po=null;z.star=null;z.st=K.st0();z.sx=z.T.map(()=>({}));z.rec=z.T.map(()=>({w:0,l:0,t:0}));z.tm=z.T.map(()=>({rs:0,ra:0}));z.ph='reg';z.blk={};z.met=0;z.soc=1;z.wk=0;z.tr1=0;z.warn=0;z.lg=[];LV.seasonS();K.cards().season();AL.begin();
+function season(){const z=Z(),uh=z.py?UMPD.healN(UMPD.heal(UMPD.book(z,X.store))):'';if(uh)K.news(uh);z.py++;z.age=CFG.age+z.py-1;z.g=0;z.G=null;z.po=null;z.star=null;z.st=K.st0();z.sx=z.T.map(()=>({}));z.rec=z.T.map(()=>({w:0,l:0,t:0}));z.tm=z.T.map(()=>({rs:0,ra:0}));z.ph='reg';z.blk={};z.met=0;z.soc=1;z.wk=0;z.tr1=0;z.warn=0;z.lg=[];LV.seasonS();K.cards().season();AL.begin();
   z.ts.forEach((t,i)=>{if(z.py>1)t.s=cl(t.s+rnd(-.09,.09)+(.55-t.s)*.15,.36,.74)});z.money+=z.con.sal;
   // 同區 5 隊各 4 場，另一區 6 隊共 10 場
   const w=mi(),A=z.T.map((_,i)=>i).filter(i=>i!==w),same=A.filter(i=>div(i)===div(w)),far=K.shuf(A.filter(i=>div(i)!==div(w)));{/* 宿敵在另一區的話，也一定會碰到兩次 */const r=K.ST.rn?far.indexOf(K.ST.team()):-1;if(r>3)far.unshift(...far.splice(r,1))}z.sch=K.shuf([...same,...same,...same,...same,...far,...far.slice(0,4)]);plan();K.mods()}
@@ -152,7 +152,7 @@ function mySim(){const z=Z(),o=z.sch[z.g],s=z.st,n=Math.max(1,s.g),up0=K.starts(
   const on=(L.h||0)-(L.hr||0)+(L.bb||0);if(on&&Math.random()<.05+a.spd*.004+Math.min(.3,(s.sb+s.sx)/n*.4))c(Math.random()<.58+a.spd*.003?'sb':'cs');
   let[us,th]=score(mi(),o);us=Math.max(us+T(1,((L.h||0)-.8)*.3),L.rbi||0);if(us===th)us+=Math.random()<.5?1:0;w=Math.sign(us-th);
   if(Math.random()<.015+Math.min(.3,(s.bw+s.bl)/n*.35)){if(Math.random()<fightP()){c('bw');L.bp=3;z.wear+=CFG.wear.bw;ev.push('打贏一場架')}else{c('bl');L.bp=-1;hurt(CFG.wear.bl);ev.push('打架打輸了')}}
-  if(Math.random()<.012+Math.min(.2,s.uk/n*.25)){if(Math.random()<(s.uk?s.ukr/s.uk:.6)*.6+.2){c('uo');ev.push('還揍了一個主審，改判成功')}else{c('ux');c('ej');L.fn=CFG.fine+CFG.fine2;pay(L.fn);ev.push('亂揍主審被趕出去，罰 '+wan(L.fn))}}
+  if(Math.random()<.012+Math.min(.2,s.uk/n*.25)){UMPD.hit(UMPD.book(z,X.store),pick(UMPD.PRO));if(Math.random()<(s.uk?s.ukr/s.uk:.6)*.6+.2){c('uo');ev.push('還揍了一個主審，改判成功')}else{c('ux');c('ej');L.fn=CFG.fine+CFG.fine2;pay(L.fn);ev.push('亂揍主審被趕出去，罰 '+wan(L.fn))}}
   if(up0&&z.me.pos!=='P'&&Math.random()<.7){L.fc=L.ch=1;L.fs=cl((s.fn?s.fp/s.fn:58+a.dive*.2)*.7+(58+a.dive*.25)*.3+rnd(-16,16),0,100);if(L.fs<38)c('e')}else L.ch=1;
   const A=box(mi(),us,L),B=box(o,th),P=hurl(mi(),B,th,w,own);bank(mi(),A);bank(o,B);riot(mi(),o,A,B);bank(mi(),P);bank(o,hurl(o,A,us,-w));tally(mi(),o,us,th,z.g%2===0);others(o);
   const p=own&&P[me()];if(ph)tw({ab:L.ab,h:L.h});K.SK.play({...L,...(p?{po:p.o,pk:p.pk,pbb:p.pbb,ph:p.ph}:{})});K.trust((L.h||0)*.8+(L.hr||0)*1.2);
