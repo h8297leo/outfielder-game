@@ -28,7 +28,7 @@ const DEF={fl:1,rf:'gable',wc:0,rc:0,bk:0};
 const WX=K.WX;// 打扮自己的名單、價錢和畫法都在 wear.js
 // 正在用的顏色一律算買過，以前免費換的不會不見
 const hm=()=>{const z=Z();z.hm||={};for(const k in DEF)z.hm[k]??=DEF[k];z.hm.yd||={};z.hm.cc||={};z.hm.own||={};for(const k of['wc','rc','bk'])z.hm.own[k+':'+z.hm[k]]=1;return z.hm};
-const rich=()=>!!Z().T,money=()=>Z().money||0;
+const rich=()=>!!Z().T||K.HR.fam().length>0&&!(pv&&/^(bat|glove|ball|chair)$/.test(pv.s)),money=()=>K.SW.cash();// 富二代高中就能花繼承的存款，球具等進職棒再買
 
 /* ==================== 狀態 ==================== */
 // tab 是打開的那一頁（沒有就是門口），pv 是點了還沒買的，先讓玩家看樣子
@@ -67,7 +67,7 @@ const TALL=2.16,ROOM=3.5;let fontK=0;
 const CLO={rep:['#8f7bd8','#4b3f7d'],chk:['#ff9d2e','#7a4b2c'],mas:['#58cf9a','#2f7d5c'],mgr:['#ff5a45','#17324a'],chr:['#ffd23e','#e8402f'],riv:['#3f8fe8','#22304f'],cls:['#ff9fc0','#5a6fb0'],sen:['#9fd8f2','#39537f'],jun:['#fff0b8','#d9705a']};
 let luck=Math.random();const lover=()=>{const l=Z()?.love,st=l?.st;return st&&l.f&&l.e?.k!=='away'&&(st===3||luck*100<l.hp)?l:null};
 const lvT=()=>two&&tab==='me'&&K.SW.mine();let ML=null;// ML 是對象現在的打扮（sweet.js 的 look()）
-function mate(mood){const l=lvT()||lover();if(!l)return null;const c=CLO[l.w]||CLO.cls,o=ML=K.SW.look(l,c,!/學長|學弟/.test(l.j||'')),F=o.F,q=BD.make({key:JSON.stringify([o.key,c,fontK]),sk:K.SKIN[F.skin],hair:K.hair3(F,1),draw:(g,m)=>{K.bangs(g,F);K.feat(g,F,m,o.fx)},j:o.j,pn:o.skirt?K.SKIN[F.skin]:o.b,skirt:o.skirt?o.b:0,belt:o.b,no:o.no,jc:o.jc,hold:o.hold,fx:o.fx,gear:o.gear,shoe:o.skirt?'#fffdf2':'#39434f',w:[.84,.96,1.06,1.16,.9][F.body]},'love');q.face(mood);return q}
+function mate(mood){const l=lvT()||lover();if(!l)return null;const c=CLO[l.w]||CLO.cls,o=ML=K.SW.look(l,c),F=o.F,q=BD.make({key:JSON.stringify([o.key,c,fontK]),sk:K.SKIN[F.skin],hair:K.hair3(F,1),draw:(g,m)=>{K.bangs(g,F);K.feat(g,F,m,o.fx)},j:o.j,pn:o.g?o.pn||K.SKIN[F.skin]:o.skirt?K.SKIN[F.skin]:o.b,nb:o.g,sock:o.sock,skirt:o.skirt?o.b:0,belt:o.b,no:o.no,jc:o.jc,hold:o.hold,fx:o.fx,gear:o.gear,shoe:o.shoe||(o.skirt?'#fffdf2':'#39434f'),w:[.84,.96,1.06,1.16,.9][F.body]},'love');q.face(mood);return q}
 // 對象的動作：點一下做招牌動作，在打扮的那一頁試看招牌動作時一直做
 const mateP=(t,on)=>{const u=t-heyT,v=t-K.SW.t0,T2=lvT()&&K.SW.cat==='act',d=WX.DUR[ML.sig]||2,go=K.SW.pv?.s==='sig'||T2&&K.SW.pv?.s!=='stand'&&v<d||on&&u<d,at=T2&&!(on&&u<d)?v:u;return[WX.carry(WX.pose(go?ML.sig:ML.stand,go?Math.max(0,at):t),ML.hold,go,t),go]};
 function man(px,mood,ac,t,w){const q=w||myself(mood);BD.put(q,w?WX.pose(ac,t):WX.carry(WX.pose(ac,t),eq('hold'),1,t));const m=px*.75/TALL;return[BD.shot([q],Math.round(m*3.2),Math.round(m*ROOM),ROOM),m]}
@@ -128,7 +128,7 @@ const dogAt=h=>{const q=H3.dog();return see&&q&&hm().yd.dog&&see(0,h+(q.k==='rid
 function dogTap(x,y){const p=dogAt(.5);if(!p||Math.hypot(x-p[0],y-p[1])>Math.max(24,p[2]*.65))return;if(dogN())call=X.time()+3.5;else{tab='house';cat='yd';pv=null;panT=0;K.render(1)}return 1}
 function dogTag(t){const n=dogN(),p=n&&(tab==='house'&&cat==='yd'||!tab&&call>t)&&dogAt(1.75);if(!p)return;const z=cl(p[2]*.42,17,30);g.font=`${z}px Huninn,sans-serif`;const w=g.measureText(n).width/2+6,x=cl(p[0],w,cvs.clientWidth-w);g.textAlign='center';g.lineWidth=z*.32;g.strokeStyle='#fff';g.strokeText(n,x,p[1]);g.fillStyle=INK;g.fillText(n,x,p[1])}
 const SF=window.makeShelf({K,X});
-function html(){const T2={house:'裝修房子',car:'車庫',me:K.SW.mine()?'打扮':'打扮自己',sf:'收藏櫃'},lv=K.SW.mine(),mo=rich()?`<span class="mo">存款 ${money()} 萬</span>`:Z().inh?`<span class="mo">${K.HR.pa()}保管 ${Z().inh} 萬</span>`:'<span></span>';
+function html(){const T2={house:'裝修房子',car:'車庫',me:K.SW.mine()?'打扮':'打扮自己',sf:'收藏櫃'},lv=K.SW.mine(),mo=rich()?`<span class="mo">存款 ${money()} 萬</span>`:lvT()?`<span class="mo">存款 ${money()} 萬</span>`:'<span></span>';
  if(tab==='sf')return`<div class="hzt">${mo}</div>${SF.html()}`;
  if(tab)return`<div class="hzt">${mo}</div><div class="hzp" role="group" aria-label="${T2[tab]}"><header>${tab==='me'&&lv?`<div class="tb hz2" style="--n:2">${[['','自己'],['1',lv.n]].map(([k,n])=>`<button data-hz2="${k}" aria-pressed="${!!k===!!two}">${n}</button>`).join('')}</div>`:`<h3>${T2[tab]}</h3>`}<button data-hzt="">好了</button></header>${tab==='house'?`<div class="tb" style="--n:5">${HOUSE.map(([k,n])=>`<button data-hzc="${k}" aria-pressed="${k===cat}">${n.replace('顏色','<br>顏色').replace('樣式','<br>樣式')}</button>`).join('')}</div>`:lvT()?`<div class="tb" style="--n:${K.SW.TABS.length}">${K.SW.TABS.map(([k,n])=>`<button data-swm="${k}" aria-pressed="${k===K.SW.cat}">${n}</button>`).join('')}</div>`:tab==='me'?`<div class="tb" style="--n:${WX.TABS.length}">${WX.TABS.map(([k,n])=>`<button data-hzm="${k}" aria-pressed="${k===mc}">${n}</button>`).join('')}</div>`:`<div class="tb" style="--n:2">${[['car','換車'],['col','換顏色']].map(([k,n])=>`<button data-hzg="${k}" aria-pressed="${k===gc}">${n}</button>`).join('')}</div>`}<div class="hzl">${list()}</div><div class="hzy">${buyBar()}</div></div>`;
  return`<div class="hzt"><span style="display:flex;gap:6px"><button data-exit>回首頁</button>${K.HR.fam().length?'<button data-hrt>族譜</button>':''}</span>${mo}</div><div class="hzs">${sky()}</div><div class="hzb">${Object.entries(T2).map(([k,n])=>`<button data-hzt="${k}">${n}</button>`).join('')}</div>${gifts().cow?`<button class="hzw${gifts().cow>3?' mny':''}" data-hzw>看牛 ›</button>`:''}`}
@@ -138,7 +138,7 @@ function choose(s,id){const h=hm(),z=Z(),wear=!HS(s);if(wear){if(!id||z.own?.[id
  else{const t=item(s,id),v=t[0],own=!t[2]||h.own[s+':'+v]||s==='fl'&&v<h.fl;if(!own)pv=pv&&pv.s===s&&pv.id===v?null:{s,id:v};else{pv=null;if(s==='yd')h.yd[v]=h.yd[v]?0:1;else if(s==='cc')h.cc[ccK(v)]=ccN(v);else h[s]=v;if(s==='fl')for(const x of item0('fl'))if(x[0]<=Math.max(v,h.mx||1))h.own['fl:'+x[0]]=1}}
  K.save();re()}
 const item0=k=>HOUSE.find(x=>x[0]===k)[2];
-function buy(){if(!pv||!rich())return;const p=cost(),z=Z(),h=hm();if(money()<p)return;const{s,id}=pv;z.money-=p;if(HS(s)){h.own[s+':'+id]=1;if(s==='yd')h.yd[id]=1;else if(s==='cc')h.cc[ccK(id)]=ccN(id);else{if(s==='fl')for(const x of item0('fl'))if(x[0]<=id)h.own['fl:'+x[0]]=1;h[s]=id}}else{z.own[id]=1;z.eq[s]=id;K.dress()}
+function buy(){if(!pv||!rich())return;const p=cost(),z=Z(),h=hm();if(money()<p)return;const{s,id}=pv;K.SW.pay(p);z.own||={};z.eq||={};if(HS(s)){h.own[s+':'+id]=1;if(s==='yd')h.yd[id]=1;else if(s==='cc')h.cc[ccK(id)]=ccN(id);else{if(s==='fl')for(const x of item0('fl'))if(x[0]<=id)h.own['fl:'+x[0]]=1;h[s]=id}}else{z.own[id]=1;z.eq[s]=id;K.dress()}
  pv=null;sfx('throw');X.cheer(1);if(!/stand|hold|bat|ball|glove|chair/.test(s))play1();K.save();re()}
 function click(d,has){if(has('hzw'))panT=panT>3?0:cowX();else if(has('hzgo')){tab='';pv=null;K.tab=d.hzgo==='sch'&&(Z().G||!Z().wk)?'mate':'play';K.go(K.home0())}
  else if(has('hzh')){tab='';pv=null;luck=Math.random();K.go('house')}else if(has('sf')){SF.pick(d.sf);re()}else if(has('hz2')){two=d.hz2?1:0;pv=null;K.SW.reset();K.render(1)}else if(has('hzm')){mc=d.hzm;pv=null;K.render(1)}else if(has('hzg')){gc=d.hzg;pv=null;panT=0;K.render(1)}else if(has('hzt')){if(K.view!=='house')K.go('house');tab=d.hzt;two=0;K.SW.reset();gc='car';pv=null;panT=0;K.render(1)}else if(has('hzc')){cat=d.hzc;pv=null;K.render(1)}
