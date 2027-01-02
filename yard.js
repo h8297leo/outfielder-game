@@ -8,7 +8,9 @@ const{T,bake,at,sph,flat,cl,sfx,noise}=X,{INK}=K,Z=()=>K.Z;
 // 球場只蓋在家門口往左看到底的那個畫面裡（左邊到畫面邊緣、右邊到門口的小路），不能再往外蓋。D 是鏡頭離房子幾公尺，直的手機遠、電腦近
 // rub 投手板、pl 本壘板、pen 牛棚，都是 [往右, 往前]
 const CX=-6.9;// 打擊籠的中線，投手丘、本壘和九宮格都排在它的正前方
-const PLAN=(ls,D)=>ls?{rub:[CX+.1,Math.max(6.7,D*.41)],pl:[CX,Math.max(4.3,D*.26)],pen:[-9.7,3.7]}:{rub:[CX+.2,D*.41],pl:[CX,Math.max(4.3,D*.23)],pen:[-4.3,D*.38]},BOARD=[-7.4,-5];
+// near 是裝修房子那一頁：投手丘先擺近一點，才不會被選單擋住看不到樣子
+const PLAN=(ls,D,near)=>ls?{rub:near?[CX+.1,Math.max(6.7,D*.41)]:[CX-.1,Math.max(8,D*.5)],pl:[CX,Math.max(4.3,D*.26)],pen:[-9.7,3.7]}:{rub:near?[CX+.2,D*.41]:[CX-.95,D*(innerHeight<760?.63:.69)],pl:[CX,Math.max(4.3,D*.23)],pen:[-4.3,D*.38]},BOARD=[-7.4,-5];
+const TS=.76;// 九宮格和本壘那一塊畫多大
 const TEE=[-6.8,1.7],// 打擊籠的球座
  SPEED=11,WALK=[1.1,2.6],// 走過去一秒幾公尺，最快和最慢幾秒
  PIT=1.7,BAT=1.5,TIMES=3,OUT=.8,FLY=.42,HIT=.62;// 投一球、揮一棒幾秒，各做幾次，第幾秒出手、飛幾秒、第幾秒打到
@@ -35,7 +37,7 @@ function mkField(y){wipe(gF);texts.length=0;phone=lamps=null;for(const k in F)de
  if(y.mound){const[x,z]=RUB,dx=PL[0]-x,dz=PL[1]-z,len=Math.hypot(dx,dz),r=Math.atan2(dx,dz)+Math.PI;
   // 球場是直的：投手丘靠玩家這邊，本壘在裡面。兩邊用一條紅土連起來
   const g=put('mound',x,z,[[new T.PlaneGeometry(.9,len).rotateX(-Math.PI/2).translate(0,.02,-len/2),'#d69a63',1],[at(new T.CylinderGeometry(.5,1.3,.34,26),0,.17,0),'#c9824a'],[box(.62,.07,.16,0,.37,0),'#ffffff']]);g.rotation.y=r;
-  const h=G(g);h.position.z=-len;bake([[at(new T.CylinderGeometry(1.45,1.45,.05,28),0,.03,0),'#c9824a'],[at(new T.CylinderGeometry(.34,.34,.06,5).rotateY(Math.PI),0,.08,0),'#ffffff'],...[-1,1].flatMap(s=>[[box(.05,.03,1.3,s*.45,.07,0),W,1],[box(.05,.03,1.3,s*1.1,.07,0),W,1],[box(.7,.03,.05,s*.775,.07,.65),W,1],[box(.7,.03,.05,s*.775,.07,-.65),W,1]]),
+  const h=G(g);h.position.z=-len;h.scale.setScalar(TS);bake([[at(new T.CylinderGeometry(1.45,1.45,.05,28),0,.03,0),'#c9824a'],[at(new T.CylinderGeometry(.34,.34,.06,5).rotateY(Math.PI),0,.08,0),'#ffffff'],...[-1,1].flatMap(s=>[[box(.05,.03,1.3,s*.45,.07,0),W,1],[box(.05,.03,1.3,s*1.1,.07,0),W,1],[box(.7,.03,.05,s*.775,.07,.65),W,1],[box(.7,.03,.05,s*.775,.07,-.65),W,1]]),
    // 九宮格：沒有捕手，投進框框就算數
    ...[-1,1].map(s=>[rod([s*.85,0,-1.1],[s*.85,2.3,-1.1],.08),WD]),[rod([-.95,2.3,-1.1],[.95,2.3,-1.1],.08),WD],[box(1.3,1.4,.1,0,1.35,-1.1),'#2b5fb0'],...[0,1,2,3].flatMap(i=>[[box(.06,1.4,.14,-.62+i*.413,1.35,-1.08),W,1],[box(1.3,.06,.14,0,.68+i*.447,-1.08),W,1]])],.07,h,1)}
  // 牛棚：沒有屋頂，矮矮一張板凳，才不會擋到後面的本壘和打擊籠
@@ -61,12 +63,12 @@ const actT=()=>TIMES*(job.k==='mound'?PIT:BAT);
 function man(){if(!job)return null;const u=t-job.t,{w,P,d,len}=job,a=actT(),walk=(s,b)=>{const l=s*len,i=l<d[0]?0:1,f=cl((l-(i?d[0]:0))/d[i],0,1),p=P[i],q=P[i+1],x=p[0]+(q[0]-p[0])*f,z=p[1]+(q[1]-p[1])*f;return{u:1,x,z,w:1,free:1,r:Math.atan2((q[0]-p[0])*b,(q[1]-p[1])*b)}};
  if(u<w)return walk(u/w,1);if(u<w+a){const c=job.k==='mound'?PIT:BAT;return{u:1,x:P[2][0],z:P[2][1],r:job.k==='mound'?Math.atan2(PL[0]-RUB[0],PL[1]-RUB[1]):Math.PI/2,up:0,act:job.k,v:(u-w)%c,y:job.k==='mound'?.3:0}}if(u<w*2+a)return walk(1-(u-w-a)/w,-1);job=null;return null}
 function play(){ball.visible=false;if(!job)return;const u=t-job.t-job.w;if(u<0||u>=actT())return;const M=job.k==='mound',c=M?PIT:BAT,n=u/c|0,v=u%c,k=(s,f)=>{if(v>=s&&!job[n+f]){job[n+f]=1;return 1}};
- if(M){const L0=Math.hypot(PL[0]-RUB[0],PL[1]-RUB[1]),q=(L0+.9)/L0,E=[RUB[0]+(PL[0]-RUB[0])*q+(n-1)*.3,RUB[1]+(PL[1]-RUB[1])*q];if(k(OUT,'a'))sfx('throw');const f=(v-OUT)/FLY;if(f>=0&&f<1){ball.visible=true;ball.position.set(RUB[0]+(E[0]-RUB[0])*f,2.3+(1.35+(n-1)*.3-2.3)*f+Math.sin(f*Math.PI)*.25,RUB[1]+(E[1]-RUB[1])*f);ball.rotation.x+=.6}else if(f>=1){if(k(OUT+FLY,'b'))sfx('glove');const g=Math.min(1,(f-1)*1.6);ball.visible=f<2;ball.position.set(E[0]-g*.1,Math.max(.14,1.35*(1-g*g)),E[1]+g*.5)}}
+ if(M){const L0=Math.hypot(PL[0]-RUB[0],PL[1]-RUB[1]),q=(L0+TS)/L0,E=[RUB[0]+(PL[0]-RUB[0])*q+(n-1)*.3,RUB[1]+(PL[1]-RUB[1])*q];if(k(OUT,'a'))sfx('throw');const f=(v-OUT)/FLY;if(f>=0&&f<1){ball.visible=true;ball.position.set(RUB[0]+(E[0]-RUB[0])*f,2.3+((1.35+(n-1)*.3)*TS-2.3)*f+Math.sin(f*Math.PI)*.25,RUB[1]+(E[1]-RUB[1])*f);ball.rotation.x+=.6}else if(f>=1){if(k(OUT+FLY,'b'))sfx('glove');const g=Math.min(1,(f-1)*1.6);ball.visible=f<2;ball.position.set(E[0]-g*.1,Math.max(.14,1.35*TS*(1-g*g)),E[1]+g*.5)}}
  else{if(k(HIT,'a'))sfx('bat');const f=(v-HIT)/.35;if(f>=0&&f<1){ball.visible=true;ball.position.set(TEE[0]+(n-1)*.5*f,1.38+f*1.1,TEE[1]-f*5.3)}}}
 
 /* ==================== 每格畫一次、點擊 ==================== */
 /* y 是 hm.yd，c 是 {lot, show 在門口, ranch 要不要畫牧場, cow 幾頭牛, font, me} */
-function draw(y,c){t=X.time();dt=cl(t-last,0,.1);last=t;L={...c.lot.lawn,ls:c.lot.ls};const D=c.lot.D,p=PLAN(L.ls,D);RUB=p.rub;PL=p.pl;PEN=p.pen;const a=[(y.mound||y.pen)&&D.toFixed(1)+L.ls,y.mound,y.pen,y.board].join()+(y.board?Z().me.n+Z().me.no:'')+(y.pen||y.board?c.font:'');if(a!==key){key=a;mkField(y)}
+function draw(y,c){t=X.time();dt=cl(t-last,0,.1);last=t;L={...c.lot.lawn,ls:c.lot.ls};const D=c.lot.D,p=PLAN(L.ls,D,c.near);RUB=p.rub;PL=p.pl;PEN=p.pen;const a=[(y.mound||y.pen)&&D.toFixed(1)+L.ls+!!c.near,y.mound,y.pen,y.board].join()+(y.board?Z().me.n+Z().me.no:'')+(y.pen||y.board?c.font:'');if(a!==key){key=a;mkField(y)}
  const b=[y.fence,y.trough].join();if(b!==rkey){rkey=b;mkRanch(y)}
  if(!c.show)job=null;gF.visible=c.field;play();
  if(phone){const u=on('pen',1.8),v=u>=0&&u%.9<.55?1:0;phone.rotation.z=v*Math.sin(t*55)*.16;phone.scale.setScalar(.75+v*.12)}
@@ -79,7 +81,7 @@ function tap(x,y,at2,yd,busy,me){const In=(px,pz,w,h)=>{const[a,b,s]=at2(px,0,pz
   if(N.fence){const p=at2(L.x+a,0,L.z+b);if(x>p[0]-12&&y<p[1]+8&&y>p[1]-p[2]*.8-8)return hit('fence')}}
  if(!gF.visible)return'';
  if(F.pen&&In(...PEN,1.4,1.1)){for(const d of[0,900])setTimeout(()=>{noise(1900,30,1,.01,.45);noise(2300,30,.7,.01,.45)},d);return hit('pen')}
- if(F.mound&&(In(...RUB,1.4,.7)||In(PL[0],PL[1]-1,1,2.3)))return walk('mound');
+ if(F.mound&&(In(...RUB,1.3,1)||In(PL[0],PL[1]-.8,.8,1.8)))return walk('mound');
  // 計分板在打擊籠後面，只算露出來的上半截
  if(F.board&&In(...BOARD,2.9,6.5)&&y<at2(BOARD[0],yd.net?3.3:2.4,BOARD[1])[1]){poke.bn=(poke.bn||0)+1;sfx('throw');return hit('board')}
  if(yd.net&&In(-6.9,1,1.7,3.6))return walk('net');return''}

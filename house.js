@@ -49,8 +49,10 @@ const MVPN='明星賽 MVP',AWD={bike:[MVPN,'腳踏車','台','停在門口'],cow
  prizes=(n=MVPN)=>{const L=K.HR.fam().map((a,i)=>[K.HR.call(i),a.tro?.[n]||0]).filter(x=>x[1]),y=mine(n);return y.length?[['你',y.length,y],...L]:L},
  prizeT=(k='bike')=>{const[n,,u]=AWD[k];return prizes(n).map(([w,c,y])=>{if(!y)return`${w}留下來的 ${c} ${u}`;const h=y.filter(v=>v<0),p=y.filter(v=>v>0);return[h.length&&`高中${h.map(v=>'一二三'[-v-1]).join('、')}年級`,p.length&&`職棒第 ${p.join('、')} 季`].filter(Boolean).join('，')})};
 /* run 是連霸幾年，只有拿到冠軍那年的休賽季才算；hat 是同一年也拿總決賽 MVP；tilt 是自己拿滿 10 次，屋頂歪到退休 */
+/* 每頭牛是哪一種，照 cows.js 的機率抽，抽過就記在 hm.cw，跟著家傳給下一代 */
+function cowK(n){const c=hm().cw||=[];if(c.length<n){while(c.length<n)c.push(window.makeCows.pick());K.save()}return c}
 function gifts(){const z=Z(),W=mine('總冠軍'),off=z.stage==='pro'&&/^(yr|deal|none|off)$/.test(z.ph),now=off&&W.includes(z.py);let run=0;if(now)while(W.includes(z.py-run))run++;
- return{cow:sum(prizes('年度 MVP')),ring:sum(prizes('總冠軍')),dig:sum(prizes('總決賽 MVP')),run,hat:now&&mine('總決賽 MVP').includes(z.py)?1:0,tilt:W.length>9&&z.stage!=='ret'?1:0,cap:K.kit().cap}}
+ const cow=sum(prizes('年度 MVP'));return{cow,cw:cowK(cow),ring:sum(prizes('總冠軍')),dig:sum(prizes('總決賽 MVP')),run,hat:now&&mine('總決賽 MVP').includes(z.py)?1:0,tilt:W.length>9&&z.stage!=='ret'?1:0,cap:K.kit().cap}}
 // 點獎品跳出來的說明
 const giftT=k=>{if(k==='bus'){const r=gifts().run,y=Z().py;return[`${r} 連霸遊行`,[`職棒第 ${y-r+1} 到 ${y} 季都是總冠軍`]]}const a=k==='hoop'?'ring':k,[n,w,u]=AWD[a];return[`${n}${/P$/.test(n)?' ':''}的${w}，${sum(prizes(n))} ${u}`,[...k==='cow'&&H3.gifts.pet()?[`這頭是${H3.gifts.pet()}`]:[],...prizeT(a)]]};
 const HS=s=>s in DEF||YD(s)||s==='cc';// 存在 hm 的，其他是穿戴和車子

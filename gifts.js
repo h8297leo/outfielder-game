@@ -50,12 +50,13 @@ const off=k=>who!==k?1:ph===0?1-ease(cl((t-pt)/SLIDE,0,1)):ph===2?ease(cl((t-pt)
 
 /* ==================== 年度 MVP 的牛 ==================== */
 const gCow=G(),herd=[];let pet=0,cowTag=null,cowN=-1;
-const MK=window.makeCows({T,bake,at,sph,rod,INK,GOLD});// 每頭的花色都不一樣，在 cows.js
+const MK=window.makeCows({T,bake,at,sph,rod,INK,GOLD});// 每頭是哪一種照 O.cw，樣子在 cows.js
 // 找下一個吃草的地方：挑離其他牛最遠的，才不會擠在一起。位置記成草皮的比例，換畫面大小也不會跑出去
 const px=c=>{const e=L.fence?.45:0,/* 有圍欄就離左邊和後面遠一點，頭才不會穿出去 */f=c.fd&&feed().find(q=>q[0]===c.fd);return f?[f[1],f[2]]:[c.g0[0]*(L.lawn.w-e)+e,c.g0[1]*(L.lawn.d-e)*(feed().length?.65:1)+(feed().length?(L.lawn.d-e)*.35:0)+e]},graze=c=>{c.fd='';if(Math.random()<FEED){const f=feed().filter(q=>!herd.some(o=>o.fd===q[0]));if(f.length){c.fd=f[Math.random()*f.length|0][0];c.wait=R(...MEAL);return}}let b=-1,g=[0,0];for(let k=0;k<12;k++){const q=c.g0=[R(-1,1),R(-1,1)],[x,z]=px(c),m=Math.min(9,...herd.filter(o=>o!==c).map(o=>{const[a,e]=px(o);return Math.hypot(a-x,e-z)}));if(m>b){b=m;g=q}}c.g0=g;c.wait=R(3,7)};
-function mkCows(n){cowN=n;for(const c of herd)c.m.removeFromParent();herd.length=0;clear(cowTag);cowTag=null;/* 畫不下的時候留最新的 */const i0=Math.max(0,n-COWS);for(let i=0;i<Math.min(n,COWS);i++){const m=MK.make(i0+i);m.scale.setScalar(COW);gCow.add(m);const c={m,nm:MK.name(i0+i),hd:m.getObjectByName('h'),l:[m.getObjectByName('l0'),m.getObjectByName('l1')],tl:m.getObjectByName('t'),x:0,z:0,r:R(-3,3),g0:[0,0],wait:0,run:0,eat:0,moo:-9,i,ph:R(0,6)};herd.push(c);graze(c);[c.x,c.z]=px(c)}
+const cowKey=()=>(O.cow||0)+':'+(O.cw||[]);
+function mkCows(n){cowN=cowKey();for(const c of herd)c.m.removeFromParent();herd.length=0;clear(cowTag);cowTag=null;/* 畫不下的時候留最新的 */const i0=Math.max(0,n-COWS);for(let i=0;i<Math.min(n,COWS);i++){const kd=O.cw?.[i0+i]||0,m=MK.make(kd);m.scale.setScalar(COW);gCow.add(m);const c={m,nm:MK.name(kd),hd:m.getObjectByName('h'),l:[m.getObjectByName('l0'),m.getObjectByName('l1')],tl:m.getObjectByName('t'),x:0,z:0,r:R(-3,3),g0:[0,0],wait:0,run:0,eat:0,moo:-9,i,ph:R(0,6)};herd.push(c);graze(c);[c.x,c.z]=px(c)}
  if(n>COWS)cowTag=board(gCow,`共 ${n} 頭`,0,0,0)}
-function cows(show){const n=O.cow||0;if(n!==cowN||font!==O.font&&n>COWS)mkCows(n);gCow.visible=show&&n>0;if(!gCow.visible)return;gCow.position.set(L.lawn.x,.03,L.lawn.z);cowTag?.position.set(-L.lawn.w*.5,0,L.lawn.d+.5);
+function cows(show){const n=O.cow||0;if(cowKey()!==cowN||font!==O.font&&n>COWS)mkCows(n);gCow.visible=show&&n>0;if(!gCow.visible)return;gCow.position.set(L.lawn.x,.03,L.lawn.z);cowTag?.position.set(-L.lawn.w*.5,0,L.lawn.d+.5);
  herd.forEach((c,i)=>{const p=px(c),dx=p[0]-c.x,dz=p[1]-c.z,d=Math.hypot(dx,dz);let v=0,fc=c.r;c.run-=dt;if(d>.04){v=Math.min(c.run>0?3.4:.7,d/Math.max(dt,.001));c.x+=dx/d*v*dt;c.z+=dz/d*v*dt;if(d>.15)fc=Math.atan2(dx,dz)}else{c.run=0;if(c.fd)fc=Math.PI;if((c.wait-=dt)<0)graze(c)}
   let a=fc-c.r;a=Math.atan2(Math.sin(a),Math.cos(a));c.r+=a*(1-Math.exp(-dt*6));c.ph+=dt*(3+v*4);const wk=cl(v,0,1),mo=cl(1-(t-c.moo)/1.1,0,1),eat=!v&&!mo&&(c.fd||c.wait<6.2)?c.fd?.62:1:0;c.eat+=(eat-c.eat)*(1-Math.exp(-dt*4));
   c.m.position.set(c.x,Math.abs(Math.sin(c.ph))*.05*wk,c.z);c.m.rotation.set(0,c.r,Math.sin(t*22)*.05*mo);c.l.forEach((l,j)=>l.rotation.x=Math.sin(c.ph+j*Math.PI)*.45*wk);
