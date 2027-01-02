@@ -1,13 +1,13 @@
 /* 家門口的其他獎品，跟 bikes.js 一樣從獎盃數出來，不另外存。由 home3d.js 建立。
    年度 MVP 送牛、總決賽 MVP 送挖土機、總冠軍送戒指，連霸那年休賽季隊友開遊覽車來遊行。
-   牛、挖土機、遊行都在門前右邊同一塊空地，一次只出現一組，輪流換，才不會擋住人、房子和車庫。
+   牛一直養在車道右邊的草皮（作者定的），直的手機要往右滑才看得到。挖土機和遊行共用門前右邊的空地，輪流出現，才不會擋住人、房子和車庫。
    座標跟 home3d.js 一樣，單位公尺 */
 window.makeGifts=function({K,X,S,sign,busP,rod}){
 const{T,bake,at,sph,flat,cl,sfx,noise}=X,{INK}=K,GOLD='#ffcf3a';
 /* ==================== 可以調整的數值 ==================== */
 const TURN=20,WAIT=10,SLIDE=1.6,// 每一組待幾秒、剛點過就多留幾秒、進場和退場幾秒
  COWS=6,COW=.74,PILE=4,FALL=.4,LOOSE=[11,16],// 最多畫幾頭牛、牛多大、幾頭起疊羅漢、點一下垮掉的機會、垮掉後散步幾秒
- BOX=[1.25,1.7],// 牛散步的範圍，從空地中間往左右、往前後幾公尺
+ BOX=[1.25,1.7],// 牛散步的範圍，從草皮中間往左右、往前後幾公尺
  STACK=5,STEP=.25,// 煙囪上最多疊幾枚戒指、每枚多高
  DIGS=3,DIG=.82,SCOOP=1.9,FILL=1.5,SOAK=8,WALK=1.3,// 最多畫幾台挖土機、多大、挖一下幾秒、填一個洞幾秒、泡溫泉幾秒、走過去幾秒
  HULA=4.5,BUS=.6,BUSV=2.1,BUSES=3;// 搖呼拉圈幾秒、遊覽車多大、一秒幾公尺、最多幾台
@@ -38,11 +38,11 @@ function collar(trunk,v,on){if(!col.visible||!on)return;if(col.parent!==trunk){t
 
 /* ==================== 空地：一次一組，輪流 ==================== */
 const L={x:5,z:18,lane:18,ls:false,gs:1,E:6};let who='',next='',ph=0,pt=0;// who 現在是誰，ph 0 進場、1 待著、2 退場
-const has=()=>[O.run>1&&'bus',O.cow&&'cow',O.dig&&'dig'].filter(Boolean);
+const has=()=>[O.run>1&&'bus',O.dig&&'dig'].filter(Boolean);
 const busy=()=>hoopT>=0||!!job;
 function turn(){const H=has();if(!H.length){who='';return}if(!H.includes(who)){who=H[0]==='bus'?'bus':H[Math.random()*H.length|0];ph=0;pt=t;if(who==='bus')busT=t}
  if(who==='bus'){if(busT<0){if(t-pt>(H.length>1?0:7)){const K2=H.filter(x=>x!=='bus');if(K2.length)go(K2[turnN++%K2.length]);else busT=t}}return}
- if(ph===0&&t-pt>SLIDE){ph=1;pt=t}else if(ph===1&&H.length>1&&t-pt>TURN&&t-poked>WAIT&&!job&&!(who==='cow'&&loose>0&&t-pt<TURN*2)){ph=2;pt=t}else if(ph===2&&t-pt>SLIDE)go(H[(H.indexOf(who)+1)%H.length])}
+ if(ph===0&&t-pt>SLIDE){ph=1;pt=t}else if(ph===1&&H.length>1&&t-pt>TURN&&t-poked>WAIT&&!job){ph=2;pt=t}else if(ph===2&&t-pt>SLIDE)go(H[(H.indexOf(who)+1)%H.length])}
 let turnN=Math.random()*2|0;function go(k){who=k;ph=0;pt=t;if(k==='bus')busT=t}
 // 離原位多遠：1 是完全在畫面外
 const off=k=>who!==k?1:ph===0?1-ease(cl((t-pt)/SLIDE,0,1)):ph===2?ease(cl((t-pt)/SLIDE,0,1)):0;
@@ -56,20 +56,19 @@ function cowM(){const W='#fffdf2',B='#39434f',P='#ffb3c4',g=new T.Group(),trunk=
 const slot=(i,n)=>{const a=i<3?0:i<5?1:2,w=a===0?[-1,0,1][i]:a===1?(Math.min(n,5)===4?0:i===3?-.5:.5):0;return[w*.98*COW,a*1.22*COW,-a*.04]};
 const graze=c=>{for(let k=0;k<14;k++){c.g0=[R(-BOX[0],BOX[0]),R(-BOX[1],BOX[1])];if(herd.every(o=>o===c||Math.hypot(o.g0[0]-c.g0[0],o.g0[1]-c.g0[1])>1.25))break}c.wait=R(3,7)};
 function mkCows(n){cowN=n;for(const c of herd)c.m.removeFromParent();herd.length=0;clear(cowTag);cowTag=null;tmpl||=cowM();for(let i=0;i<Math.min(n,COWS);i++){const m=tmpl.clone();m.scale.setScalar(COW);gCow.add(m);const c={m,hd:m.getObjectByName('h'),l:[m.getObjectByName('l0'),m.getObjectByName('l1')],tl:m.getObjectByName('t'),x:0,y:0,z:0,r:R(-.5,.5),vy:0,g0:[0,0],wait:0,run:0,eat:0,moo:-9,i,ph:R(0,6)};herd.push(c);graze(c);if(n<PILE)[c.x,c.z]=c.g0;else[c.x,c.y,c.z]=slot(i,n)}
- if(n>COWS)cowTag=board(gCow,`共 ${n} 頭`,.5,0,1.25);loose=0}
-function cows(show){const n=O.cow||0;if(n!==cowN||font!==O.font&&n>COWS)mkCows(n);const o=off('cow');gCow.visible=show&&n>0&&o<1;if(!gCow.visible){if(who!=='cow')loose=0;return}gCow.position.set(L.x+o*L.E,.03,L.z);if(loose>0)loose-=dt;const up=n>=PILE&&loose<=0;
+ if(n>COWS)cowTag=board(gCow,`共 ${n} 頭`,.1,0,1.25);loose=0}
+function cows(show){const n=O.cow||0;if(n!==cowN||font!==O.font&&n>COWS)mkCows(n);gCow.visible=show&&n>0;if(!gCow.visible){loose=0;return}gCow.position.set(L.cx,.03,L.cz);if(loose>0)loose-=dt;const up=n>=PILE&&loose<=0;
  let wait=0;herd.forEach((c,i)=>{const s=slot(i,n),p=up?[s[0],s[2]]:c.g0,dx=p[0]-c.x,dz=p[1]-c.z,d=Math.hypot(dx,dz),fast=c.run>0?3.4:up?1.7:.7;let v=0,fc=up?Math.sin(i*2.1)*.22:c.r;c.run-=dt;
   // 要上去的牛等下面的先站好
   const mine=up&&s[1]>0&&wait;if(d>.04&&c.y<.02+(up?s[1]:0)){v=Math.min(fast,d/Math.max(dt,.001));if(mine&&d<1.1)v=0;c.x+=dx/d*v*dt;c.z+=dz/d*v*dt;if(d>.15&&v)fc=Math.atan2(dx,dz)}else if(!up){c.run=0;if((c.wait-=dt)<0)graze(c)}
   const top=up&&!mine&&d<.3?s[1]:0;if(c.y<top-.01){c.vy=0;c.y=Math.min(top,c.y+dt*3.2);if(c.y===top)sfx('drop')}else if(c.y>top){c.vy-=dt*14;c.y+=c.vy*dt;if(c.y<=top){c.y=top;if(c.vy<-2)sfx('drop');c.vy=0}}if(up&&(d>.1||Math.abs(c.y-s[1])>.05))wait=1;
-  if(o>0){v=2;fc=ph===2?Math.PI/2:-Math.PI/2}
   let a=fc-c.r;a=Math.atan2(Math.sin(a),Math.cos(a));c.r+=a*(1-Math.exp(-dt*6));c.ph+=dt*(3+v*4);const wk=cl(v,0,1),mo=cl(1-(t-c.moo)/1.1,0,1),eat=!up&&!v&&!mo&&c.wait<6.2?1:0;c.eat+=(eat-c.eat)*(1-Math.exp(-dt*4));
   c.m.position.set(c.x+(up?Math.sin(t*1.5)*.025*c.y:0),c.y+Math.abs(Math.sin(c.ph))*.05*wk,c.z);c.m.rotation.set(0,c.r,Math.sin(t*22)*.05*mo);c.l.forEach((l,j)=>l.rotation.x=Math.sin(c.ph+j*Math.PI)*.45*wk);
   c.hd.rotation.set(c.eat*(.95+Math.sin(t*7+i)*.09)-mo*.55,up?Math.sin(t*.8+i)*.3:0,0);c.hd.position.y=1.18-c.eat*.34;c.tl.rotation.set(-.15,0,Math.sin(t*3+i*2)*.5)})}
 function pokeCow(){herd.forEach((c,i)=>c.moo=t+i*.12);moo();if(O.cow>=PILE&&loose<=0&&!herd.some(c=>c.y>0&&c.vy)&&Math.random()<FALL)topple()}
 function topple(){loose=R(...LOOSE);for(const c of herd){graze(c);c.vy=1.5;c.run=2}sfx('bat')}
-// 給狗用的：追哪一頭。狗靠近就跑開
-const cowOn=()=>gCow.visible&&who==='cow'&&ph===1,prey=()=>{const c=herd[herd.length>1&&loose<=0&&O.cow>=PILE?0:chaseI%herd.length];return c&&[gCow.position.x+c.x,L.z+c.z]};let chaseI=0;
+// 給狗用的：追哪一頭。狗靠近就跑開。畫面看不到牛的時候不追，狗才不會跑不見
+const cowOn=()=>gCow.visible&&(L.ls||L.pan>3),prey=()=>{const c=herd[herd.length>1&&loose<=0&&O.cow>=PILE?0:chaseI%herd.length];return c&&[L.cx+c.x,L.cz+c.z]};let chaseI=0;
 function scare(){if(O.cow>=PILE&&loose<=0){topple();return}const c=herd[chaseI%herd.length];if(!c||c.run>0)return;graze(c);c.run=3;c.moo=t;if(Math.random()<.4)moo()}
 
 /* ==================== 總決賽 MVP 的挖土機 ==================== */
@@ -99,7 +98,7 @@ function mkDig(n,hat){clear(gDig);gDig.clear();S.add(gDig);EX.length=holes.lengt
   if(n>6)board(odd,`共 ${n} 台`,.95,0,2.1)}
  shovel||=bake([[rod([0,.75,0],[0,-.1,0],.035),'#e0b070'],[box(.24,.05,.05,0,.78,0),INK],[box(.28,.34,.05,0,-.26,0),'#c3cdd6']],.03,S);shovel.visible=false}
 const ready=()=>who==='dig'&&ph===1&&gDig.visible;
-function digs(show){const n=O.dig||0,k=n+'_'+!!O.hat+(n>6?O.font:'');if(k!==digN){digN=k;mkDig(n,O.hat)}const o=off('dig');gDig.visible=show&&n>0&&o<1;if(shovel)shovel.visible=false;if(!gDig.visible){job=null;return}gDig.position.set(L.x-DX()+o*L.E,.03,L.z);gDig.scale.setScalar(L.gs=L.ls||O.dig<3?1:.8);const u=job?t-job.t:0;rush=Math.max(0,rush-dt);
+function digs(show){const n=O.dig||0,k=n+'_'+!!O.hat+(n>6?O.font:'');if(k!==digN){digN=k;mkDig(n,O.hat)}const o=off('dig');gDig.visible=show&&n>0&&o<1;if(shovel)shovel.visible=false;if(!gDig.visible){job=null;return}gDig.position.set(L.x-DX()+o*L.E,.03,L.z);gDig.scale.setScalar(L.gs=O.dig<3?1:.8);const u=job?t-job.t:0;rush=Math.max(0,rush-dt);
  if(n===1){const q=EX[0];if(job?.k==='dig'){const i=Math.min(2,u/SCOOP|0),v=u/SCOOP-i;scoop(q,cl(v,0,1),[.05,-.42,.5][i]);holes[i].v=cl((v-.3)/.2,0,1);if(v>.3&&!job['s'+i]){job['s'+i]=1;sfx('drop')}if(u>SCOOP*3)job={k:'go',t}}else rest(q,0);
   if(job?.k==='fill'){holes.forEach((h,i)=>h.v=Math.min(h.v,cl(1-(u/FILL-i),0,1)));const s=Math.floor(u*2);if(s!==job.s){job.s=s;sfx('glove')}}}
  // 兩台搶同一個洞：一台挖、一台填
@@ -108,7 +107,7 @@ function digs(show){const n=O.dig||0,k=n+'_'+!!O.hat+(n>6?O.font:'');if(k!==digN
  if(n<3){let m=0;for(const h of holes){h.visible=h.v>.08;h.scale.setScalar(h.v||.01);m+=h.v}m/=holes.length;mound.visible=m>.05;mound.scale.setScalar(m||.01)}
  steam.forEach((s,i)=>{const a=(t*.35+i/5)%1;s.position.set(Math.sin(i*2.4)*.65+Math.sin(t+i)*.1,.2+a*1.7,Math.cos(i*2.4)*.55);s.scale.setScalar(Math.sin(a*Math.PI)*(.6+a)+.01)});
  if(job){if(job.k==='go'&&u>WALK)job={k:n>2?'soak':'fill',t};else if(job.k==='fill'&&u>FILL*3||job.k==='soak'&&u>SOAK)job={k:'back',t};else if(job.k==='back'&&u>WALK)job=null}}
-let dig2=0;const DX=()=>L.ls?O.dig===2?-.1:.45:O.dig>2?0:O.dig>1?.3:.6;// 只有一台時往左一點，才不會被畫面切到
+let dig2=0;const DX=()=>L.ls?0:O.dig>2?0:O.dig>1?.3:.6;// 只有一台時往左一點，才不會被畫面切到
 function pokeDig(){const n=O.dig;if(n===2){rush=4;sfx('bat');noise(300,4,1.2,.01,.5);return}if(job)return;noise(300,4,1.2,.01,.4);job={k:n>2?'go':'dig',t}}
 /* 自己要去哪裡：u 走了多遠，x、z 是目的地，r 是到了以後面向哪裡 */
 function man(){if(hoopT>=0){const u=t-hoopT;return{u:0,hula:u>.55&&u<HULA+.9?1:2}}if(!job||job.k==='dig')return null;const n=O.dig>2,u=cl((t-job.t)/WALK,0,1),p={x:gDig.position.x+(n?.3*L.gs:-.95),z:L.z+(n?0:.75),r:n?0:1.9};return job.k==='go'?{...p,u,w:1,d:1,hop:n&&u>.75?1:0}:job.k==='back'?{...p,u:1-u,w:1,d:-1}:{...p,u:1,soak:n?1:0,fill:n?0:1}}
@@ -130,11 +129,11 @@ function bus(show){const run=O.run||0,k=run>1?Math.min(BUSES,run-1):0,key=k+'_'+
 
 /* ==================== 每格畫一次、點擊 ==================== */
 /* o 是拿過幾個（house.js 的 gifts()），c 是 {me:[x,z], lot, dog, pool, show} */
-function draw(o,c){t=X.time();dt=cl(t-last,0,.1);last=t;O={...o,font:c.font};Object.assign(L,c.lot);if(!c.show){hoopT=-1;job=null;who='';busT=-1}else turn();rings(c,c.show);cows(c.show);digs(c.show);bus(c.show);font=c.font}
+function draw(o,c){t=X.time();dt=cl(t-last,0,.1);last=t;O={...o,font:c.font};Object.assign(L,c.lot);L.pan=c.pan;if(!c.show){hoopT=-1;job=null;who='';busT=-1}else turn();rings(c,c.show);cows(c.show);digs(c.show);bus(c.show);font=c.font}
 /* 點到哪一個，回傳名字。at 把場景裡的位置換成畫面座標和一公尺幾個像素 */
 function tap(x,y,at){const In=(px,pz,w,h,lo=.3)=>{const[a,b,s]=at(px,0,pz);return Math.abs(x-a)<Math.max(22,w*s)&&y<b+Math.max(10,lo*s)&&y>b-Math.max(40,h*s)};
  if(gBus.visible&&BS.some(b=>In(b.g.position.x,L.lane,1.7,2.7))){X.cheer(1);poked=t;return'bus'}
- if(gCow.visible&&herd.some(c=>{const[a,b,s]=at(gCow.position.x+c.x,c.y+.7*COW,L.z+c.z);return Math.hypot(x-a,y-b)<Math.max(24,s*.85*COW)})){poked=t;pokeCow();return'cow'}
+ if(gCow.visible&&herd.some(c=>{const[a,b,s]=at(L.cx+c.x,c.y+.7*COW,L.cz+c.z);return Math.hypot(x-a,y-b)<Math.max(24,s*.85*COW)})){poked=t;pokeCow();return'cow'}
  if(gDig.visible&&(In(L.x-DX(),L.z,1.2,.5,1)||EX.some((q,i)=>In(L.x-DX()+EXAT[i][0]*L.gs,L.z+EXAT[i][1]*L.gs,1.05,2)))){poked=t;if(ready()&&hoopT<0)pokeDig();return'dig'}
  if(hoop.visible&&hoopT<0&&In(.2,.55,.9,1.9)){if(!job){hoopT=t;sfx('throw')}return'hoop'}
  if(post.visible&&In(post.position.x,post.position.z,.5,1.8))return'ring';
