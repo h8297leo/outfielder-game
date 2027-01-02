@@ -188,7 +188,7 @@ function finish(){const z=Z(),g=z.G,t=g.t,w=g.us>g.th,d=g.us===g.th,hm=g.aw?1:0;
   if(!K.two())tw(z.me.pos==='P'?g.pin?{ab:t.ab,h:t.h}:{}:{o:t.po,r:t.pr});
   const f=fineG(t);if(f)pay(f);hurt(t.bl*CFG.wear.bl+t.bw*CFG.wear.bw+t.hbp*CFG.wear.hbp+(g.job?t.pg?CFG.wear.pit*.5:0:g.pos==='P'&&g.first?CFG.wear.pit:0));
   if(z.age>=40&&t.k&&Math.random()<.35){hurt(CFG.wear.back);news('你揮空閃到腰，隊友扶你下場，還幫你貼藥布')}else if(z.age>=CFG.old&&t.sb+t.h>1&&Math.random()<.4)news('對手喊：「阿伯，慢慢跑，等你！」');
-  K.trust(w?3:0);if(t.sv)K.trust(3);K.trust(t.h*1.2+t.hr*2+(t.fn&&t.fp/t.fn>=70?2:0)-t.ej*5);
+  K.trust(w?3:0);if(t.sv)K.trust(3);if(g.pit===me()&&g.first&&!g.job&&t.po>=9&&t.pr<3)K.trust(2);/* 先發投得好，輸球也算，和自動打的場一樣 */K.trust(t.h*1.2+t.hr*2+(t.fn&&t.fp/t.fn>=70?2:0)-t.ej*5);
   if(g.po){inPO(()=>{bank(mi(),g.bx[0]);bank(g.opp,g.bx[1]);tally(mi(),g.opp,g.us,g.th,!g.aw)});SX.add(z.po.sx,me(),g.bx[0][me()]);if(z.po.r)for(const n in g.bx[0])SX.add(z.po.fx,n,g.bx[0][n]);poWin(w,g.us,g.th)}
   else{for(const k in K.st0())add(z.st,k,t[k]||0);bank(mi(),g.bx[0]);bank(g.opp,g.bx[1]);tally(mi(),g.opp,g.us,g.th,!g.aw);others(g.opp);z.g++;plan(z.blk.b+CFG.every);}
   for(const m of mates()){if(m.a>0)m.a=Math.max(0,m.a-.5);if(m.foe&&m.a<3)m.foe=0}for(const k of['eye','bump'])if(z.fx[k]>0)z.fx[k]--;z.soc=1;
