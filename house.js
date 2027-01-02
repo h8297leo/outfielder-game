@@ -13,17 +13,20 @@ const WALL=[['奶油白','#fff3d6'],['天空藍','#a9dcf5',PAINT],['薄荷綠','
  BIKE=[['紅色','#e8402f'],['藍色','#2b7fe0',BPAINT],['黃色','#ffc21f',BPAINT],['綠色','#35a35c',BPAINT],['粉紅','#ff7fb0',BPAINT]],
  // 買來的車可以換的顏色，只能往後面加，存檔記的是第幾個。第 0 個是車子原本的顏色；CARC 是每台車原本的顏色，和後面不用再列的那一個
  PAL=[['原本的顏色',''],['紅色','#e8281c'],['橘色','#ff9d2e'],['黃色','#ffd23e'],['綠色','#35a35c'],['藍色','#2b7fe0'],['紫色','#8a5fe0'],['粉紅','#ff8fc0'],['白色','#fffdf2'],['黑色','#39434f']],
- CARC={car1:['#36b0a0'],car2:['#8fb7c9'],car3:[()=>K.kit().cap],car4:['#ff7f6b'],car5:['#fffdf2',8],car6:['#e8281c',1]};
+ CARC={car1:['#36b0a0'],car2:['#8fb7c9'],car3:[()=>K.kit().cap],car4:['#ff7f6b'],car5:['#fffdf2',8],car6:['#e8281c',1],car7:['#ffc21f',3],car8:['#35a35c',4],car9:['#ff9d2e',2],car10:[()=>K.kit().cap],car11:['#ffcf2e',3],car12:['#e8281c',1]};
 // 每一格：代號、名字、價錢（0 是一開始就有）
 const HOUSE=[
  ['fl','樓層',[[1,'平房',0],[2,'兩層樓',200],[3,'三層樓',500],[4,'四層樓',1000],[5,'五層樓',2000]]],
- ['rf','屋頂樣式',[['gable','斜屋頂',0],['flat','屋頂露台',80],['castle','城堡',400],['dome','巨蛋',600],['cap','大球帽',900]]],
+ // 屋頂正常款和搞笑款要一樣多（作者定的）。前 RFN 款是正常款，照價錢排
+ ['rf','屋頂樣式',[['gable','斜屋頂',0],['grass','草皮屋頂',50],['flat','屋頂露台',80],['slant','現代單斜',100],['hip','四面斜',150],['solar','太陽能板',250],['attic','閣樓老虎窗',350],['wafu','日式瓦屋',550],['temple','廟宇飛簷',750],
+  ['hat','大斗笠',150],['tea','珍珠奶茶',250],['board','計分板',300],['castle','城堡',400],['melon','切開的西瓜',500],['dome','巨蛋',600],['cap','大球帽',900],['glove','手套接球',1200],['ufo','飛碟',1800]]],
  ['wc','牆壁顏色',WALL.map(([n,c,p],i)=>[i,n,p||0,c])],
  ['rc','屋頂顏色',ROOF.map(([n,c,p],i)=>[i,n,p||0,c])],
  ['yd','院子',[['flower','花圃',30],['dog','狗和狗屋',50],['net','打擊練習網',120],['pool','游泳池',800],['statue','自己的銅像',1500]]]];
+const RFN=9;
 const BK=['bk','腳踏車的顏色',BIKE.map(([n,c,p],i)=>[i,n,p||0,c])];
 // 代號是 cc，id 是「車:第幾個顏色」
-const ccOf=k=>PAL.map(([n,c],i)=>i?[k+':'+i,n,CPAINT,c]:[k+':0',k==='car3'?'球隊的顏色':n,0,CARC[k][0].call?.()||CARC[k][0]]).filter((x,i)=>i!==CARC[k][1]),ccN=id=>+String(id).split(':')[1],ccK=id=>String(id).split(':')[0];
+const ccOf=k=>PAL.map(([n,c],i)=>i?[k+':'+i,n,CPAINT,c]:[k+':0',CARC[k][0].call?'球隊的顏色':n,0,CARC[k][0].call?.()||CARC[k][0]]).filter((x,i)=>i!==CARC[k][1]),ccN=id=>+String(id).split(':')[1],ccK=id=>String(id).split(':')[0];
 const DEF={fl:1,rf:'gable',wc:0,rc:0,bk:0};
 const WX=K.WX;// 打扮自己的名單、價錢和畫法都在 wear.js
 // 正在用的顏色一律算買過，以前免費換的不會不見
@@ -118,7 +121,7 @@ function tile(s,id,n,p,own,on,c){const v=pv&&pv.s===s&&String(pv.id)===String(id
 function list(){const h=hm(),z=Z(),W=K.P0.wears();if(tab==='car'&&gc==='col'){const k=z.eq?.car;return k?`<h4>${W[k][1]}的顏色</h4>`+ccOf(k).map(([i,n,p,c])=>tile('cc',i,n,p,h.own['cc:'+i],(h.cc[k]||0)===ccN(i),c)).join(''):`<h4>腳踏車的顏色</h4>`+BK[2].map(([i,n,p,c])=>tile('bk',i,n,p,h.own['bk:'+i],h.bk===i,c)).join('')}
  if(tab==='car')return tile('car','','腳踏車',0,1,!z.eq?.car)+K.P0.garage().map(k=>{const x=W[k];return tile('car',k,x[1],x[2],z.own?.[k],z.eq?.car===k)}).join('')+Object.entries(AWD).filter(([,a])=>prizes(a[0]).length).map(([k,[n,w,u,d]])=>`<h4>${n}${/P$/.test(n)?' ':''}的獎品</h4><p style="grid-column:1/-1">${w} ${sum(prizes(n))} ${u}，${d}。${prizeT(k).join('，')}。</p>`).join('');
  if(lvT())return K.SW.list();if(tab==='me')return WX.TABS.find(x=>x[0]===mc)[2].map(s=>{const[n,f]=WX.SLOT[s],u=s==='cap'?z.nocap?'bare':'':z.eq?.[s]||'';return`<h4>${n}</h4>`+(f?tile(s,'',f,0,1,!u):'')+Object.values(W).filter(x=>x[4]===s).sort((a,b)=>a[2]-b[2]).map(x=>tile(s,x[0],x[1],x[2],z.own?.[x[0]],u===x[0],s==='shoe'?x[5]:0)).join('')}).join('');
- return(cat==='yd'?dogBox():'')+HOUSE.find(x=>x[0]===cat)[2].map(([id,n,p,c])=>tile(cat,id,id==='statue'&&h.who?h.who+'的銅像':n,p,h.own[cat+':'+id]||cat==='fl'&&id<h.fl,cat==='yd'?h.yd[id]:h[cat]===id,c)).join('')}
+ return(cat==='yd'?dogBox():'')+HOUSE.find(x=>x[0]===cat)[2].map(([id,n,p,c],i)=>(cat==='rf'&&i%RFN===0?`<h4>${i?'搞笑款':'正常款'}</h4>`:'')+tile(cat,id,id==='statue'&&h.who?h.who+'的銅像':n,p,h.own[cat+':'+id]||cat==='fl'&&id<h.fl,cat==='yd'?h.yd[id]:h[cat]===id,c)).join('')}
 function buyBar(){if(lvT())return K.SW.bar();if(!pv)return`<p>${tab==='car'&&gc==='col'&&K.P0.garage().some(k=>Z().own?.[k])?'要換別台的顏色，先到「換車」選那一台。':rich()?'點一下先看樣子，喜歡再買。':'打進職棒領到獎金，就能慢慢裝修。先點來看看樣子。'}</p>`;const p=cost();return rich()?`<button class="big" data-hzbuy ${money()<p?'disabled':''}>${money()<p?`還差 ${p-money()} 萬`:`買下「${pvN()}」　${p} 萬`}</button>`:`<button class="big" disabled>打進職棒再來買，${p} 萬</button>`}
 const cost=()=>HS(pv.s)?item(pv.s,pv.id)[2]:K.P0.wears()[pv.id][2],pvN=()=>HS(pv.s)?item(pv.s,pv.id)[1]:K.P0.wears()[pv.id][1];
 /* 狗的名字存在 hm.dn，傳給下一代時跟著房子一起留下。點狗會叫牠過來，還沒取名字就帶去取 */
@@ -147,7 +150,7 @@ function click(d,has){if(has('hzw'))panT=panT>3?0:cowX();else if(has('hzgo')){ta
 let bubT=0;function bub(h,L){document.querySelector('#car .hzq')?.remove();clearTimeout(bubT);const e=document.createElement('div');e.className='hzq';e.setAttribute('role','status');for(const[t,s]of[['b',h],...L.map(x=>['span',x])]){const n=document.createElement(t);n.textContent=s;e.append(n)}document.getElementById('car').append(e);bubT=setTimeout(()=>e.remove(),3200)}
 /* 拖曳看左右，點一下會揮手 */
 // 按「看牛」往右看多遠。直的對準草皮中間，橫的本來就看得到一部分，少移一點
-const cowX=()=>innerWidth>innerHeight?5:7.25+1.25+cl((gifts().cow-3)/7,0,1)*1.75,right=()=>Math.max(6+H3.more()*3,!tab&&gifts().cow?cowX():0);// 最多能往右看多遠，要看得到右邊草皮的牛
+const cowX=()=>innerWidth>innerHeight?5:7.25+1.25+cl((gifts().cow-3)/7,0,1)*1.75,right=()=>Math.max(tab==='car'?H3.more()*3:6+H3.more()*3,!tab&&gifts().cow?cowX():0);// 最多能往右看多遠，要看得到右邊草皮的牛
 let drag=null;const el=document.getElementById('car');
 // 取狗的名字：邊打邊換，打完才存檔
 el.addEventListener('input',e=>{if(e.target.id==='hzD')setDog(e.target.value)});el.addEventListener('change',e=>{if(e.target.id==='hzD'){setDog(e.target.value);e.target.value=dogN();K.save()}});el.addEventListener('keydown',e=>{if(e.target.id==='hzD'&&e.key==='Enter'&&!e.isComposing)e.target.blur()});
