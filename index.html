@@ -270,6 +270,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <script src="traits.js"></script>
 <script src="special.js"></script>
 <script src="scenes.js"></script>
+<script src="party.js"></script>
 <script src="votes.js"></script>
 <script src="pen.js"></script>
 <script src="champ.js"></script>
@@ -1057,7 +1058,7 @@ addEventListener('resize',size);size();
 let last=0,acc=0,slow=0,off=false;
 function loop(t){if(off)return;requestAnimationFrame(loop);// 先排下一格，這一格出錯也不會停住
  const e=(t-last)/1000||0;last=t;if($('c').clientWidth!==cw||$('c').clientHeight!==ch)size();if(e<.2){slow+=((e>.024?1:0)-slow)*.02;if(slow>.7&&dpr>1){dpr=Math.max(1,dpr-.5);ren.setPixelRatio(dpr);size();slow=0}}acc+=Math.min(.1,e);if(rot.matches&&mode==='play'&&!paused)pauseT();try{while(acc>=DT){acc-=DT;step()}draw();CO?.draw()}catch(e){acc=0;if(!loop.e){loop.e=1;console.error(e)}}}
-window.game={mo:MO,byD,get scenes(){return scenes},get dug(){return DG},get duel(){return DL},get season(){return SN},get career(){return CR},get coach(){return CO},sideUI,bestIn,step,draw,act,doThrow,intercept,bestBase,target,startP,startG,home,opt,get s(){return{mode,S,PL,F,C,sit,cam,ren,frm,frmA}},move(x,y){joy=x===null?null:{x:90,y:600,dx:x,dy:y}},stop(){off=true}};
+window.game={mo:MO,byD,get scenes(){return scenes},get party(){return party},get dug(){return DG},get duel(){return DL},get season(){return SN},get career(){return CR},get coach(){return CO},sideUI,bestIn,step,draw,act,doThrow,intercept,bestBase,target,startP,startG,home,opt,get s(){return{mode,S,PL,F,C,sit,cam,ren,frm,frmA}},move(x,y){joy=x===null?null:{x:90,y:600,dx:x,dy:y}},stop(){off=true}};
 // 看台觀眾穿 c 的顏色，夾一點 o 的球迷；沒給就換回原本的觀眾
 let fanK='';function fans(sd,c,o){side=sd;const k=c?c+o:'';if(k===fanK)return;fanK=k;CM.forEach((m,i)=>{m.userData.m0??=m.map;if(m.map!==m.userData.m0)m.map.dispose();const f=i?.68:.8,l=c&&'#'+new T.Color(c).lerp(new T.Color('#ffffff'),.45).getHexString();m.map=c?crowd(f,[c,c,c,l,l,'#ffffff','#ffffff',c,l,o]):m.userData.m0;m.needsUpdate=true})}
 const SKIN={bk:1};/* 商店買的比賽用球，bk 是看起來的大小，不影響判定 */
@@ -1079,8 +1080,8 @@ const TOOLS={fire:FIRE,squad:c=>{if(c)SQ||=window.makeSquad?.(TOOLS)||null;SQ?.s
 DG=window.makeDugout?.(TOOLS);
 if(DG)DL=window.makeDuel?.({...TOOLS,DG,fly,BASE,HOMEP,POS,person,put,rpos,ball,trl,mitt:gl,hand:hd});
 for(const[k,o]of[['dug',DG],['bat',DL],['cat',DL],['pit',DL]])if(!o){document.querySelector(`[data-side=${k}]`).hidden=true;if(opt.side===k)opt.side='out'}
-SX=window.makeStats?.(TOOLS);const scenes=DL&&window.makeScenes?.({...TOOLS,ball,mitt:gl,fence,DG,DL});if(scenes)DL.judge=scenes.judge;SN=window.makeSeason?.({...TOOLS,SX,scenes,ball,DG,DL,cast:{DEF,OUTF,RUN,rig,RM,ball,bases:BG,lines:LN,glow:[ringM,spot,beam,trl],mitt:gl}});if(!SN)document.querySelector('[data-mode=sea]').disabled=true;
-CR=SN&&window.makeCareer?.({...TOOLS,scenes,DG,DL,SN,SX})||null;if(!CR)document.querySelector('[data-mode=car]').disabled=true;// 生涯模式，在 career.js
+SX=window.makeStats?.(TOOLS);const scenes=DL&&window.makeScenes?.({...TOOLS,ball,mitt:gl,fence,DG,DL});if(scenes)DL.judge=scenes.judge;const party=DL&&window.makeParty?.({...TOOLS,DG,DL});/* 奪冠慶祝，在 party.js */SN=window.makeSeason?.({...TOOLS,SX,scenes,party,ball,DG,DL,cast:{DEF,OUTF,RUN,rig,RM,ball,bases:BG,lines:LN,glow:[ringM,spot,beam,trl],mitt:gl}});if(!SN)document.querySelector('[data-mode=sea]').disabled=true;
+CR=SN&&window.makeCareer?.({...TOOLS,scenes,party,DG,DL,SN,SX})||null;if(!CR)document.querySelector('[data-mode=car]').disabled=true;// 生涯模式，在 career.js
 if(!store.get('rank')){const b=store.get('best',{});for(const[k,q]of[['gb9','BAT'],['gd9','DUG']])if(b[k])store.set('rank',{...store.get('rank',{}),[q]:[{...b[k],l:'',d:'之前的最高分'}]})}
 // 新手教學，在 coach.js
 CO=window.makeCoach?.({...TOOLS,DG,DL,startG,startP,coverGo,coverYaw,bp,intercept,target,bestBase,BN,world:()=>({PL,F,C,S,frm,frmA}),paused:()=>paused,resync(){frmA=null},lob:(x,y,key)=>Object.assign(solve(x,y,rnd(...TYPES[key].th)*Math.PI/180,{}),{key,o:{}}),
