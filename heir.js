@@ -80,7 +80,7 @@ const duo=()=>{if(!H?.rel)return null;const z=Z();return{st:H.st,old:{f:z.me.fac
 let luck=Math.random();const elder=()=>fam().length&&(Z().stage!=='pro'||luck<CFG.home)?{f:last().f,...cap(last())}:null;
 
 /* ==================== 第二代以後：長輩在看台上、老朋友 ==================== */
-function after(g,w,d){if(!fam().length||g.pk||g.star||Math.random()>CFG.say[Z().stage==='hs'?'hs':'pro'])return'';const t=g.t;return(last().sx==='f'?'👵 ':'👴 ')+pa()+'在看台上：「'+K.fresh(t.ej?SAY.ej:t.hr?SAY.hr:[...(t.bw?SAY.bw:[]),...(!g.first?SAY.sit:t.h?SAY.h:t.k>1?SAY.k:[]),...(w?SAY.w:d?SAY.d:SAY.l)])+'」'}
+function after(g,w,d){if(!fam().length||g.pk||g.star||Math.random()>CFG.say[Z().stage==='hs'?'hs':'pro'])return'';const t=g.t;return(last().sx==='f'?'👵 ':'👴 ')+pa()+'在看台上：「'+K.fresh(t.ej?SAY.ej:t.hr?SAY.hr:[...(t.bw?SAY.bw:[]),...(!g.first&&!t.pg?SAY.sit:t.h?SAY.h:t.k>1?SAY.k:[]),...(w?SAY.w:d?SAY.d:SAY.l)])+'」'}
 function tv(g){if(!fam().length||g.pk||g.star||g.shr||Math.random()>CFG.tv)return;g.shr=1;const d=document.createElement('div');d.className='lvtv';d.innerHTML=`<b>看台直播</b><canvas width="240" height="264"></canvas><span></span>`;d.lastChild.textContent=pa()+'：「'+K.fresh(SAY.hr)+'」';K.face(d.children[1],last().f,{...cap(last()),fx:{hc:4},mood:'happy'});document.body.append(d);setTimeout(()=>d.remove(),3200)}
 function tick(){const z=Z();if(!fam().length||z.G||K.ST.on||!/^(hs|pro)$/.test(z.stage)||z.stage==='pro'&&z.ph!=='reg')return;z.fs||={};const s=SCENE().find(s=>s[1]&&!z.fs[s[0]]);if(!s)return;z.fs[s[0]]=1;K.ST.put(s[2],s[3],{o:s[4],pa:1});K.save()}
 const bye=()=>fam().length?`<span>${pa()}：「${BYE[fam().length%BYE.length]}」</span>`:'';
