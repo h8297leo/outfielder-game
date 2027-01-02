@@ -23,7 +23,7 @@ const CFG={
   year:{1:1,2:.95,3:.9},yearF:{1:1,3:.95,5:.88},yearO:{1:1,2:.95}, // 簽幾年，年薪變幾倍：一般、有 FA 權、35 歲起
   back:.9,                          // 只剩最後一隊時喊過頭，變回開價的幾倍
   camp:[50,.05],                    // 自費春訓：花多少、老闆的上限多幾成
-  arb:{min:1.2,base:.1,pf:.45,aw:.25,st:.2,ej:.2,luck:.12},arbT:-8, // 仲裁：你至少要求開價的幾倍；基本、成績、獎、穩定、鬧事各算多少，運氣；教練團信任加減多少
+  arb:{base:.1,pf:.45,aw:.25,st:.2,ej:.2,luck:.12},arbT:-8, // 仲裁：上限是球隊開價加「大膽喊」，獅子大開口不算（作者定的）；基本、成績、獎、穩定、鬧事各算多少，運氣；教練團信任加減多少
   title:[.06,.4,.1],                // 身價加成：去年每個個人獎、最多、年度 MVP 再加多少
   quick:3,                          // 一次就簽，教練團多信任你多少
   cut:.1,hr:[.01,5,10],win:[.02,10,20]   // 經紀人抽幾成；每支全壘打、每場勝投多領年薪的幾成，最少幾萬（最後一個是更新前簽的約）
@@ -103,8 +103,8 @@ function ask(o,k){const s=CFG.ask[k]?.[1];if(!s||o.x||left(o)<1||full(o))return;
   if(live().length<2){/* 最後一隊不會走，不然沒有人可以簽 */o.n=99;o.sal=Math.min(o.sal,r10(o.o*CFG.back));return talk(o,'last','angry')}
   o.x=1;return talk(o,'gone','angry')}
  const m=r10((o.sal+o.c)/2);if(m>o.sal){o.sal=m;talk(o,'mid','normal')}else talk(o,'no','sorry')}
-// 仲裁：照日職，委員會在球隊的開價和你要的價錢中間決定，不會比球隊開的低。0 到 1 是靠近你多少：今年成績、拿幾個獎、這幾年穩不穩、鬧事
-const arbR=o=>{const c=Z().con.sal,[l,x,y]=CFG.limit,a=Math.max(o.sal,o.ov?r10(c*(1-(c>l?y:x))):0);/* 砍超過減薪上限的，最多只能判到上限 */return[a,Math.max(a,Math.min(P.top,Math.max(o.a||0,r10(a*CFG.arb.min))))]};
+// 仲裁：照日職，委員會在球隊的開價和「大膽喊」的價錢中間決定，不會比球隊開的低。0 到 1 是靠近你多少：今年成績、拿幾個獎、這幾年穩不穩、鬧事
+const bold=s=>r10(s*(1+CFG.ask[1][1])),arbR=o=>{const c=Z().con.sal,[l,x,y]=CFG.limit,a=Math.max(o.sal,o.ov?r10(c*(1-(c>l?y:x))):0);/* 砍超過減薪上限的，最多只能判到上限 */return[a,Math.max(a,Math.min(P.top,bold(a)))]};
 function judge(){const z=Z(),A=CFG.arb,Y=z.pp.slice(-3),n=crowns(z.pp.at(-1)),st=Y.length>2?Y.filter(x=>x.pf>=60).length/3:0,ej=z.pp.at(-1)?.L?.ej||0,p=yp()/100,W=[[p*A.pf,`今年成績${p>=.7?'很好':p>=.45?'還可以':'普通'}`],[Math.min(1,n/5)*A.aw,n?`拿了 ${n} 個獎`:'沒有拿獎'],[st*A.st,st===1?'連續三年都穩定':'還要看能不能穩定'],[-Math.min(1,ej/4)*A.ej,ej?`被趕出場 ${ej} 次，扣一點`:'']];
  return[cl(A.base+W.reduce((a,x)=>a+x[0],0)+rnd(-A.luck,A.luck),0,1),W.map(x=>x[1]).filter(Boolean).join('，')]}
 /* 以前的仲裁沒有看原本的年薪，常常砍掉一大半。打開生涯時從新聞找出來，年薪補到「老闆最多肯給」和「被砍到」的中間（作者定的），但不低於原本的年薪；受影響的每一年，少領的也照中間補。新聞改掉就不會再補一次 */
@@ -115,17 +115,18 @@ function redo(i,s,m){const z=Z(),c=z.con,k=c.ag?1-CFG.cut:1;if(c.sal!==s)return'
  c.sal=n;z.money=Math.max(0,z.money+y-m-(!paid&&z.ph!=='off'?Math.round((s-n)*k):0));return said(i,n,y)}
 // 寫成新聞，也當成卡片上的字
 function said(i,n,m,t){const z=Z();if(z.ph==='deal'&&z.dl?.k==='home'&&z.of?.[0])z.of=[homeO()];/* 正在談下一張約，球隊照補回的年薪重新開價 */const T=t||`仲裁重新算過，你的年薪改成 ${wan(n)}`+(m?`，以前少領的總共還你 ${wan(m)}`:'');z.news.splice(i,1);z.news.unshift(T);K.save();return T}
-/* 有人還記得被誤判那兩年的開價，照真的數字判：第一年 3100 在兩邊的價錢之間，維持原判（作者說合理）；第二年比球隊開的還低，改成兩邊的中間。A 是 [原本年薪, 球隊開, 球員要, 當時判多少]。
+/* 有人還記得被誤判那兩年的開價，照真的數字判：第一年 3100 在兩邊的價錢之間，維持原判（作者說合理）；第二年比球隊開的還低，改成球隊開價和「大膽喊」的中間。A 是 [原本年薪, 球隊開, 球員要, 當時判多少]。
    存檔可能還沒補、補到最高、或補過中間，從新聞的數字推回誤判前的年薪，對得上（差 100 以內）才改，改完新聞換掉就不會再算 */
 const KNOWN=[[1550,3050,3600,3100],[3100,3300,4050,1800]],FIX=/^仲裁重新算過，你的年薪改成 (\d+) 萬(?:，以前少領的總共還你 (\d+) 萬)?$/;
-function known(){const z=Z(),c=z.con,k=c.ag?1-CFG.cut:1,[A,B]=KNOWN,L=z.news||[],near=b=>Math.abs(b-B[0])<=100,n1=A[3],n2=mid(B[1],B[2]);let i,m,s,got=0,paid;
+function known(){const z=Z(),c=z.con,k=c.ag?1-CFG.cut:1,[A,B]=KNOWN,L=z.news||[],near=b=>Math.abs(b-B[0])<=100,n1=A[3],n2=mid(B[1],bold(B[1]));let i,m,s,got=0,paid;
+ if((i=L.findIndex(x=>/^仲裁照你們的開價重判.*年薪改成 3680 萬/.test(x)))>=0&&c.sal===3680){/* 前一版把獅子大開口也算進去，多了一點 */if(z.ph!=='off')z.money=Math.max(0,z.money-Math.round((3680-n2)*k));c.sal=n2;for(const x of z.cx||[])if(x.sal===3680)x.sal=n2;return said(i,n2,0,`獅子大開口不算，仲裁改成大膽喊的價錢：${wan(B[1])}和 ${wan(bold(B[1]))}判中間。你的年薪是 ${wan(n2)}`)}
  if((i=L.findIndex(x=>BAD.test(x)))>=0){s=+L[i].match(BAD)[1];if(s!==B[3]||!near(s/(1-L[i].match(BAD)[2]/100)))return'';paid=z.ph!=='off'}
  else if((i=L.findIndex(x=>TOO.test(x)))>=0){m=L[i].match(TOO);s=+m[1];got=+m[2];const g=got/k;if(near(s-g))paid=0;else if(near(2*s-g-B[3]))paid=1;else return''}
  else if((i=L.findIndex(x=>FIX.test(x)))>=0){m=L[i].match(FIX);s=+m[1];got=+m[2]||0;const g=got/k,S=[B[3],B[0]*cut1];if(S.some(q=>near(2*s-q-2*g)))paid=0;else if(S.some(q=>near(2*s-q-2*(g-s+q))))paid=1;else return''}
  else return'';if(c.sal!==s)return'';
  const due=(paid?Math.round((n2-B[3])*k):!got||z.ph==='off'?0:Math.round((n2-s)*k)),y=z.pp.length-(c.left<1?1:0);c.sal=n2;z.money=Math.max(0,z.money+due-got);
  z.cx||=[];if(!z.cx.some(x=>x.y===y))[[A,n1,y-1,A[0]],[B,n2,y,n1]].forEach(([q,n,yy,w])=>z.cx.push({y:yy,t:z.T[mi()].s,was:w,sal:n,n:1,o:q[1],a:q[2],h:1}));
- return said(i,n2,0,`仲裁照你們的開價重判：球隊 ${wan(B[1])}，你 ${wan(B[2])}，判中間。你的年薪改成 ${wan(n2)}`+(paid?'，少領的也還你了':''))}
+ return said(i,n2,0,`仲裁重判：球隊開 ${wan(B[1])}，大膽喊是 ${wan(bold(B[1]))}，判中間。你的年薪改成 ${wan(n2)}`+(paid?'，少領的也還你了':''))}
 function repair(){const z=Z();if(z?.stage!=='pro'||!z.con||!z.pp?.length)return'';const kn=known();if(kn)return kn;const T0=(z.news||[]).findIndex(s=>TOO.test(s));if(T0>=0)return redo(T0,...z.news[T0].match(TOO).slice(1).map(Number));const L=(z.news||[]).map((s,i)=>[i,...(String(s).match(BAD)||[]).slice(1).map(Number)]).filter(x=>x.length>1);if(!L.length)return'';
  const c=z.con,S=L[0][1],now=c.sal===S,paid=!(now&&z.ph==='off'),over=now&&c.left<=0,keep={sal:c.sal,pp:z.pp,py:z.py,dl:z.dl,of:z.of},was=Math.max(...L.map(x=>x[1]/(1-(x[2]+.5)/100)));let s=was;
  if(over&&z.pp.length>1)z.pp=z.pp.slice(0,-1);z.py=z.pp.at(-1).y;c.sal=was;z.dl={k:'home'};const o=homeO();z.of=[o];const t=cards(o).map(x=>x[3]).sort((a,b)=>b-a).slice(0,CFG.cards).reduce((a,b)=>a+b,0);
