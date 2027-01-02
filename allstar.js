@@ -57,7 +57,7 @@ const hot=(i,n)=>{const a=H.Z.pl?.[i]?.[n]||[],h=CFG.hot;return Math.max(0,a[3]|
 const poll=k=>tally(zone(k).flatMap(i=>H.roster(i).map(n=>({n,i,v:hot(i,n)}))));
 const box=()=>pr||Q();
 // 開票：每區票數最高的 6 人。你操控自己隊上票數最高的人，都沒選上就操控這一區的第一名
-function open(){const b=box(),A=poll(0).slice(0,C.CFG.n),B=poll(1).slice(0,C.CFG.n),me=(A.find(x=>!x.i)||A[0]).n,V=Object.fromEntries([...A,...B].map(x=>[x.n,x.v]));b.vt=[A,B];b.ch=C.vote({us:A.map(x=>x.n),them:B.map(x=>x.n),me,hot:n=>V[n]||0});done()}
+function open(){const b=box(),A=poll(0).slice(0,C.CFG.n),B=poll(1).slice(0,C.CFG.n),me=(A.find(x=>!x.i)||A[0]).n,V=Object.fromEntries([...A,...B].map(x=>[x.n,x.v]));b.vt=[A,B];b.ch=C.vote({us:A.map(x=>x.n),them:B.map(x=>x.n),me,um:UMPD.list(H.Z,'pro'),hot:n=>V[n]||0});done()}
 const done=()=>{if(!pr)H.save();H.render()};
 function fight(){const b=box();C.go(b.ch,nms(),u=>{H.enter({ump:u});H.side('dug')},r=>{H.leave();if(!pr){fiAdd(r.fs);if(b.ch.r===2&&!b.ch.end&&r.win)yen('r1',NAME+'第一回合');if(b.ch.end==='win'){yen('ump','打贏裁判');H.trophy('brk',b.ch.us[0])}if(b.ch.end)b.s=6}home(1);cheer(r.win?1:.3)})}
 
