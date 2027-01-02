@@ -11,6 +11,7 @@ const CFG={
   move:.7,keep:[70,1.03,48,.9],     // 改約時往行情靠近多少；成績幾分以上最少變幾倍（兩級）
   limit:[2000,.25,.4],over:.8,      // 減薪上限：年薪多少以下砍 25%、以上砍 40%；行情比上限低到幾成，球隊就會提出超過上限的減薪
   stay:8,                           // 35 歲後原球隊比別隊多給幾分機會（每年都要重簽）
+  bid:[[65,6],[48,5],[30,4],[0,3]], // FA 市場有幾隊開價（包含原球隊）：成績幾分以上、幾隊。35 歲起還要看有沒有隊要你
   prem:1.15,hold:[60,.95,.25],free:.85, // FA 行情乘多少；成績幾分以上，開價不低於現在年薪的幾倍（加上球隊多有錢）；被放走時乘多少
   tries:3,                          // 最多喊幾次，有經紀人多一次
   ask:[['客氣一點',.08],['大膽喊',.2],['獅子大開口',.4]], // 一次多要幾成
@@ -33,6 +34,7 @@ const SAY={
  rook:['「我們從你國小就在看你了。好啦，是上禮拜。」','「你阿嬤泡的茶很好喝，我們先談錢，再喝第二杯。」'],
  down:['「今年的數字不太好看，明年的薪水也不太好看。」','「先不要看最下面那一行，先聽我說。」'],
  mad:['「我今天到此為止。要嘛簽，要嘛去找仲裁！」','老闆把茶喝光，杯子也帶走了。今年不會再加了。'],
+ madR:['「我今天到此為止。要嘛簽，要嘛真的去念微積分！」','老闆把你阿嬤的茶喝光了。簽約金不會再加了。'],
  camp:['「你真的自己花錢來春訓？好啦，我們再談一次。」'],
  fa:['「明年就有別人可以搶你了，這個我知道，不用提醒我。」'],col:['「不要去念大學！微積分很難！」'],cup:['「那個盃賽我有看，我在看台上哭了。」'],hr:['「你打到停車場那支，是我的車。」'],
  yes:['「好，成交。我等一下再跟我太太說。」','「可以。我本來就想給你這麼多，真的。」','「好啦好啦，你不要再用那個眼神看我。」','「行。不過你要幫我兒子簽名。」'],
@@ -60,7 +62,7 @@ function homeO(){const z=Z(),w=mi(),c=z.con.sal,v=pays(w,yp()),[a,b,d,e]=CFG.kee
  if(p>=a)s=Math.max(s,c*b);else if(p>=d)s=Math.max(s,c*e);if(s<min){if(v<min*CFG.over){s=v;ov=1}else s=min}
  return open({i:w,sal:cl(r10(s),60,P.top),ov},z.club,s<c?'down':'home',s<c?'sorry':'normal')}
 // 別隊的開價。k 是 fa 或 free
-function market(k){const z=Z(),c=z.con.sal,[a,b,d]=CFG.hold;return offers().filter(o=>k==='fa'||o.i!==mi()).map(o=>{let s=pays(o.i,yp())*(k==='fa'?CFG.prem:CFG.free);if(k==='fa'&&yp()>=a)s=Math.max(s,c*(b+z.ts[o.i].r/1.7*d));
+function market(k){const z=Z(),c=z.con.sal,[a,b,d]=CFG.hold;return offers(k==='fa'?CFG.bid.find(x=>yp()>=x[0])[1]:0).filter(o=>k==='fa'||o.i!==mi()).map(o=>{let s=pays(o.i,yp())*(k==='fa'?CFG.prem:CFG.free);if(k==='fa'&&yp()>=a)s=Math.max(s,c*(b+z.ts[o.i].r/1.7*d));
  if(k==='fa'&&o.i===mi())s=Math.max(s,homeO().sal);return open({i:o.i,t:o.t,sal:cl(r10(s),60,P.top)},z.T[o.i].f,o.i===mi()?'home':'hi')})}
 // 冬天到了，輪到談合約。更新前簽的三年約，成績還可以就提早改成每年談
 function begin(){const z=Z(),c=z.con,w=mi();if(!c.v&&c.left>0&&yp()>=40&&!old()){c.left=0;K.news('聯盟改成每年冬天談一次合約，你的舊約提早重談')}if(c.left>0)return;
@@ -83,7 +85,7 @@ function card(o,k){const c=cards(o).find(x=>x[0]===k);if(!c||o.u.includes(k)||le
 function ask(o,k){const s=CFG.ask[k]?.[1];if(!s||o.x||left(o)<1||pay(o.sal)>=top())return;o.n++;const t=Math.max(o.sal+10,r10(o.sal*(1+s))),v=t/o.c-1;
  if(v<=0){o.sal=t;talk(o,pay(t)>=top()?'top':'yes','happy');cheer(.5);return}
  if(v>CFG.safe&&Math.random()<Math.min(CFG.rageM,(v-CFG.safe)*CFG.rage)){sfx('drop');
-  if(own()){/* 原球隊有你的保留權，不會走，只是今年不再加 */o.n=99;return talk(o,'mad','angry')}
+  if(own()){/* 原球隊有你的保留權，不會走，只是今年不再加 */o.n=99;return talk(o,ro()?'madR':'mad','angry')}
   if(live().length<2){/* 最後一隊不會走，不然沒有人可以簽 */o.n=99;o.sal=Math.min(o.sal,r10(o.o*CFG.back));return talk(o,'last','angry')}
   o.x=1;return talk(o,'gone','angry')}
  const m=r10((o.sal+o.c)/2);if(m>o.sal){o.sal=m;talk(o,'mid','normal')}else talk(o,'no','sorry')}
@@ -110,7 +112,7 @@ const agentB=()=>SP.on('agent')?'<p>經紀人坐在旁邊，可以多喊一次�
 function page(foot){const z=Z();fix();const k=kind();if(k==='ask')return faPage(foot);if(k==='home'){at=0;return room(z.of[0],foot)}
  const o=z.of[at];if(at>=0&&o&&!o.x&&z.dl.in)return room(o);at=-1;
  return`<h2>${{fa:'FA 市場',free:'自由契約'}[k]||'合約到期'}</h2><div class="box"><p class="q">${k==='free'?'你離開原本的球隊了，有 ':'有 '}${live().length} 支球隊要簽你</p><p>先進去談，不一定要簽。每支球隊可以喊價 ${tries()} 次，喊太高老闆會翻臉。</p>${z.of.map((o,k)=>`<div class="ln"><span style="display:flex;gap:8px;align-items:center">${lg(o.i)}<span>${nm(o.i)}<small>${o.x?'翻臉了，不想再看到你':`年薪 ${wan(pay(o.sal,1))}，今年 ${rec(o.i)}`}</small><small>${o.x?o.q:o.t}</small></span></span>${o.x?'<em>😡</em>':`<button data-dlo="${k}">去談</button>`}</div>`).join('')}</div><div class="box">${agentB()}</div>${foot}`}
-function faPage(foot){const z=Z(),o=z.of[0];return`<h2>你有國內 FA 權</h2><div class="box"><div class="me">${lg(o.i)}<p class="q">你打滿 ${z.fa0?CFG.fa2:CFG.fa} 季了，可以自己決定去哪一隊。</p></div><p>${nm(o.i)}想留你，提議年薪 ${wan(o.sal)}，現在是 ${wan(z.con.sal)}。</p><div class="op o1"><button data-dlf="1">宣告 FA<small>所有球隊都能來搶你，原球隊也可以。用掉以後，要再打 ${CFG.fa2} 季才有下一次</small></button><button data-dlf="0">先不宣告，留下來改約<small>FA 權留著，合約到期再決定</small></button></div></div>${foot}`}
+function faPage(foot){const z=Z(),o=z.of[0];return`<h2>你有國內 FA 權</h2><div class="box"><div class="me">${lg(o.i)}<p class="q">你打滿 ${z.fa0?CFG.fa2:CFG.fa} 季了，可以自己決定去哪一隊。</p></div><p>${nm(o.i)}想留你，提議年薪 ${wan(o.sal)}，現在是 ${wan(z.con.sal)}。</p><div class="op o1"><button data-dlf="1">宣告 FA<small>想要你的球隊都會來開價，原球隊也可以。用掉以後，要再打 ${CFG.fa2} 季才有下一次</small></button><button data-dlf="0">先不宣告，留下來改約<small>FA 權留著，合約到期再決定</small></button></div></div>${foot}`}
 const WHEN=['11 月，第一次改約','12 月，第二次改約','1 月，過完年還沒簽','2 月，大家都去春訓了'];
 function room(o,foot=''){const z=Z(),R=ro(),H=kind()==='home',Y=YS();if(!Y.includes(yr))yr=1;const now=pay(o.sal),n=left(o),mx=now>=top(),C=cards(o),A=CLA.filter(x=>!x[3]||x[3]());if(!A.some(x=>x[0]===cla))cla='';const was=z.con?.sal,df=H?Math.round((now/was-1)*100):0,why=mx?(R?'新人簽約金的上限了':'聯盟最高薪了'):n>0?`還可以喊 ${n} 次`:'老闆不想再談價錢了';
  return`<h2>${R?'球隊來你家談':H?WHEN[Math.min(3,o.n>90||z.dl.cp?3:o.n)]:nm(o.i)}</h2><div class="box"><div class="me"><canvas class="dlf" id="dlF" width="380" height="418" role="img" aria-label="老闆"></canvas><p class="q">${o.q}</p></div><p class="dlp">${R?'簽約金':'年薪'} ${wan(now)}<small>${H?`現在 ${wan(was)}，${df>0?'漲 '+df+'%':df<0?'少 '+-df+'%':'一樣'}。`:''}${why}</small></p>${R?`<p>第一年年薪 ${wan(o.y)}，照順位算，新人不能談。之後每年冬天改一次約。</p>`:''}${o.ov&&H?`<div class="nw"><span>砍得比減薪上限還多，你可以不同意，球隊就要放你走。</span></div><button class="big alt" data-dlr>不同意，去找別隊</button>`:''}
