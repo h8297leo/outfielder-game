@@ -13,17 +13,17 @@ const WALL=[['奶油白','#fff3d6'],['天空藍','#a9dcf5',PAINT],['薄荷綠','
  BIKE=[['紅色','#e8402f'],['藍色','#2b7fe0',BPAINT],['黃色','#ffc21f',BPAINT],['綠色','#35a35c',BPAINT],['粉紅','#ff7fb0',BPAINT]],
  // 買來的車可以換的顏色，只能往後面加，存檔記的是第幾個。第 0 個是車子原本的顏色；CARC 是每台車原本的顏色，和後面不用再列的那一個
  PAL=[['原本的顏色',''],['紅色','#e8281c'],['橘色','#ff9d2e'],['黃色','#ffd23e'],['綠色','#35a35c'],['藍色','#2b7fe0'],['紫色','#8a5fe0'],['粉紅','#ff8fc0'],['白色','#fffdf2'],['黑色','#39434f']],
- CARC={car1:['#36b0a0'],car2:['#8fb7c9'],car3:[()=>K.kit().cap],car4:['#ff7f6b'],car5:['#fffdf2',8],car6:['#e8281c',1]};
+ CARC={car1:['#36b0a0'],car2:['#8fb7c9'],car3:[()=>K.kit().cap],car4:['#ff7f6b'],car5:['#fffdf2',8],car6:['#e8281c',1],car7:['#ffc21f',3],car8:['#35a35c',4],car9:['#ff9d2e',2],car10:[()=>K.kit().cap],car11:['#ffcf2e',3],car12:['#e8281c',1]};
 // 每一格：代號、名字、價錢（0 是一開始就有）
 const HOUSE=[
  ['fl','樓層',[[1,'平房',0],[2,'兩層樓',200],[3,'三層樓',500],[4,'四層樓',1000],[5,'五層樓',2000]]],
- ['rf','屋頂樣式',[['gable','斜屋頂',0],['flat','屋頂露台',80],['castle','城堡',400],['dome','巨蛋',600],['cap','大球帽',900]]],
+ ['rf','屋頂樣式',[['gable','斜屋頂',0],['grass','草皮屋頂',50],['flat','屋頂露台',80],['hat','大斗笠',150],['tea','珍珠奶茶',250],['board','計分板',300],['castle','城堡',400],['melon','切開的西瓜',500],['dome','巨蛋',600],['temple','廟宇飛簷',750],['cap','大球帽',900],['glove','手套接球',1200],['ufo','飛碟',1800]]],
  ['wc','牆壁顏色',WALL.map(([n,c,p],i)=>[i,n,p||0,c])],
  ['rc','屋頂顏色',ROOF.map(([n,c,p],i)=>[i,n,p||0,c])],
  ['yd','院子',[['flower','花圃',30],['dog','狗和狗屋',50],['net','打擊練習網',120],['pool','游泳池',800],['statue','自己的銅像',1500]]]];
 const BK=['bk','腳踏車的顏色',BIKE.map(([n,c,p],i)=>[i,n,p||0,c])];
 // 代號是 cc，id 是「車:第幾個顏色」
-const ccOf=k=>PAL.map(([n,c],i)=>i?[k+':'+i,n,CPAINT,c]:[k+':0',k==='car3'?'球隊的顏色':n,0,CARC[k][0].call?.()||CARC[k][0]]).filter((x,i)=>i!==CARC[k][1]),ccN=id=>+String(id).split(':')[1],ccK=id=>String(id).split(':')[0];
+const ccOf=k=>PAL.map(([n,c],i)=>i?[k+':'+i,n,CPAINT,c]:[k+':0',CARC[k][0].call?'球隊的顏色':n,0,CARC[k][0].call?.()||CARC[k][0]]).filter((x,i)=>i!==CARC[k][1]),ccN=id=>+String(id).split(':')[1],ccK=id=>String(id).split(':')[0];
 const DEF={fl:1,rf:'gable',wc:0,rc:0,bk:0};
 const WX=K.WX;// 打扮自己的名單、價錢和畫法都在 wear.js
 // 正在用的顏色一律算買過，以前免費換的不會不見
