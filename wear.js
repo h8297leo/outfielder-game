@@ -34,7 +34,8 @@ function feat(g,f){const E=(x,y,a,b,c)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);
    g.closePath();g.fillStyle=sh==='heart'?'#ff4f7b':'#ffc21f';g.fill();g.lineWidth=8;g.stroke();g.lineWidth=7;g.strokeStyle='#fffb';g.beginPath();g.moveTo(x-17,94);g.lineTo(x-7,84);g.stroke();g.strokeStyle=INK}}
  if(sh==='dive'){g.lineWidth=12;g.beginPath();g.moveTo(8,96);g.lineTo(248,96);g.stroke();g.beginPath();g.roundRect(34,60,188,76,34);g.fillStyle='#7fdcff88';g.fill();g.lineWidth=18;g.stroke();g.lineWidth=8;g.strokeStyle='#ff9d2e';g.stroke();g.lineWidth=8;g.strokeStyle='#fffc';g.beginPath();g.moveTo(58,104);g.lineTo(78,80);g.stroke()}
  if(sh==='mono'){g.beginPath();g.ellipse(178,98,38,38,0,0,7);g.fillStyle='#d8f3ff66';g.fill();g.lineWidth=15;g.stroke();g.lineWidth=7;g.strokeStyle='#ffcf3a';g.stroke();g.lineWidth=5;g.beginPath();g.moveTo(212,116);g.quadraticCurveTo(236,160,214,206);g.stroke()}
- g.restore()}
+
+ R.FEAT?.(g,f);g.restore()}
 const star=(g,x,y,r,c)=>{g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.5:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath();g.fillStyle=c;g.fill();g.stroke()};
 
 // 脖子上的，大頭照看得到。單位和捏臉一樣，c 是球隊顏色
@@ -43,7 +44,7 @@ function neck(g,id,c){const P=(f,col)=>{g.beginPath();f();g.fillStyle=col;g.fill
  if(id==='scarf'){P(()=>g.roundRect(116,166,23,50,5),c);g.lineWidth=4;g.strokeStyle='#fffdf2';for(const y of[190,202]){g.beginPath();g.moveTo(119,y);g.lineTo(136,y);g.stroke()}g.strokeStyle=INK;g.lineWidth=5;P(()=>g.roundRect(56,154,88,23,11),c);g.fillStyle='#fffdf2';for(const x of[70,90,110,128])g.fillRect(x,157,7,17)}
  if(id==='lei')for(let i=0;i<9;i++){const a=.1+i/8*(Math.PI-.2),x=100+Math.cos(a)*42,y=160+Math.sin(a)*32;g.lineWidth=3.5;P(()=>g.ellipse(x,y,10,10,0,0,7),['#ff7fb0','#fff','#ffd23e'][i%3]);P(()=>g.ellipse(x,y,3,3,0,0,7),'#ff9d2e')}
  if(id==='medal'){for(const[w,col]of[[13,INK],[7,'#3f8fe8']]){g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.moveTo(74,160);g.lineTo(100,196);g.lineTo(126,160);g.stroke()}g.strokeStyle=INK;g.lineWidth=5;P(()=>g.ellipse(100,207,19,19,0,0,7),'#ffcf3a');g.lineWidth=2.5;star(g,100,207,10,'#fff3b0')}
- g.restore()}
+ R.NECK?.(g,id);g.restore()}
 
 /* ==================== 家門口的動作（body.js 照這個擺） ====================
    單位跟大頭照一樣：肩膀高 180，腳底 314，數字越小越高。L、R 是兩隻手的手肘和手掌：[離身體邊緣多遠, 高度]，往外是正的。f:1 手在身體前面，it 是右手拿的東西。
@@ -65,7 +66,8 @@ function pose(id,t){const o={L:REST,R:RESTR,dy:0,rot:0,tilt:0,feet:0};switch(id)
  case'dance':{const a=sin(t*7);o.tilt=a*.13;o.dy=abs(a)*9;o.L=[[24,178-a*16],[34,146-a*40]];o.R=[[24,178+a*16],[34,146+a*40]];o.feet=5;break}
  case'spin':{o.yaw=t*8;o.dy=6;o.L=o.R=[[28,176],[52,170]];break}
  case'toss2':{const u=t%2.2;o.it='bat';if(u<.35){o.R=[[24,210],[16,184]];o.a=.5}else{const k=Math.min(1,(u-.35)/1.1);o.R=[[24,158],[38,118]];o.fly=k;o.L=[[32,206],[-4,226]]}break}
- case'flip':{const u=Math.min(1,(t%1.5)/.95);o.rot=-u*u*(3-2*u);o.dy=sin(u*Math.PI)*120;o.L=o.R=u>0&&u<1?[[20,200],[8,226]]:[[26,160],[34,118]];break}}
+ case'flip':{const u=Math.min(1,(t%1.5)/.95);o.rot=-u*u*(3-2*u);o.dy=sin(u*Math.PI)*120;o.L=o.R=u>0&&u<1?[[20,200],[8,226]]:[[26,160],[34,118]];break}
+ default:R.POSE?.[id]?.(o,t)}
  return o}
 /* 手上拿的東西。m 是拿法：hand 右手、two 兩手各一個、hug 抱在胸前、top 頂在頭上。P 是平常的手勢，r 是做動作時東西轉多少 */
 const HOLD={hbat:{m:'hand',R:[[20,206],[26,222]],r:[.12,0,2.95]},hstick:{m:'two',r:[-.15,0,-.3]},hball:{m:'hand',R:[[16,208],[20,232]],r:[0,0,0]},hbase:{m:'hug',r:[.1,0,.2]},hflag:{m:'hand',R:[[26,206],[34,174]],r:[-.1,0,-.12]},hhorn:{m:'hand',R:[[32,196],[6,158]],fr:1,r:[-.1,1.05,0]},hbase2:{m:'top'},hhome:{m:'hug',r:[.1,0,.2]}};
@@ -85,7 +87,7 @@ function held(id,T,sweep,sph,at,c,bat,s=1){const cyl=(a,b,h,n=14,...x)=>new T.Cy
 // 一個動作做多久（秒）
 const DUR={flip:1.5,toss2:2.2,spin:Math.PI/4*3,hop:Math.PI/7*4};
 /* 沒戴球帽時，頭上的裝飾直接放在頭髮上：照髮型（career.js 的 FP.hair 順序）往上或往下移多少。3 爆炸頭、4 地中海、8 刺蝟頭、9 微捲、17 丸子頭，其他用 d */
-const LIFT={top:{d:-.05,3:.22,4:-.08,8:0,9:0,17:.15},ring:{d:-.05,3:.17,4:-.08,9:0}},lift=f=>{if(!f.bare||!f.hat||f.hat==='mask'||f.hat==='phone')return 0;const L=LIFT[f.hat==='crown'||f.hat==='ear'?'ring':'top'];return L[f.hr]??L.d};
+const LIFT={top:{d:-.05,3:.22,4:-.08,8:0,9:0,17:.15},ring:{d:-.05,3:.17,4:-.08,9:0}},lift=f=>{if(!f.bare||!f.hat||/^(mask|phone|gegg|gstraw|gband|gberet|gpom)$/.test(f.hat))return 0;const L=LIFT[f.hat==='crown'||f.hat==='ear'?'ring':'top'];return L[f.hr]??L.d};
 /* ==================== 3D：家門口、打架和坐板凳時的自己 ==================== */
 // 有沒有 3D 的東西要加；q 是角色，B 上半身、C 帽子、AL 和 AR 是兩隻手
 function gear(f,T,q,bake,sph,at,cap){const B=(a,p)=>p.add(bake(a,.02)),cyl=(a,b,h,n=16,...x)=>new T.CylinderGeometry(a,b,h,n,...x),tor=(r,w,x=Math.PI/2)=>new T.TorusGeometry(r,w,8,24).rotateX(x);
@@ -108,4 +110,5 @@ function gear(f,T,q,bake,sph,at,cap){const B=(a,p)=>p.add(bake(a,.02)),cyl=(a,b,
 /* 粗金項鍊：一節一節的鍊子，下面掛一個錢幣 */
 function chain(T,sph,at){const c='#ffcf3a';return[...Array.from({length:18},(_,i)=>{const a=i*Math.PI/9;return[at(sph(.045).scale(1.15,.9,.9),Math.sin(a)*.26,.47-Math.cos(a)*.1,Math.cos(a)*.245+.03),i%2?c:'#f0b41e']}),[at(new T.CylinderGeometry(.115,.115,.05,22).rotateX(Math.PI/2),0,.24,.28),c],[sweep([[.045,.285,.308],[0,.302,.308],[-.045,.275,.308],[0,.24,.308],[.045,.205,.308],[0,.178,.308],[-.045,.195,.308]],.011,.008,{n:18,m:6}),'#8a5a10',1],[at(new T.BoxGeometry(.016,.155,.01),0,.24,.306),'#8a5a10',1]]}
 const ACT={thumb:'point',hop:'jump',sky:'sky',flex:'flex',dance:'dance',spin:'spin',toss2:'up',flip:'jump'};
-return{chain,lift,LIST,BY,TABS,SLOT,DUR,ACT,feat,neck,pose,gear,HOLD,carry,held}};
+// FEAT、NECK、POSE 是 girl.js 加進來的（臉上、大頭照的脖子、動作）
+const R={chain,lift,LIST,BY,TABS,SLOT,DUR,ACT,feat,neck,pose,gear,HOLD,carry,held};return R};
