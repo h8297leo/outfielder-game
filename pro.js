@@ -136,7 +136,7 @@ const fieldQ=n=>cl(58+gift(n,'g')*28+rnd(-20,20),0,100);
 /* ==================== 模擬的比賽 ==================== */
 // i 隊打一場得 R 分：打者的紀錄。mine 是你自己已經算好的那一行
 const ext=(n,p)=>{const q=Math.random();return{d2:q<p?1:0,d3:q>=p&&q<p+K.d3(n)?1:0}};
-function box(i,R,mine){const D={},A=(n,o)=>SX.add(D,n,o),b=nine(i),bs=mine?b.filter(n=>n!==me()):b,rv=n=>n===K.ST.rn?K.ST.CFG.pro:1,pw=n=>(.35+gift(n,'p')**4*2.6)*rv(n),ct=n=>(.85+gift(n,'c')**2*.45)*rv(n);let left=R;if(mine){A(me(),mine);left-=mine.rbi||0}
+function box(i,R,mine){const D={},A=(n,o)=>SX.add(D,n,o),b=nine(i),bs=mine?b.filter(n=>n!==me()):b,rv=(n,k)=>n===K.ST.rn?K.ST.CFG.pro[k]:1,pw=n=>(.35+gift(n,'p')**4*2.6)*rv(n,'p'),ct=n=>(.85+gift(n,'c')**2*.45)*rv(n,'c');let left=R;if(mine){A(me(),mine);left-=mine.rbi||0}
   while(left>0){if(Math.random()<.3){const k=Math.min(left,pick([1,1,1,2,2,3]));A(lot(bs,pw),{h:1,hr:1,rbi:k});left-=k}else{const n=lot(bs,ct);A(n,{h:1,rbi:1,...ext(n,.3)});left--}}
   for(let k=pick([0,1,1,2,3]);k-->0;){const n=lot(bs,ct);A(n,{h:1,...ext(n,.15)})}
   bs.forEach((n,k)=>{const q=D[n]?.h||0,ab=Math.max(q,k<4?3:2),bb=T(ab,.08),hb=T(ab,.015);A(n,{g:1,ab,bb,hb,k:T(ab-q,.33),pa:ab+bb+hb})});

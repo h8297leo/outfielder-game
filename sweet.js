@@ -114,7 +114,7 @@ function buy(){const l=bag(mine()),x=pv&&pvx();if(!x||x[4]||cash()<x[2])return;p
 let who='',sel='',res=null,sure=0;
 const gf=()=>{const l=L(),y=HS()?'h'+Z().y:Z().py,g=l.gf||={};if(g.y!==y)Object.assign(g,{y,n:0,s:[]});return g},left=()=>Math.max(0,CFG.max-gf().n);
 const ppl=()=>{const l=Z()?.love;return!l?[]:l.st?mine()?[l]:[]:l.off?[]:l.crs||[]};
-const price=x=>x[2],sent=(c,x)=>x[3]===2?!!c.gk?.[x[0]]:gf().s.includes(c.n+x[0]),can=()=>!!Z()?.me&&/^(hs|pro)$/.test(Z().stage)&&!Z().G&&ppl().length>0;
+const price=x=>x[2],sent=(c,x)=>x[3]===2?c.gk?.[x[0]]!=null:gf().s.includes(c.n+x[0]),can=()=>!!Z()?.me&&/^(hs|pro)$/.test(Z().stage)&&!Z().G&&ppl().length>0;
 const like=(c,id)=>{const[a,b]=TASTE[c.w].map(s=>s.split(' '));return a.includes(id)?1:b.includes(id)?-1:0};
 function send(){const z=Z(),l=L(),c=ppl().find(c=>c.n===who),x=G1[sel];if(!c||!x||!can()||sent(c,x))return;const p=price(x),fr=!l.st,T=[];if(cash()<p||x[3]&&HS()||x[3]===2&&l.st!==3)return;bag(c);sfx('throw');
  if(fr&&x[3]){gf().s.push(c.n+sel);c.hp-=CFG.scare;res={n:c.n,m:'sorry',t:fill(pick(SCARE),c)};if(c.hp<=0){LV().gone(c);res.t+=fill('後來{n}就沒有再回訊息了。',c);res.gone=1}return done()}

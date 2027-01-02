@@ -107,7 +107,7 @@ function gear(x,f,cap){return(q,bake,sph,at)=>{const id=x?.[0],o=x?.[5]||{},w=q.
  if(o.sk){const[k,r,y,h,pl]=o.sk,[g,t]=skirt(w,r*Math.max(.92,w),y,pl);P.push([g,k],[t,k,1]);if(h)P.push([ring(r*Math.max(.92,w),.028,1,.86,y+.015),c(h)])}
  // 袖子接在手臂上，跟著手臂動
  for(const a of q.arms){if(o.pf)b([[at(sph(.165).scale(1,.85,1),0,.05,0),o.pf],[at(new T.TorusGeometry(.118,.02,6,16).rotateX(Math.PI/2),0,.15,0),o.pf==='#ffffff'?'#9fd0ff':'#ffffff']],a.u);if(o.sl){b([[at(cyl(.102,.11,.24),0,.1,0),o.sl],[at(sph(.1),0,-.01,0),o.sl],[at(cyl(.112,.112,.05),0,.22,0),id==='gteam'?cap:id==='gfluff'?'#ffe3ee':'#ffffff']],a.f)}}
- if(o.col)P.push(...[-1,1].map(s=>[at(sph(.1).scale(1.15,.45,.55).rotateZ(-s*.35),s*.1,.43,F-.01),'#ffffff']),...[.26,.13].map(y=>[at(sph(.028),0,y,F+.005),'#ffffff']));
+ if(o.col)P.push(...(f.neck?[]:[-1,1]).map(s=>[at(sph(.1).scale(1.15,.45,.55).rotateZ(-s*.35),s*.1,.43,F-.01),'#ffffff']),...[.26,.13].map(y=>[at(sph(.028),0,y,F+.005),'#ffffff']));
  if(id==='gsail')P.push([new T.ConeGeometry(.2,.3,3).rotateZ(Math.PI).scale(1,1,.2).translate(0,.34,F-.01),'#2b4a7a'],[new T.ConeGeometry(.1,.17,3).rotateZ(Math.PI).scale(1,1,.24).translate(0,.4,F+.02),'#ffffff'],...bw(0,.23,F+.05,'#ff5a6e',.9),[box(.44,.3,.03,0,.34,-F-.015),'#2b4a7a'],[box(.38,.03,.04,0,.25,-F-.02),'#ffffff',1]);
  if(id==='ggym')P.push([box(.05,.5,.03,0,.2,F),'#fffdf2',1],[new T.TorusGeometry(.2,.06,8,18).rotateX(Math.PI/2).translate(0,.47,0),'#fffdf2'],[at(sph(.05).scale(1,1,.4),.13,.32,F),'#ffd23e']);
  if(id==='gcard')P.push([new T.ConeGeometry(.14,.3,3).rotateZ(Math.PI).scale(1,1,.25).translate(0,.37,F-.015),'#ffffff'],...bw(0,.42,F+.04,'#c9484f',.7),[box(.03,.26,.03,0,.07,F),'#d8b56a',1],...[.16,.04].map(y=>[at(sph(.03),.05,y,F+.01),'#8a5330']),[ring(.275*w,.04,1,.8,-.02),'#f3d48c']);
@@ -134,9 +134,11 @@ function gear(x,f,cap){return(q,bake,sph,at)=>{const id=x?.[0],o=x?.[5]||{},w=q.
  if(h==='gtiara')H.push([new T.TorusGeometry(.24,.03,8,22,Math.PI).rotateX(-Math.PI/2+.0).rotateY(Math.PI).rotateX(0).translate(0,.37,.05),'#ffd23e'],...[-2,-1,0,1,2].flatMap(i=>{const a=i*.5,x=Math.sin(a)*.24,z=Math.cos(a)*.24+.05,l=.24-Math.abs(i)*.05;return[[at(new T.ConeGeometry(.055,l,6),x,.38+l/2,z),'#ffd23e'],[at(sph(.035),x,.4+l,z),i%2?'#8fe0ff':'#ff6f91']]}));
  b(H,C);
  const n=f.neck,N=[];if(n==='grib')N.push(...bw(0,.41,.27,'#ff8fb0',1.25,'#ff5f8c'),...[-1,1].map(s=>[sweep([[s*.02,.4,.27],[s*.09,.26,.28],[s*.07,.14,.26]],[.03,.04],.015,{n:6,m:6}),'#ff8fb0']));
- if(n==='gcandy')N.push(...Array.from({length:14},(_,i)=>{const a=i*Math.PI/7;return[at(sph(.05),Math.sin(a)*.26,.46-Math.cos(a)*.1,Math.cos(a)*.245+.03),['#ff7fb0','#ffd23e','#7fd6f5','#9be07a'][i%4]]}),[at(sph(.085),0,.25,.29),'#ff5a6e'],...[-1,1].map(s=>[at(new T.ConeGeometry(.07,.1,7).rotateZ(s*Math.PI/2).scale(1,1,.6),s*.12,.25,.29),'#ffffff']));
+ // 項鍊：從下巴兩側垂到胸前，貼著身體外面一圈。公主袖比較寬，掛太低會埋進衣服裡
+ const dp=(k,c,r)=>Array.from({length:k},(_,i)=>{const a=i*Math.PI*2/k,f=Math.cos(a);return[at(sph(r),Math.sin(a)*.235,f>0?.42+(1-f)*.18:.6,.05+f*.215),c[i%c.length]]});
+ if(n==='gcandy')N.push(...dp(18,['#ff7fb0','#ffd23e','#7fd6f5','#9be07a'],.045),[at(sph(.07),0,.335,.285),'#ff5a6e'],...[-1,1].map(s=>[at(new T.ConeGeometry(.055,.08,7).rotateZ(s*Math.PI/2).scale(1,1,.6),s*.1,.335,.285),'#ffffff']));
  if(n==='gfur')N.push(...Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return[at(sph(.125),Math.sin(a)*.27,.47-Math.cos(a)*.07,Math.cos(a)*.25+.02),'#ffd9e6']}),...[[.12,.32,.3],[.14,.19,.31],[.14,.06,.29]].map(p=>[at(sph(.1),...p),'#ffd9e6']));
- if(n==='gpearl')N.push(...Array.from({length:20},(_,i)=>{const a=i*Math.PI/10;return[at(sph(.045),Math.sin(a)*.26,.45-Math.cos(a)*.13,Math.cos(a)*.245+.035),'#fffaf0']}),[at(sph(.07),0,.25,.285),'#fffaf0']);
+ if(n==='gpearl')N.push(...dp(24,['#fffaf0'],.036),[at(sph(.055),0,.35,.28),'#fffaf0']);
  // 耳環掛在兩邊耳垂下面
  const e=f.erg,ER=[];if(e)for(const s of[-1,1]){const x=s*.455,y=-.12,z=.07,A=(a,c,i)=>ER.push([a.translate(x,y,z),c,i]);
   if(e==='gesta'){const S=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.05:.11;S.lineTo(Math.cos(a)*r,Math.sin(a)*r)}A(new T.ExtrudeGeometry(S,{depth:.035,bevelEnabled:false}).translate(0,-.07,0),'#ffd23e')}
