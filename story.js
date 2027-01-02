@@ -227,7 +227,9 @@ function brawl(){const s=S(),L=[],n=fights();while(s.bt<CFG.fight.length&&n>=CFG
 // 最近過的是哪一種日子
 function kind(){const z=Z(),P=(z.pp||[]).slice(-2),pf=P.length?P.reduce((a,x)=>a+x.pf,0)/P.length:30,bw=P.length?P.reduce((a,x)=>a+(x.L.bw||0),0)/P.length:0;return fights()>=CFG.kind.bw&&(z.bn||bw>=CFG.kind.per&&pf<CFG.kind.star)?'thug':pf>=CFG.kind.star?'star':pf>=CFG.kind.ok?'ok':'low'}
 // 比賽中的突發事件，要不要換成球場衝突。回傳 {id, m, o}
-function clash(g){const z=Z(),s=S();if(g.cl||g.pk||g.star||Math.random()>=(z.bn?CFG.clash.bn:HS()?CFG.clash.hs[z.y-1]:CFG.clash.pro))return 0;g.cl=1;const C=K.crewG(g).slice(0,9),bro=z.mates.find(m=>m.bro&&g.line.concat(g.bench).includes(m.n)),old=C.find(n=>z.fe?.[n]?.bad>0),G=s.gr[key(g.opp)],rv=R()?.met&&!R().out,
+const clashP=()=>{const z=Z();return z.bn?CFG.clash.bn:HS()?CFG.clash.hs[z.y-1]:CFG.clash.pro};
+// f 是算命師已經抽好會發生
+function clash(g,f){const z=Z(),s=S();if(g.cl||g.pk||g.star||!f&&Math.random()>=clashP())return 0;g.cl=1;const C=K.crewG(g).slice(0,9),bro=z.mates.find(m=>m.bro&&g.line.concat(g.bench).includes(m.n)),old=C.find(n=>z.fe?.[n]?.bad>0),G=s.gr[key(g.opp)],rv=R()?.met&&!R().out,
    ok={any:1,gr:!!G,rv:rv&&team()===g.opp,rt:rv&&mate(),bro:!!bro,uk:z.tot.uk>0,ex:!!old},fit=c=>c[0]==='hbp'?g.half&&!z.bn:c[0]==='slide'||c[0]==='rvp'?!g.half&&!z.bn:1,
    sp=CLASH.filter(c=>c[1]!=='any'&&ok[c[1]]&&fit(c)&&!s.ch.includes('c'+c[0])),c=draw('c',sp.length&&Math.random()<.6?sp:CLASH.filter(c=>c[1]==='any'&&fit(c)));return{id:'c'+c[0],x:{...(c[1]==='ex'?{o:old}:G&&C.includes(G.n)&&c[1]==='gr'?{o:G.n}:{}),b:bro?.n||'',rv:R()?.n||''}}}
 
@@ -306,5 +308,5 @@ const words=()=>{const z=Z(),s=z.sg,H=z.hof,r=s?.rv,G=Object.values(s?.gr||{}).s
 const lines=()=>{const z=Z(),s=z.sg,T={};if(!s?.log?.length)return[];for(const t of z.tro){if(t.n==='結婚證書')continue;const a=(t.p?18:15)+t.y;(T[a]||=[]).push(t.n)}return[...s.log.map((x,i)=>[x[0],x[1],i]),...Object.entries(T).map(([a,n])=>[+a,'拿下'+[...new Set(n)].slice(0,4).join('、')+(new Set(n).size>4?'等獎':''),500])].map(x=>/歲退休，|名人堂/.test(x[1])?[x[0],x[1],900+x[2]]:x).sort((a,b)=>a[0]-b[0]||a[2]-b[2])};
 const story=()=>{const z=Z(),L=lines();if(!L.length)return'';return`<h3>你的故事</h3><div class="sgl">${L.map(([a,x])=>`<span><b>${a} 歲</b><i>${x}</i></span>`).join('')}</div>${z.stage==='ret'?'<p class="sge">這就是你的一生。</p>':''}`};
 const box=()=>card()+goal();
-return{CFG,CLASH,S,log,vs,duel,dare,paint,team,is,cup,toPro,tick,off,after,skipped,year,yearBox,graduate,clash,fxs,click,retire,fame,words,story,lines,box,kind,fights,put,draftSay,stageSay,missSay,get rn(){const r=R();return r&&!r.out?r.n:''},get on(){const z=Z();return!!z?.sg?.q.length&&!z.G&&/^(hs|iv|pro)$/.test(z.stage)}};
+return{CFG,CLASH,S,log,vs,duel,dare,paint,team,is,cup,toPro,tick,off,after,skipped,year,yearBox,graduate,clash,clashP,fxs,click,retire,fame,words,story,lines,box,kind,fights,put,draftSay,stageSay,missSay,get rn(){const r=R();return r&&!r.out?r.n:''},get on(){const z=Z();return!!z?.sg?.q.length&&!z.G&&/^(hs|iv|pro)$/.test(z.stage)}};
 };

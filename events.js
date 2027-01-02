@@ -94,9 +94,11 @@ const mk=(id,g)=>({id,x:{m:pick(Z().mates.filter(m=>!g||g.line.includes(m.n)||g.
 function tick(){const z=Z(),b=B(),y=HS()?'h'+z.y:z.py;if(b.y!==y){b.y=y;b.pl=(HS()?CFG.hs:CFG.pro).map(n=>n+(Math.random()*(HS()?2:4)|0)).filter(n=>n>=z.g)}
   if(b.e||z.G||z.love?.e||!HS()&&z.ph!=='reg'||!b.pl.length||z.g<b.pl[0])return;while(b.pl.length&&z.g>=b.pl[0])b.pl.shift();b.e=mk(HS()?draw('h',HSB.map(x=>x[0])):draw('p',PROB.map(x=>x[0])));K.save()}
 // 比賽開始時先決定第幾個半局後會有事
-function gameOn(g){const n=Math.floor(CFG.game+Math.random()),H=(g.N||5)*2-1,L=[];for(let i=0;i<n;i++)L.push(1+Math.floor((i+Math.random())*(H-1)/n));g.evs=L}
+function gameOn(g){if(g.evs)return;const n=Math.floor(CFG.game+Math.random()),H=(g.N||5)*2-1,L=[];for(let i=0;i<n;i++)L.push(1+Math.floor((i+Math.random())*(H-1)/n));g.evs=L}
+// 算命師（spend.js）先抽好下一場的事，機率和平常一樣：evs 第幾個半局、c 是球場衝突、id 是哪一件、q 是內容、b 是我們打擊
+function foresee(aw,N){const g={N};gameOn(g);const h=g.evs[0];if(h===undefined)return{evs:[]};const b=(aw+h)%2,o={evs:g.evs,inn:1+(h>>1),b,c:Math.random()<K.ST.clashP()?1:0};if(!o.c){o.id=draw('g',GAME.filter(x=>(x[1][0]==='a'||x[1][0]===(b?'b':'f'))&&(!x[1][1]||x[1][1]==='p')).map(x=>x[0]));o.q=BY[o.id][0]}return o}
 // 換局或輪到隊友時檢查，回傳 1 表示要停下來
-function game(g){if(g.ff||g.ej||g.ev||g.star||!g.evs?.length||g.outs>1)return 0;const h=g.ls[0].length+g.ls[1].length;if(h<g.evs[0])return 0;const s=g.half?'b':'f',L=GAME.filter(x=>(x[1][0]==='a'||x[1][0]===s)&&(!x[1][1]||x[1][1]===(HS()&&!g.pk?'h':HS()?'-':'p')));g.evs.shift();const c=K.ST.clash(g);g.ev=mk(c?c.id:draw('g',L.map(x=>x[0])),g);if(c)Object.assign(g.ev.x,c.x);K.save();open('gev');return 1}
+function game(g){if(g.ff||g.ej||g.ev||g.star||!g.evs?.length||g.outs>1)return 0;const h=g.ls[0].length+g.ls[1].length;if(h<g.evs[0])return 0;const s=g.half?'b':'f',L=GAME.filter(x=>(x[1][0]==='a'||x[1][0]===s)&&(!x[1][1]||x[1][1]===(HS()&&!g.pk?'h':HS()?'-':'p')));g.evs.shift();const F=g.fate;g.fate=0;const c=F?F.c&&K.ST.clash(g,1):K.ST.clash(g);g.ev=mk(c?c.id:F?.id||draw('g',L.map(x=>x[0])),g);if(c)Object.assign(g.ev.x,c.x);K.save();open('gev');return 1}
 const open=v=>{K.back();K.view=v;K.render(1);show('car')};
 const fill=(s,e)=>s.replaceAll('{m}',e.x.m).replaceAll('{o}',e.x.o).replaceAll('{c}',e.x.c).replaceAll('{b}',e.x.b).replaceAll('{rv}',e.x.rv);
 
@@ -120,5 +122,5 @@ const page=(e,k,h,s,btn)=>{const q=BY[e.id];if(!q)return'';const T=e.r?tag(e.f,e
 V.gev=()=>{const g=Z().G,e=g?.ev;if(!e)return V.hub();return page(e,'gev','突發狀況！',`${g.inn} 局${K.bot(g)?'下':'上'}，${g.half?'你們打擊':'你們守備'}，${K.tn(g)[0]} ${g.us} 比 ${g.th} ${K.tn(g)[1]}`,'回到比賽')};
 V.bev=()=>{const e=B().e;if(!e||!BY[e.id]){B().e=null;return V[K.view='hub']()}return page(e,'bev',HS()?'學校的一天':'球季的一天','','繼續')};
 function click(d,has){const g=Z()?.G;if(has('gev'))choose(+d.gev,g);else if(has('gevn'))end(g);else if(has('bev'))choose(+d.bev);else if(has('bevn'))end();else return;return 1}
-return{CFG,GAME,HSB,PROB,BY,apply,tag,fight,tick,gameOn,game,click,B,open,get on(){return!!B().e}};
+return{CFG,foresee,GAME,HSB,PROB,BY,apply,tag,fight,tick,gameOn,game,click,B,open,get on(){return!!B().e}};
 };
