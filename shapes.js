@@ -25,6 +25,9 @@ const GLOVE={
  // 鳳梨：格子皮加一叢綠葉子
  pine:{P:()=>{const z=(x,y)=>.062*Math.sqrt(Math.max(0,1-(x/.128)**2-(y/.158)**2))+.002,q=[];for(const s of[-1,1])for(let i=-2;i<3;i++){const a=[];for(let k=0;k<=12;k++){const x=-.12+k*.02,y=i*.07+s*x*1.05;if((x/.128)**2+(y/.158)**2<.93)a.push([x,y,z(x,y)])}if(a.length>2)q.push([line(a,.005),'#c9780f',1])}
   return[...[[-.085,.235,.9],[.085,.235,-.9],[-.045,.275,.42],[.045,.275,-.42],[0,.295,0]].map(([x,y,r],i)=>[sweep([[x*.3,.12,-.01],[x*.75,(y+.13)/2+.015,0],[x*1.25,y,.02]],[.034,.006],.014,{n:10,m:8}),i%2?'#3f9a3a':'#57b847']),[sph(.13).scale(1,1.23,.48),'#ffc72e'],...q]}}};
+// 冰塊：幾塊透亮的方冰黏在一起，上面有白霜，下面在滴水
+GLOVE.ice={P:()=>{const c=(x,y,z,s,a,k)=>{const g=()=>box(s,s,s*.8).rotateZ(a);return[[at(g(),x,y,z),k],[at(box(s*.62,s*.09,.006).rotateZ(a),x-Math.sin(a)*s*.3,y+Math.cos(a)*s*.3,z+s*.4),'#ffffff',1],[at(box(s*.09,s*.4,.006).rotateZ(a),x-Math.cos(a)*s*.32,y-Math.sin(a)*s*.32+.01,z+s*.4),'#ffffff',1]]};
+  return mv(.95,.03,[...c(-.085,.085,0,.15,.12,'#bfe9ff'),...c(.085,.09,.004,.145,-.15,'#a9defa'),...c(-.07,-.07,.006,.15,-.1,'#a9defa'),...c(.085,-.065,0,.15,.14,'#cdf0ff'),...c(.005,.2,-.01,.1,.5,'#d9f5ff'),...[[-.13,-.165],[.03,-.17],[.13,-.16]].map(([x,y])=>[at(sph(.016).scale(.8,1.5,.8),x,y,.03),'#7cc8ee'])])}};
 /* ==================== 球棒 ==================== */
 const wood='#e9c58c',grip=(a=.017,b=.34)=>[[rod(-.1,b,a),wood]];
 const BAT={
@@ -44,6 +47,9 @@ const BAT={
  cone:()=>{const r=y=>.02+(y-.24)*.108,c=(a,b,k)=>[rod(a,b,r(a)+k,r(b)+k),k?'#ffffff':'#ff7a1f'];return[[rod(-.1,.26,.019),'#39434f'],c(.24,.9,0),[...c(.44,.55,.0025)],[...c(.66,.77,.0025)],[at(box(.24,.032,.24),0,.91,0),'#ff7a1f']]},
  // 糖葫蘆：一串裹糖的紅果子
  candy:()=>[[rod(-.1,.99,.013),wood],...[0,1,2,3,4].flatMap(i=>{const y=.42+i*.113;return[[at(sph(.06),0,y,0),'#e0202f'],[at(sph(.013).scale(1,1.5,.5).rotateZ(.5),-.024,y+.022,.052),'#ffd3d3',1]]})]};
+// 煙火：沖天炮的紙筒，貼著星星，頭上正在噴火花
+BAT.fwk=()=>[...grip(.016,.3),[rod(.28,.84,.055),'#27408f'],...[.3,.46,.64,.82].map(y=>[band(y,.056,.008),'#ffcf3a']),...[[.38,0],[.55,.9],[.73,-.5]].flatMap(([y,a])=>[0,PI].map(b=>{const s=new T.Shape();for(let i=0;i<10;i++){const t=i*PI/5,q=i%2?.013:.03;s[i?'lineTo':'moveTo'](Math.sin(t)*q,Math.cos(t)*q)}s.closePath();return[new T.ExtrudeGeometry(s,{depth:.006,bevelEnabled:false}).translate(0,y,.053).rotateY(a+b),'#ffffff',1]})),
+ [at(new T.ConeGeometry(.07,.11,18),0,.895,0),'#e0322b'],...Array.from({length:9},(_,i)=>{const a=i*PI*2/9,k=i%2?.1:.15,c=['#ffcf3a','#ff6fa8','#6fd8ff'][i%3];return[[line([[0,.94,0],[Math.cos(a)*k*.5,1+k*.3,Math.sin(a)*k*.5],[Math.cos(a)*k,1+k*.35,Math.sin(a)*k]],.006),c,1],[at(sph(.014),Math.cos(a)*k,1+k*.35,Math.sin(a)*k),c,1]]}).flat()];
 /* ==================== 比賽用球：半徑 .05 ==================== */
 const BR=.05,S3=()=>new T.SphereGeometry(BR,24,16),hoop=(r,w,z)=>at(new T.TorusGeometry(r,w,5,48),0,0,z).rotateX(.5).rotateY(.5);
 const BALL={
@@ -52,6 +58,8 @@ const BALL={
  // 躲避球：像排球一樣一片一片的橡膠球
  dodge:()=>{const q=[[S3(),'#ff7a2f']],L=(f)=>{const p=[];for(let i=0;i<=8;i++)p.push(new T.Vector3(...f(-1+i/4)).normalize().multiplyScalar(BR));q.push([new T.TubeGeometry(new T.CatmullRomCurve3(p),10,.0013,4),'#fff3e2',1])},mv=(a,x,y,z)=>a===0?[x,y,z]:a===1?[z,x,y]:[y,z,x];
   for(let a=0;a<3;a++)for(const s of[-1,1]){for(const k of[-1/3,1/3])L(t=>mv(a,s,k,t));for(const k of[-1,1])L(t=>mv(a,s,k,t))}return q}};
+// 彩虹：六種顏色像西瓜皮一樣一片一片，中間有白色縫線
+BALL.rain=()=>['#f0433f','#ff9330','#ffd93a','#2fbf71','#3a7bf0','#8a55e0'].flatMap((c,i)=>{const a=i*PI/3,q=Array.from({length:13},(_,k)=>{const t=k*PI/12;return[Math.sin(t)*Math.cos(a)*BR*1.002,Math.cos(t)*BR*1.002,Math.sin(t)*Math.sin(a)*BR*1.002]});return[[new T.SphereGeometry(BR,8,16,PI-a-PI/3,PI/3),c],[line(q,.0011),'#ffffff',1]]});
 /* ==================== 換上去 ==================== */
 // 把群組裡的模型整個換掉，其他地方複製出去的也會一起變。k 沒有造型就換回原本的
 const made={},swap=(G,name,make,w)=>{const M=[];G.traverse(m=>{if(m.geometry?.attributes.color)M.push(m.geometry)});const grab=g=>({a:['position','normal','color'].map(n=>g.attributes[n].clone()),i:g.index});
