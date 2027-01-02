@@ -102,13 +102,15 @@ const BD=(()=>{const N=96,INK=0xff4a3217,hex=h=>{const v=parseInt(h.slice(1),16)
   function word(t){const w=60+t.n.length*32,h=66,c=mk(w,h),g=c.getContext('2d',{willReadFrequently:true});g.font='900 31px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';g.textAlign='center';g.textBaseline='middle';g.setTransform(1,-.05,-.1,1,2.5,w*.025);g.fillText(t.n,w/2,27);const d=g.getImageData(0,0,w,h).data,tc=hex(t.c),lt=hex('#'+new T.Color(t.c).lerp(new T.Color('#ffffff'),.72).getHexString());let a=new Uint32Array(w*h),x0=w,x1=0;for(let i=0;i<a.length;i++)if(d[i*4+3]>118){const x=i%w,y=i/w|0;a[i]=y+x*.05<w*.025+28?0xffffffff:lt;x0=Math.min(x0,x);x1=Math.max(x1,x)}
     a=ring(a,w,h,2,INK);a=ring(a,w,h,2,tc);const L=x1-x0||1;for(let x=x0-4;x<=x1+8;x++){const u=(x-x0+4)/(L+12),y=52-u*L*.05,k=1+u*5;for(let j=0;j<k;j++){const q=Math.round(y+j)*w+x;if(x>=0&&x<w&&!a[q])a[q]=tc}}return crop(ring(a,w,h,2,INK),w,h)}
   const url=(c,w,h,f)=>{const z=4,o=mk(w*z,h*z),g=o.getContext('2d');g.imageSmoothingEnabled=false;g.scale(z,z);f(g);return o.toDataURL()};
-  const B={own:null,
+  const B={own:null,ok:0,wait:[],
+    // 隊徽圖準備好了（或根本沒有畫）才叫 f
+    ready(f){B.ok?f():B.wait.push(f)},done(){B.ok=1;for(const f of B.wait.splice(0))f()},
     make(t){tm=t;const e=B.px0&&crop(B.px0,M,M);if(!e){B.own=null;return}const w=word(t),m=Math.max(e.width,e.height),W=Math.max(e.width,w.width),H=e.height+w.height-5;
       B.own={s:url(e,m,m,g=>g.drawImage(e,(m-e.width)>>1,(m-e.height)>>1)),n:url(e,W,H,g=>{g.drawImage(e,(W-e.width)>>1,0);g.drawImage(w,(W-w.width)>>1,e.height-5)})}},
     load(blank){undo=[];tool='pen';px=!blank&&B.raw?B.raw.slice():new Uint32Array(N*N)},
     keep(){const any=px.some(v=>v);B.raw=any?px.slice():null;B.px0=any?full():null;store.set('logo',any?put(px.slice(),N,N).toDataURL():null)},
     // 讀存檔裡的圖，讀好了叫 f
-    boot(t,f){const u=store.get('logo',null);if(!u)return;const m=new Image();m.onload=()=>{const c=mk(N,N),g=c.getContext('2d');g.drawImage(m,0,0);px=new Uint32Array(g.getImageData(0,0,N,N).data.buffer.slice(0));B.raw=px.slice();B.px0=full();B.make(t);f();document.fonts?.load('900 31px "Noto Sans TC"',t.n).then(()=>{B.make(t);f()}).catch(()=>{})};m.src=u},
+    boot(t,f){const u=store.get('logo',null);if(!u)return B.done();const m=new Image();m.onload=()=>{const c=mk(N,N),g=c.getContext('2d');g.drawImage(m,0,0);px=new Uint32Array(g.getImageData(0,0,N,N).data.buffer.slice(0));B.raw=px.slice();B.px0=full();B.make(t);f();document.fonts?.load('900 31px "Noto Sans TC"',t.n).then(()=>{B.make(t);f()}).catch(()=>{}).then(B.done)};m.onerror=B.done;m.src=u},
     ui(el,t,first,redo){tm=t;el.innerHTML=`<div class="box dz"><h2>畫隊徽</h2><div class="dc"><canvas id="bdC" width="${M}" height="${M}" aria-label="畫板"></canvas><img id="bdN" alt=""></div><div class="dt"><div class="sw pl">${[...new Set([PAL[0],PAL[1],t.c,...PAL.slice(2)])].slice(0,14).map(c=>`<button data-pc="${c}" style="background:${c}" aria-label="顏色 ${c}"></button>`).join('')}</div>
       <div class="tl">${SZ.map((z,i)=>`<button data-pz="${i}" aria-label="${['細','中','粗'][i]}筆"><i style="width:${8+i*7}px;height:${8+i*7}px"></i></button>`).join('')}<button data-pt="fill">填滿</button><button data-pt="era">橡皮擦</button><button data-pu>復原</button><button data-px>清空</button></div>
       <div class="tl"><span>底圖</span>${[['c','圓形'],['s','盾牌'],['b','棒球'],['h','本壘板']].map(([k,n])=>`<button data-pb="${k}">${n}</button>`).join('')}</div>
@@ -132,7 +134,7 @@ const BD=(()=>{const N=96,INK=0xff4a3217,hex=h=>{const v=parseInt(h.slice(1),16)
   const draw=()=>{const c=$('bdC');if(c){const g=c.getContext('2d');g.clearRect(0,0,M,M);g.drawImage(put(full(),M,M),0,0)}};
   const sel=()=>{for(const b of document.querySelectorAll('#sea .dt button')){const d=b.dataset;if(d.pc)b.setAttribute('aria-pressed',tool!=='era'&&d.pc===col);if(d.pz)b.setAttribute('aria-pressed',tool!=='fill'&&+d.pz===sz);if(d.pt)b.setAttribute('aria-pressed',tool===d.pt);if('pu'in d)b.disabled=!undo.length}};
   return B})();
-if(Z?.team)BD.boot(Z.team,()=>{if(on&&view!=='new'&&view!=='draw'&&!el.hidden){const y=el.scrollTop;render();el.scrollTop=y}});
+if(Z?.team)BD.boot(Z.team,()=>{if(on&&view!=='new'&&view!=='draw'&&!el.hidden){const y=el.scrollTop;render();el.scrollTop=y}});else BD.done();
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const clean=s=>s.replace(/[<>&"'`\\]/g,'').trim().slice(0,6);
 
@@ -701,6 +703,8 @@ function menu(){if(GU)return guEnd(null);starOff();AS?.stop();au.hidden=true;X.e
 function open(){on=true;keep={side:opt.side,pos:opt.pos,ipos:opt.ipos};R=null;view='hub';tab='play';redo=0;fill4();if(!Z?.y)draft||={n:'藍莓隊',c:COLS[0],l:'C'};else dress();back();menu()}
 function close(){starOff();pracEnd();on=false;swT.hidden=true;X.env?.();Object.assign(opt,keep);keep=null;dress(1);X.enter('menu');X.sideUI();show('start')}
 return{CFG,TEAMS,POOL,dress,troI,
+  // 一支電腦球隊原本的樣子，生涯簽約後用
+  stock:f=>{const t=POOL.find(p=>p.f===f);return{...t,im:LG[f]&&'teams/'+f+'.png',im2:LG[f]&&'teams/'+f+'-name.png'}},
   // 12 支職棒球隊，自己的球隊取代掉的那一隊換成自己的隊名和隊徽
   clubs:()=>POOL.map(t=>Z?.lg?.o===t.f?{...t,own:1,n:Z.team.n,s:Z.team.n.slice(0,4),c:Z.team.c,l:Z.team.l,im:BD.own?.s,im2:BD.own?.n}:{...t,im:LG[t.f]&&'teams/'+t.f+'.png',im2:LG[t.f]&&'teams/'+t.f+'-name.png'}),
   open,close,menu,guest,homer,smack,auto,play,
