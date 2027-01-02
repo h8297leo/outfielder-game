@@ -118,9 +118,12 @@ h3{font-size:19px;line-height:1.4}
 #teams p{font-size:14px;line-height:1.5;color:var(--sub)}
 
 #new ol{list-style:none;margin:0;padding:0}
-#new li{display:grid;grid-template-columns:190px minmax(0,1fr);gap:6px 20px;padding:16px 0;border-top:2px dashed var(--line)}
+#new ol>li{display:grid;grid-template-columns:190px minmax(0,1fr);gap:6px 20px;padding:16px 0;border-top:2px dashed var(--line)}
 #new time{color:var(--sub)}
-@media(max-width:600px){#new li{grid-template-columns:minmax(0,1fr)}}
+#new ol>li[hidden]{display:none}
+#new ul{margin:0;padding-left:1.2em;list-style:disc}
+#new ul li+li{margin-top:6px}
+@media(max-width:600px){#new ol>li{grid-template-columns:minmax(0,1fr)}}
 
 #talk .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(24px,4vw,48px);align-items:start}
 #talk form{background:var(--soft);border-radius:22px;padding:20px;display:grid;gap:6px}
@@ -140,7 +143,7 @@ h3{font-size:19px;line-height:1.4}
 #sr label{width:44px;height:44px;display:grid;place-items:center;font-size:31px;line-height:1;color:var(--off);cursor:pointer;border-radius:10px}
 #sr label.on{color:var(--star)}#sr label:has(:focus-visible){outline:3px solid #2f8fd0}
 #tl p{white-space:pre-wrap;overflow-wrap:anywhere}
-#tb{min-height:44px;padding:0 20px;border-radius:12px;border:2px solid var(--edge);background:none}
+#tb,#nb{min-height:44px;padding:0 20px;border-radius:12px;border:2px solid var(--edge);background:none}
 @media(max-width:760px){#talk .in{grid-template-columns:minmax(0,1fr)}}
 
 #faq details{border-top:2px dashed var(--line)}
@@ -214,22 +217,14 @@ footer p{font-size:14px}
 <section id="teams"><div class="h"><h2>12 支球隊</h2><div class="ar" data-for="teams"></div></div>
 <p class="lead">每隊有自己的球風和主場。開季時，你的球隊會隨機取代其中一隊。</p><ul class="row" tabindex="0" aria-label="球隊"></ul></section>
 
-<section id="new"><div class="h"><h2>最近更新</h2></div><div class="in"><ol>
-<li><time datetime="2027-01-02">2027 年 1 月 2 日</time><p>生涯退休後，可以把手套交給兒子、女兒或其他晚輩，從高中重新打起。房子、車和狗都會留下來，第二代開始有族譜。</p></li>
-<li><time datetime="2027-01-02">2027 年 1 月 2 日</time><p>職棒生涯可以一次讓系統打半季，明星賽和季後賽留給你自己打。進職棒以後，球隊的名字、顏色和隊徽會固定，不會跟著賽季改變。</p></li>
-<li><time datetime="2027-01-02">2027 年 1 月 2 日</time><p>手套、球棒和球換上新造型，平底鍋、熱狗、糖葫蘆一看就認得，賽季和生涯都買得到。生涯請的啦啦隊，整季都會在看台前面跳舞。</p></li>
-<li><time datetime="2027-01-02">2027 年 1 月 2 日</time><p>家門口的狗會自己散步，晚上回狗屋睡覺。買來的車可以換顏色，頭上的裝飾不戴球帽也能戴。</p></li>
-<li><time datetime="2027-01-02">2027 年 1 月 2 日</time><p>手機改成直著拿玩，橫過來會請你轉直。生涯成績會馬上算進這一季，訂了婚再退休也會先辦婚禮。強迫取分日沒得分，全隊都會戴上水桶守備。主審變多了，高中和職棒是不同的人，揍過的主審可以和好，也可以賄賂。</p></li>
-<li><time datetime="2027-01-01">2027 年 1 月 1 日</time><p>生涯有了自己的家。可以裝修房子、買車、打扮自己，還有收藏櫃放獎盃和獎牌。</p></li>
-<li><time datetime="2027-01-01">2027 年 1 月 1 日</time><p>新增棒球小知識，用白話說明棒球詞。賽季和生涯第一次守每個位置時，會先教你怎麼玩。</p></li>
-<li><time datetime="2027-01-01">2027 年 1 月 1 日</time><p>賽季和生涯的主頁改成下方分頁，比分板和字形也換新。撲接會照搖桿的方向撲。</p></li>
-<li><time datetime="2027-01-01">2027 年 1 月 1 日</time><p>全壘打大賽換對手打時，可以到看台上搶球。板球日的每一球都能自己跑、自己閃。</p></li>
-<li><time datetime="2026-12-31">2026 年 12 月 31 日</time><p>生涯模式「球星大追擊」上線，從高中打到職棒退休。</p></li>
-<li><time datetime="2026-12-31">2026 年 12 月 31 日</time><p>賽季加入明星賽和大亂鬥。排行榜多了勝投王、三振王和救援王，球員也都有了姓。</p></li>
-<li><time datetime="2026-12-30">2026 年 12 月 30 日</time><p>賽季加入 16 種特殊日和特殊日練習。商店多了特殊日球具，以及更多球棒、手套和全壘打慶祝效果。</p></li>
-<li><time datetime="2026-12-30">2026 年 12 月 30 日</time><p>賽季開打前可以選一個守備位置守整場。12 支球隊和 12 座客場各有特色。</p></li>
-<li><time datetime="2026-12-30">2026 年 12 月 30 日</time><p>新增盜壘王和完整統計數據，商店的嗆聲風格增加到 7 種，可以先試聽。</p></li>
-</ol></div></section>
+<section id="new"><div class="h"><h2>最近更新</h2></div><div class="in">
+<!-- 每次更新遊戲都要改這裡：最新的放最上面，同一天只有一筆，最多 4 個重點，小修正不寫。超過 5 筆的會自動收進「看更多」，舊的不要刪 -->
+<ol>
+<li><time datetime="2027-01-02">2027 年 1 月 2 日</time><ul><li>生涯退休後，可以把手套交給兒子、女兒或其他晚輩，從高中重新打起，第二代開始有族譜。</li><li>職棒生涯可以一次讓系統打半季，明星賽和季後賽留給你自己打。</li><li>生涯投手可以選先發或後援。賽季和生涯的投手快撐不住時，教練會馬上換人。</li><li>主審每季看表現，高中和職棒互相升降。收藏櫃多了累積里程碑，例如 50 支安打。</li></ul></li>
+<li><time datetime="2027-01-01">2027 年 1 月 1 日</time><ul><li>生涯有了自己的家。可以裝修房子、買車、打扮自己，還有收藏櫃放獎盃和獎牌。</li><li>新增棒球小知識，用白話說明棒球詞。賽季和生涯第一次守每個位置時，會先教你怎麼玩。</li><li>全壘打大賽換對手打時，可以到看台上搶球。</li><li>板球日的每一球都能自己跑、自己閃。</li></ul></li>
+<li><time datetime="2026-12-31">2026 年 12 月 31 日</time><ul><li>生涯模式「球星大追擊」上線，從高中打到職棒退休。</li><li>賽季加入明星賽和大亂鬥。</li><li>排行榜多了勝投王、三振王和救援王，球員也都有了姓。</li></ul></li>
+<li><time datetime="2026-12-30">2026 年 12 月 30 日</time><ul><li>賽季加入 16 種特殊日和特殊日練習。</li><li>12 支球隊和 12 座客場各有特色，開打前可以選一個守備位置守整場。</li><li>新增盜壘王和完整統計數據。</li><li>商店多了特殊日球具、更多球棒和手套，還有 7 種可以試聽的嗆聲風格。</li></ul></li>
+</ol><button id="nb" hidden>看更多</button></div></section>
 
 <section id="talk" hidden><div class="h"><h2>玩家留言</h2><span class="rt" hidden></span></div><div class="in">
 <form id="tf"><label for="tn">暱稱</label><input id="tn" name="n" maxlength="12" autocomplete="off" required>
@@ -270,6 +265,9 @@ const fig=(a,w,h)=>a.map(([f,t,d],i)=>`<figure class="shot"><img src="img/${f}.w
 $('#ph').innerHTML=fig(PH,600,1298);$('#pc').innerHTML=fig(PC,1200,750);
 $('#more').innerHTML=[['自由心證日','沒有裁判，好壞球和出局都由守備的隊自己判。'],['一局決勝日','只打一局，一次有 9 個出局數。'],['贏一局得一分','每局得分多的隊拿 1 分，前兩局全輸也能翻盤。'],['位置大風吹','大風一吹，全隊的守備位置都打亂。'],['禁止揍人日','先動手的隊扣 1 分，記得拉住火大的隊友。'],['加倍球日','按下「加倍」，這個打席的得分和出局都乘 2。'],['攻守對調','今天換守備的隊得分，抓到出局就是安打。'],['慢壘規則日','每個打席從一好一壞開始，還能投慢壘球。'],['全壘打才得分日','只有全壘打能得分，壘上的人一起算。'],['觀眾點菜','每局的規則由觀眾決定，越大聲越有機會。'],['強迫取分日','一開局壘上就有人，沒得分反而倒扣。']].map(([n,t])=>`<li><h3>${n}</h3><p>${t}</p></li>`).join('');
 $('#teams ul').innerHTML=[['hobe','滬尾阿給','慢熱，第三局打擊變強'],['taoyuan','桃仔園機長','球速快，但是控球差'],['hsinchu','風城貢丸','滾地球常常彈得很高'],['taichung','台中石粽','守備範圍大，但跑得慢'],['shuishalian','水沙連白鹿','很會選球，常磨到滿球數'],['bangka','艋舺角頭','打架耐打，投手禁不起挑釁'],['zhuluo','諸羅火雞','全壘打多，三振也多'],['chikan','赤崁狂牛','第一球就揮，強襲球多'],['takao','打狗船長','牽制快，盜壘要小心'],['akau','阿猴鮪魚','投手愛投變速球'],['houshan','後山飛魚','腳程快，一上壘就想跑'],['penghu','漁翁島海豚','短打和小飛球多']].map(([f,n,t])=>`<li><img src="../teams/${f}-name.png" alt="${n}" loading="lazy" width="904" height="764"><p>${t}</p></li>`).join('');
+
+/* 最近更新：先顯示最新 5 筆，其他按「看更多」才出來 */
+{const b=$('#nb'),old=all('#new ol>li').slice(5);old.forEach(x=>x.hidden=true);b.hidden=!old.length;b.onclick=()=>{old.forEach(x=>x.hidden=false);b.hidden=true;old[0].tabIndex=-1;old[0].focus()}}
 
 /* 左右箭頭：滑到底就變淡 */
 const cur=s=>all('.row',s).find(r=>!r.hidden),fresh=[];
