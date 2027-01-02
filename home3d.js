@@ -2,7 +2,7 @@
    自己一個場景，不動到球場。單位是公尺，x 往右，y 往上，z 往玩家 */
 window.makeHome3D=function({K,X,WALL,ROOF,BIKE,PAL}){
 const{T,ren,bake,at,sph,tex,flat,dome,cl}=X,{INK}=K,Z=()=>K.Z;
-let S=null,cam,gH,gG,gY,gC,kH='',kG='',kY='',kC='',top=5,cur=null,chr=null,szK='',font=0,dog;
+let S=null,cam,gH,gG,gY,gC,kH='',kG='',kY='',kC='',top=5,cur=null,chr=null,szK='',font=0,dog,bk;
 const box=(w,h,d,x,y,z)=>at(new T.BoxGeometry(w,h,d),x,y,z),cyl=(r,h,x,y,z,r2=r,n=16)=>at(new T.CylinderGeometry(r2,r,h,n),x,y,z),
  rod=(a,b,r)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),g=new T.CylinderGeometry(r,r,d.length(),7);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));const m=A.add(B).multiplyScalar(.5);return at(g,m.x,m.y,m.z)},
  poly=(P,d,b=0)=>{const s=new T.Shape();P.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:!!b,bevelSize:b,bevelThickness:b,bevelSegments:2});return g.translate(0,0,-d/2)},
@@ -30,7 +30,7 @@ function build(){S=new T.Scene();cam=new T.PerspectiveCamera(40,1,.3,900);S.add(
  const sc=bake([[box(20,8,8,0,4,0),'#ffe9c9'],[box(21,.8,9,0,8.3,0),'#d9705a'],[box(5,12,8.6,0,6,0),'#fff3dc'],[at(new T.ConeGeometry(4.2,3,4).rotateY(Math.PI/4),0,13.4,0),'#d9705a'],[at(new T.CylinderGeometry(1.3,1.3,.3,20).rotateX(Math.PI/2),0,9.6,4.5),'#ffffff'],[box(.18,1,.1,0,10,4.75),INK,1],[box(.8,.18,.1,.35,9.6,4.75),INK,1],...W],.28,S);sc.position.set(-25,0,-60);
  const L=[];for(const x of[-13,13])L.push([cyl(.35,17,x,8.5,-3),'#e8eef2'],[box(6,3,.6,x,18,-3),'#fffbe0'],[box(6.4,.4,.8,x,16.4,-3),'#8ea1ae']);
  const st=bake([[at(new T.CylinderGeometry(14,11,7,30,1,true),0,3.5,0),'#2b5fb0'],[at(new T.TorusGeometry(14,.6,8,36).rotateX(Math.PI/2),0,7,0),'#ffd23e'],[cyl(11.4,.5,0,.4,0),'#ff5a45'],...L],.28,S);st.position.set(31,0,-62);
- gH=new T.Group();gG=new T.Group();gY=new T.Group();gC=new T.Group();S.add(gH,gG,gY,gC);dog=window.makeDog({K,X,S})}
+ gH=new T.Group();gG=new T.Group();gY=new T.Group();gC=new T.Group();S.add(gH,gG,gY,gC);bk=window.makeBikes({X,S,bike:bikeP,sign});dog=window.makeDog({K,X,S,bk})}
 const FH=2.7;
 function mkHouse(o){const c=WALL[o.wc][1],r=ROOF[o.rc][1],P=[],wh='#fffdf2',gl='#8fd4f5';wipe(gH);
  const win=(x,y,z,w=1.35,h=1.25)=>P.push([box(w+.28,h+.28,.16,x,y,z),wh],[box(w,h,.2,x,y,z+.02),gl,1],[box(.09,h,.24,x,y,z+.02),wh,1],[box(w,.09,.24,x,y,z+.02),wh,1]);
@@ -52,9 +52,11 @@ function mkGarage(o){const c=WALL[o.wc][1],r=ROOF[o.rc][1],wh='#fffdf2';wipe(gG)
  const no=Z().me.no,m=sign(.95,.95,(g,W)=>{g.fillStyle='#fffdf2';g.strokeStyle=INK;g.lineWidth=16;g.beginPath();g.arc(W/2,W/2,W/2-12,0,7);g.fill();g.stroke();g.font='900 128px Huninn,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=INK;g.fillText(no,W/2,W/2+8)});m.position.set(x,3.02,.64);gG.add(m)}
 /* 車子：車頭朝 +z。bake 出來的群組，r 是停的角度。cc 是玩家換的顏色，沒換就用原本的 */
 const cc=(o,k,c)=>PAL[o.cc?.[k]]?.[1]||c;
+// 腳踏車：c 車身、b 籃子、r 輪胎的顏色。獎品腳踏車（bikes.js）也用這個
+const bikeP=(c,b='#d9a35c',r='#2a323c')=>{const w=.62,P=[];for(const z of[-.85,.85])P.push([at(new T.TorusGeometry(w-.05,.075,8,26).rotateY(Math.PI/2),0,w,z),r],[at(new T.CylinderGeometry(.09,.09,.16,10).rotateZ(Math.PI/2),0,w,z),'#dfe7ec'],...[0,1,2].map(i=>{const a=i*Math.PI/3,s=Math.sin(a)*.54,k=Math.cos(a)*.54;return[rod([0,w-s,z-k],[0,w+s,z+k],.014),'#b9c6cf',1]}));
+  const A=[0,w,-.85],B=[0,.58,-.1],C=[0,1.36,-.32],D=[0,1.34,.52],E=[0,w,.85];for(const[a,b]of[[A,B],[A,C],[B,C],[C,D],[B,D]])P.push([rod(a,b,.055),c]);P.push([rod(D,E,.05),'#dfe7ec'],[rod(D,[0,1.68,.46],.045),'#dfe7ec'],[rod([-.42,1.7,.36],[.42,1.7,.36],.045),INK],[box(.3,.13,.5,0,1.5,-.38),INK],[box(.5,.36,.4,0,1.3,.92),b],[at(sph(.13),-.1,1.52,.9),'#ffffff'],[rod([.12,1.4,.95],[.2,2.15,.75],.05),'#e0b070']);return P};
 const CARS={
- bike:o=>{const c=BIKE[o.bk][1],w=.62,P=[];for(const z of[-.85,.85])P.push([at(new T.TorusGeometry(w-.05,.075,8,26).rotateY(Math.PI/2),0,w,z),'#2a323c'],[at(new T.CylinderGeometry(.09,.09,.16,10).rotateZ(Math.PI/2),0,w,z),'#dfe7ec'],...[0,1,2].map(i=>{const a=i*Math.PI/3,s=Math.sin(a)*.54,k=Math.cos(a)*.54;return[rod([0,w-s,z-k],[0,w+s,z+k],.014),'#b9c6cf',1]}));
-  const A=[0,w,-.85],B=[0,.58,-.1],C=[0,1.36,-.32],D=[0,1.34,.52],E=[0,w,.85];for(const[a,b]of[[A,B],[A,C],[B,C],[C,D],[B,D]])P.push([rod(a,b,.055),c]);P.push([rod(D,E,.05),'#dfe7ec'],[rod(D,[0,1.68,.46],.045),'#dfe7ec'],[rod([-.42,1.7,.36],[.42,1.7,.36],.045),INK],[box(.3,.13,.5,0,1.5,-.38),INK],[box(.5,.36,.4,0,1.3,.92),'#d9a35c'],[at(sph(.13),-.1,1.52,.9),'#ffffff'],[rod([.12,1.4,.95],[.2,2.15,.75],.05),'#e0b070']);return P},
+ bike:o=>bikeP(BIKE[o.bk][1]),
  car1:o=>[...wheel(0,.42,-.85,.42,.24),...wheel(0,.42,.95,.42,.24),[side([[-1.15,.6],[-1.2,1.05],[-.2,1.12],[.05,.62],[.45,.55],[.78,1.55],[.95,1.5],[.85,.45],[-.2,.4]],.62),cc(o,'car1','#36b0a0')],[at(sph(.3).scale(1,.35,1.7),0,1.2,-.62),INK],[at(sph(.2),0,1.5,.95),'#fff6b8'],[rod([-.45,1.75,.72],[.45,1.75,.72],.05),INK],[at(sph(.34).scale(1,.9,1),0,1.55,-.65),'#ff5a45']],
  car2:o=>car(cc(o,'car2','#8fb7c9'),{patch:'#d98b5a'}),
  car4:o=>[...axle(.42),[side([[-1.75,.45],[-1.8,1],[-1.1,1.12],[.5,1.1],[1.6,.98],[1.75,.5]],2.1),cc(o,'car4','#ff7f6b')],[box(1.7,.35,1.5,0,1.1,-.35),'#fff3dc'],[box(1.6,.75,.28,0,1.35,-1),'#fff3dc'],[at(poly([[-.9,0],[.9,0],[.78,.6],[-.78,.6]],.08).rotateX(-.35),0,1.1,.5),'#bfe9fb'],[at(new T.TorusGeometry(.2,.04,6,16).rotateX(-.4),-.42,1.4,.18),INK],...lamps(.8,1.7)],
@@ -90,8 +92,11 @@ function shot(W,H,tab,cat,tall){const ls=W>H,low=ls&&H<=560,sw=ls?Math.min(430,W
 function draw(o,tab,cat,tall,pan,who,snap,hey){if(!S)build();sync(o);const cv=ren.domElement,W=cv.clientWidth||innerWidth,H=cv.clientHeight||innerHeight,a=shot(W,H,tab,cat,tall),k=W+'x'+H;if(snap||!cur||szK!==k){szK=k;cur={...a,ch:null};chr={...a.ch}}
  for(const n of['x','z','s','X0','Y0','yc'])cur[n]+=(a[n]-cur[n])*.12;for(const n of['x','z'])chr[n]+=(a.ch[n]-chr[n])*.14;
  const D=H/(2*cur.s*TAN);cam.aspect=W/H;cam.position.set(cur.x+pan,cur.yc,cur.z+D);cam.rotation.set(0,0,0);cam.setViewOffset(W,H,W/2-cur.X0,H/2+cur.yc*cur.s-cur.Y0,W,H);S.sky.position.copy(cam.position);
- for(const q of S.ppl||[])if(!who.some(w=>w[0]===q))q.G.visible=false;S.ppl=who.map(w=>w[0]);for(const[q,dx]of who){if(q.G.parent!==S)S.add(q.G);q.G.visible=true;q.G.scale.setScalar(1.2);q.G.position.set(chr.x+dx,.03,chr.z);q.G.rotation.y=Math.atan2(cam.position.x-chr.x-dx,cam.position.z-chr.z)*.8}
+ for(const q of S.ppl||[])if(!who.some(w=>w[0]===q))q.G.visible=false;S.ppl=who.map(w=>w[0]);if(tab==='me'||tab==='sf'||snap)bk.stop();bk.draw(o.prize||0,font,o.yd.statue,tab!=='car');const mn=bk.man();who.forEach(([q,dx],i)=>{if(q.G.parent!==S)S.add(q.G);q.G.visible=true;q.G.scale.setScalar(1.2);q.G.position.set(chr.x+dx,.03,chr.z);q.G.rotation.y=Math.atan2(cam.position.x-chr.x-dx,cam.position.z-chr.z)*.8;
+  // 腳踏車塔垮了，自己走過去疊
+  if(mn&&!i){const a=bk.SPOT[0]-2.3-chr.x,b=bk.SPOT[1]+.9-chr.z,t=X.time()*13;q.G.position.x+=a*mn.u;q.G.position.z+=b*mn.u;q.G.rotation.y=mn.w?Math.atan2(a*mn.d,b*mn.d):1.5;if(mn.w){q.G.position.y+=Math.abs(Math.sin(t))*.08;q.legs.forEach((l,j)=>l.rotation.x=Math.sin(t+j*Math.PI)*.6)}}});
  // 狗自己會動，在 dog.js
  const nap=dog.draw(o.yd,who.map(w=>[chr.x+w[1],chr.z]),cam.position,tab!=='house'&&tab!=='car',hey);
- ren.render(S,cam);const v=new T.Vector3();const at2=(dx,y,p)=>{const x=p?p[0]:chr.x,z=p?p[1]:chr.z;v.set(x+dx,y,z).project(cam);return[(v.x+1)/2*W,(1-v.y)/2*H,H/(2*TAN*(D+cur.z-z))]};at2.nap=nap;return at2}
-return{draw,more:()=>gC?.n||0,font(){font++}}};
+ ren.render(S,cam);const v=new T.Vector3();const at2=(dx,y,p)=>{const x=p?p[0]:chr.x,z=p?p[1]:chr.z;v.set(x+dx,y,z).project(cam);return[(v.x+1)/2*W,(1-v.y)/2*H,H/(2*TAN*(D+cur.z-z))]};at2.nap=nap;tap=(x,y)=>bk.hit(x,y,(a,b,c)=>at2(0,b,[a,c]));return at2}
+let tap=()=>false;
+return{draw,tap:(x,y)=>tap(x,y)&&(bk.poke(),true),man:()=>bk?.man(),more:()=>gC?.n||0,font(){font++}}};
