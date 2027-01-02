@@ -152,7 +152,7 @@ function schedule(str){const rr=o=>Array.from({length:5},(_,r)=>{const a=[0,...[
 const AW={mvp:['年度 MVP','分'],avg:['打擊王',''],hr:['全壘打王','支',1],hit:['安打王','支',0],rbi:['打點王','分',2],pit:['最好運投手',''],win:['勝投王','場'],so:['三振王','次'],sv:['救援王','場'],gold:['金手套','分',4],brawl:['打架王','分',3],ump:['裁判收集者','分',10],sb:['盜壘王','次'],...Object.fromEntries(SX.KING.map(([k,n,u])=>[k,[n,u]]))};
 // MVP 積分：安打 1、全壘打再加 3、打點 2、打架積分照算，守備平均每 10 分加 1（守備次數要夠）
 const tie=a=>a[1]*1000+a[2];// MVP 同分先比全壘打，再比打點
-const mvpV=(a,need)=>a[0]+a[1]*3+a[2]*2+a[3]+(a[4]>=need?Math.round(a[5]/a[4]/10):0);
+const mvpV=(a,need,s)=>a[0]+a[1]*3+a[2]*2+a[3]+(a[4]>=need?Math.round(a[5]/a[4]/10):0)+(s?Math.round(SX.pitV((s.o||0)/3,s.pr,s.pk,s.w,s.sv)):0);// s 是 Z.sx 的那一行，投球也算
 // 打架王以前算打贏幾場，換成一場 3 分
 if(Z&&!Z.bp){for(const o of[...(Z.pl||[]),Z.G?.pl||{}])for(const n in o)o[n][3]*=3;Z.bp=1;Z.pit=Z.g||0}
 // 打擊王的最低打數，從開始記打數的那一場（Z.ab）算起：每場 0.7 個，至少 3 個；例行賽打完至少要 10 個
@@ -162,7 +162,7 @@ const abNeed=()=>Math.max(Z.g>=CFG.games?CFG.lg.abEnd:CFG.lg.abMin,Math.ceil((Z.
 const ACE=NAMES.full('芋頭'),hurl=(o,i,R,inn,me=ACE,k=Z.g)=>{if(!i)return plus(o,me,[0,0,0,0,0,0,inn,R]),0;const[a,b]=staff(i,k),q=.52+gift(i,a,'e')*.28;let x=0;for(let k=0;k<R;k++)if(Math.random()<q)x++;plus(o,a,[0,0,0,0,0,0,inn*2/3,x]);plus(o,b,[0,0,0,0,0,0,inn/3,R-x]);return[[a,x],[b,R-x]]};
 const val=(k,v)=>k==='pit'?'防禦率 '+v:k==='avg'?'打擊率 '+v:v+' '+AW[k][1];
 const sinceT=()=>Z?.sg?`從第 ${Z.sg+1} 場開始算。`:'',SXK={sb:'sb',win:'w',so:'pk',sv:'sv',...Object.fromEntries(SX.FK.map(k=>[k,k]))},sinceF=()=>Z?.fq?`從第 ${Z.fq+1} 場開始算。`:'';
-const HOW={get avg(){return`打擊率最高的球員，現在要滿 ${abNeed()} 個打數才列入。`},mvp:'安打 1 分、全壘打再加 3 分、打點 2 分，加上打架積分和守備平均的十分之一。',get pit(){return'防禦率是平均每 3 局丟幾分，越低越好。隊友失誤丟的分也算。'+sinceT()},get win(){return'拿到勝投的場數。'+sinceT()},get so(){return'投手三振打者的次數。'+sinceT()},get sv(){return'領先 3 分以內上場，守住勝利投完比賽，就是一次救援成功。'+sinceT()},gold:'守備平均最高的球員，守備次數要夠。',brawl:'打贏 3 分，剩一半以上血量再加 1 分，打輸扣 1 分。',ump:'揍裁判揍到改判加 1 分，裁判沒看錯還亂揍扣 1 分。',get sb(){return'盜壘成功的次數，記在跑的人身上。'+sinceT()}};for(const[k,,,,d]of SX.KING)Object.defineProperty(HOW,k,{get:()=>d+sinceF(),enumerable:true});
+const HOW={get avg(){return`打擊率最高的球員，現在要滿 ${abNeed()} 個打數才列入。`},mvp:'安打 1 分、全壘打再加 3 分、打點 2 分，加上打架積分和守備平均的十分之一。投手看投得好不好：三振 1 分、勝投 3 分、救援 2 分，投得多、丟分少再加分。',get pit(){return'防禦率是平均每 3 局丟幾分，越低越好。隊友失誤丟的分也算。'+sinceT()},get win(){return'拿到勝投的場數。'+sinceT()},get so(){return'投手三振打者的次數。'+sinceT()},get sv(){return'領先 3 分以內上場，守住勝利投完比賽，就是一次救援成功。'+sinceT()},gold:'守備平均最高的球員，守備次數要夠。',brawl:'打贏 3 分，剩一半以上血量再加 1 分，打輸扣 1 分。',ump:'揍裁判揍到改判加 1 分，裁判沒看錯還亂揍扣 1 分。',get sb(){return'盜壘成功的次數，記在跑的人身上。'+sinceT()}};for(const[k,,,,d]of SX.KING)Object.defineProperty(HOW,k,{get:()=>d+sinceF(),enumerable:true});
 const plus=(o,n,v)=>{const a=o[n]||=[0,0,0,0,0,0,0,0];v.forEach((x,i)=>a[i]=(a[i]||0)+x)};
 // 每個球員每季固定的能力，0 到 1
 const gift=(i,n,k)=>{let h=2166136261;for(const c of Z.y+'/'+i+NAMES.base(n)+k)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return((h^h>>>13)>>>0)/4294967296};
@@ -246,7 +246,7 @@ if(Z?.y&&Z.fq===undefined)Z.fq=Z.g||0;
 function fill(){if(!Z?.y||Z.pl)return;Z.pl=TEAMS.map(()=>({}));if(Z.end)return void(Z.pl=[]);Z.late=Z.g;for(let i=1;i<12;i++)for(let k=0;k<Z.g;k++)credit(i,pick([0,1,1,2,2,3,4,5]),pick([0,1,1,2,2,3,4,5]),[],Z.pl,CFG.innings,k);for(const n in Z.st.hr){const k=Z.st.hr[n];plus(Z.pl[0],n,[k,k,k,0,0,0])};save()}
 // 一個項目的排名，同分時自己隊的球員在前
 function chart(k,own){/* 最好運投手：和統計頁同一個防禦率 */if(k==='pit'&&Z?.sx?.length){const L=[],m=Math.max(1,Z.g-(Z.sg||0))*CFG.innings*.3-.01;Z.sx.forEach((o,i)=>{if(own&&i)return;for(const n in o)if(o[n].o&&o[n].o>=m)L.push({n,i,v:SX.F.era(o[n]).toFixed(2)})});return order(L,k)}if(SXK[k]){const c=SXK[k];const L=[];(Z?.sx||[]).forEach((o,i)=>{if(own&&i)return;for(const n in o)if(o[n][c])L.push({n,i,v:o[n][c]})});return order(L,k)}
-  const c=AW[k][2],need=k==='gold'||k==='mvp'?Math.max(1,Math.ceil(Z.g*CFG.lg.gold)):0,L=[];(Z?.pl||[]).forEach((o,i)=>{if(own&&i)return;for(const n in o){const a=o[n];if(k==='pit'){if(a[6]&&a[6]>=Math.max(1,Z.g-(Z.pit||0))*CFG.innings*.1-.01)L.push({n,i,v:(a[7]*3/a[6]).toFixed(2)});continue}if(k==='avg'){if((a[8]||0)>=abNeed()&&a[9])L.push({n,i,v:a[9]>=a[8]?'1.000':(a[9]/a[8]).toFixed(3).slice(1),q:a[8]});continue}const v=k==='mvp'?mvpV(a,need):k==='gold'?a[4]>=need?Math.round(a[5]/a[4]):0:a[c];if(v>0||own&&k==='ump'&&v<0)L.push({n,i,v,q:k==='mvp'?tie(a):0})}});
+  const c=AW[k][2],need=k==='gold'||k==='mvp'?Math.max(1,Math.ceil(Z.g*CFG.lg.gold)):0,L=[];(Z?.pl||[]).forEach((o,i)=>{if(own&&i)return;for(const n in o){const a=o[n];if(k==='pit'){if(a[6]&&a[6]>=Math.max(1,Z.g-(Z.pit||0))*CFG.innings*.1-.01)L.push({n,i,v:(a[7]*3/a[6]).toFixed(2)});continue}if(k==='avg'){if((a[8]||0)>=abNeed()&&a[9])L.push({n,i,v:a[9]>=a[8]?'1.000':(a[9]/a[8]).toFixed(3).slice(1),q:a[8]});continue}const v=k==='mvp'?mvpV(a,need,Z.sx?.[i]?.[n]):k==='gold'?a[4]>=need?Math.round(a[5]/a[4]):0:a[c];if(v>0||own&&k==='ump'&&v<0)L.push({n,i,v,q:k==='mvp'?tie(a):0})}});
   return order(L,k)}
 function order(L,k){L.sort((a,b)=>(k==='pit'?a.v-b.v:b.v-a.v)||(b.q||0)-(a.q||0)||a.i-b.i);L.forEach((x,i)=>{x.r=i&&L[i-1].v===x.v&&L[i-1].q===x.q?L[i-1].r:i+1});return L}
 const awards=()=>Z?.y?{y:Z.y,g:Z.g,late:Z.late||0,none:!Z.pl?.length,cats:Object.entries(AW).map(([k,[n,u]])=>{const L=chart(k),me=L.find(x=>!x.i),t=L.slice(0,5);if(me&&!t.includes(me))t.push(me);const q=a=>a.map(x=>({...x,s:team(x.i).n,cap:capI(x.i,28)}));return{k,n,u,d:HOW[k]||'',top:q(t),mine:q(chart(k,1).slice(0,9))}})}:null;
@@ -294,7 +294,7 @@ function rest(){const P=Z.po;for(;;){if(mine())return;for(const s of P.ser)while
 function finale(ch){const P=Z.po,f=P.ser[0],st=Z.st,got=[],top=Object.entries(st.hr).sort((a,b)=>b[1]-a[1])[0],lead=chart('hr')[0]?.v||0,aw={};
   if(ch===0)got.push('champ');else if(f.a===0||f.b===0)got.push('run');if(rank(0)[0]===0)got.push('div');for(const k in AW)if(!SX.FK.includes(k)){const x=chart(k)[0];if(x&&!x.i){got.push(k);aw[k]=x.n+' '+val(k,x.v)}}
   // 總決賽 MVP：總冠軍隊的球員，用總決賽的表現算 MVP 積分
-  const who=x=>x&&{n:x.n,t:team(x.i).n,v:x.v},mv=chart('mvp')[0],fm=Object.entries(Z.fpl?.[ch]||{}).map(([n,a])=>({n,i:ch,v:mvpV(a,1),q:tie(a)})).sort((a,b)=>b.v-a.v||b.q-a.q)[0];if(fm&&!ch){got.push('fmvp');aw.fmvp=fm.n+' '+fm.v+' 分'}if(Z.late&&st.br>5&&!aw.brawl)got.push('brawl');
+  const who=x=>x&&{n:x.n,t:team(x.i).n,v:x.v},mv=chart('mvp')[0],fm=Object.entries(Z.fpl?.[ch]||{}).map(([n,a])=>({n,i:ch,v:mvpV(a,1,{o:(a[6]||0)*3,pr:a[7]||0}),q:tie(a)})).sort((a,b)=>b.v-a.v||b.q-a.q)[0];if(fm&&!ch){got.push('fmvp');aw.fmvp=fm.n+' '+fm.v+' 分'}if(Z.late&&st.br>5&&!aw.brawl)got.push('brawl');
   Z.tro.push(...got.map(k=>({k,y:Z.y,s:aw[k]||''})));prize();Z.end={ch,got,place:rank(0).indexOf(0)+1,top,lead,seen:0,mv:who(mv),fm:who(fm)};(Z.hist||=[]).push({...line(),aw:Object.keys(aw).map(k=>aw[k].split(' ')[0]+' '+(AW[k]||TRO[k])[0])})}
 
 /* ==================== 球隊和球場特色、選守備位置 ====================
