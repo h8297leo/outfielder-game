@@ -1,6 +1,7 @@
 /* 生涯模式的職棒：球季、明星賽、季後賽、合約、花錢、變老、退休和名人堂。career.js 呼叫 makePro(K)，K 是生涯共用的存檔和工具。
    一季 30 場，每 3 場挑最有戲的一場自己打，其他用隱藏能力和你自己打的手感算。隱藏能力絕對不顯示在畫面上。 */
 window.makePro=function(K){
+const SP=window.makeSpend({K,X:K.X});/* 花錢那一頁，在 spend.js */
 const{X,CFG:C0,TR,CL,NM,F8,PN,AW,NICK,V,HD,TN}=K,{opt,$,rnd,pick,cl,show,toast,cheer,sfx,DG,DL,SN,SX}=X;
 
 /* ==================== 可以調整的數值 ==================== */
@@ -20,18 +21,16 @@ const CFG={
   clo:.6,rel:[.8,.25],                      // 小幅領先時，每隊固定的終結者出來關門的機率；玩家選後援時，自動打的比賽上場的機率 [差 3 分以內, 差更多]
   derby:5,lose:.25,seats:12                                // 全壘打大賽每個人幾次出局、自動打的全壘打被接走的比例、每區明星賽野手和投手人數
 };
-/* 花錢：前 USE 類是有功能的，在「花錢」買，h 是請人幫忙（算一季）。後面都是外觀，只在家裡買（house.js），第 5 格是同一格只能用一個 */
-const USE=2;
+/* 花錢：前 USE 類是有功能的，在「花錢」買，名單和效果都在 spend.js。後面都是外觀，只在家裡買（house.js），第 5 格是同一格只能用一個 */
+const USE=SP.SHOP.length;
 const SHOP=[
- ['收買人心',[['chick','請全隊吃鹹酥雞',8,'隊友都會記得你的好'],['red','包紅包給最氣你的人',40,'他會考慮跟你和好'],['tea','送總教練茶葉',20,'教練喝了心情很好']]],
- ['請人幫忙',[['box','拳擊教練',150,'這季打完，季後多練一次拳','h'],['mass','推拿師傅',250,'身體恢復得快，晚一點變老','h'],['cheer','整車啦啦隊',200,'整季每場都在看台前跳舞，客場也有一整面看台是你的人','h'],['mouth','嘴砲老師',300,'教你新的嗆聲台詞，永久有效','1']]],
+ ...SP.SHOP,// 收買人心、請人幫忙、嘴砲補習班、亂花錢
  ['穿在身上（只換外觀）',[['neck','粗金項鍊',500,'',  'neck'],['shades','墨鏡',120,'','shades'],['shoeP','螢光粉紅球鞋',80,'','shoe','#ff3fa4'],['shoeY','會發光的黃球鞋',200,'','shoe','#fff23a'],['phone','大耳機',60,'','head'],['prop','螺旋槳',90,'','head'],['crown','皇冠',600,'','head'],['cape','紅披風',150,'','back'],['wing','天使翅膀',700,'','back']]],
  ['球具（只換外觀）',[['batIce','冰棒棍球棒',100,'','bat',['#f3d9a6','#c98f4a'],'pop'],['batHot','熱狗球棒',150,'','bat',['#c4472b','#7e2415'],'hot'],['batGold','金箍棒',900,'','bat',['#ffcf3a','#d8301f'],'rod'],['glOven','隔熱手套',100,'','glove',['#e8554d','#f3efe2'],'oven'],['glPan','平底鍋手套',180,'','glove',['#3a4048','#1d2126'],'pan'],['glCat','招財貓手套',800,'','glove',['#fff4dc','#e0a21c'],'cat'],['batBam','翠竹球棒',120,'','bat',['#8fc75a','#4f8a2c'],'bam'],['batCane','甘蔗球棒',150,'','bat',['#6d3553','#43203a'],'cane'],['batSaus','烤香腸球棒',150,'','bat',['#c2452b','#7d2515'],'saus'],['batCone','三角錐球棒',180,'','bat',['#ff7a1f','#c44f08'],'cone'],['batCandy','糖葫蘆球棒',200,'','bat',['#e0202f','#e9c98f'],'candy'],['glMelon','西瓜手套',180,'','glove',['#3f9d46','#ec4a4f'],'melon'],['glEgg','荷包蛋手套',180,'','glove',['#fffaf0','#ffb81f'],'egg'],['glPine','鳳梨手套',180,'','glove',['#ffc72e','#5f9a35'],'pine'],['baCrk','板球',150,'打球時用的球，只是樣子不同','ball',['#b3202a','#fff3e2'],'crk'],['baDodge','躲避球',200,'打球時用的球，看起來比較大顆','ball',['#ff7a2f','#b8420c'],'dodge',1.45]]],
  ['休息室的座位',[['ch1','按摩椅',300,'💺','chair'],['ch2','龍椅',1500,'🐉','chair']]],
  ['交通工具（回家的車庫可以換顏色）',[['car1','機車',30,'🛵','car'],['car2','二手車',150,'🚗','car'],['car4','敞篷車',600,'🚘','car'],['car5','露營車',900,'🚐','car'],['car6','跑車',1500,'🏎️','car'],['car3','自己的遊覽車',2500,'🚌','car']]]];
 // 其他裝飾品和動作在 wear.js。送對象的禮物在 sweet.js
 const ITEM=Object.fromEntries([...SHOP.flatMap(x=>x[1]),...K.WX.LIST].map(x=>[x[0],x]));
-const SAY={hr:[['這球我用現金付清','我刷卡，分十二期'],['謝謝指教，學費匯給我','我帳號背不起來'],['球出國了，你留在這裡','我的護照過期了']],hit:[['老師說，這叫禮貌性安打','老師還在旁邊看'],['你的球很有教養，會自己來','其實我嚇一跳']],out:[['我先下去，讓你多活一局','我膝蓋有點痠'],['這是戰術，你看不懂','我也看不懂']],k:[['我在幫球迷搧風','今天真的好熱'],['三振我可以拿去寫履歷','記得寫我的名字']]};
 const CO=['大鬍子','瞇瞇眼','保溫杯','拖鞋','大嗓門','養生','墨鏡','碎碎念','泡茶','紅臉','散步','便當'];
 const WEAR=['身體跟新的一樣','早上起床有點痠','全身喀喀作響','靠貼布撐著在打'],wearL=()=>Z().wear>=75?3:Z().wear>=48?2:Z().wear>=22?1:0;
 const REC=[['h','安打','鐵支仔',430],['hr','全壘打','大支伯',190],['rbi','打點','送貨仔',460],['sb','盜壘','落跑仔',120],['w','勝投','老金手',110],['bw','打贏的架','角頭師',90],['uo','揍到改判','正義哥',40],['fn','罰款','歹子',900]];
@@ -93,7 +92,7 @@ const fightP=()=>cl(.3+(K.fightN('s')+K.fightN('d')+K.fightN('m'))/300*.6,.3,.9)
 
 /* ==================== 一場自己打的比賽：每個人的紀錄 ==================== */
 // g.bx = [我們, 對手]，每個球員一份 stats.js 的代號，另外 bp 是打架積分、fc fs 是守備次數和分數
-function gameOn(g){const z=Z();g.bx=[{},{}];g.po=z.ph==='po'?1:0;g.ms=(z.ts[mi()].s-.5)*.2;g.N=CFG.innings;if(z.age>=45)g.slow=.86;const h=hot0(g.opp);g.riv=h?1:0;if(h)g.rage=Math.min(2,(g.rage||0)+1);LV.gameOn(g);
+function gameOn(g){const z=Z();g.bx=[{},{}];g.po=z.ph==='po'?1:0;g.ms=(z.ts[mi()].s-.5)*.2;g.N=CFG.innings;if(z.age>=45)g.slow=.86;const h=hot0(g.opp);g.riv=h?1:0;if(h)g.rage=Math.min(2,(g.rage||0)+1);LV.gameOn(g);g.xf=0;XG=g;SP.gameOn(g);XG=null;
   if(g.po&&!g.pin&&!g.first&&!z.bn&&z.trust>=20){/* 季後賽一定先發 */const i=g.line.indexOf(g.old);if(g.nb&&g.pos==='P'){if(!g.job){g.in=g.first=1;g.pit=me()}}else if(i>=0&&!g.line.includes(me())){g.line[i]=me();g.in=1;g.first=1;g.bench.unshift(g.old);if(g.pos==='P'&&!g.job)g.pit=me()}}}
 // 高中一路做人好不好，正的是大家都說你好話
 function nature(){const z=Z(),N=CFG.nat,t=z.tot||{},M=z.mates||[],f=(v,[a,b])=>(v-a)*b;return cl(f(z.ab.cap,N.cap)+f(z.trust,N.trust)+M.filter(m=>m.bro).length*N.bro+M.filter(m=>m.foe).length*N.foe+(t.ej||0)*N.ej+(t.bad||0)*N.bad+(z.bn?N.bn:0),-N.max,N.max)}
@@ -117,7 +116,8 @@ function foe(g,S,A,n,runs,outs,L){let k,err=0;if(A){const e=A.end;if(e==='hbp'&&
   runs=Math.max(0,runs);outs=Math.max(0,outs);const hit=/^(1b|2b|3b|hr)$/.test(k);if(k)G1(g,1,n,{pa:1,ab:k==='bb'||k==='hb'?0:1,h:hit?1:0,d2:k==='2b'?1:0,d3:k==='3b'?1:0,hr:k==='hr'?1:0,k:k==='k'?1:0,bb:k==='bb'?1:0,hb:k==='hb'?1:0,rbi:err?0:runs});
   for(const[p,o,r,f]of L)G1(g,0,p,{o,pr:r,...(f?{bf:k?1:0,ph:hit?1:0,phr:k==='hr'?1:0,pk:k==='k'?1:0,pbb:k==='bb'?1:0,phb:k==='hb'?1:0}:{})})}
 // 打完：得分、勝敗、守備補齊
-function closeG(g){const t=g.t,z=Z(),m=me(),w=g.us-g.th;if(g.in||t.pa)G1(g,0,m,{g:1,pa:t.pa,ab:t.ab,h:t.h,hr:t.hr,bb:t.bb,k:t.k,rbi:t.rbi,sb:t.sb,cs:t.sx,hb:t.hbp,bw:t.bw,bl:t.bl,sl:t.sl,ej:t.ej,fn:t.ej*CFG.fine+(t.uk-t.ukr)*CFG.fine2,fc:t.fn,fs:t.fp,ch:t.fn});
+const fineG=t=>SP.due(t.ej*CFG.fine+(t.uk-t.ukr)*CFG.fine2);// 請了律師會打折
+function closeG(g){const t=g.t,z=Z(),m=me(),w=g.us-g.th;if(g.in||t.pa)G1(g,0,m,{g:1,pa:t.pa,ab:t.ab,h:t.h,hr:t.hr,bb:t.bb,k:t.k,rbi:t.rbi,sb:t.sb,cs:t.sx,hb:t.hbp,bw:t.bw,bl:t.bl,sl:t.sl,ej:t.ej,fn:fineG(t)+(g.xf||0),fc:t.fn,fs:t.fp,ch:t.fn});
   g.line.forEach((n,i)=>{if(n!==m)G1(g,0,n,{g:1,ch:i<8?1:0,fc:i<8&&Math.random()<.6?1:0});});K.crewG(g).slice(0,9).forEach((n,i)=>G1(g,1,n,{g:1,ch:i<8?1:0,fc:i<8&&Math.random()<.6?1:0}));
   for(const s of[0,1]){const D=g.bx[s];let left=s?g.th:g.us;for(const n in D){const q=D[n];q.pa=Math.max(q.pa||0,(q.ab||0)+(q.bb||0)+(q.hb||0));if(q.fc&&n!==m)q.fs=q.fc*fieldQ(n);const r=Math.min(left,q.hr||0);if(r){q.r=r;left-=r}}
     const on=[];for(const n in D){const q=D[n];for(let i=(q.h||0)-(q.hr||0)+(q.bb||0)+(q.hb||0);i-->0;)on.push(n)}while(left-->0)G1(g,s,on.length?on.splice(Math.random()*on.length|0,1)[0]:lot(Object.keys(D),n=>D[n].pa||0),{r:1});
@@ -155,11 +155,15 @@ function mySim(au){const z=Z(),o=z.sch[z.g],s=au?habit():z.st,n=Math.max(1,s.g),
   const on=(L.h||0)-(L.hr||0)+(L.bb||0);if(on&&Math.random()<.05+a.spd*.004+Math.min(.3,(s.sb+s.sx)/n*.4))c(Math.random()<.58+a.spd*.003?'sb':'cs');
   let[us,th]=score(mi(),o);if(own===1)th=ace(th);us=Math.max(us+T(1,((L.h||0)-.8)*.3),L.rbi||0);if(us===th)us+=Math.random()<.5?1:0;w=Math.sign(us-th);if(jb&&Math.random()>=CFG.rel[Math.abs(us-th)<4?0:1])own=0;
   if(Math.random()<.015+Math.min(.3,(s.bw+s.bl)/n*.35)){if(Math.random()<fightP()){c('bw');L.bp=3;z.wear+=CFG.wear.bw;ev.push('打贏一場架')}else{c('bl');L.bp=-1;hurt(CFG.wear.bl);ev.push('打架打輸了')}}
-  if(Math.random()<.012+Math.min(.2,s.uk/n*.25)){UMPD.hit(UMPD.book(z,X.store),pick(UMPD.list(z,'pro')));if(Math.random()<(s.uk?s.ukr/s.uk:.6)*.6+.2){c('uo');ev.push('還揍了一個主審，改判成功')}else{c('ux');c('ej');L.fn=CFG.fine+CFG.fine2;pay(L.fn);ev.push('亂揍主審被趕出去，罰 '+wan(L.fn))}}
+  if(Math.random()<.012+Math.min(.2,s.uk/n*.25)){UMPD.hit(UMPD.book(z,X.store),pick(UMPD.list(z,'pro')));if(Math.random()<(s.uk?s.ukr/s.uk:.6)*.6+.2){c('uo');ev.push('還揍了一個主審，改判成功')}else{c('ux');c('ej');L.fn=SP.due(CFG.fine+CFG.fine2);pay(L.fn);ev.push('亂揍主審被趕出去，罰 '+wan(L.fn))}}
   if(up0&&z.me.pos!=='P'&&Math.random()<.7){L.fc=L.ch=1;L.fs=cl((s.fn?s.fp/s.fn:58+a.dive*.2)*.7+(58+a.dive*.25)*.3+rnd(-16,16),0,100);if(L.fs<38)c('e')}else L.ch=1;
   const A=box(mi(),us,L),B=box(o,th),P=hurl(mi(),B,th,w,own);bank(mi(),A);bank(o,B);riot(mi(),o,A,B);bank(mi(),P);bank(o,hurl(o,A,us,-w));tally(mi(),o,us,th,z.g%2===0);others(o);
   const p=own&&P[me()];if(ph)tw({ab:L.ab,h:L.h});K.SK.play({...L,...(p?{po:p.o,pk:p.pk,pbb:p.pbb,ph:p.ph}:{})});K.trust((L.h||0)*.8+(L.hr||0)*1.2);if(p?.sv)K.trust(1);if(au){if(w>0)K.trust(3/CFG.every);if(own===1){hurt(CFG.wear.pit);if((p.pr||0)<3)K.trust(2)}}
   const txt=`${ph?'代打 '+(L.ab||0)+' 打數 '+(L.h||0)+' 安打':nb?(p?'專心投球':'沒有上場'):(L.ab||0)+' 打數 '+(L.h||0)+' 安打'}${L.hr?'，'+L.hr+' 支全壘打':''}${L.rbi?'，'+L.rbi+' 分打點':''}${L.sb?'，盜壘成功':''}${p?`，${own===1?'先發':'後援'} ${SX.ip(p.o)} 局丟 ${p.pr||0} 分${p.sv?'，救援成功':''}`:''}${ev.length?'，'+ev.join('，'):''}`;z.g++;return{n:z.g,o,us,th,txt,w}}
+// 瀉藥便當被抓到：你不能上場，其他人照打。R 的 h 是體育報最上面那一句
+function banned(h){const z=Z(),o=z.sch[z.g];let[us,th]=score(mi(),o);if(us===th)Math.random()<.5?us++:th++;const w=Math.sign(us-th),A=box(mi(),us,{}),B=box(o,th);delete A[me()];bank(mi(),A);bank(o,B);riot(mi(),o,A,B);bank(mi(),hurl(mi(),B,th,w));bank(o,hurl(o,A,us,-w));tally(mi(),o,us,th,z.g%2===0);others(o);K.trust(-4);z.g++;plan(z.blk.b+CFG.every);K.R={h,L:[{n:z.g,o,us,th,txt:'被禁賽，在家看轉播',w}]};K.save();K.go('rec')}
+// 比賽開始前就被罰的錢，也算進你的罰款紀錄
+let XG=null;const fined=f=>{if(XG)XG.xf+=f;else{SX.add(Z().sx[mi()],me(),{fn:f})}};
 function skip(){const z=Z(),L=[];while(z.g<z.blk.k&&z.g<CFG.games)L.push(mySim());K.R={L};K.ST.skipped();K.save()}
 const pay=n=>{Z().money=Math.max(0,Z().money-n)};
 function hurt(n){Z().wear=cl((Z().wear||0)+n,0,100)}
@@ -171,7 +175,7 @@ function twEnd(){const z=Z(),q=z.tw,C=CFG.two;z.tw=null;if(K.two()||!q)return;if
 function finish(){const z=Z(),g=z.G,t=g.t,w=g.us>g.th,d=g.us===g.th,hm=g.aw?1:0;if(g.ls[hm].length<g.ls[1-hm].length)g.ls[hm].push(K.walked(g)&&(g.aw?g.th:g.us)!==g.from?(g.aw?g.th:g.us)-g.from:'x');t.won=w?1:0;if(g.star)return starEnd(g,w,d);
   closeG(g);if(t.pg){const q=g.bx[0][me()]||{};t.pw=q.w||0;t.pl=q.l||0;for(const k of['gs','cg','sho','sv'])t[k]=q[k]||0}if(!g.po){K.SK.play(t);K.hillPro(t)}t.g=1;t.w=w?1:0;t.l=!w&&!d?1:0;t.t=d?1:0;for(const k in K.st0())add(z.tot,k,t[k]||0);
   if(!K.two())tw(z.me.pos==='P'?g.pin?{ab:t.ab,h:t.h}:{}:{o:t.po,r:t.pr});
-  const f=t.ej*CFG.fine+(t.uk-t.ukr)*CFG.fine2;if(f)pay(f);hurt(t.bl*CFG.wear.bl+t.bw*CFG.wear.bw+t.hbp*CFG.wear.hbp+(g.job?t.pg?CFG.wear.pit*.5:0:g.pos==='P'&&g.first?CFG.wear.pit:0));
+  const f=fineG(t);if(f)pay(f);hurt(t.bl*CFG.wear.bl+t.bw*CFG.wear.bw+t.hbp*CFG.wear.hbp+(g.job?t.pg?CFG.wear.pit*.5:0:g.pos==='P'&&g.first?CFG.wear.pit:0));
   if(z.age>=40&&t.k&&Math.random()<.35){hurt(CFG.wear.back);news('你揮空閃到腰，隊友扶你下場，還幫你貼藥布')}else if(z.age>=CFG.old&&t.sb+t.h>1&&Math.random()<.4)news('對手喊：「阿伯，慢慢跑，等你！」');
   K.trust(w?3:0);if(t.sv)K.trust(3);K.trust(t.h*1.2+t.hr*2+(t.fn&&t.fp/t.fn>=70?2:0)-t.ej*5);
   if(g.po){inPO(()=>{bank(mi(),g.bx[0]);bank(g.opp,g.bx[1]);tally(mi(),g.opp,g.us,g.th,!g.aw)});SX.add(z.po.sx,me(),g.bx[0][me()]);if(z.po.r)for(const n in g.bx[0])SX.add(z.po.fx,n,g.bx[0][n]);poWin(w,g.us,g.th)}
@@ -222,7 +226,7 @@ function starGo(){const z=Z(),d=div(mi()),a=starT(0),b=starT(1);z.G=null;spGo(1,
 /* ==================== 明星賽 ==================== */
 // 球迷票選，票數算法在 votes.js，賽季也用同一套。你自己的性格看你平常怎麼打球，人緣和綽號另外加
 function myKind(){const a=Z().ab,k=Object.entries({cap:'熱血',talk:'愛現',fake:'搞笑',fist:'火爆'}).sort((x,y)=>a[y[0]]-a[x[0]])[0];return a[k[0]]>=CFG.vote.kind?k[1]:'冷靜'}
-function myBonus(){const z=Z(),V=CFG.vote,M=mates();return Math.min(V.nickM,z.nick.length*V.nick)+Math.min(V.broM,M.filter(m=>m.bro||m.f>=4).length*V.bro)-Math.min(V.foeM,M.filter(m=>m.foe||m.a>=3).length*V.foe)+(z.fan===z.py?V.fan:0)}
+function myBonus(){const z=Z(),V=CFG.vote,M=mates();return Math.min(V.nickM,z.nick.length*V.nick)+Math.min(V.broM,M.filter(m=>m.bro||m.f>=4).length*V.bro)-Math.min(V.foeM,M.filter(m=>m.foe||m.a>=3).length*V.foe)+(z.fan===z.py?V.fan:0)+(SP.on('ad')?SP.CFG.ad:0)}
 // 一區的票，由多到少。投手和野手的成績分開比；fight 是選誰出來打架
 function poll(d,fight){const z=Z(),L=[];z.sx.forEach((D,i)=>{if(div(i)===d)for(const n in D)if(ros(i).includes(n)||n===me()&&i===mi()){const q=D[n];L.push({n,i,p:q.pg?Math.max(0,(q.o||0)*.35-(q.pr||0)*.8+(q.w||0)*3+(q.sv||0)*2):0,b:K.mvpV(arr(q)),f:g3(q,'bw')*3+g3(q,'uo')*2+g3(q,'hr')})}});
   const m=k=>Math.max(.01,...L.map(x=>x[k])),P=m('p'),B=m('b'),F=m('f');return L.map(x=>{const I=x.n===me();return{...x,v:VOTES.count({perf:fight?x.f/F:Math.max(x.p/P,x.b/B),kind:I?myKind():VOTES.kind(x.n),win:rate(x.i),luck:hs('vt'+z.py,x.n),fight,pull:fight&&x.n===K.ST.rn?1:0,bonus:I?myBonus():0})}}).sort((a,b)=>b.v-a.v)}
@@ -303,10 +307,6 @@ function lastTry(ok,f){const z=Z();z.last=0;z.stage='pro';if(!ok)return retireQ(
 function retireQ(){const z=Z();z.ph='none';retire('cut')}
 
 /* ==================== 花錢 ==================== */
-function buy(k){const z=Z(),t=ITEM[k],[id,n,p]=t,s=t[4];if(z.money<p)return;const F=mates();
-  if(id==='chick'){for(const m of F)K.buddy(m,1);news('你請全隊吃鹹酥雞，手套都油油的');add(z.tot,'tea',3)}else if(id==='red'){const m=F.slice().sort((a,b)=>b.a-a.a)[0];if(!m||m.a<1)return news('沒有人在氣你，紅包先收起來'),0;m.a=Math.max(0,m.a-4);if(m.a<3)m.foe=0;news(m.n+'收下紅包：「好啦，算了。」')}else if(id==='tea'){K.trust(8);news(coach()+'：「這茶不錯，你明天先發。」')}
-  else if(s==='h'){if(z.help[id]===z.py)return;z.help[id]=z.py}else{if(z.own[id])return;z.own[id]=1;if(s!=='1')z.eq[s]=id}
-  z.money-=p;sfx('throw')}
 const eqv=s=>{const k=Z().eq?.[s];return k&&ITEM[k]};
 function look(){const z=Z(),a=z.age||0,o={};for(const k of['neck','shades','paint','wrist'])if(z.eq?.[k])o[k]=z.eq[k];const s=eqv('shoe');if(s)o.shoe=s[5];if(z.eq?.head)o.hat=z.eq.head;if(z.eq?.back)o.bk=z.eq.back;if(a>=36)o.old=a>=41?2:1;if(a>=42)o.hc=4;return o}
 /* 頭上和背後的東西，加在 3D 的自己身上：家門口、打架和坐板凳看得到。帽子被打飛時皇冠和螺旋槳會跟著飛 */
@@ -317,9 +317,9 @@ const gear=f=>f.hat||f.bk||f.neck||f.wrist?(q,bake,sph,at)=>{const T=X.T;if(f.ba
   if(f.bk==='cape')B([[at(new T.CylinderGeometry(.34,.78,1.08,18,1,true,Math.PI*.6,Math.PI*.8),0,-.03,-.06),'#e0301f'],...[-1,1].map(s=>[X.sweep([[s*.36,.45,-.1],[s*.3,.5,.1],[s*.16,.46,.22],[0,.39,.26]],[.085,.05],.05,{n:10,m:8}),'#e0301f']),[at(sph(.065).scale(1,1,.6),0,.39,.29),'#ffcf3a']],q.B);
   if(f.bk==='wing')for(const s of[-1,1])B([[.62,.62,.2],[.8,.4,.19],[.72,.17,.17],[.5,0,.15]].map(([x,y,r])=>[at(sph(r).scale(1.9,.8,.5).rotateZ(s*.45),s*x,y,-.36),'#ffffff']).concat([[at(sph(.17).scale(1.6,1.1,.6),s*.3,.35,-.32),'#ffffff']]),q.B)}:null;
 /* 這一季請了啦啦隊：看台前有人跳舞（squad.js），客場看台也換成我們的人 */const fans1=()=>Z().help?.cheer===Z().py;
-function dress(g,t){const z=Z(),q=s=>{const x=eqv(s);return x?{c:x[5],m:x[6],b:x[7]}:null};return{sq:fans1()&&!g?.star?1:0,eq:{bat:q('bat'),glove:q('glove'),ball:q('ball')},f:g&&!g.pk&&g.aw?t.f:'',aw:g?.aw&&!fans1()?1:0,ph:g?.star?'night':g&&!g.aw?['','dusk','night'][z.g%3]:''}}
+function dress(g,t){const z=Z(),q=s=>{const x=eqv(s);return x?{c:x[5],m:x[6],b:x[7]}:null};return{sq:fans1()&&!g?.star?1:0,eq:{bat:q('bat'),glove:q('glove'),ball:q('ball')},f:g&&!g.pk&&g.aw?t.f:'',ad:SP.board(g),aw:g?.aw&&!fans1()&&!g.chk?1:0,ph:g?.star?'night':g&&!g.aw?['','dusk','night'][z.g%3]:''}}
 const fadd=k=>{const o=Math.max(0,(Z().age||0)-32);return{s:-o*.8,d:Z().age>=40?10:0,m:-o*1.4}[k]};
-function mods(M){const z=Z(),o=Math.max(0,(z.age||0)-32),w=z.wear||0,p=1-o*.006-w*.0008;M.run*=p;M.steal*=p;M.pow*=1-o*.004-w*.0005;M.jab=Math.max(.8,M.jab+fadd('s')*.008);M.dmg+=fadd('d')*.009;M.foot=Math.max(.8,M.foot+fadd('m')*.0045);if(z.age>=40)M.talk=Math.min(.95,M.talk+.25);if(z.own?.mouth)M.say=SAY}
+function mods(M){const z=Z(),o=Math.max(0,(z.age||0)-32),w=z.wear||0,p=1-o*.006-w*.0008;M.run*=p;M.steal*=p;M.pow*=1-o*.004-w*.0005;M.jab=Math.max(.8,M.jab+fadd('s')*.008);M.dmg+=fadd('d')*.009;M.foot=Math.max(.8,M.foot+fadd('m')*.0045);if(z.age>=40)M.talk=Math.min(.95,M.talk+.25);SP.mods(M)}
 
 /* ==================== 畫面 ==================== */
 NICK.push(['uncle','國民阿伯','打到 40 歲還沒退休',()=>Z().age>=40],['atm','聯盟提款機','職棒罰款超過 200 萬',()=>g3(Z().car?.me,'fn')>200],['bye','流浪漢','待過 4 支職棒球隊',()=>Z().seen?.length>=4],['knee','算盤大師','被趕出場後在家跪過 5 次',()=>Z().love?.kn>=5],['wed','婚禮擂台主','在自己的婚禮上打贏',()=>Z().love?.wb],['derby','煙火師傅','贏過全壘打大賽',()=>Z().tro.some(t=>t.n==='全壘打大賽冠軍')],/* 嗆聲大賽已經拿掉，留給以前拿過的人 */['mic','麥克風殺手','贏過以前的嗆聲大賽',()=>Z().tro.some(t=>t.n==='嗆聲大賽冠軍')]);
@@ -340,22 +340,21 @@ function sums(){const z=Z();return z.car?[z.hs||{},z.pp||[],z.pp?.at(-1)?.y===z.
 // 你自己的季後賽成績：這一季的，和整個職棒生涯加起來的（以前的球季沒有記）
 function poMine(){const z=Z(),now=z.ph==='po'&&z.po?.sx[me()],D={};for(const x of z.pp)if(x.po)SX.add(D,'me',x.po);if(now)SX.add(D,'me',now);return(now?`<h3>第 ${z.py} 季季後賽</h3>${ST(now)}`:'')+(D.me&&z.pp.some(x=>x.po)?`<h3>生涯季後賽</h3>${ST(D.me)}`:'')+(D.me&&z.pp.some(x=>x.r&&!x.po)?'<p>季後賽成績從更新後才開始留，更早的球季沒有算進來。</p>':'')}
 const years=()=>Z().pp.length?`<div class="yt"><table><tr><th>球季</th><th>球隊</th><th>打擊率</th><th>全壘打</th><th>打點</th><th>結果</th></tr>${Z().pp.slice().reverse().map(x=>`<tr><td>${x.y}（${x.age} 歲）</td><td>${Z().T.find(t=>t.f===x.f).s}</td><td>${SX.r3(SX.F.avg(x.L))}</td><td>${g3(x.L,'hr')}</td><td>${g3(x.L,'rbi')}</td><td>${['第 '+x.rk+' 名','四強','亞軍','總冠軍'][x.r]}</td></tr>`).join('')}</table></div>${Z().pp.some(x=>g3(x.L,'o'))?`<div class="yt"><table><tr><th>球季</th><th>勝敗</th><th>防禦率</th><th>局數</th><th>三振</th><th>WHIP</th></tr>${Z().pp.filter(x=>g3(x.L,'o')).reverse().map(x=>`<tr><td>${x.y}（${x.age} 歲）</td><td>${g3(x.L,'w')}勝${g3(x.L,'l')}敗</td><td>${SX.r2(SX.F.era(x.L,CFG.innings))}</td><td>${SX.ip(x.L.o)}</td><td>${g3(x.L,'pk')}</td><td>${SX.r2(SX.F.whip(x.L))}</td></tr>`).join('')}</table></div>`:''}`:'';
-const shop=()=>{const z=Z();return`<span class="mo">存款 ${wan(z.money)}</span>`+(z.news.length?`<div class="nw"><span>${z.news[0]}</span></div>`:'')+SHOP.slice(0,USE).map(([t,L])=>`<h3>${t}</h3>`+L.map(x=>{const[id,n,p,d]=x,s=x[4],hire=s==='h'&&z.help[id]===z.py;return`<div class="ln"><span>${n}<small>${wan(p)}${d&&d.length>3?'，'+d:''}</small></span>${hire?'<em>這季有請</em>':z.own[id]?'<em>學會了</em>':`<button data-pbuy="${id}" ${z.money<p?'disabled':''}>${s==='h'?'請':'買'}</button>`}</div>`}).join('')).join('')+K.SW.shopH()+'<h3>買外觀</h3><p>穿戴、球具、座位、車子和房子，都在家裡買。</p><button class="big alt" data-hzt="me">回家逛逛</button><p>花錢不會讓你的球技變好，球技要自己打出來。</p>'};
 const nickL=()=>NICK.filter(x=>x[0]!=='mic'||Z().nick.includes('mic')).map(([k,n,d])=>{const z=Z(),h=z.nick.includes(k);return`<div class="ln"><span>${h?n:'？？？'}<small>${d}</small></span>${h?`<button data-ti="${k}" ${z.title===k?'disabled':''}>${z.title===k?'使用中':'換這個'}</button>`:''}</div>`}).join('');
 const wearT=()=>`<h3>身體</h3><div class="nw"><span>${WEAR[wearL()]}${Z().age>=CFG.old?'。'+(Z().age>=40?'爬樓梯要休息兩次，但是嗆人越來越準':'跑一壘會喘，對手開始叫你阿伯'):''}</span></div>`;
 const conT=()=>{const z=Z();return z.con.left>1?`合約還有 ${z.con.left} 年，年薪 ${wan(z.con.sal)}`:`合約今年到期，年薪 ${wan(z.con.sal)}`};
 const alarm=()=>{const z=Z(),ed=z.age+1>=CFG.old&&z.con.left<=1&&z.age<CFG.max&&z.pp.length;if(z.age>=CFG.max)return'<div class="nw"><span>你 45 歲了，這是最後一季。隊友幫你準備了拐杖，投手也不敢投太快。</span></div>';return ed?`<div style="display:grid;gap:4px"><h3>明年還有沒有球打？</h3><p class="q" style="font-size:16px">${pre()}</p>${why().map(([v,t,d])=>`<div class="ln"><span>${['😟','😐','😀'][v]} ${t}<small>${d}</small></span></div>`).join('')}</div>`:''};
 function hub(){const z=Z();step();K.ST.tick();K.HR.tick();if(home()!=='hub'){K.view=home();return V[K.view]()}const w=mi(),end=z.g>=CFG.games&&z.ph==='reg',s=z.ph==='po'&&myS();if(K.tab!=='play')return K.pages(body);let m;
   if(z.G)m=`<p class="q">比賽打到一半，${z.G.inn} 局${K.bot(z.G)?'下':'上'}</p><button class="big" data-play>繼續比賽</button>`;
-  else if(z.ph==='po')m=z.po.end?`<p class="q">${z.po.champ===w?'你們是總冠軍！':'總冠軍是'+nm(z.po.champ)}</p><button class="big" data-pend>結束這一季</button>`:`<p class="q">${z.po.r?'總決賽':'準決賽'}第 ${s.w[0]+s.w[1]+1} 戰，對${nm(other(s))}</p><div class="vs2">${lg(other(s))}</div><p>目前 ${s.a===w?s.w[0]+' 勝 '+s.w[1]:s.w[1]+' 勝 '+s.w[0]} 敗，先贏 ${need()} 場。季後賽全部自己打。</p>${K.ST.vs(other(s))}${K.tips(other(s))}${K.role()}<button class="big" data-play>去比賽</button>`;
+  else if(z.ph==='po')m=z.po.end?`<p class="q">${z.po.champ===w?'你們是總冠軍！':'總冠軍是'+nm(z.po.champ)}</p><button class="big" data-pend>結束這一季</button>`:`<p class="q">${z.po.r?'總決賽':'準決賽'}第 ${s.w[0]+s.w[1]+1} 戰，對${nm(other(s))}</p><div class="vs2">${lg(other(s))}</div><p>目前 ${s.a===w?s.w[0]+' 勝 '+s.w[1]:s.w[1]+' 勝 '+s.w[0]} 敗，先贏 ${need()} 場。季後賽全部自己打。</p>${K.ST.vs(other(s))}${K.tips(other(s))}${SP.pre(other(s))}${K.role()}<button class="big" data-play>去比賽</button>`;
   else if(end){const k=R1(w);m=`<p class="q">例行賽打完，${DIV[div(w)]}第 ${k+1} 名</p>${k<2?'<button class="big" data-ppo>打季後賽</button>':'<p>今年沒有進季後賽，在家看電視。</p><button class="big" data-ppo>看誰拿冠軍</button>'}`}
-  else{const n=z.blk.k-z.g,o=z.sch[z.g];m=n>0?`<p class="q">${z.blk.k<CFG.games?`下一場重頭戲在第 ${z.blk.k+1} 場`:`例行賽剩 ${n} 場`}</p><p>${z.blk.t?z.blk.t+'。':''}${z.blk.k<CFG.games?'中間':'最後'} ${n} 場也會照常出賽，算進你的成績。</p>${z.me.pos==='P'||z.bn?K.role():''}<button class="big" data-pskip>先打完這 ${n} 場</button>`:`<div class="me">${lg(o)}<div><p class="q">${z.g%2?'客場':'主場'}　對${nm(o)}</p><span>${rec(o)}</span></div></div>${z.blk.t?`<span class="tag">${z.blk.t}</span>`:''}${K.ST.vs(o)}${K.tips(o)}${K.role()}<button class="big" data-play>去比賽</button>`}
+  else{const n=z.blk.k-z.g,o=z.sch[z.g];m=n>0?`<p class="q">${z.blk.k<CFG.games?`下一場重頭戲在第 ${z.blk.k+1} 場`:`例行賽剩 ${n} 場`}</p><p>${z.blk.t?z.blk.t+'。':''}${z.blk.k<CFG.games?'中間':'最後'} ${n} 場也會照常出賽，算進你的成績。</p>${z.me.pos==='P'||z.bn?K.role():''}<button class="big" data-pskip>先打完這 ${n} 場</button>`:`<div class="me">${lg(o)}<div><p class="q">${z.g%2?'客場':'主場'}　對${nm(o)}</p><span>${rec(o)}</span></div></div>${z.blk.t?`<span class="tag">${z.blk.t}</span>`:''}${K.ST.vs(o)}${K.tips(o)}${SP.pre(o)}${K.role()}<button class="big" data-play>去比賽</button>`}
   const[q,go]=K.sink(m);return X.topB(HD,1)+`<div class="box"><div class="me">${fc('fs',z.fx.eye?'sorry':'normal',184)}<div><b>${z.me.no} 號　${z.me.n}</b><span>${K.title()} ${nm(w)}</span><span>職棒第 ${z.py} 季，${A3()}</span><span>${rec(w)}，第 ${Math.min(CFG.games,z.g+1)} / ${CFG.games} 場</span><span>${K.trustT()}</span></div></div>${q}</div>
   ${bracket()}${K.newsB()}${go}${halfB()}`+K.nav()}
-const body=t=>{const z=Z();return t==='me'?`<canvas class="kd" id="crK" width="800" height="420" role="img" aria-label="球員卡"></canvas><p>${conT()}，存款 ${wan(z.money)}</p>`+alarm()+K.ST.box()+K.levels()+wearT()+LV.text():t==='mate'?K.mates():t==='st'?`<h3>第 ${z.py} 季</h3>${ST(line())}<div class="two2"><button class="big alt" data-psx>完整數據</button><button class="big alt" data-aw>排行榜</button></div>${carT()?`<h3>職棒生涯</h3>${ST(carT())}`:''}${poMine()}${years()}${AL.shelf()}<h3>高中總計</h3>${z.hs?ST(z.hs,5):''}${z.tro.length?`<h3>獎盃</h3><div class="nw">${z.tro.slice().reverse().map(t=>`<span>${/亞軍$/.test(t.n)?'🥈':'🏆'} ${t.p||t.n==='結婚證書'?'職棒第 '+t.y+' 季':'高中'+'一二三'[t.y-1]+'年級'} ${t.n}</span>`).join('')}</div>`:''}${K.ST.story()}`:t==='rk'?table()+preT():t==='shop'?shop():nickL()};
+const body=t=>{const z=Z();return t==='me'?`<canvas class="kd" id="crK" width="800" height="420" role="img" aria-label="球員卡"></canvas><p>${conT()}，存款 ${wan(z.money)}</p>`+alarm()+K.ST.box()+K.levels()+wearT()+LV.text():t==='mate'?K.mates():t==='st'?`<h3>第 ${z.py} 季</h3>${ST(line())}<div class="two2"><button class="big alt" data-psx>完整數據</button><button class="big alt" data-aw>排行榜</button></div>${carT()?`<h3>職棒生涯</h3>${ST(carT())}`:''}${poMine()}${years()}${AL.shelf()}<h3>高中總計</h3>${z.hs?ST(z.hs,5):''}${z.tro.length?`<h3>獎盃</h3><div class="nw">${z.tro.slice().reverse().map(t=>`<span>${/亞軍$/.test(t.n)?'🥈':'🏆'} ${t.p||t.n==='結婚證書'?'職棒第 '+t.y+' 季':'高中'+'一二三'[t.y-1]+'年級'} ${t.n}</span>`).join('')}</div>`:''}${K.ST.story()}`:t==='rk'?table()+preT():t==='shop'?SP.page():nickL()};
 const foot=()=>`<button class="link" data-pret>宣布退休</button><button class="link" data-hzh>回家</button><button class="link" data-words>棒球小知識</button><button class="link" data-exit>回首頁</button>`;
 Object.assign(V,{
- rec(){const L=K.R?.L||[];return`<h2>體育報</h2><div class="box">${L.map(x=>`<div class="rp ${x.w>0?'w':''}"><b>${x.us}：${x.th}</b><em style="font-style:normal">第 ${x.n} 場 對${Z().T[x.o].s}，${x.w>0?'贏':x.w<0?'輸':'平手'}</em><span>你今天 ${x.txt}。</span></div>`).join('')}</div><button class="big" data-hub>回球隊</button>`},
+ rec(){const L=K.R?.L||[];return`<h2>體育報</h2><div class="box">${K.R?.h?`<p class="q">${K.R.h}</p>`:''}${L.map(x=>`<div class="rp ${x.w>0?'w':''}"><b>${x.us}：${x.th}</b><em style="font-style:normal">第 ${x.n} 場 對${Z().T[x.o].s}，${x.w>0?'贏':x.w<0?'輸':'平手'}</em><span>你今天 ${x.txt}。</span></div>`).join('')}</div><button class="big" data-hub>回球隊</button>`},
  star(){const z=Z(),q=z.star,d=DIV[div(mi())];
   if(!q.in)return`<h2>明星賽投票結果</h2><div class="box"><div class="me">${fc('fs','sorry',184)}<p class="q">你拿到 ${q.mine.toLocaleString('en-US')} 票，排第 ${q.r} 名，沒有選上。</p></div>${q.top.map(([n,i,v],k)=>`<div class="ln"><span>${k+1} ${n}<small>${z.T[i].s}</small></span><em>${v.toLocaleString('en-US')} 票</em></div>`).join('')}<p>球迷看的是成績、個性，還有球隊贏不贏。隊友越挺你，幫你拉票的人越多。</p></div><button class="big" data-stx>在看台吃雞排，等下半季</button>`;
   if(q.step===0)return`<h2>${d}明星隊</h2><div class="box"><div class="me">${fc('fs','happy',184)}<p class="q">你選上明星賽了！第 ${q.r} 名，${q.mine.toLocaleString('en-US')} 票。</p></div>${K.ST.rn&&[...q.us,...q.th].includes(K.ST.rn)?`<div class="nw"><span>⚡ ${K.ST.rn}也選上了：「${q.us.includes(K.ST.rn)?'今天先跟你同一隊，明天就不算。':'明星賽？我是來贏你的。'}」</span></div>`:''}${q.foe?`<div class="nw"><span>壞消息：${q.foe}也選上了，跟你同一隊，還坐你旁邊。</span></div>`:''}<p>今天有三個活動：全壘打大賽、明星賽、大亂鬥。成績不算進球季。</p></div><button class="big" data-std="1">開始</button><button class="link" data-stx>假裝受傷，回家睡覺</button>`;
@@ -390,12 +389,11 @@ function after(){LV.paint();AL.paint($('car'));const c=$('crK');if(!c)return;con
   g.drawImage(m,25,68,320,352);tx(z.me.no+' '+z.me.n,370,90,58);tx(k.n,372,146,36,'#ffd23e');tx(hof?`${z.hof.n} 季，${z.hof.age} 歲退休`:`${z.age} 歲　${PN[z.me.pos]}`,372,196,30);if(car)em(car[3],660,345,{car1:110,car2:130,car3:170}[car[0]]);if(z.age>=45)em('🦯',380,330,90);if(hof)tx(z.hof.t,575,398,36,'#ffd23e','center')}
 function fightC(cb){const F=mates().filter(m=>m.f>=2).sort((a,b)=>b.f-a.f).slice(0,5).map(m=>m.n);while(F.length<5)F.push(mates().find(m=>!F.includes(m.n)&&m.a<3)?.n||'路過的記者'+F.length);K.side('dug');K.hero(0);X.enter('play');DG.guest({us:[me(),...F],them:[coach(),'打擊教練','投手教練','體能教練','防護員','球隊經理'],names:['你們','教練團']},r=>{if(r.win)add(Z().tot,'bw');else if(!r.tie){add(Z().tot,'bl');Z().fx.eye=2;hurt(CFG.wear.bl)}cb(r.win);K.nicks();K.mods();K.save();K.back();K.go(home());show('car')});show('')}
 function leave(){const z=Z(),q=z.deal,a=mi(),n=q.n,x=ros(a)[21];sync();ros(a)[21]=n;ros(q.j)[q.b]=x;for(const[i,j,k]of[[q.j,a,n],[a,q.j,x]]){const L=z.sx[i][k];if(L){delete z.sx[i][k];z.sx[j][k]=L}}move(z.T[q.j].f);for(let k=z.g;k<CFG.games;k++)if(z.sch[k]===q.j)z.sch[k]=a;/* 賽程裡的新東家換成老東家 */z.deal=null;z.mvd=z.py;z.trust=cl(z.trust,34,60);z.blk.t='';news('你被交易到'+nm(mi())+'，櫃子上還貼著'+n+'的名字')}
-function click(d,has){const z=Z();if(has('progo')){z.hs=hsLine(z.tot);start();K.save();K.dress();K.go('hub');return 1}if(z?.me&&(LV.click(d,has)||z.pp&&AL.click(d,has)))return 1;if(!z?.T)return;
+function click(d,has){const z=Z();if(has('progo')){z.hs=hsLine(z.tot);start();K.save();K.dress();K.go('hub');return 1}if(z?.me&&(LV.click(d,has)||z.pp&&AL.click(d,has)))return 1;if(!z?.T)return;if(SP.click(d,has))return 1;
   if(has('pskip')){skip();K.go('rec')}else if(has('phalf'))K.go('half');else if(has('phgo'))halfYear();else if(has('ppo')){poStart();K.save();K.go('hub')}else if(has('pend'))yearEnd();else if(has('pnext'))next();else if(has('psign'))sign(+d.psign);
   else if(has('psx')){const P=z.po,v=K.view,y=$('car').scrollTop;SX.open({more:1,ip:CFG.innings,title:'職棒第 '+z.py+' 季數據',back:'回生涯',close(){show('car');K.go(v);$('car').scrollTop=y},need:Math.max(3,Math.ceil(z.g*1.4)),data:i=>z.sx[i],pos:(i,n)=>n===me()&&i===mi()?PN[z.me.pos]:({DH:'指定打擊',B:'替補'})[slotP(ros(i).indexOf(n))]||PN[slotP(ros(i).indexOf(n))]||'',note:'只算例行賽。你沒有自己打的比賽是照你的表現模擬的。',teams:z.T.map((t,i)=>({i,s:t.s,n:t.n,cap:lg(i),me:i===mi(),tm:{...z.rec[i],...z.tm[i]}})),
    po:{on:+d.psx||P&&P.ss?.some(o=>Object.keys(o).length),need:SX.poNeed(P?.tm,1.4),data:i=>P?.ss?.[i],none:!P?'打完 '+CFG.games+' 場例行賽，季後賽開始後才會有紀錄。':P.ss?undefined:'之前打的季後賽沒有留下紀錄，打完下一場就會開始記。',note:(P?.late?'季後賽數據從更新後才開始記，之前打的沒有算進來。':'')+'只算季後賽，和例行賽分開。電腦球隊互打的比賽是模擬的。',
     teams:(P?(P.semi||P.ser).flatMap(s=>[s.a,s.b]).sort((a,b)=>a-b):[]).map(i=>({i,s:z.T[i].s,n:z.T[i].n,cap:lg(i),me:i===mi(),tm:SX.poTm(P.tm?.[i])}))}})}
-  else if(has('pbuy')){buy(d.pbuy);K.nicks();K.save();K.dress();K.render()}
   else if(has('pret'))K.go('quit');else if(has('pqn'))K.go(home());else if(has('pqy')||has('pret2'))retire('own');
   else if(has('plast')){z.last=1;z.trn=0;z.stage='try';K.save();K.go('trpick')}
   else if(has('pask')){if(d.pask==='ret')return K.go('quit'),1;z.ask=0;if(d.pask==='no'){z.trust=Math.min(z.trust,26);K.save();K.render()}else fightC(w=>{z.trust=w?65:15;news(w?coach()+'摸著黑眼圈：「好，你再打一年。」':'你沒打贏教練，明年要從板凳開始')})}
@@ -408,6 +406,6 @@ const home=()=>K.ST.on?'story':Z().love?.e&&!Z().G&&/reg|off/.test(Z().ph)?'love
 const tot=n=>{const g=Z().G,a=Z().sx[mi()][n]||{},b=g?.bx?.[0][n]||{},t=n===me()?g?.t:null,v=k=>g3(a,k)+(t?t[k]:g3(b,k));return[v('h'),v('hr'),v('rbi'),v('ab'),v('h')]};
 const AL=window.makeAlbum({K,X});
 const LV=window.makeLove({K,X,CFG,nm,mi,mates,ros,home,retire});
-return{CFG,fight,AL,LV,gear,sums,garage:()=>SHOP.flatMap(x=>x[1]).filter(x=>x[4]==='car').map(x=>x[0]),wears:()=>ITEM,sub,mi,teams,crew,look,dress,mods,fadd,fhp:()=>cl(26+Z().py*.6,26,33),plus,sim,bat,foe,autoBat,ev,gameOn,finish,opp,aw,str:i=>Z().ts[i].s,starG,starT,derbyAuto,rows,tot,coach,hurt,trained,lastTry,home,hub,after,click,retire,skip,season,odds,halfYear,
+return{CFG,SP,carT,banned,fined,fight,AL,LV,gear,sums,garage:()=>SHOP.flatMap(x=>x[1]).filter(x=>x[4]==='car').map(x=>x[0]),wears:()=>ITEM,sub,mi,teams,crew,look,dress,mods,fadd,fhp:(n,i)=>SP.sick(n,i)?0:cl(26+Z().py*.6,26,33),plus,sim,bat,foe,autoBat,ev,gameOn,finish,opp,aw,str:i=>Z().ts[i].s,starG,starT,derbyAuto,rows,tot,coach,hurt,trained,lastTry,home,hub,after,click,retire,skip,season,odds,halfYear,
   awT:()=>`職棒第 ${Z().py} 季個人榮譽，打完 ${Math.min(CFG.games,Z().g)} 場。12 隊一起比，黃底是你。`,want,perf};
 };
