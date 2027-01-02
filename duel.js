@@ -14,15 +14,15 @@ const CFG={
   cage:{r:[.125,.225],n:11,v:[.8,1.12],km:146,next:.9},
   // late：球過本壘後幾秒內按，還算揮棒（揮太慢，好球）；過了才宣判，宣判後按就沒有反應
   bat:{win:{easy:.13,mid:.1,pro:.08},r:{easy:.24,mid:.185,pro:.15},lead:.11,late:.22,taunts:2,hbpMax:3,hbp:.016},
-  rage:{speed:.05,meat:.09,ball:.05,hbp:.024},  // 投手每一格火氣的影響：球速、失投、壞球、觸身球
+  rage:{km:.02,speed:.05,meat:.09,ball:.05,hbp:.024},  // 投手每一格火氣的影響：顯示的球速（玩家自己投也是）、飛行時間、失投、壞球、觸身球
   // 捕手：tag 觸殺搆得到幾公尺、arm 傳球球速、run 盜壘秒數（從投手出手算）、back 離壘太遠的跑者幾秒後回壘、first 打者跑到一壘秒數、popR 接高飛球的範圍
   cat:{arm:36,run:{easy:3.75,mid:3.42,pro:3.2},back:{easy:1.35,mid:1.1,pro:.92},first:{easy:4.6,mid:3.8,pro:3.5},popR:{easy:1.6,mid:1.25,pro:1},eject:.35,brawl:.5,tag:{easy:3,mid:2.7,pro:2.4}},
   // 手滑：bat 對方投手每一球、sea 賽季的每一球、pit 你每個打者的機率，ros 抹止滑粉後剩幾成，eject 第幾次驅逐
   slip:{riot:.75,bat:.033,sea:.014,pit:.3,ros:.35,eject:4,cue:{easy:.3,mid:.42,pro:.52}},
   // 投手：run 跑速、T 強襲球幾秒到、win 接球的時間範圍、pk 牽制時離壘太遠的秒數、cov 補一壘的寬限、bak 補本壘後方的寬限、wp 暴投後跑者晚幾秒到
   pit:{turns:[1,1,2,2],rosin:3,run:{easy:7.7,mid:7.2,pro:7},T:{easy:1.15,mid:.88,pro:.74},win:{easy:.42,mid:.3,pro:.22},pk:{easy:1,mid:.72,pro:.52},cov:{easy:.9,mid:.5,pro:.35},bak:{easy:3.1,mid:2.45,pro:2.2},wp:{easy:1.5,mid:1.1,pro:.9},pop:{easy:3.7,mid:3.3,pro:3},bench:3},
-  // 自己選球路（生涯的關鍵打席）：T 圈圈縮到剛好幾秒、win 時機的寬限、miss 最準時也會偏多少、off 時機最差時偏多少，後三個是控球每一格的影響
-  own:{T:{easy:.95,mid:.82,pro:.72},win:.23,miss:.11,off:.4,cw:.06,cm:.07,co:.16,pit:.26},
+  // 自己選球路（生涯的關鍵打席）：T 圈圈縮到剛好幾秒、win 時機的寬限、miss 最準時也會偏多少、off 時機最差時偏多少，cw、cm、co 是控球每一格的影響、mad 是每一格火氣落點多偏幾成
+  own:{T:{easy:.95,mid:.82,pro:.72},win:.23,miss:.11,off:.4,cw:.06,cm:.07,co:.16,mad:.1,pit:.26},
   hand:{bat:.36,pit:.34,edge:.06},     // 左打和左投的比例，左右不同邊時打擊圈大幾成、同邊時小幾成
   // 盜壘：run 從起跑到下一個壘包幾秒、sign 投球前先打暗號的起跑時間、seen 太早打暗號被牽制的機率、pop 球過本壘後幾秒傳到壘包、far 揮空時捕手慢多少
   steal:{run:{easy:3.25,mid:3.15,pro:3.08},sign:.48,seen:.16,pop:2,luck:.25,far:.12},
@@ -211,7 +211,7 @@ function nextP(){if(S.n>=total())return over();if(cg())S.arm={...(S.n&&S.n%10===
   newPA();S.bases=k==='steal'?pick([[1,0,0],[1,0,0],[0,1,0]]):k==='pick'?pick([[1,0,0],[0,1,0]]):k==='bunt'?pick([[0,0,0],[1,0,0],[1,1,0]]):k==='home'?[0,1,0]:k==='force'?[1,1,1]:k==='dirt'?[1,0,0]:[0,0,0];S.outs=k==='force'?1:0;A.k=k==='bunt'?pick(['bunt','drib']):k;if(S.tut){S.bases=k==='steal'?[1,0,0]:[0,0,0];if(k==='bunt')A.k='bunt'}ready()}
 
 /* ==================== 投球 ==================== */
-function pathOf(k,px,pz,T0){const slo=k==='lob';if(slo)T0*=1.4;const h=S?sP():1,b=[PT[k].b[0]*h,PT[k].b[1]],a=PT[k].a+(slo?1.9:0),x0=-.42*h,z0=2.3;return{k,px,pz,slo:slo?T0*.286:0,T:T0,t:0,at(u){const w=Math.pow(Math.max(0,u),2.4);let z=mix(z0,pz-b[1],u)+b[1]*w+a*4*u*(1-u);if(z<.06)z=.06+Math.abs(Math.sin((u-1)*30))*.12*(u>1?1:0);const q=PT[k].kn?PT[k].kn*Math.sin(u*Math.PI)*Math.sin(u*17+px*9):0;return[mix(x0,px-b[0],u)+b[0]*w+q,17*(1-u),z+q*.5]}}}
+function pathOf(k,px,pz,T0,m=1){/* m 是變化量的倍數 */const slo=k==='lob';if(slo)T0*=1.4;const h=S?sP():1,b=[PT[k].b[0]*h*m,PT[k].b[1]*m],a=PT[k].a+(slo?1.9:0),x0=-.42*h,z0=2.3;return{k,px,pz,slo:slo?T0*.286:0,T:T0,t:0,at(u){const w=Math.pow(Math.max(0,u),2.4);let z=mix(z0,pz-b[1],u)+b[1]*w+a*4*u*(1-u);if(z<.06)z=.06+Math.abs(Math.sin((u-1)*30))*.12*(u>1?1:0);const q=PT[k].kn?PT[k].kn*Math.sin(u*Math.PI)*Math.sin(u*17+px*9):0;return[mix(x0,px-b[0],u)+b[0]*w+q,17*(1-u),z+q*.5]}}}
 const wpick=w=>{let s=0;for(const k in w)s+=w[k];s*=Math.random();for(const k in w)if((s-=w[k])<=0)return k;return'fast'};
 const inZone=(x,z,m=.04)=>Math.abs(x)<=ZN.w+m&&z>=ZN.lo-m&&z<=ZN.hi+m;
 const edge=(x,z)=>Math.max(Math.abs(x)/ZN.w,Math.abs(z-(ZN.lo+ZN.hi)/2)/((ZN.hi-ZN.lo)/2));
@@ -233,7 +233,7 @@ function throwIt(){go('wind');vis('ltip',0);vis('lta',0);if(pit())return pitThro
     if(rl('slow')&&!sl&&luck(rl('slow')))k='lob';T0*=(X.mo.eye||1)*PT[k].t/a.v/(1+D.speed*r)}
   else{const a=S.arm;k=pick(['fast','fast','slider','change','curve']);x=rnd(-.3,.3)-(rl('dodge')?.45*sB():0);/* 躲避球日是往打者身上丟 */z=rnd(.6,1.2);if(A.hb){hb=1;k='fast';x=-.8*sB();z=rnd(1.1,1.6);A.hb=0}else if(A.k==='dirt'){dirt=1;x=rnd(-.5,.5);z=.05}else if(RUNK(A.k))k='fast';else if(rl('slow')&&luck(rl('slow')))k='lob';
     T0*=PT[k].t/a.v}
-  P=pathOf(k,x,z,T0);if(sl==='dug')P=dugPath(-1,T0*1.25);P.sl=sl;P.hb=hb;if(bat()&&swing.t<.4)P.ew=1;P.an=A.pn=S.arm.n;P.dirt=dirt;P.zone=!dirt&&!sl&&!hb&&inZone(x,z);P.km=Math.round((X.mo.kmb||148)/Math.pow(PT[k].t,.75)*(bat()?S.arm.v:S.arm.v)*(1+.02*r)*(P.slo?.4:1)+rnd(-2,2));
+  P=pathOf(k,x,z,T0);if(sl==='dug')P=dugPath(-1,T0*1.25);P.sl=sl;P.hb=hb;if(bat()&&swing.t<.4)P.ew=1;P.an=A.pn=S.arm.n;P.dirt=dirt;P.zone=!dirt&&!sl&&!hb&&inZone(x,z);P.km=Math.round((X.mo.kmb||148)/Math.pow(PT[k].t,.75)*(bat()?S.arm.v:S.arm.v)*(1+D.km*r)*(P.slo?.4:1)+rnd(-2,2));
   if(!bat()){P.ai={sw:hb||dirt||RUNK(A.k)?0:3};P.blk=0;if(dirt){vis('lgo',1);txt($('lgo'),'擋球');$('lgo').classList.remove('y')}}}
 function taunt(){if(phase==='call'||phase==='jc')return umpGo();if(pit())return pitB();if(phase==='wait'&&!bat()&&A&&game()&&spare()>0&&!A.hb&&!A.end){A.hb=1;$('lta').disabled=true;vis('ltip',1);txt($('ltip'),'砸到人可能被驅逐，也可能打起來');return}if(phase!=='wait'||!bat()||S.db||A.ta>=CFG.bat.taunts||A.wait-ph<.15)return;A.ta++;inc('ta');$('lta').disabled=true;A.wait=ph+1.7;me(ourSay());const mad=Math.random()<.35+.6*S.arm.t+(X.mo.talk||0)*.4;setTimeout0(.7,()=>{if(phase!=='wait')return;armQ.mood=mad?'angry':'smirk';say(mad?S.trash&&luck(.5)?fresh(S.trash):fresh(TK.PITCH.mad):fresh(TK.PITCH.calm),2);if(mad){S.rage=Math.min(3,S.rage+1);noise(200,1,.7,.03,.3)}hud()})}
 let timers=[];const setTimeout0=(t,f)=>timers.push([t,f]);
@@ -620,15 +620,15 @@ function pitReady(){if(A.k==='own')return ownReady();if(A.k==='dgb')return dgRea
 function pitB(){if(DGP())return dgFake();if(phase==='line')return dodgeLine();if(phase!=='wait'||!game()||S.rosin<1||S.ros||$('lta').hidden)return;S.rosin--;S.ros=1;vis('lta',0);if(A.k==='slip'&&Math.random()>CFG.slip.ros)A.k=A.plan.shift()==='post'?pitPick():'line';A.wait=ph+1.1;burst(-.35,17.2,4,0,1.5);noise(900,.5,.5,.05,.3);toast('抹好止滑粉',['這一局比較不會手滑'],1100);hud()}
 function pitA(){if(DGP())return dgHold();if(phase==='ump')return umpHit();if(phase==='aim'||phase==='meter')ownGo();else if(phase==='wait')return lobSet();if(phase==='line')catchLine();else if(phase==='pk')pkThrow();else if(phase==='pop')kickMate();else if(phase==='home')tagNow()}
 /* 自己選球路：選球種、點位置，按「投！」後黃圈縮到藍圈大小時再按一次。
-   S.own 是投手的本事 {p 力量, c 控球, s 轉速}，0 是大家的平均，大約 -1 到 1，畫面上不顯示。w 是輪到自己投的原因 */
+   S.own 是投手的本事 {p 力量, c 控球, s 轉速}，0 是大家的平均，大約 -1 到 1，畫面上不顯示。w 是輪到自己投的原因，r 是火氣 0 到 3 格，球變快但比較不準，brk 是變化球彎多少倍 */
 const ownOn=()=>pit()&&M==='play'&&A?.k==='own'&&['aim','meter','wind','fly','ocall'].includes(phase),OR=.085;
 const ownClamp=()=>{cur.x=cl(cur.x,-.48,.48);cur.z=cl(cur.z,.32,1.55)};
 function ownPick(k){if(phase!=='aim'||!PT[k])return;A.pt=k;for(const b of $('lpt').children)b.setAttribute('aria-pressed',b.dataset.k===k)}
 function ownReady(){if(!W||A.np<1)stand();if(!A.seen)chat();A.seen=1;W.has=1;W.th=0;P=null;go('aim');const e=$('lpt');e.innerHTML=repN().map(k=>`<button class="lb" data-k="${k}">${ptN(k)}</button>`).join('');e.classList.remove('off');vis('lpt',1);/* 三排按鍵時提示往上移，直向才不會被蓋住 */$('ltip').classList.toggle('hi',repN().length>4);ownPick(A.pt);vis('lgo',1);txt($('lgo'),'投！');$('lgo').classList.remove('y');if(A.np<2){vis('ltip',1);txt($('ltip'),A.np?'一直投一樣的球，會被看穿':'選球種，點你要投的位置')}}
 function ownGo(){if(ph<.15)return;if(phase==='aim'){go('meter');A.te=null;$('lpt').classList.add('off');txt($('lgo'),'放！');$('lgo').classList.add('y');vis('ltip',A.np<2);txt($('ltip'),'黃圈縮到跟藍圈一樣大時按');sfx('throw')}else if(A.te==null)ownRel(ph/byD(CFG.own.T)-1)}
 // e 是早晚：負的太早，球偏高；正的太晚，球偏低
-function ownRel(e){const O=CFG.own,c=S.own.c,te=cl(Math.abs(e)/(O.win+O.cw*c));A.te=e;A.q=1-te;const d=(O.miss-O.cm*c+(PT[A.pt].w||0))*Math.sqrt(Math.random())+(O.off-O.co*c)*Math.pow(te,1.6),a=te>.35?(e<0?1:-1)*rnd(.6,2.5):rnd(0,6.28);A.at=[cur.x+Math.cos(a)*d,cl(cur.z+Math.sin(a)*d,.06,2.1)];me(te<.3?'剛剛好！':e<0?'太早放手，球偏高':'太晚放手，球偏低');throwIt()}
-function ownThrow(){vis('lpt',0);vis('lgo',0);const k=A.pt,[x,z]=A.at,v=S.own.v||1+.09*S.own.p;P=pathOf(k,x,z,byD(CFG.flight,X.mo.plv)*.95*PT[k].t/v);P.zone=inZone(x,z);P.sp=1;P.km=Math.round((S.own.km||140)*v/Math.pow(PT[k].t,.75)*(P.slo?.4:1)+rnd(-2,2));W.t=0;P.res=ownBat({k,x,z,q:A.q,ks:A.ks,b:A.b,s:A.s,h:A.h,o:S.own});P.swg=P.res.r!=='take';A.ks.push(k);A.qs.push(A.q)}
+function ownRel(e){const O=CFG.own,c=S.own.c,te=cl(Math.abs(e)/(O.win+O.cw*c));A.te=e;A.q=1-te;const d=((O.miss-O.cm*c+(PT[A.pt].w||0))*Math.sqrt(Math.random())+(O.off-O.co*c)*Math.pow(te,1.6))*(1+O.mad*(S.own.r||0)),a=te>.35?(e<0?1:-1)*rnd(.6,2.5):rnd(0,6.28);A.at=[cur.x+Math.cos(a)*d,cl(cur.z+Math.sin(a)*d,.06,2.1)];me(te<.3?'剛剛好！':e<0?'太早放手，球偏高':'太晚放手，球偏低');throwIt()}
+function ownThrow(){vis('lpt',0);vis('lgo',0);const k=A.pt,[x,z]=A.at,v=(S.own.v||1+.09*S.own.p)*(1+CFG.rage.km*(S.own.r||0));P=pathOf(k,x,z,byD(CFG.flight,X.mo.plv)*.95*PT[k].t/v,isF(k)?1:S.own.brk||1);P.zone=inZone(x,z);P.sp=1;P.km=Math.round((S.own.km||140)*v/Math.pow(PT[k].t,.75)*(P.slo?.4:1)+rnd(-2,2));W.t=0;P.res=ownBat({k,x,z,q:A.q,ks:A.ks,b:A.b,s:A.s,h:A.h,o:S.own});P.swg=P.res.r!=='take';A.ks.push(k);A.qs.push(A.q)}
 /* 打者怎麼反應。D 是這球多難打：邊角、球速或變化、準時、和上一球快慢差很多會加分，一直投一樣的會扣分 */
 function ownBat({k,x,z,q,ks,b,s,h,o}){const zn=inZone(x,z),e=edge(x,z),f=isF(k),st=f?o.p:o.s,pv=ks.at(-1);let n=0;for(let i=ks.length;i--&&ks[i]===k;)n++;
   const D=.35+.24*(Math.min(e,1.15)-.55)+.24*st+.14*(q-.5)+(pv&&Math.abs(ptT(k)-ptT(pv))>.1?.09:0)-[0,.04,.13,.22][Math.min(3,n)]-h.c*.8+(PT[k].h||0);
@@ -958,7 +958,7 @@ const avg=t=>t[3]?t[4]>=t[3]?'1.000':(t[4]/t[3]).toFixed(3).slice(1):'.---';
 let hs='';function hud(){if(!S)return;const d=(n,m,c)=>Array.from({length:m},(_,i)=>`<i class="${i<n?c:''}"></i>`).join(''),g=game(),B=S.sw?S.sw.b:S.bases,O=S.sw?S.sw.o:S.outs,
   s=[S.db?`全壘打 <b>${S.db[2]+(A?.end==='hr'?1:0)}</b> 支`:S.tn?`${S.tn[0]} <b>${S.us}</b>　${S.tn[1]} <b>${S.opp}</b>`:g?`我 <b>${S.us}</b>　敵 <b>${S.opp}</b>`:cg()?`第 <b>${S.n+1}</b> 球`:`第 ${Math.min(total(),S.n+1)} / ${total()} 球　<b>${S.pts}</b> 分`,g&&A?(!S.db?`<span>${S.inn}${S.tn?half():bat()?'下':'上'}</span>`:'')+(bat()||S.own||rl('dodge')&&pit()?`<span>壞 ${d(A.b,3,'b')}</span><span>好 ${d(A.s,2,'s')}</span>`:'')+`<span>出局 ${S.db?`<b>${S.db[0]+(dbOut()?1:0)}</b> / ${S.db[1]}`:S.bk!==undefined&&rl('outs')?`<b>${S.bk+S.outs}</b> / ${rl('outs')}`:d(O,2,'o')}</span>`:cg()?'打擊練習場':PRAC[opt.side][S.key]?.n||'',
    rl('rnd')?X.rdia(0):'<path d="M29 7L49 27L29 47L9 27Z" fill="none" stroke="#17324a" stroke-width="3"/><rect x="24.5" y="42.5" width="9" height="9" fill="#17324a"/>'+[[49,27],[29,7],[9,27]].map(([x,y],i)=>B[i]?`<circle cx="${x}" cy="${y}" r="6" fill="${S.sw?S.sw.c:'#ff5a45'}" stroke="#17324a" stroke-width="2"/>`:'').join(''),
-   S.db?`投手 <b>${S.arm.n}</b>`:bat()?`${S.arm?LR(sP(),'投'):'投手'} <b>${S.arm?.n}</b>`+(cg()?'':`　火氣 ${d(S.rage,3,'on')}`)+(g&&!rl('dodge')?`　手滑 ${d(S.slip||0,4,'on')}`:''):pit()&&g&&A?rl('dodge')?`${LR(sP(),'投')} <b>${S.me}</b>　對 <b>${A.who}</b>`:`${LR(sP(),'投')} <b>${S.me}</b>　手滑 ${d(S.slip||0,4,'on')}　止滑粉 <b>${S.rosin}</b>${A.who===S.rvn?`　⚡ <b>${A.who}</b>`:''}`:g&&A?`${LR(sB(),'打')} <b>${A.who===S.rvn?'⚡ ':''}${A.who}</b>　${A.h.s}`:'',
+   S.db?`投手 <b>${S.arm.n}</b>`:bat()?`${S.arm?LR(sP(),'投'):'投手'} <b>${S.arm?.n}</b>`+(cg()?'':`　火氣 ${d(S.rage,3,'on')}`)+(g&&!rl('dodge')?`　手滑 ${d(S.slip||0,4,'on')}`:''):pit()&&g&&A?rl('dodge')?`${LR(sP(),'投')} <b>${S.me}</b>　對 <b>${A.who}</b>`:`${LR(sP(),'投')} <b>${S.me}</b>　手滑 ${d(S.slip||0,4,'on')}　${S.own?`火氣 ${d(S.own.r||0,3,'on')}`:`止滑粉 <b>${S.rosin}</b>`}${A.who===S.rvn?`　⚡ <b>${A.who}</b>`:''}`:g&&A?`${LR(sB(),'打')} <b>${A.who===S.rvn?'⚡ ':''}${A.who}</b>　${A.h.s}`:'',
    // 打擊時最上面一行：棒次、名字、左右打，賽季再加上這季的安打、全壘打、打點
    bat()&&g&&A?`<span>${A.no+' 棒'}</span><b>${A.who}</b><span>${LR(sB(),'打')}</span>`+(A.tot?`<u><i>打擊率 </i>${avg(A.tot)}<i>&ensp;${A.tot[0]} 安</i>&ensp;${A.tot[1]} 轟&ensp;${A.tot[2]} 打點</u>`:''):''];const k=s.join('|')+(phase==='card');if(k===hs)return;hs=k;$('lsc').innerHTML=s[0];$('lcn').innerHTML=s[1];$('lsb').querySelector('svg').innerHTML=s[2];$('lop').innerHTML=s[3];$('lbt').innerHTML=s[4];vis('lbt',!!s[4]);el.classList.toggle('who',!!s[4]);vis('lop',!!s[3]&&phase!=='card')}
 function over(){const g=game(),win=g&&S.us>S.opp,n=Math.max(1,S.n),avg=S.pts/n,tot=Math.round(S.pts+(win?50:0)),G=CFG.grade[opt.side],gr=avg>=G[0]?'S':avg>=G[1]?'A':avg>=G[2]?'B':'C',b=store.get('best',{}),k=g?(bat()?'gb9':pit()?'gp1':'gc10'):'p_'+(bat()?'b_':pit()?'t_':'c_')+S.key,rec=!b[k]||tot>b[k].p,st=S.st,c=k=>st[k]||0;if(rec){b[k]={p:tot,g:gr};store.set('best',b)}if(g)X.record(bat()?'BAT':pit()?'P':'C',tot,gr);
