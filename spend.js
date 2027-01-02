@@ -20,7 +20,7 @@ const CFG={
 // 代號、名字、價錢、說明、h 是算一季、1 是學會就永久
 const SHOP=[
  ['收買人心',[['chick','請全隊吃鹹酥雞',8,'隊友都會記得你的好'],['ktv','包場唱 KTV',60,'全隊感情變很好，但是可能有人唱到吵起來'],['red','包紅包給最氣你的人',40,'他會考慮跟你和好'],['tea','送總教練茶葉',20,'教練喝了心情很好'],['gtea','請裁判喝青草茶',45,'下一場的誤判都偏向你，被抓包要罰錢'],['lax','請客隊吃瀉藥便當',70,'下一場打架對手少一個人，被抓到你先禁賽一場']]],
- ['請人幫忙',[['box','拳擊教練',150,'這季打完，季後多練一次拳','h'],['mass','推拿師傅',250,'身體恢復得快，晚一點變老','h'],['guard','保鑣',180,'你打架的時候，在旁邊幫你擋拳頭','h'],['law','律師',150,'罰款打對折，被驅逐可以上訴一次','h'],['seer','算命師',90,'比賽前先說會發生什麼事，偶爾亂講','h'],['papz','狗仔',160,'爆一個宿敵的糗事，讓他們那隊氣到失誤','h']]],
+ ['請人幫忙',[['box','拳擊教練',150,'這季打完，季後多練一次拳','h'],['mass','推拿師傅',250,'身體恢復得快，晚一點變老','h'],['guard','保鑣',180,'你打架的時候，在旁邊幫你擋拳頭','h'],['law','律師',150,'罰款打對折，被驅逐可以上訴一次','h'],['seer','算命師',90,'比賽前先說會發生什麼事，偶爾亂講','h'],['agent','經紀人',200,'合約到期的那一季請，每支球隊可以多喊一次價，簽了抽一成年薪','h'],['papz','狗仔',160,'爆一個宿敵的糗事，讓他們那隊氣到失誤','h']]],
  ['嘴砲補習班',[['mouth','初級班',300,'老師親自示範，什麼場合都能用','1'],['cGran','阿嬤碎念班',200,'對手會愣住，下一球投到正中間','1'],['cCold','冷笑話班',200,'對手冷到發抖，下一球變慢','1'],['cArt','文青班',250,'對手聽不懂，更容易生氣','1'],['cRap','饒舌班',350,'連嗆三句，火氣一次加很多','1'],['cUmp','裁判溝通班',350,'專門嗆裁判，比較不會被趕出場','1'],['cMas','大師班',900,'一場一次，嗆整個休息室，他們守備會手忙腳亂','1']]],
  ['亂花錢',[['cheer','整車啦啦隊',200,'整季每場都在看台前跳舞，客場也有一整面看台是你的人','h'],['ad','買下電視牆廣告',300,'整季客場的大螢幕都播你的臉，明星賽票也變多','h'],['steak','請全場吃雞排',120,'下一場全場幫你加油，連對面球迷也是，對手投手會緊張'],['sign','開簽名會',40,'看人氣來多少人，可能大賺也可能沒人來，一季一次']]]];
 const IT=Object.fromEntries(SHOP.flatMap(x=>x[1]).map(x=>[x[0],x])),TAB=[['0','人心'],['1','幫手'],['2','嘴砲課'],['3','亂花錢'],['4','送禮物']],NEXT=['gtea','lax','steak'],CLS=SHOP[2][1].map(x=>x[0]),PRE=CLS.slice(0,-1);
@@ -37,6 +37,7 @@ const RE={
  mass:['推拿師傅',M([4],[1]),'smirk',['「這裡會痛嗎？會痛就對了。」','「你這個肩膀，像放了三年的年糕。」']],
  guard:['保鑣',M([0],[0]),'normal',['「嗯。」','「我的工作就是站在你前面。請不要亂跑。」','「誰要打你，先打我。打我要先預約。」']],
  law:['律師',F([12],[9]),'smirk',['「你先不要說話，以後也不要說話。」','「根據規則第八十七條，你只是拳頭剛好在那裡。」']],
+ agent:['經紀人',M([0],[0]),'smirk',['「你負責打球，我負責裝可憐。」','「等一下不管老闆說什麼，你都嘆氣。」']],
  seer:['算命師',F([17],[6]),'smirk',['「我早就知道你會來，你的錢也知道。」','「準的算我的，不準的算你沒聽清楚。」']],
  cheer:['啦啦隊隊長',F([16]),'happy',['「我們三十二個人，便當要三十二個喔。」','「請問你要喊名字，還是喊外號？」']],
  mouth:['嘴砲老師',M([11],[1]),'shout',['「第一課，先吸一口氣。第二課，不要道歉。」']],
@@ -66,6 +67,7 @@ const ART={
  mass:c(9,9,4,S)+p('M4 27c0-9 4-13 12-11l10 2c3 1 3 4 0 4h-7v5z',B)+p('M19 5l3 4 5-3M21 9v6'),
  guard:c(16,15,11,S)+r(6,11,9,6,2.5,N)+r(17,11,9,6,2.500,N)+p('M14 13h4')+p('M12 22h8')+p('M6 9c3-6 17-6 20 0','none'),
  law:r(6,24,15,4,1.5,O)+p('M10 8l8-5 6 9-8 5z',O)+p('M19 13l9 8','none','stroke-width="4"'),
+ agent:r(4,11,24,16,3,O)+p('M12 11V7h8v4M4 18h24')+r(13.5,15.5,5,5,1,Y),
  seer:c(16,13,10,'#b79bf5')+p('M8 24h16l3 5H5z',Y)+p('M16 7l1.500 4 4 1.500-4 1.500-1.500 4-1.500-4-4-1.500 4-1.500z',W),
  papz:r(3,10,26,17,3,'#8d99a6')+p('M11 10l2-4h6l2 4')+c(16,18.500,6,B)+c(16,18.500,2,N)+p('M25 3l-1 4M29 5l-3 3'),
  cheer:c(10,12,7,Y)+c(23,18,6,R)+p('M5 9l10 6M6 15l8-7M10 5v14')+p('M19 15l8 6M19 21l8-6M23 12v12')+p('M10 19l2 10M23 24l-3 5'),
@@ -85,7 +87,7 @@ const css=document.createElement('style');css.textContent=`#car .spn{display:gri
 
 /* ==================== 買 ==================== */
 let say=null,tab='0',out=0;// say 是要跳出來的反應：[誰, 長相, 表情, 說的話, 小圖]
-const due=n=>Z().help?.law===Z().py?Math.ceil(n*CFG.law):n,// 請了律師，罰款打折
+const due=n=>Z().con?.cl==='fine'?0:Z().help?.law===Z().py?Math.ceil(n*CFG.law):n,// 請了律師，罰款打折；合約有「罰款球隊出」就不用付
  lose=n=>{n=due(n);Z().money=Math.max(0,Z().money-n);return n},on=k=>Z()?.help?.[k]===Z()?.py&&Z()?.stage==='pro',
  tell=(k,s,who,mood)=>{const q=RE[k]||['',null,'normal',['']];say=[who||q[0],who?null:q[1],mood||q[2],s||pick(q[3]),k]};
 const pop=()=>{const z=Z(),t=P0().carT()||{};return cl(.06+z.tro.filter(x=>x.p).length*.035+Math.min(.3,(t.hr||0)*.004)+Math.min(.15,(t.bw||0)*.006)+z.nick.length*.012+(z.star?.in?.12:0)+(on('ad')?.1:0),0,1)};
@@ -93,7 +95,7 @@ const pop=()=>{const z=Z(),t=P0().carT()||{};return cl(.06+z.tro.filter(x=>x.p).
 function victim(){const z=Z(),w=P0().mi(),rn=K.ST.rn,at=n=>z.ros.findIndex(L=>L.includes(n));if(rn&&at(rn)>=0&&at(rn)!==w)return rn;
  const L=Object.keys(z.fe||{}).filter(n=>z.fe[n].a>=2&&at(n)>=0&&at(n)!==w).sort((a,b)=>z.fe[b].a-z.fe[a].a);return L[0]||z.ros[pick(z.T.map((_,i)=>i).filter(i=>i!==w))][3]}
 const need=k=>k==='cMas'?PRE.filter(x=>!Z().own[x]).length:0;// 大師班還差幾堂
-const why=k=>{const z=Z();return NEXT.includes(k)&&sp().nx[k]?'下一場會用到':IT[k][4]==='h'&&z.help[k]===z.py?'這季有請':k==='sign'&&sp().sg===z.py?'這季開過了':''};
+const why=k=>{const z=Z();return NEXT.includes(k)&&sp().nx[k]?'下一場會用到':IT[k][4]==='h'&&z.help[k]===z.py?'這季有請':k==='agent'&&z.ph==='off'?'開季後再請':k==='agent'&&z.con.v&&z.con.left>1?'還沒到期':k==='sign'&&sp().sg===z.py?'這季開過了':''};
 function buy(k){const z=Z(),t=IT[k],s=sp();if(!t||z.money<t[2]||why(k)||t[4]==='1'&&(z.own[k]||need(k)))return;const L=mates();let sc=t[2];
  if(k==='chick'){for(const m of L)K.buddy(m,1);news('你請全隊吃鹹酥雞，手套都油油的');K.add(z.tot,'tea',3);tell(k,'',pick(L).n,'happy')}
  else if(k==='red'){const m=L.slice().sort((a,b)=>b.a-a.a)[0];if(!m||m.a<1){tell(k,'沒有人在氣你，紅包先收起來。','你','normal');return 1}m.a=Math.max(0,m.a-4);if(m.a<3)m.foe=0;news(m.n+'收下紅包：「好啦，算了。」');tell(k,'「好啦，算了。裡面是新鈔嗎？」',m.n,'smirk')}
@@ -151,7 +153,7 @@ function click(d,has){const z=Z();if(z?.stage!=='pro')return;
  else return;return 1}
 // 電視牆廣告：客場才有，把自己的臉交給 makeBoard 畫
 const board=g=>on('ad')&&g?.aw&&!g.star&&!g.pk?{key:[me(),Z().me.no,JSON.stringify(Z().me.face),K.kit().cap].join(),n:me(),no:Z().me.no,c:K.kit().cap,draw:(c,mood)=>K.face(c,Z().me.face,{...K.kit(),fx:K.fx(),mood})}:null;
-return{CFG,SHOP,ART,page,click,mods,gameOn,stop,appeal,due,pre,fate,lines,board,buy,sp,on,sick:(n,i)=>!!Z().G?.lax&&i===5&&K.crewG(Z().G).includes(n)};
+return{pop,price:k=>IT[k][2],CFG,SHOP,ART,page,click,mods,gameOn,stop,appeal,due,pre,fate,lines,board,buy,sp,on,sick:(n,i)=>!!Z().G?.lax&&i===5&&K.crewG(Z().G).includes(n)};
 };
 
 /* 客場看台上的電視牆，輪流播三張你的廣告。由 index.html 的 TOOLS.board 第一次用到才建立，season.js 的 dress() 開關 */
