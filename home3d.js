@@ -97,7 +97,7 @@ function mkChair(k){X.chairs.put(gX,k,.05,1)}
 /* 送錯的禮物被狗叼在嘴上 */
 function mkToy(k){if(gM){gM.removeFromParent();gM.traverse(m=>m.geometry?.dispose());gM=null}if(!k)return;gM=new T.Group();bake(K.SW.art(k,sph,at),.03,gM);const s=k==='doll'||k==='note'?.75:1;gM.scale.setScalar(s);gM.position.set(0,-.08,.66);gM.rotation.set(.25,0,1.35);dog.head.add(gM)}
 /* 游泳池在打擊籠的左邊 */
-let gP=null;const poolAt=ls=>ls?[-12.6,-2.2]:[-11.1,-.6];
+let gP=null;const poolAt=ls=>ls?[-12.4,-.9]:[-11.3,1];
 function mkYard(o){wipe(gY);const P=[],y=o.yd;
  if(y.flower)for(let i=0;i<9;i++){const x=i<4?-3.5+i*.42:.05+(i-4)*.75,c=['#ff5f7e','#ffd23e','#ffffff','#ff9d2e','#c78bff'][i%5];P.push([at(sph(.3),x,.25,.75),'#3fa650'],[at(sph(.17),x-.06,.58,.9),c],[at(sph(.13),x+.18,.42,.98),c])}
  if(y.dog)P.push([box(1.5,1.1,1.4,-3.1,.55,2),'#e8643c'],[at(poly([[-1,0],[1,0],[0,.8]],1.6),-3.1,1.1,2),'#fff3dc'],[at(new T.CylinderGeometry(.4,.4,.1,18).rotateX(Math.PI/2),-3.1,.5,2.7),INK,1]);

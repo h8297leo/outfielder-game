@@ -160,7 +160,7 @@ function yardB(k){const[h,L]=H3.info(k),p={mound:['mound','進去練投'],net:['
 let bubT=0;function bub(h,L,p){document.querySelector('#car .hzq')?.remove();clearTimeout(bubT);const e=document.createElement('div');e.className='hzq';e.setAttribute('role','status');for(const[t,s]of[['b',h],...L.map(x=>['span',x])]){const n=document.createElement(t);n.textContent=s;e.append(n)}if(p){const b=document.createElement('button');b.dataset.hzplay=p[0];b.textContent=p[1];e.append(b)}document.getElementById('car').append(e);bubT=setTimeout(()=>e.remove(),p?7000:3200)}
 /* 拖曳看左右，點一下會揮手 */
 // 按「看牛」往右看多遠。直的對準草皮中間，橫的本來就看得到一部分，少移一點
-const fldN=()=>BPK.some(k=>hm().yd[k])?'看球場':'看泳池',BPK=HOUSE.find(x=>x[0]==='bp')[2].map(x=>x[0]),hasRn=()=>RN.some(k=>hm().yd[k]),fldX=()=>innerWidth>innerHeight?-6:-8.4,// 往左最多看到這裡，球場都蓋在這個畫面裡
+const fldN=()=>BPK.some(k=>hm().yd[k])?'看球場':'看泳池',BPK=HOUSE.find(x=>x[0]==='bp')[2].map(x=>x[0]),hasRn=()=>RN.some(k=>hm().yd[k]),fldX=()=>innerWidth>innerHeight?-6.4:-9.3,// 往左最多看到這裡，球場都蓋在這個畫面裡
  cowX=()=>innerWidth>innerHeight?hasRn()?6+Math.min(3,H3.lawnW(gifts().cow,1)):5:7.25+Math.min(3.1,H3.lawnW(gifts().cow,hasRn())),right=()=>Math.max(tab==='car'?H3.more()*3:6+H3.more()*3,!tab&&gifts().cow?cowX()+(hasRn()?H3.lawnW(gifts().cow,1)*2:0):0);// 最多能往右看多遠，要看得到右邊草皮的牛
 let drag=null;const el=document.getElementById('car');
 // 取狗的名字：邊打邊換，打完才存檔

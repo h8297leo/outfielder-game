@@ -8,7 +8,7 @@ const{T,bake,at,sph,flat,cl,sfx,noise}=X,{INK}=K,Z=()=>K.Z;
 // 球場只蓋在家門口往左看到底的那個畫面裡（左邊到畫面邊緣、右邊到門口的小路），不能再往外蓋。D 是鏡頭離房子幾公尺，直的手機遠、電腦近
 // rub 投手板、pl 本壘板、pen 牛棚，都是 [往右, 往前]
 const CX=-6.9;// 打擊籠的中線，投手丘、本壘和九宮格都排在它的正前方
-const PLAN=(ls,D)=>ls?{rub:[CX+.1,Math.max(6.1,D*.36)],pl:[CX,3.6],pen:[-9.7,3.7]}:{rub:[CX+.2,D*.35],pl:[CX,Math.max(3.6,D*.17)],pen:[-4,D*.46]},BOARD=[-7.4,-5];
+const PLAN=(ls,D)=>ls?{rub:[CX+.1,Math.max(6.7,D*.41)],pl:[CX,Math.max(4.3,D*.26)],pen:[-9.7,3.7]}:{rub:[CX+.2,D*.41],pl:[CX,Math.max(4.3,D*.23)],pen:[-4.3,D*.38]},BOARD=[-7.4,-5];
 const TEE=[-6.8,1.7],// 打擊籠的球座
  SPEED=11,WALK=[1.1,2.6],// 走過去一秒幾公尺，最快和最慢幾秒
  PIT=1.7,BAT=1.5,TIMES=3,OUT=.8,FLY=.42,HIT=.62;// 投一球、揮一棒幾秒，各做幾次，第幾秒出手、飛幾秒、第幾秒打到
