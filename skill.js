@@ -61,9 +61,9 @@ function play(t,q=1){const g=gr(),r=raw(t);/* px 是野手練球速算的出局�
 function apply(){const z=Z(),g=gr(),C=CFG.hs,d={};let s=0;for(const k of KS)s+=(k==='arm'&&!isP()?0:1)*(d[k]=Math.min(C.one,Math.max(0,g.r[k])*C.gain*(100-g.b[k])/C.at+g.e[k]));if(!isP())d.arm=d.pow;const f=Math.min(1,C.sum/(s||1));for(const k of KS)z.ab[k]=cl(g.b[k]+d[k]*f*C.top[isP()&&PIT.includes(k)?1:0],0,100)}
 // 突發事件和板凳選擇題：三圍加 1，算進今年的上限
 function bump(k){if(!KS.includes(k))return 0;const z=Z(),g=gr();for(const q of k==='pow'&&!isP()?['pow','arm']:[k]){g.e[q]++;if(!HS())z.ab[q]=Math.min(100,z.ab[q]+1)}if(HS())apply();return 1}
-// 職棒一季結束：成績夠好才會進步，沒上場就一直退。old 是年紀大的退步
-function season(old){const z=Z(),g=gr(),C=CFG.pro,E=CFG.elite,top=[],w0=Z().ab.pow,m0=Z().ab.arm;for(const k of KS){const x=z.ab[k],r=g.r[k],hi=z.age<=E.age&&r>=E[k],up=Math.min(Math.max(0,C.one-g.e[k]),Math.max(0,r-C.need[k])*C.gain*(100-x)/CFG.hs.at)*offK(k);
-    z.ab[k]=cl(x+up-(hi?0:Math.max(0,x-C.base)*C.fade)+(hi&&x>=E.from?E.up*offK(k):0)-old,6,100);if(hi)top.push(k)}if(!isP())z.ab.arm=cl(m0+z.ab.pow-w0,6,100);return top}
+// 職棒一季結束：成績夠好才會進步，沒上場就一直退。old 是年紀大的退步，L 是這一季的成績：兼做的那一邊只要有上場就不會每年退步，一整季都沒做才退（作者定的）
+function season(old,L={}){const did=isP()?L.pa||L.ab||L.bb||L.hb:L.o||L.pg||L.ph||L.pbb,z=Z(),g=gr(),C=CFG.pro,E=CFG.elite,top=[],w0=Z().ab.pow,m0=Z().ab.arm;for(const k of KS){const x=z.ab[k],r=g.r[k],hi=z.age<=E.age&&r>=E[k],up=Math.min(Math.max(0,C.one-g.e[k]),Math.max(0,r-C.need[k])*C.gain*(100-x)/CFG.hs.at)*offK(k);
+    z.ab[k]=cl(x+up-(hi||did&&offK(k)<1?0:Math.max(0,x-C.base)*C.fade)+(hi&&x>=E.from?E.up*offK(k):0)-old,6,100);if(hi)top.push(k)}if(!isP())z.ab.arm=cl(m0+z.ab.pow-w0,6,100);return top}
 const best=()=>{gr();return Math.max(avg(Z().ab,HIT),avg(Z().ab,PIT))},ready=(b=0)=>{const x=best(),[a,w]=CFG.ready;return x>a?cl((x+b-a)/w,0,1):0};
 
 /* ==================== 其他球員 ==================== */
