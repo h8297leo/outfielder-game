@@ -3,7 +3,7 @@
 window.makeDog=function({K,X,S,bk,gf,yd}){
 const{T,bake,at,sph,cl}=X,{INK}=K;
 /* ==================== 可以調整的數值 ==================== */
-const SIZE=1.15,WALK=1.1,RUN=7.5,// 一秒幾公尺。超過 RUNAT 公尺的路用跑的
+const SIZE=.95,WALK=1.1,RUN=7.5,// 一秒幾公尺。超過 RUNAT 公尺的路用跑的
  RUNAT=3.5,YARD=[-2.6,3.6,1.75,6.2],// 散步的範圍：x 最小、最大，z 最小、最大
  NAP=[-2.75,3.3],HOME=[-1.5,3.1],// 白天睡覺的地方、一出現站的地方
  DOOR=[-3.1,3.3],DEN=[-3.1,2.5],// 狗屋門口、睡在狗屋裡的位置（頭露在外面）
@@ -50,7 +50,7 @@ function draw(y,P,cam,near,hey){G.visible=!!y.dog;if(!y.dog){drop();q.k='sit';q.
  const b=beside(y,P),by=Math.hypot(b[0]-q.x,b[1]-q.z)<.5;
  if(q.k==='ride'&&gf.spa()){bk.back();stay('sit')}if(gf.spa()){if(q.k!=='spa')start('spa',y,P)}else if(q.k==='spa'){q.z+=1.3;stay('sit')}
  // 追牛：一直往牛那邊跑，追到牛就跑開
- if(q.k==='cow'){const c=gf.cowOn()&&gf.prey();if(!c||(q.ct-=dt)<0)stay('sit');else{q.way[q.way.length-1]=c;q.run=1;if(Math.hypot(c[0]-q.x,c[1]-q.z)<1.15){gf.scare();q.way=[c]}}}
+ if(q.k==='cow'){const c=gf.cowOn()&&gf.prey();if(!c||(q.ct-=dt)<0)stay('sit');else{q.way[q.way.length-1]=c;q.run=1;if(Math.hypot(c[0]-q.x,c[1]-q.z)<1.35){gf.scare();q.way=[c]}}}
  if(hey&&!by&&(q.k!=='com'||!q.way.length)&&!/ride|spa/.test(q.k))start('com',y,P);// 叫牠就會過來
  let v=0,face=null;
  if(q.way.length){if(q.k==='com')q.way[q.way.length-1]=b;const p=q.way[0],n=q.way.length,dx=p[0]-q.x,dz=p[1]-q.z,d=Math.hypot(dx,dz);v=q.k==='ride'?BIKE:q.run&&!(q.k==='den'&&n<2)?n>1&&p!==DOOR?RUN:cl(d*3,WALK,RUN):WALK;if(q.k==='cow'&&n<2)v=d>1?3.9:0;const s=Math.min(d,v*dt);
