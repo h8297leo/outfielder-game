@@ -10,8 +10,8 @@ const TURN=20,WAIT=10,SLIDE=1.6,// 每一組待幾秒、剛點過就多留幾秒
  STACK=5,STEP=.25,// 煙囪上最多疊幾枚戒指、每枚多高
  DIGS=3,DIG=.82,SCOOP=1.9,FILL=1.5,SOAK=8,WALK=1.3,// 最多畫幾台挖土機、多大、挖一下幾秒、填一個洞幾秒、泡溫泉幾秒、走過去幾秒
  HULA=4.5,BUS=.6,BUSV=2.1,BUSES=3;// 搖呼拉圈幾秒、遊覽車多大、一秒幾公尺、最多幾台
-let feed=()=>[];// 乾草堆和水槽在哪（yard.js），牛會過去
-const FEED=.4,MEAL=[5,9];// 牛走去吃草喝水的機會、吃幾秒
+let feed=()=>[];// 水槽在哪（yard.js），牛會過去
+const FEED=.3,MEAL=[5,9];// 牛走去喝水的機會、喝幾秒
 const R=(a,b)=>a+Math.random()*(b-a),G=(p=S)=>{const g=new T.Group();p.add(g);return g},box=(w,h,d,x,y,z)=>at(new T.BoxGeometry(w,h,d),x,y,z),ease=u=>u*u*(3-2*u),
  blob=(r,p)=>{const m=new T.Mesh(new T.CircleGeometry(r,18).rotateX(-Math.PI/2),flat({color:'#1d3a2a',transparent:true,opacity:.28,depthWrite:false}));m.position.y=.02;p.add(m);return m},
  board=(p,txt,x,y,z,k=.68)=>{const g=G(p);g.scale.setScalar(k);bake([[at(new T.CylinderGeometry(.06,.06,1.1,10),0,.5,0),'#b0602f'],[box(1.5,.7,.1,0,1.3,0),'#fffdf2']],.06,g,1);const m=sign(1.4,.6,(c,W,H)=>{c.font=`900 ${txt.length>5?66:80}px Huninn,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#17324a';c.fillText(txt,W/2,H/2+4)});m.position.set(0,1.3,.08);g.add(m);g.position.set(x,y,z);return g},
@@ -55,7 +55,7 @@ function cowM(){const W='#fffdf2',B='#39434f',P='#ffb3c4',g=new T.Group(),trunk=
  [[1,-1],[-1,1]].forEach((q,i)=>{const l=bake(q.flatMap((s,j)=>{const z=j?-.42:.42;return[[at(new T.CylinderGeometry(.12,.11,.5,10),s*.25,-.28,z),W],[at(new T.CylinderGeometry(.125,.14,.16,10),s*.25,-.56,z),B]]}),.045,g,1);l.position.y=.66;l.name='l'+i});
  const tl=bake([[rod([0,0,0],[0,-.5,-.12],.035),W],[at(sph(.09),0,-.54,-.13),B]],.04,g);tl.position.set(0,1.15,-.7);tl.name='t';void trunk;return g}
 // 找下一個吃草的地方：挑離其他牛最遠的，才不會擠在一起。位置記成草皮的比例，換畫面大小也不會跑出去
-const px=c=>{const e=L.fence?.5:0,/* 有柵欄就站裡面一點，頭才不會穿出去 */f=c.fd&&feed().find(q=>q[0]===c.fd);return f?[f[1],f[2]]:[c.g0[0]*(L.lawn.w-e),c.g0[1]*(L.lawn.d-e)*(feed().length?.65:1)+(feed().length?(L.lawn.d-e)*.35:0)]},graze=c=>{c.fd='';if(Math.random()<FEED){const f=feed().filter(q=>!herd.some(o=>o.fd===q[0]));if(f.length){c.fd=f[Math.random()*f.length|0][0];c.wait=R(...MEAL);return}}let b=-1,g=[0,0];for(let k=0;k<12;k++){const q=c.g0=[R(-1,1),R(-1,1)],[x,z]=px(c),m=Math.min(9,...herd.filter(o=>o!==c).map(o=>{const[a,e]=px(o);return Math.hypot(a-x,e-z)}));if(m>b){b=m;g=q}}c.g0=g;c.wait=R(3,7)};
+const px=c=>{const e=L.fence?.3:0,/* 有圍欄就離左邊和後面遠一點，頭才不會穿出去 */f=c.fd&&feed().find(q=>q[0]===c.fd);return f?[f[1],f[2]]:[c.g0[0]*(L.lawn.w-e)+e,c.g0[1]*(L.lawn.d-e)*(feed().length?.65:1)+(feed().length?(L.lawn.d-e)*.35:0)+e]},graze=c=>{c.fd='';if(Math.random()<FEED){const f=feed().filter(q=>!herd.some(o=>o.fd===q[0]));if(f.length){c.fd=f[Math.random()*f.length|0][0];c.wait=R(...MEAL);return}}let b=-1,g=[0,0];for(let k=0;k<12;k++){const q=c.g0=[R(-1,1),R(-1,1)],[x,z]=px(c),m=Math.min(9,...herd.filter(o=>o!==c).map(o=>{const[a,e]=px(o);return Math.hypot(a-x,e-z)}));if(m>b){b=m;g=q}}c.g0=g;c.wait=R(3,7)};
 function mkCows(n){cowN=n;for(const c of herd)c.m.removeFromParent();herd.length=0;clear(cowTag);cowTag=null;tmpl||=cowM();for(let i=0;i<Math.min(n,COWS);i++){const m=tmpl.clone();m.scale.setScalar(COW);gCow.add(m);const c={m,hd:m.getObjectByName('h'),l:[m.getObjectByName('l0'),m.getObjectByName('l1')],tl:m.getObjectByName('t'),x:0,z:0,r:R(-3,3),g0:[0,0],wait:0,run:0,eat:0,moo:-9,i,ph:R(0,6)};herd.push(c);graze(c);[c.x,c.z]=px(c)}
  if(n>COWS)cowTag=board(gCow,`共 ${n} 頭`,0,0,0)}
 function cows(show){const n=O.cow||0;if(n!==cowN||font!==O.font&&n>COWS)mkCows(n);gCow.visible=show&&n>0;if(!gCow.visible)return;gCow.position.set(L.lawn.x,.03,L.lawn.z);cowTag?.position.set(-L.lawn.w*.5,0,L.lawn.d+.5);

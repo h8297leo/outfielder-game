@@ -23,7 +23,7 @@ const HOUSE=[
  ['rc','屋頂顏色',ROOF.map(([n,c,p],i)=>[i,n,p||0,c])],
  ['yd','院子',[['flower','花圃',30],['dog','狗和狗屋',50],['pool','游泳池',800],['statue','自己的銅像',1500]]],
  ['bp','球場',[['net','打擊籠',120],['mound','投手丘',150],['board','計分板',250],['pen','牛棚',300]]],
- ['rn','牧場',[['pail','擠奶桶',30],['hay','乾草堆',40],['trough','水槽',50],['crow','稻草人',50],['fence','木柵欄',60],['mill','風車',350],['barn','紅色穀倉',500]]]];
+ ['rn','牧場',[['trough','水槽',50],['fence','木柵欄',60]]]];
 const YD=s=>s==='yd'||s==='bp'||s==='rn';// 擺在外面、可以收起來的
 const BK=['bk','腳踏車的顏色',BIKE.map(([n,c,p],i)=>[i,n,p||0,c])];
 // 代號是 cc，id 是「車:第幾個顏色」
@@ -158,7 +158,7 @@ let bubT=0;function bub(h,L,p){document.querySelector('#car .hzq')?.remove();cle
 /* 拖曳看左右，點一下會揮手 */
 // 按「看牛」往右看多遠。直的對準草皮中間，橫的本來就看得到一部分，少移一點
 const BPK=HOUSE.find(x=>x[0]==='bp')[2].map(x=>x[0]),hasRn=()=>RN.some(k=>hm().yd[k]),fldX=()=>innerWidth>innerHeight?-13.5:-15.6,// 左邊球場的中間
- cowX=()=>innerWidth>innerHeight?hasRn()?9:5:7.25+H3.lawnW(gifts().cow,hasRn()),right=()=>Math.max(6+H3.more()*3,!tab&&gifts().cow?cowX()+(hasRn()?3:0):0);// 最多能往右看多遠，要看得到右邊草皮的牛
+ cowX=()=>innerWidth>innerHeight?hasRn()?6+Math.min(3,H3.lawnW(gifts().cow,1)):5:7.25+Math.min(3.1,H3.lawnW(gifts().cow,hasRn())),right=()=>Math.max(6+H3.more()*3,!tab&&gifts().cow?cowX()+(hasRn()?H3.lawnW(gifts().cow,1)*2:0):0);// 最多能往右看多遠，要看得到右邊草皮的牛
 let drag=null;const el=document.getElementById('car');
 // 取狗的名字：邊打邊換，打完才存檔
 el.addEventListener('input',e=>{if(e.target.id==='hzD')setDog(e.target.value)});el.addEventListener('change',e=>{if(e.target.id==='hzD'){setDog(e.target.value);e.target.value=dogN();K.save()}});el.addEventListener('keydown',e=>{if(e.target.id==='hzD'&&e.key==='Enter'&&!e.isComposing)e.target.blur()});

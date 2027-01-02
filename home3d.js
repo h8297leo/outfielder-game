@@ -92,17 +92,17 @@ function sync(o){const a=[o.fl,o.rf,o.wc,o.rc,o.rf==='cap'?K.kit().l:'',font,o.g
 /* ==================== 鏡頭：照畫面大小把房子放進按鈕中間的空位 ==================== */
 const TAN=Math.tan(20*Math.PI/180);
 // 牛吃草的草皮，在車道右邊，牛越多越大。x、z 是中間，w、d 是往左右、往前後幾公尺
-// rn 是有沒有買牧場的東西，有的話大一點才擺得下
-const lawnW=(n,rn)=>Math.max(rn?2.4:0,1.25+cl((n-3)/7,0,1)*1.75),lawn=(n,ls,zc,rn)=>{const k=cl((n-3)/7,0,1),w=lawnW(n,rn),d=Math.max(rn?2.2:0,ls?1.4+k*1.3:1.9+k*3);return{x:9.4+w,z:ls?4.9+d:zc,w,d}};
+// rn 是有沒有買牧場的東西，有的話往右邊放大，牛多也住得下。zb 是圍欄最後面可以放到哪裡，再後面就會擋到車子
+const lawnW=(n,rn)=>rn?Math.max(2.4,1.6+Math.min(n,10)*.45):1.25+cl((n-3)/7,0,1)*1.75,lawn=(n,ls,zc,rn,zb)=>{const k=cl((n-3)/7,0,1),w=lawnW(n,rn),d=ls?rn?1.5+k*.4:1.4+k*1.3:Math.max(rn?2.2:0,1.9+k*3);return{x:9.4+w,z:ls?rn?zb+.5+d:4.9+d:zc,w,d}};
 function shot(W,H,tab,cat,tall,big,cows,rn){const ls=W>H,low=ls&&H<=560,sw=ls?Math.min(430,W*.47):0,o=tab==='sf'?'':tab;
  // s 是房子那個深度一公尺幾個像素，X0、Y0 是地面基準點在畫面哪裡，yc 是鏡頭高度
  const home=()=>{const t0=low?H*.1:ls?H*.2:H*.27,Y0=low?H*.72:ls?H*.72:H*(big?.62:.66),s=Math.min((W-(ls?W*.14:14))/(ls?big?22:15:13.2),(Y0-t0)/top,H/9),sc=Math.max(s*1.5,(low?.44:ls?.36:.235)*H/2.55),Fy=H-(low?64:ls?110:118),X0=ls?W*(big?.46:.54):W/2,xc=ls?W*.27:W*.23,yc=cl((Fy-Y0)/(sc-s),.8,9);const D=H/(2*s*TAN),zk=k=>D-H/(2*k*TAN),kx=(px,k)=>2.15+(px-X0)/k,ks=sc*(ls?.97:.72),kl=sc*(ls?.9:.72);
   // lot 是牛和挖土機的空地、遊行的車道（gifts.js）。big 是有這些獎品的時候，鏡頭會讓出一點空間
-  return{x:2.15,z:0,s,X0,Y0,yc,D,lot:{ls,mz:D*(ls?.26:.36),x:kx(W*(ls?.77:.76),ks),lawn:lawn(cows,ls,zk(sc*.69),rn),z:zk(ks),lane:zk(kl),mid:kx(W/2,kl),half:W/2/kl,E:W*(ls?.25:.45)/ks+1.5},ch:{x:2.15+(xc-X0)/sc,z:H/(2*s*TAN)-H/(2*sc*TAN)}}},h=home();if(!o)return h;const lot=h.lot;
+  return{x:2.15,z:0,s,X0,Y0,yc,D,lot:{ls,mz:D*(ls?.26:.36),x:kx(W*(ls?.77:.76),ks),lawn:lawn(cows,ls,zk(sc*.69),rn,zk(yc*s/Math.max(yc-.85,yc*.45))),z:zk(ks),lane:zk(kl),mid:kx(W/2,kl),half:W/2/kl,E:W*(ls?.25:.45)/ks+1.5},ch:{x:2.15+(xc-X0)/sc,z:H/(2*s*TAN)-H/(2*sc*TAN)}}},h=home();if(!o)return h;const lot=h.lot;
  const Rw=W-sw,Rt=ls?(low?52:90):74,Rb=ls?H-24:H*.5-14,fit=(x0,x1,hh,yc,z,ch)=>{const s=Math.min((Rw-24)/(x1-x0),(Rb-Rt)/hh);return{x:(x0+x1)/2,z,s,X0:Rw/2,Y0:Rb-(ls?H*.05:6),yc,D:H/(2*s*TAN),ch,lot}};
  if(o==='me')return fit(h.ch.x-1.7,h.ch.x+1.7,tall?4.3:3.7,1.5,h.ch.z,h.ch);
  if(o==='car')return fit(3.3,cat!=='col'&&gC.n?Math.min(17.5,9.3+gC.n*2.95):9.6,4.6,2.6,1,{x:3.1,z:2.4});
- if(cat==='bp'){const r=fit(-20.4,-5,6.2,3.6,1,{x:1,z:4.4});r.Y0-=r.s*(ls?1.9:1.6);return r}if(cat==='rn'){const q=lot.lawn,r=ls?fit(q.x-q.w-1,q.x+q.w+6.8,5.6,3.4,q.z,{x:3,z:3}):fit(q.x-q.w-.8,q.x+q.w+.8,5.4,3.4,q.z,{x:3,z:8});r.Y0-=r.s*.75;return r}/* 往上一點，前面的柵欄和桶子才不會被切到 */
+ if(cat==='bp'){const r=fit(-20.4,-5,6.2,3.6,1,{x:1,z:4.4});r.Y0-=r.s*(ls?1.9:1.6);return r}if(cat==='rn'){const q=lot.lawn,r=fit(q.x-q.w-1.2,q.x+q.w+(ls?3:.8),5,3.4,q.z,{x:3,z:ls?3:8});r.Y0-=r.s;return r}
  return cat==='yd'?fit(-8.6,8.6,Math.min(top,9),4.6,1,{x:1,z:4.4}):fit(-4.4,8.7,top+.4,3.4,0,{x:1.9,z:2.2})}
 /* 畫一格。who 是 [人物, 往右幾公尺] 的名單，第一個是自己。pan 是拖曳往左右看。回傳把某個人頭上的位置換成畫面座標的函式，nap 是狗睡著的位置 */
 function draw(o,tab,cat,tall,pan,who,snap,hey){if(!S)build();sync(o);const cv=ren.domElement,W=cv.clientWidth||innerWidth,H=cv.clientHeight||innerHeight,Q=o.gift,a=shot(W,H,tab,cat,tall,Q.dig||Q.run>1||W>H&&Q.cow,Q.cow,o.ranch),k=W+'x'+H;if(snap||!cur||szK!==k){szK=k;cur={...a,ch:null};chr={...a.ch}}
