@@ -71,14 +71,15 @@ const extra=(c,ring)=>(q,bake,sph,at)=>{const w=q.o.w||1,f=.222*w,P=[],j=C1[c];
 
 /* ==================== 對象現在的樣子 ==================== */
 const mine=()=>{const l=Z()?.love;return l?.st&&l.f&&l.e?.k!=='away'?l:null},bag=c=>{c.dw||={};c.dr||={};c.gk||={};/* 以前有些不用錢，正在用的都算買過了 */if(!c.pd){c.pd=1;for(const s in c.dr)if(c.dr[s]!==''&&!/^(hold|ring)$/.test(s))c.dw[key(s,c.dr[s])]=1}return c};
+// 男生還是女生：新認識的照名字（love.js 的 BOY）。舊存檔沒有記的照身分，學長學弟是男生，其他以前都是女生的臉
 const sx=c=>c.sx||(/學長|學弟/.test(c.j||'')?'m':'f'),TWIN={學姐:'學長',學長:'學姐',學妹:'學弟',學弟:'學妹'};
 // 換成男生或女生：臉和正在用的打扮各存一份，換回來時還在。買過的（dw）兩邊共用
 function setSx(c,s){const a=sx(c);if(s!==a){bag(c);const d=c.dr;(c.of||={})[a]={f:c.f,dr:d};const o=c.of[s];c.f=o?.f||{...LV().look(c.w,'',s),skin:c.f.skin,ec:c.f.ec,hc:c.f.hc};c.dr=o?.dr||{hold:d.hold||'',ring:d.ring||'',...(d.c==='jersey'?{c:'jersey'}:{})};if(TWIN[c.j])c.j=TWIN[c.j]}c.sx=s}
-const SXN={f:'女生',m:'男生'},sexH=c=>`<div class="tb gsx" style="--n:2">${['f','m'].map(k=>`<button data-swx="${k}" aria-pressed="${(c===L().c||c.sx?sx(c):'')===k}">對方是${SXN[k]}</button>`).join('')}</div>`;
+const SXN={f:'女生',m:'男生'};
 // 高中花的是繼承的存款，進職棒時剩下的會併進存款
 const cash=()=>(Z().T?Z().money:Z().inh)||0,pay=p=>{const z=Z();if(z.T)z.money-=p;else{z.inh0||=z.inh;z.inh-=p}},short=p=>`存款不夠，還差 ${p-cash()} 萬`;
 let cat='act',pv=null,said='',at0=0;
-const css=document.createElement('style');css.textContent='#car .gfg{position:sticky;bottom:calc(10px + var(--sb,0px));z-index:2}#car .gfg:disabled{opacity:1;background:#c3cdd6;color:var(--ink);text-shadow:none}#car .gsx button{min-height:48px;font-size:16px}#car .hzl .gsx{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}';document.head.append(css);
+const css=document.createElement('style');css.textContent='#car .gfg{position:sticky;bottom:calc(10px + var(--sb,0px));z-index:2}#car .gfg:disabled{opacity:1;background:#c3cdd6;color:var(--ink);text-shadow:none}';document.head.append(css);
 // 沒辦法用的（例如畢業後的制服）就當沒選。還沒買的先試看
 const val=(l,s)=>{let v=pv&&pv.s===s?pv.id:bag(l).dr[s];if(s==='c'&&v&&((C1[v]||GL.C1[v])?.[5]?.hs&&!HS()))v='';return v??''};
 const faceOf=l=>{const h=val(l,'hair'),c=val(l,'hc');return{...l.f,...(h!==''?{hair:+h}:{}),...(c!==''?{hc:c}:{})}};
@@ -101,10 +102,10 @@ function items(s){const hs=HS(),l=bag(mine()),W=K.P0.wears(),g=sx(l)==='f',H1=x=
  // 以前買過、不在這一套裡的排在最後面
  return A.concat(B.filter(x=>own(x)&&!ids.has(x[0]))).filter(x=>!(s==='hair'&&x[0]===l.f.hair||s==='hc'&&x[0]===l.f.hc)&&(x[6]?hs:!hs||x[5]||own(x))).sort((a,b)=>own(b)-own(a)||a[2]-b[2])}
 const has1=(l,s,x)=>s==='hold'||s==='ring'||!!l.dw[x[4]?x[0]:key(s,x[0])];
-function list(){const l=bag(mine());if(!l.sx)return`<h4>對方是男生還是女生？</h4>${sexH(l)}<p style="grid-column:1/-1">男生和女生的打扮不一樣，選了以後才看得到。已經買過的都會留著。</p>`;return TABS.find(x=>x[0]===cat)[2].map(s=>{const[n,f]=SLOT[s],u=String(s==='c'?val({...l},'c'):l.dr[s]??''),I=items(s);if(/^(ring|erg|brc|hbg)$/.test(s)&&!I.length)return'';
+function list(){const l=bag(mine());return TABS.find(x=>x[0]===cat)[2].map(s=>{const[n,f]=SLOT[s],u=String(s==='c'?val({...l},'c'):l.dr[s]??''),I=items(s);if(/^(ring|erg|brc|hbg)$/.test(s)&&!I.length)return'';
   return`<h4>${n}</h4>`+(f?[['',f,0]]:[]).concat(I).map(x=>{const on=!(pv&&pv.s===s)&&String(x[0])===u,own=x[0]===''||has1(l,s,x),p=pv&&pv.s===s&&String(pv.id)===String(x[0]);return`<button data-swi="${s}:${x[0]}" aria-pressed="${on}" class="${p?'pv':''}">${x[3]?`<u style="background:${x[3]}"></u>`:''}${x[1]}<small>${on?'使用中':own?x[0]===''?'不用錢':'已經有了':x[4]?'送禮物才有':x[2]+' 萬'+(x[6]?'，高中限定':'')}</small></button>`}).join('')+(s==='hold'&&!I.length?'<p style="grid-column:1/-1">送過的小禮物會放在這裡，可以選一個拿著。</p>':'')}).join('')+(cat==='hr'?`<h4>長相</h4><button data-swx="${sx(l)==='f'?'m':'f'}">改成${sx(l)==='f'?'男生':'女生'}<small>兩邊的打扮都會留著</small></button>`:'')}
 const pvx=()=>items(pv.s).find(x=>String(x[0])===String(pv.id));
-function bar(){const l=mine();if(!l.sx)return'<p>選錯了也沒關係，之後可以在「頭髮」那一頁改。</p>';if(!pv)return`<p>${said||(HS()&&!cash()?'高中生沒有存款，先點來看看樣子。等進職棒領到錢，或是家裡有留存款，就買得起。':`點一下先看樣子，喜歡再買給${l.n}。`)}</p>`;const x=pvx();if(x[4])return HS()?'<button class="big" disabled>進職棒以後才能送</button>':`<button class="big" data-gfo>去送「${x[1]}」</button>`;return`<button class="big" data-swb ${cash()<x[2]?'disabled':''}>${cash()<x[2]?short(x[2]):`買「${x[1]}」給${l.n}　${x[2]} 萬`}</button>`}
+function bar(){const l=mine();if(!pv)return`<p>${said||(HS()&&!cash()?'高中生沒有存款，先點來看看樣子。等進職棒領到錢，或是家裡有留存款，就買得起。':`點一下先看樣子，喜歡再買給${l.n}。`)}</p>`;const x=pvx();if(x[4])return HS()?'<button class="big" disabled>進職棒以後才能送</button>':`<button class="big" data-gfo>去送「${x[1]}」</button>`;return`<button class="big" data-swb ${cash()<x[2]?'disabled':''}>${cash()<x[2]?short(x[2]):`買「${x[1]}」給${l.n}　${x[2]} 萬`}</button>`}
 const talk=id=>{said=fill(SAID[id]||pick(SAY),mine())},fill=(s,c)=>s.replaceAll('{n}',c.n).replaceAll('{d}',Z().hm?.yd?.dog?Z().hm.dn||'你家的狗':'隔壁的狗');
 function choose(s,id){const l=bag(mine()),x=id===''&&SLOT[s][1]?['','',0]:items(s).find(x=>String(x[0])===id);if(!x)return;if(id!==''&&!has1(l,s,x))pv=pv&&pv.s===s&&pv.id===x[0]?null:{s,id:x[0]};else{pv=null;l.dr[s]=l.dr[s]===x[0]&&SLOT[s][1]?'':x[0];if(l.dr[s]!=='')talk(x[0])}at0=X.time();K.save()}
 function buy(){const l=bag(mine()),x=pv&&pvx();if(!x||x[4]||cash()<x[2])return;pay(x[2]);l.dw[key(pv.s,x[0])]=1;l.dr[pv.s]=x[0];talk(x[0]);at0=X.time();pv=null;sfx('throw');cheer(1);K.save()}
@@ -137,11 +138,11 @@ V.gift=()=>{const l=L(),hs=HS(),P=ppl(),z=Z();
 // 「花錢」和「我」那一頁的按鈕
 const shopH=()=>{const P=ppl(),l=Z()?.love;return`<h3>送對象禮物</h3>`+(can()?`<button class="big alt" data-gfo>挑禮物送${l.st?l.n:'朋友'}</button>${l.st?`<button class="big alt" data-gfd>回家打扮${l.n}</button>`:''}`:`<p>${P.length?'比賽打到一半，先打完再說。':'還沒有人可以送。認識新朋友以後再來。'}</p>`)},btn=n=>can()?`<button class="lvs" data-gfo="${n||''}">送禮物</button>`:'';
 function click(d,has){
- if(has('swx')){const l=L(),c=l.e?.k==='meet'&&!l.e.r&&K.view==='love'?l.c:mine();if(c){setSx(c,d.swx);if(c===l.c&&l.e?.x)l.e.x.j=c.j;pv=null;said='';K.save();K.render()}}
+ if(has('swx')){const c=mine();if(c){setSx(c,d.swx);pv=null;said='';K.save();K.render()}}
  else if(has('swm')){cat=d.swm;pv=null;said='';K.render(1)}else if(has('swi')){const i=d.swi.indexOf(':');choose(d.swi.slice(0,i),d.swi.slice(i+1));K.house().re()}else if(has('swb')){buy();K.house().re()}
  else if(has('gfo')){if(d.gfo)who=d.gfo;sel='';res=null;pv=null;K.go(can()?'gift':LV().home())}else if(has('gfp')){who=d.gfp;sel='';K.render(1)}else if(has('gfs')){sel=sel===d.gfs?'':d.gfs;K.render()}else if(has('gfg'))send()
  else if(has('gfx')){res=null;sel='';K.go(LV().home())}else if(has('gfh')){res=null;K.house().meet()}else if(has('gfd'))K.house().meet(1);else return;return 1}
-return{cash,pay,sx,setSx,sexH,CFG,GIFT,CLOTH,TABS,art,mine,look,head,list,bar,can,left,shopH,btn,click,bag,send,
+return{cash,pay,sx,setSx,CFG,GIFT,CLOTH,TABS,art,mine,look,head,list,bar,can,left,shopH,btn,click,bag,send,
  get cat(){return cat},get t0(){return at0},get pv(){return pv},reset(){pv=null;said=''},
  // 院子裡看得到的：車、雞排攤，還有今年送錯被狗叼走的
  yard(){const l=Z()?.love,y=HS()?'h'+Z().y:Z().py;return{car:l?.st&&l.dw?.car?1:0,stall:l?.st&&l.dw?.stall?1:0,dog:l?.dt?.y===y?l.dt.id:''}}}};

@@ -83,6 +83,8 @@ const EX={mgr:0,chr:0,riv:0,cls:0,sen:0,jun:0,rep:'前任{n}寫了一篇〈我�
 
 /* ==================== 狀態 ==================== */
 // st：0 單身、1 交往、2 說好要結婚、3 結婚。w 對象、n 名字、f 臉、hp 感情、no 放鴿子次數、e 正在發生的事、pl 這一季在第幾場後有事
+// 名字是男生的。其他名字是女生，學姐學長、學妹學弟和長相都照這個決定。新增名字時記得分
+const BOY=new Set('方阿訪 古胡椒 康阿布 白筆筆 余蹦蹦 李小鋒 趙阿衡 溫豆漿 邱小岳 羅大頭 黃小豆'.split(' '));
 // 每一種身分的髮型和配件（號碼是 career.js 的 FP.hair 和 ACC）。s 是 m 男生、f 女生；沒指定時學長學弟是男生，其他是女生
 const LOOK={rep:[[12,13]],chk:[[15,17]],mas:[[16,9,14]],mgr:[[12,13],[9]],chr:[[16,15]],riv:[[15,12]],cls:[[13,14]],sen:[[14,13]],jun:[[17,16]]},look=(w,j,s)=>(s||(/學長|學弟/.test(j||'')?'m':'f'))==='m'?K.nice('m'):K.nice('f',...LOOK[w]);
 // 舊存檔的對象沒有姓，補上去。用過的名字才換，訊息和故事裡只換「和某某」「跟某某」和開頭的
@@ -115,7 +117,7 @@ function slot(skip){const z=K.Z,l=L(),C=CFG.cr;if(HS()&&z.y===3)for(const c of l
   const A=l.crs.filter(c=>c.n!==skip);if(A.length>1)put('pick',{ns:A.map(c=>c.n)});else if(A[0])talk(A[0])}
 function newcomer(){const z=K.Z,l=L(),names=w=>WHO[w].N.filter(n=>![...l.ex,...l.rj,...l.crs].some(x=>x.n===n)&&n!==z.me.n&&!K.HR.names().includes(n)&&!mates().some(m=>m.n===n)&&!z.ros?.some(r=>r.includes(n)));
   const w=K.shuf(Object.keys(WHO).filter(w=>!!WHO[w].hs===HS()&&(!WHO[w].g||WHO[w].g.includes(z.y))&&!l.crs.some(c=>c.w===w)&&!l.rj.some(c=>c.w===w&&c.y===l.y)&&names(w).length)).sort((a,b)=>(l.met[a]||0)-(l.met[b]||0))[0];
-  if(!w||(l.met[w]||0)>1&&Math.random()<.5)return;l.met[w]=(l.met[w]||0)+1;const j=[].concat(WHO[w].j).at(Math.random()<.5?0:-1);return{w,n:pick(names(w)),t:w==='mas'?team():undefined,j,sx:/學長|學弟/.test(j||'')?'m':'f',f:look(w,j)}}
+  if(!w||(l.met[w]||0)>1&&Math.random()<.5)return;l.met[w]=(l.met[w]||0)+1;const n=pick(names(w)),sx=BOY.has(n)?'m':'f',j=[].concat(WHO[w].j).at(sx==='m'?-1:0);return{w,n,t:w==='mas'?team():undefined,j,sx,f:look(w,j,sx)}}
 // 跟一個人相處：好感夠了換成告白，有時候是對方先說
 function talk(c){const C=CFG.cr;put(c.c<C.n||c.hp<C.ask?'near':c.hp>=C.yes&&Math.random()<.5?'they':'conf',{x:{n:c.n},i:near(c)})}
 // 相處的事件，看過的先不要重複，也盡量不要跟別人遇到一樣的事
@@ -193,7 +195,7 @@ function draw(c,mood='normal',mask=0,nn=''){const l=L(),e=l.e,q=nn?l.crs.find(x=
 const paint=()=>{for(const c of document.querySelectorAll('#car canvas[data-lvf]'))draw(c,c.dataset.lvf,c.dataset.mask==='1',c.dataset.who)},pic=(m,k=0,n='')=>`<canvas width="256" height="282" data-lvf="${m}" data-mask="${k}" data-who="${n}" role="img" aria-label="對方的臉"></canvas>`;
 V.love=()=>{const l=L(),e=l.e;if(!e)return V[K.view=home()]();const bad=/bye|away|kneel/.test(e.k)||e.end,mk=e.k==='meet'&&!e.r?1:0,q=e.r||fill(ask());
   if(e.k==='pick')return`<h2>${title()}</h2><div class="box"><p class="q">${q}</p>${e.r?'':`<div class="lvk">${e.ns.map((n,i)=>{const c=l.crs.find(c=>c.n===n);return c?`<button data-lv="${i}">${pic(c.hp>=34?'happy':'normal',0,n)}<b>${n}</b><span>${c.j||[].concat(WHO[c.w].j)[0]}，${feelT(c)}</span></button>`:''}).join('')}</div>${ops('lv',[[e.ns.length,opt()[e.ns.length][0]]],-1,'o1')}`}</div>${e.r?'<button class="big" data-lvn>繼續</button>':''}`;
-  return`<h2>${title()}</h2><div class="box"><div class="lvp big2">${pic(e.sad?'sorry':e.m||bad&&!e.r?'angry':e.r?'happy':'normal',mk||(e.k==='meet'&&!e.ok)?1:0)}<p class="q">${q}</p></div>${mk&&l.c?K.SW.sexH(l.c):''}${e.r?'':ops('lv',opt().map((o,i)=>[i,fill(o[0])]),-1,'o1')}</div>${e.r?`<button class="big" data-lvn>${e.nx?'咦，後面怎麼那麼吵？':e.tr?'去練拳':'繼續'}</button>`:e.k==='meet'?'<button class="link" data-lvq>我只想打棒球，不要再介紹了</button>':''}`};
+  return`<h2>${title()}</h2><div class="box"><div class="lvp big2">${pic(e.sad?'sorry':e.m||bad&&!e.r?'angry':e.r?'happy':'normal',mk||(e.k==='meet'&&!e.ok)?1:0)}<p class="q">${q}</p></div>${e.r?'':ops('lv',opt().map((o,i)=>[i,fill(o[0])]),-1,'o1')}</div>${e.r?`<button class="big" data-lvn>${e.nx?'咦，後面怎麼那麼吵？':e.tr?'去練拳':'繼續'}</button>`:e.k==='meet'?'<button class="link" data-lvq>我只想打棒球，不要再介紹了</button>':''}`};
 // 球隊畫面「我」那一頁的感情欄
 let sure=0;
 const text=()=>{const l=L(),W=l.w&&(WHO[l.w].hs&&!HS()?'高中就認識的':'')+(l.j||[].concat(WHO[l.w].j)[0]);if(!l.st&&l.crs.length&&!l.off)return`<h3>感情</h3>${l.pal?`<div class="nw"><span>${l.pal.n}還在學校念書，每個禮拜寄一張寫錯字的卡片來</span></div>`:''}${l.crs.map(c=>`<div class="lvp">${pic(c.hp>=34?'happy':'normal',0,c.n)}<div class="nw"><span><b>${c.n}</b>，${c.j||[].concat(WHO[c.w].j)[0]}</span><span>還只是朋友，${feelT(c)}</span>${c.c?`<span>隊友偷偷告訴你：${HINT[LIKE[c.w][0]].replace('{n}',c.n)}</span>`:''}${K.SW.btn(c.n)}<button class="lvs" data-lvj="${c.n}">${sure===c.n?'再按一次，以後就不會再出現':'明確拒絕'}</button></div></div>`).join('')}`;
