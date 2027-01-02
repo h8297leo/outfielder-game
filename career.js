@@ -96,7 +96,7 @@ const COACH='老K教練';
 // Z.stage：hs 高中、iv 面談、draft 選秀、try 測試會、signed 已經加入職棒（下一版從這裡接）
 let Z=store.get('career',null),on=false,keep=null,view='hub',tab='play',D=null,R=null,busy=0,timer=0,sure=0,hint='';
 // 舊存檔的名字沒有姓，補上去。隊名、對象和以前的生涯可能和球員同字，不要動
-const NSK=['.T','.old','love','own','eq','hm'];
+const NSK=['.T','.cl','.old','love','own','eq','hm'];
 if(Z?.me&&!Z.sur){Z=NAMES.swap(Z,n=>n===Z.me.n?undefined:NAMES.known(n),NSK);for(const k of Array.isArray(Z.news)?[1]:[])Z.news=Z.news.map(s=>{const m=Z.mates.find(m=>s.startsWith(NAMES.base(m.n)));return m&&typeof s==='string'?m.n+s.slice(NAMES.base(m.n).length):s});Z.sur=1;store.set('career',Z)}
 // 自己改名：回傳不能改的原因，可以改就回傳空字串
 function rename(n){const o=Z.me.n;if(!n||n===o)return'';if(/^[\x00-\x7f]{1,5}$/.test(o)&&!/[A-Z][a-z]/.test(o)||JSON.stringify(Z).includes('"'+n+'"'))return'這個名字已經有人用了，換一個';Z=NAMES.swap(Z,x=>x===o?n:undefined,NSK);return''}
@@ -411,7 +411,13 @@ function trainUI(k){const e=$('crT');let n=0,sc=0,t0=0,dir=0,wait=0,end=0;const 
 /* ==================== 升年級、選秀 ==================== */
 function yearEnd(){const uh=UMPD.healN(UMPD.heal(umB()));if(uh)news(uh);const A=awards(),got=A.cats.filter(c=>c.top[0]?.me&&!SX.FK.includes(c.k)/* 打架統計沒有獎盃 */).map(c=>c.n),w=Z.y;ST.year(A);Z.tro.push(...got.map(n=>({n,y:w})));const fade=[];if(w<CFG.years)for(const t of TR)if(!SK.KS.includes(t.k)&&!(Z.used[t.k]>1)){const a=lvOf(Z.ab[t.k]);Z.ab[t.k]=Math.max(CFG.floor,Z.ab[t.k]-CFG.fade);if(lvOf(Z.ab[t.k])<a)fade.push(t.k)}
   Z.past.push({y:w,st:Z.st,tro:got});R={y:w,st:Z.st,got:[...CU.wins(),...got],fade,cups:CU.results()};if(w>=CFG.years){ST.graduate();Z.stage='iv';Z.ivs=topClubs(3).map(f=>({f,q:shuf(IV.map((_,i)=>i)).slice(0,2),n:0,v:0}))}else{Z.y++;Z.g=0;Z.st=st0();Z.used={};Z.lg=[];trust(4)}mods();save();view='year';render(1)}
-const clubs=()=>SN.clubs(),club=f=>clubs().find(c=>c.f===f);
+// 簽約那一刻把 12 隊的隊名、顏色和自己畫的隊徽存進 cl，之後賽季怎麼改都不影響這段生涯。還沒簽約時跟著賽季走
+const PIN=t=>({f:t.f,n:t.n,s:t.s,c:t.c,l:t.l,...(t.own?{own:1,im:t.im||'',im2:t.im2||''}:{})}),clubs=()=>Z?.cl?Z.cl.map(t=>({...SN.stock(t.f),...t})):SN.clubs();
+function pin(){if(!Z||Z.cl)return;if(!Z.T){if(Z.stage==='signed')Z.cl=SN.clubs().map(PIN);return}
+  // 舊存檔沒有存隊徽：賽季還是同一隊就拿現在的圖，不然用隊名的字當隊徽
+  const N=SN.clubs();Z.cl=Z.T.map(t=>{const o=t.own&&N.find(c=>c.own&&c.f===t.f&&(c.n===t.n||c.c===t.c));return PIN({...t,im:o?.im,im2:o?.n===t.n?o.im2:''})})}
+SN.board.ready(()=>{if(Z?.me&&!Z.cl){pin();if(Z.cl)save()}});
+const club=f=>clubs().find(c=>c.f===f);
 const worth=()=>{const t=Z.tot,n=Math.max(1,t.g);return cl(22+((t.h+t.hr*3+t.rbi+t.sb*1.5+t.bw*1.5+t.w)/n+(t.fn?t.fp/t.fn/25:0))*7,20,86)},eager=f=>(Z.int[f]||0)*5+(Z.ivb?.[f]||0),topClubs=n=>Object.keys(CL).sort((a,b)=>eager(b)-eager(a)||hash(Z.id+a)-hash(Z.id+b)).slice(0,n),want=f=>{const v=eager(f);return v<4?0:v<14?1:v<30?2:3};
 /* 選秀：上一季戰績最差的先選，每隊挑自己最想要的人 */
 function mkDraft(){const o=shuf(Object.keys(CL)),foe=Z.mates.filter(m=>m.a>=3||m.foe).sort((a,b)=>b.a-a.a)[0],pool=[];SC.forEach((s,i)=>{const c=i===Z.sc?[]:crewOf(i).slice(0,4);for(const n of c)pool.push({n,s:s.n,v:rnd(28,78)})});for(const m of shuf(Z.mates).slice(0,2))pool.push({n:m.n,s:school().n,v:rnd(30,60)});if(foe){const p=pool.find(x=>x.n===foe.n&&x.s===school().n);if(p)Object.assign(p,{v:rnd(62,80),foe:1});else pool.push({n:foe.n,s:school().n,v:rnd(62,80),foe:1})}
@@ -422,7 +428,7 @@ function mkDraft(){const o=shuf(Object.keys(CL)),foe=Z.mates.filter(m=>m.a>=3||m
   Z.draft={o,L,i:0};Z.stage='draft';save()}
 const bonus=p=>{const k=(p.r-1)*12+p.k;return Math.max(60,Math.round((820*Math.pow(.925,k-1))/10)*10)};
 /* 測試會：兩個打席、兩次守備，艋舺角頭多一場打架 */
-function tryNext(){const q=Z.tr,c=club(q.f),g=Z.G;if(q.i>=q.plan.length){const v=q.s.reduce((a,b)=>a+b,0)/q.s.length;q.v=Math.round(v);q.ok=v>=CFG.tryout-Math.min(12,(Z.trn||0)*4);Z.trn=(Z.trn||0)+1;Z.G=null;if(Z.last)P0.lastTry(q.ok,q.f);else if(q.ok){Z.club=q.f;Z.bonus=0;Z.back=1;Z.stage='signed'}save();mods();back();view='trres';render(1);return show('car')}
+function tryNext(){const q=Z.tr,c=club(q.f),g=Z.G;if(q.i>=q.plan.length){const v=q.s.reduce((a,b)=>a+b,0)/q.s.length;q.v=Math.round(v);q.ok=v>=CFG.tryout-Math.min(12,(Z.trn||0)*4);Z.trn=(Z.trn||0)+1;Z.G=null;if(Z.last)P0.lastTry(q.ok,q.f);else if(q.ok){Z.club=q.f;Z.bonus=0;Z.back=1;Z.stage='signed';pin()}save();mods();back();view='trres';render(1);return show('car')}
   const k=q.plan[q.i];g.n=q.i;g.outs=0;g.bases=q.i%2?[1,0,0]:[0,1,0];g.us=g.th=0;g.inn=1;busy=0;dress();
   if(k==='bat'){side('bat');hero(0);return DL.sea({...common(g),news:[c.n+'測試會，第 '+(q.i+1)+' 關：打擊'],ord:slot,pw:1,gl:1,rage:0,arm:{...pick(DL.ARMS),n:'測試投手'},max:0,tn:['測試生',c.s],wo:0},S=>tryDone(S.pts))}
   if(k==='fight'){side('dug');hero(0);X.enter('play');show('');return DG.guest({us:[Z.me.n,'測試生甲','測試生乙','測試生丙','測試生丁','測試生戊'],them:c.r.slice(0,6),names:['測試生',c.s]},r=>tryDone(r.win?95:r.tie?65:35))}
@@ -568,7 +574,7 @@ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disa
   else if(has('iv')){const q=Z.ivs.find(x=>x.n<2&&!x.cut),o=IV[q.q[q.n]][+d.iv+1][1],g=CL[q.f][0],v=o[g]||0;q.n++;Z.ivb[q.f]=(Z.ivb[q.f]||0)+(v||2);if(o.bad&&v<=0&&Math.random()<o.bad){q.cut=1;Z.cut[q.f]=1}const n=Z.ivs.find(x=>x.n<2&&!x.cut),c=club(q.f).s,t=q.cut?c+'的人把你的名字劃掉了。':v>=10?c+'的人笑著握你的手。':v>0?c+'的人點點頭。':v<0?c+'的人皺眉頭。':c+'的人寫了一個問號。';if(n)n.say=t;save();render(1)}
   else if(has('draft')){mkDraft();go('draft')}else if(has('nx')){Z.draft.i++;save();const p=Z.draft.L[Z.draft.i-1];if(p.me){cheer(1);noise(500,.6,1,.1,1)}render()}
   else if(has('ff')){do Z.draft.i++;while(Z.draft.i<Z.draft.L.length&&!Z.draft.L[Z.draft.i-1].me);save();if(Z.draft.L[Z.draft.i-1].me)cheer(1);render(1)}
-  else if(has('stage')){cheer(1);go('stage')}else if(has('sign')){const p=Z.draft.L[Z.draft.i-1];Object.assign(Z,{club:p.f,pick:{r:p.r,k:p.k},bonus:bonus(p),back:0,stage:'signed'});save();mods();cheer(1);go('done')}
+  else if(has('stage')){cheer(1);go('stage')}else if(has('sign')){const p=Z.draft.L[Z.draft.i-1];Object.assign(Z,{club:p.f,pick:{r:p.r,k:p.k},bonus:bonus(p),back:0,stage:'signed'});pin();save();mods();cheer(1);go('done')}
   else if(has('no')){Z.no=Z.draft.L[Z.draft.i-1].f;Z.stage='try';save();go('trpick')}else if(has('try')){Z.miss=1;Z.stage='try';save();go('trpick')}
   else if(has('tf')){Z.today='';Z.tr={f:d.tf,i:0,s:[],plan:['bat','field','bat','field',...(d.tf==='bangka'?['fight']:[])]};Z.G=newGame('pk');Object.assign(Z.G,{in:1,aw:0,half:1});save();tryNext()}
   else if(has('reset')){if(!sure){sure=1;render()}else{sure=0;D=blank();go('face')}}else if(has('exit'))close()});
