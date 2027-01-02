@@ -5,11 +5,13 @@
 window.makeYard=function({K,X,S,sign,rod}){
 const{T,bake,at,sph,flat,cl,sfx,noise}=X,{INK}=K,Z=()=>K.Z;
 /* ==================== 可以調整的數值 ==================== */
-const RUBX=-14.1,PLX=-11.4,LANE=[6.5,12],TEE=[-6.8,1.7],VIA=[-6.8,8.6],// 投手板和本壘板往左右擺哪裡（斜一點，自己才不會擋住本壘）、投球距離（橫的、直的畫面）、打擊籠的球座、走去打擊籠先繞過游泳池的那一點
+// 球場只蓋在家門口往左看到底的那個畫面裡（左邊到畫面邊緣、右邊到門口的小路），不能再往外蓋。D 是鏡頭離房子幾公尺，直的手機遠、電腦近
+// rub 投手板、pl 本壘板、pen 牛棚，都是 [往右, 往前]
+const PLAN=(ls,D)=>ls?{rub:[-8.3,D*.27],pl:[-10.6,-2.2],pen:[-13,-2.4]}:{rub:[-3.05,D*.35],pl:[-4.7,Math.max(8.3,D*.2)],pen:[-4.85,D*.5]},BOARD=[-7.4,-5];
+const TEE=[-6.8,1.7],VIA=[-6.8,8.6],// 打擊籠的球座、走去打擊籠先繞過游泳池的那一點
  SPEED=11,WALK=[1.1,2.6],// 走過去一秒幾公尺，最快和最慢幾秒
  PIT=1.7,BAT=1.5,TIMES=3,OUT=.8,FLY=.42,HIT=.62;// 投一球、揮一棒幾秒，各做幾次，第幾秒出手、飛幾秒、第幾秒打到
 const EDGE=60,GAP=.5;// 圍欄往右拉多長、離草皮多遠
-const PEN=[-17.5,-2.6],BOARD=[-12.3,-6.6];
 // 點了會說的話
 const SAY={
  mound:['自己的投手丘','土是整車載來的，媽媽說鞋子不准穿進門'],net:['打擊籠','鄰居的窗戶終於安全了'],
@@ -20,7 +22,7 @@ const R=(a,b)=>a+Math.random()*(b-a),box=(w,h,d,x,y,z)=>at(new T.BoxGeometry(w,h
  G=(p=S)=>{const g=new T.Group();p.add(g);return g},
  wipe=g=>{for(const o of[...g.children]){o.traverse(m=>{m.geometry?.dispose();if(m.userData.own){m.material.map.dispose();m.material.dispose()}});g.remove(o)}},
  txt=(w,h,s,c='#fffdf2',bg=0,px=256)=>sign(w,h,(g,A,B)=>{if(bg){g.fillStyle=bg;g.fillRect(0,0,A,B)}let z=B*.72;g.textAlign='center';g.textBaseline='middle';do g.font=`900 ${z}px Huninn,sans-serif`;while(g.measureText(s).width>A*.92&&(z-=4)>10);g.fillStyle=c;g.fillText(s,A/2,B*.54)},px);
-let RUB=[RUBX,4],PL=[PLX,-2];// 投手板、本壘板，往前後的位置照畫面大小
+let RUB=[0,0],PL=[0,0],PEN=[0,0];// 投手板、本壘板、牛棚，照 PLAN 算
 let t=0,dt=0,last=0,job=null,poke={},key='',rkey='',L={x:12,z:18,w:2,d:2,ls:0};
 const on=(k,d)=>{const u=t-(poke[k]??-99);return u<d?u:-1};
 
@@ -28,21 +30,19 @@ const on=(k,d)=>{const u=t-(poke[k]??-99);return u<d?u:-1};
 const gF=G(),F={},texts=[];let phone=null,lamps=null;
 const ball=bake([[sph(.13),'#ffffff'],[new T.TorusGeometry(.13,.014,6,18).rotateY(1.1),'#e8402f',1]],.035,S);ball.visible=false;
 function mkField(y){wipe(gF);texts.length=0;phone=lamps=null;for(const k in F)delete F[k];
- const put=(k,x,z,P,w=.07)=>{const g=F[k]=G(gF);g.position.set(x,.03,z);bake(P,w,g,1);return g};
+ const put=(k,x,z,P,w=.07)=>{const g=F[k]=G(gF);g.position.set(x,.03,z);if(k==='pen')g.scale.setScalar(.9);bake(P,w,g,1);return g};
  if(y.mound){const[x,z]=RUB,dx=PL[0]-x,dz=PL[1]-z,len=Math.hypot(dx,dz),r=Math.atan2(dx,dz)+Math.PI;
   // 球場是直的：投手丘靠玩家這邊，本壘在裡面。兩邊用一條紅土連起來
-  const g=put('mound',x,z,[[new T.PlaneGeometry(1.1,len).rotateX(-Math.PI/2).translate(0,.02,-len/2),'#d69a63',1],[at(new T.CylinderGeometry(.55,1.5,.34,26),0,.17,0),'#c9824a'],[box(.62,.07,.16,0,.37,0),'#ffffff']]);g.rotation.y=r;
-  const h=G(g);h.position.z=-len;bake([[at(new T.CylinderGeometry(1.7,1.7,.05,28),0,.03,0),'#c9824a'],[at(new T.CylinderGeometry(.34,.34,.06,5).rotateY(Math.PI),0,.08,0),'#ffffff'],...[-1,1].flatMap(s=>[[box(.05,.03,1.3,s*.45,.07,0),W,1],[box(.05,.03,1.3,s*1.1,.07,0),W,1],[box(.7,.03,.05,s*.775,.07,.65),W,1],[box(.7,.03,.05,s*.775,.07,-.65),W,1]]),
+  const g=put('mound',x,z,[[new T.PlaneGeometry(.9,len).rotateX(-Math.PI/2).translate(0,.02,-len/2),'#d69a63',1],[at(new T.CylinderGeometry(.5,1.3,.34,26),0,.17,0),'#c9824a'],[box(.62,.07,.16,0,.37,0),'#ffffff']]);g.rotation.y=r;
+  const h=G(g);h.position.z=-len;bake([[at(new T.CylinderGeometry(1.45,1.45,.05,28),0,.03,0),'#c9824a'],[at(new T.CylinderGeometry(.34,.34,.06,5).rotateY(Math.PI),0,.08,0),'#ffffff'],...[-1,1].flatMap(s=>[[box(.05,.03,1.3,s*.45,.07,0),W,1],[box(.05,.03,1.3,s*1.1,.07,0),W,1],[box(.7,.03,.05,s*.775,.07,.65),W,1],[box(.7,.03,.05,s*.775,.07,-.65),W,1]]),
    // 九宮格：沒有捕手，投進框框就算數
    ...[-1,1].map(s=>[rod([s*.85,0,-1.1],[s*.85,2.3,-1.1],.08),WD]),[rod([-.95,2.3,-1.1],[.95,2.3,-1.1],.08),WD],[box(1.3,1.4,.1,0,1.35,-1.1),'#2b5fb0'],...[0,1,2,3].flatMap(i=>[[box(.06,1.4,.14,-.62+i*.413,1.35,-1.08),W,1],[box(1.3,.06,.14,0,.68+i*.447,-1.08),W,1]])],.07,h,1)}
- if(y.pen){const g=put('pen',...PEN,[[box(4.9,2.3,.22,0,1.15,-1.3),'#3f9b57'],...[-1,1].flatMap(s=>[[box(.2,2.3,2.3,s*2.35,1.15,-.2),'#3f9b57'],[cyl(.09,2.5,s*2.3,1.25,1.15),W]]),[at(box(5.4,.24,3.1,0,0,0).rotateX(.09),0,2.6,-.1),'#d9523c'],[box(5,.62,.16,0,2.62,1.42),'#17324a'],[box(3.3,.16,.62,-.45,.6,-.75),'#e0b070'],[box(.16,.55,.5,-1.8,.28,-.75),WD],[box(.16,.55,.5,.9,.28,-.75),WD],
-   [at(sph(.24),-1.5,.88,-.75),'#2b5fb0'],[at(sph(.24),-.9,.88,-.75),'#2b5fb0'],[box(.5,.34,.4,.3,.86,-.75),'#ffcf3a'],
-   // 矮圍網，從上面還看得到裡面
-   [rod([-2.3,.85,1.2],[.9,.85,1.2],.05),W],[rod([.9,0,1.2],[.9,.85,1.2],.05),W],...Array.from({length:10},(_,i)=>[rod([-2.2+i*.33,0,1.2],[-2.2+i*.33,.85,1.2],.016),W,1]),...[.28,.56].map(h=>[rod([-2.3,h,1.2],[.9,h,1.2],.016),W,1])]);
-  const s=txt(1.7,.56,'牛棚');s.position.set(0,2.62,1.52);g.add(s);phone=G(g);phone.position.set(1.65,1.25,-1.05);bake([[box(.5,.7,.16,0,0,0),'#e8402f'],[box(.2,.62,.14,-.1,0,.15),'#39434f'],...[0,1,2].map(i=>[box(.1,.1,.06,.13,.18-i*.18,.1),W,1])],.045,phone)}
- if(y.board){const g=put('board',...BOARD,[...[-1,1].map(s=>[cyl(.14,3,s*1.9,1.5,0),'#8d9aa5']),[box(5.6,2.5,.3,0,3.9,0),'#1f5c43'],[box(5.9,.24,.44,0,5.2,0),W],[box(5.9,.2,.44,0,2.62,0),W],[box(4.9,.9,.1,0,3.35,.18),'#123c2c',1]],.1),me=Z().me;
+ // 牛棚：沒有屋頂，矮矮一張板凳，才不會擋到後面的本壘和打擊籠
+ if(y.pen){const g=put('pen',...PEN,[[box(2.7,.8,.14,0,.4,-.4),'#3f9b57'],[box(2.85,.1,.24,0,.84,-.4),W],[box(1.8,.12,.46,-.35,.42,0),'#e0b070'],...[-1.05,.35].map(x=>[box(.12,.4,.38,x,.2,0),WD]),[at(sph(.17),-1,.62,0),'#2b5fb0'],[at(sph(.17),-.62,.62,0),'#2b5fb0'],[box(.36,.26,.3,.25,.6,0),'#ffcf3a'],...[-.5,.5].map(x=>[box(.08,.5,.08,x,1,-.4),W]),[box(1.35,.5,.12,0,1.3,-.4),'#17324a']],.055);
+  const s=txt(1.2,.42,'牛棚');s.position.set(0,1.3,-.32);g.add(s);phone=G(g);phone.position.set(1,.6,-.26);phone.scale.setScalar(.75);bake([[box(.5,.7,.16,0,0,0),'#e8402f'],[box(.2,.62,.14,-.1,0,.15),'#39434f'],...[0,1,2].map(i=>[box(.1,.1,.06,.13,.18-i*.18,.1),W,1])],.045,phone)}
+ if(y.board){const g=put('board',...BOARD,[...[-1,1].map(s=>[cyl(.14,3.9,s*1.9,1.05,0),'#8d9aa5']),[box(5.6,2.5,.3,0,3.9,0),'#1f5c43'],[box(5.9,.24,.44,0,5.2,0),W],[box(5.9,.2,.44,0,2.62,0),W],[box(4.9,.9,.1,0,3.35,.18),'#123c2c',1]],.1),me=Z().me;
   const a=txt(4.9,.86,me.n+'的球場','#ffd23e',0,512);a.position.set(0,4.55,.17);g.add(a);for(const s of['我家 9：0 客人',`背號 ${me.no}`,'九局下，加油！']){const m=txt(4.7,.8,s,'#fffdf2',0,512);m.position.set(0,3.35,.25);g.add(m);texts.push(m)}
-  lamps=G(g);bake(Array.from({length:7},(_,i)=>[at(sph(.16),-2.4+i*.8,5.5,0),i%2?'#ffd23e':'#ff7f6b']),.04,lamps)}}
+  g.position.y+=.9;lamps=G(g);bake(Array.from({length:7},(_,i)=>[at(sph(.16),-2.4+i*.8,5.5,0),i%2?'#ffd23e':'#ff7f6b']),.04,lamps)}}
 
 /* ==================== 右邊牧場 ==================== */
 const gR=G(),N={};
@@ -65,10 +65,10 @@ function play(){ball.visible=false;if(!job)return;const u=t-job.t-job.w;if(u<0||
 
 /* ==================== 每格畫一次、點擊 ==================== */
 /* y 是 hm.yd，c 是 {lot, show 在門口, ranch 要不要畫牧場, cow 幾頭牛, font, me} */
-function draw(y,c){t=X.time();dt=cl(t-last,0,.1);last=t;L={...c.lot.lawn,ls:c.lot.ls};const mz=c.lot.mz;RUB=[RUBX,mz];PL=[PLX,mz-LANE[L.ls?0:1]];const a=[y.mound&&mz.toFixed(1),y.pen,y.board].join()+(y.board?Z().me.n+Z().me.no:'')+(y.pen||y.board?c.font:'');if(a!==key){key=a;mkField(y)}
+function draw(y,c){t=X.time();dt=cl(t-last,0,.1);last=t;L={...c.lot.lawn,ls:c.lot.ls};const D=c.lot.D,p=PLAN(L.ls,D);RUB=p.rub;PL=p.pl;PEN=p.pen;const a=[(y.mound||y.pen)&&D.toFixed(1)+L.ls,y.mound,y.pen,y.board].join()+(y.board?Z().me.n+Z().me.no:'')+(y.pen||y.board?c.font:'');if(a!==key){key=a;mkField(y)}
  const b=[y.fence,y.trough].join();if(b!==rkey){rkey=b;mkRanch(y)}
  if(!c.show)job=null;gF.visible=c.field;play();
- if(phone){const u=on('pen',1.8),v=u>=0&&u%.9<.55?1:0;phone.rotation.z=v*Math.sin(t*55)*.16;phone.scale.setScalar(1+v*.12)}
+ if(phone){const u=on('pen',1.8),v=u>=0&&u%.9<.55?1:0;phone.rotation.z=v*Math.sin(t*55)*.16;phone.scale.setScalar(.75+v*.12)}
  if(texts.length){const i=Math.floor(t/5+(poke.bn||0))%3;texts.forEach((m,j)=>m.visible=i===j);lamps.visible=on('board',2)<0||Math.sin(t*26)>0}
  gR.visible=c.ranch;if(!c.ranch)return;gR.position.set(L.x,.03,L.z);const Q=spots();for(const k in N){const u=on(k,.9);N[k].position.set(Q[k][0],0,Q[k][1]);N[k].rotation.z=u<0||k==='fence'?0:Math.sin(u*22)*.05*(1-u/.9)}}
 /* 點到哪一個，回傳代號。at2 把場景裡的位置換成畫面座標和一公尺幾個像素。busy 是自己正在忙別的 */
@@ -77,9 +77,11 @@ function tap(x,y,at2,yd,busy,me){const In=(px,pz,w,h)=>{const[a,b,s]=at2(px,0,pz
  if(gR.visible){const Q=spots(),[a,b]=Q.fence;if(N.trough&&In(L.x+Q.trough[0],L.z+Q.trough[1],1.4,.8)){sfx('drop');return hit('trough')}
   if(N.fence){const p=at2(L.x+a,0,L.z+b);if(x>p[0]-12&&y<p[1]+8&&y>p[1]-p[2]*.8-8)return hit('fence')}}
  if(!gF.visible)return'';
- if(F.mound&&(In(...RUB,1.7,.75)||In(PL[0],PL[1],1.3,2.3)))return walk('mound');if(yd.net&&In(-6.9,1,1.7,3.6))return walk('net');
- if(F.pen&&In(...PEN,2.6,2.9)){for(const d of[0,900])setTimeout(()=>{noise(1900,30,1,.01,.45);noise(2300,30,.7,.01,.45)},d);return hit('pen')}
- if(F.board&&In(...BOARD,2.9,5.4)){poke.bn=(poke.bn||0)+1;sfx('throw');return hit('board')}return''}
+ if(F.pen&&In(...PEN,1.4,1.5)){for(const d of[0,900])setTimeout(()=>{noise(1900,30,1,.01,.45);noise(2300,30,.7,.01,.45)},d);return hit('pen')}
+ if(F.mound&&(In(...RUB,1.4,.7)||In(PL[0],PL[1]-1,1,2.3)))return walk('mound');
+ // 計分板在打擊籠後面，只算露出來的上半截
+ if(F.board&&In(...BOARD,2.9,6.5)&&y<at2(BOARD[0],yd.net?3.3:2.4,BOARD[1])[1]){poke.bn=(poke.bn||0)+1;sfx('throw');return hit('board')}
+ if(yd.net&&In(-6.9,1,1.7,3.6))return walk('net');return''}
 const info=k=>{const s=SAY[k];if(k!=='pen')return[s[0],s.slice(1)];const n=gR.visible?3:2,p=s[Math.random()*n|0];return['牛棚的電話響了',p]};
 /* 牛去哪裡喝水：[代號, 往右, 往前]，站在水槽前面、臉朝後面，一次兩頭。有買才有 */
 const feed=()=>{if(!gR.visible||!N.trough)return[];const[a,b]=spots().trough;return[['t0',a-.65,b+1.05],['t1',a+.65,b+1.05]]};

@@ -157,12 +157,12 @@ function yardB(k){const[h,L]=H3.info(k),p={mound:['mound','進去練投'],net:['
 let bubT=0;function bub(h,L,p){document.querySelector('#car .hzq')?.remove();clearTimeout(bubT);const e=document.createElement('div');e.className='hzq';e.setAttribute('role','status');for(const[t,s]of[['b',h],...L.map(x=>['span',x])]){const n=document.createElement(t);n.textContent=s;e.append(n)}if(p){const b=document.createElement('button');b.dataset.hzplay=p[0];b.textContent=p[1];e.append(b)}document.getElementById('car').append(e);bubT=setTimeout(()=>e.remove(),p?7000:3200)}
 /* 拖曳看左右，點一下會揮手 */
 // 按「看牛」往右看多遠。直的對準草皮中間，橫的本來就看得到一部分，少移一點
-const BPK=HOUSE.find(x=>x[0]==='bp')[2].map(x=>x[0]),hasRn=()=>RN.some(k=>hm().yd[k]),fldX=()=>innerWidth>innerHeight?-13.5:-15.6,// 左邊球場的中間
+const BPK=HOUSE.find(x=>x[0]==='bp')[2].map(x=>x[0]),hasRn=()=>RN.some(k=>hm().yd[k]),fldX=()=>-5,// 往左最多看到這裡，球場都蓋在這個畫面裡
  cowX=()=>innerWidth>innerHeight?hasRn()?6+Math.min(3,H3.lawnW(gifts().cow,1)):5:7.25+Math.min(3.1,H3.lawnW(gifts().cow,hasRn())),right=()=>Math.max(6+H3.more()*3,!tab&&gifts().cow?cowX()+(hasRn()?H3.lawnW(gifts().cow,1)*2:0):0);// 最多能往右看多遠，要看得到右邊草皮的牛
 let drag=null;const el=document.getElementById('car');
 // 取狗的名字：邊打邊換，打完才存檔
 el.addEventListener('input',e=>{if(e.target.id==='hzD')setDog(e.target.value)});el.addEventListener('change',e=>{if(e.target.id==='hzD'){setDog(e.target.value);e.target.value=dogN();K.save()}});el.addEventListener('keydown',e=>{if(e.target.id==='hzD'&&e.key==='Enter'&&!e.isComposing)e.target.blur()});
 el.addEventListener('pointerdown',e=>{if(K.view!=='house'||e.target!==el)return;drag={x:e.clientX,m:0,p:panT};el.setPointerCapture(e.pointerId)});
-el.addEventListener('pointermove',e=>{if(!drag)return;const d=e.clientX-drag.x;drag.m=Math.max(drag.m,Math.abs(d));if(tab!=='me'&&tab!=='sf')panT=cl(drag.p-d/30,!tab&&BPK.some(k=>hm().yd[k])?-19:-5,right())});
+el.addEventListener('pointermove',e=>{if(!drag)return;const d=e.clientX-drag.x;drag.m=Math.max(drag.m,Math.abs(d));if(tab!=='me'&&tab!=='sf')panT=cl(drag.p-d/30,fldX(),right())});
 for(const n of['pointerup','pointercancel'])el.addEventListener(n,e=>{if(drag&&drag.m<6&&n==='pointerup'){let k;if((!tab||tab==='house')&&dogTap(e.clientX,e.clientY));else if(k=tab!=='me'&&tab!=='sf'&&H3.tap(e.clientX,e.clientY))k.startsWith('y:')?yardB(k.slice(2)):bub(...giftT(k));else if(!H3.man())play1()}drag=null});
 return{re,/* 送完禮物回家：這次一定遇得到對象，d 是直接打開打扮 */meet(d){tab=d?'me':'';two=d?1:0;pv=null;K.SW.reset();luck=0;K.go('house')},H3,art:SF.svg,draw,html,click,open(){tab='';two=0;pv=null;luck=Math.random()},hm,now}};
