@@ -33,8 +33,8 @@ const CLOTH=[['uni','學校制服',20,'#fffdf2','#2b4a7a',{hs:1,p:1}],['gym','�
 const HCN=['黑色','深棕色','金棕色','紅色','銀灰色','金色','粉紅色','藍色','紫色','深藍色'],DYE=10,CUT=30,MH=12;// 男生染一種顏色、剪一種髮型多少錢，MH 是 FP.hair 前面幾種給男生
 // 高中的男生對象買得到的（女生的標在 girl.js）
 const CAMPUS=new Set('party duck star cat scarf bow bag band warm cross hips thumb uni gym base'.split(' '));
-const SLOT={stand:['平常站著','輕鬆站'],sig:['招牌動作（點一下會做）','開心跳'],hair:['髮型','原本的髮型'],hc:['髮色','原本的髮色'],c:['衣服','平常的衣服'],head:['頭上的裝飾','不戴裝飾'],shades:['眼睛','不戴'],paint:['臉上彩繪','不畫'],neck:['脖子','不戴'],back:['背後','不背'],hold:['手上拿的（你送的禮物）','空手'],ring:['手指上','不戴']};
-const TABS=[['act','動作',['stand','sig']],['hr','頭髮',['hair','hc']],['cl','衣服',['c']],['hd','頭上',['head']],['fc','臉上',['shades','paint']],['bd','身上',['neck','back']],['hn','手上',['hold','ring']]];
+const SLOT={stand:['平常站著','輕鬆站'],sig:['招牌動作（點一下會做）','開心跳'],hair:['髮型','原本的髮型'],hc:['髮色','原本的髮色'],c:['衣服','平常的衣服'],head:['頭上的裝飾','不戴裝飾'],shades:['眼睛','不戴'],erg:['耳環','不戴'],brc:['手環','不戴'],hbg:['手提包','不拿'],paint:['臉上彩繪','不畫'],neck:['脖子','不戴'],back:['背後','不背'],hold:['手上拿的（你送的禮物）','空手'],ring:['手指上','不戴']};
+const TABS=[['act','動作',['stand','sig']],['hr','頭髮',['hair','hc']],['cl','衣服',['c']],['hd','頭上',['head']],['fc','臉上',['shades','erg','paint']],['bd','身上',['neck','back']],['hn','手上',['hbg','brc','hold','ring']]];
 // 換好以後對方說的話
 const SAID={duck:'{n}：「這隻鴨子守備比你好。」',dino:'{n}：「吼。」',mask:'{n}：「戴這個跟你吵架比較安全。」',jet:'{n}：「下次你放我鴿子，我就飛走。」',gown:'{n}：「穿這樣要去哪裡？」你：「倒垃圾。」',suit:'{n}：「我看起來像你的經紀人。」',apr:'{n}：「一份多少錢？」已經有人在問了。',crown:'{n}：「以後叫我陛下。」',spin:'{n}轉完以後，走路歪了三分鐘。',nap:'{n}：「這個動作我本來就會。」',flip:'{n}：「這個才配得上我。」',cat:'{n}：「喵。」然後裝作沒有發生過。',...GL.SAID},SAY=['{n}：「有比較好看嗎？不准說都一樣。」','{n}在鏡子前面轉了兩圈，說還可以。','{n}：「你的眼光比你選球好。」','{n}：「那我可以幫你選一套嗎？」'];
 
@@ -83,12 +83,12 @@ const css=document.createElement('style');css.textContent='#car .gfg{position:st
 const val=(l,s)=>{let v=pv&&pv.s===s?pv.id:bag(l).dr[s];if(s==='c'&&v&&((C1[v]||GL.C1[v])?.[5]?.hs&&!HS()))v='';return v??''};
 const faceOf=l=>{const h=val(l,'hair'),c=val(l,'hc');return{...l.f,...(h!==''?{hair:+h}:{}),...(c!==''?{hc:c}:{})}};
 /* 給 house.js 畫人物。CL0 是身分原本的 [上衣, 下半身]。g 是女生那套的衣服，身體和腿的顏色照 girl.js */
-function look(l,CL0){const v=s=>val(l,s),F=faceOf(l),c=v('c'),k=K.kit(),girl=sx(l)==='f',x=c&&C1[c],gx=c?GL.C1[c]:girl?GL.plain(...CL0):null,fx={bare:1,hr:F.hair,hat:v('head')||undefined,bk:v('back')||undefined};for(const s of['neck','shades','paint'])if(v(s))fx[s]=v(s);
+function look(l,CL0){const v=s=>val(l,s),F=faceOf(l),c=v('c'),k=K.kit(),girl=sx(l)==='f',x=c&&C1[c],gx=c?GL.C1[c]:girl?GL.plain(...CL0):null,fx={bare:1,hr:F.hair,hat:v('head')||undefined,bk:v('back')||undefined,erg:v('erg')||undefined,brc:v('brc')||undefined,hbg:v('hbg')||undefined};for(const s of['neck','shades','paint'])if(v(s))fx[s]=v(s);
  const D=gx&&GL.dress(gx,k.cap),flip=/^(flip|gleap)$/.test(v('sig')),j=D?D.j:x?x[3]||k.cap:CL0[0],b=x?x[4]:CL0[1],sk=!D&&x&&!x[5]?.p&&!flip;// 後空翻要穿褲子
  const base=K.P0.gear(fx),ex=x||v('ring')?extra(c,v('ring')):null,gg=GL.gear(gx,fx,k.cap);
  return{F,fx,j,b,g:!!D,pn:D&&(D.leg||(flip?'#39434f':'')),sock:D?.sock,shoe:D?.shoe,skirt:sk,no:c==='jersey'?Z().me.no:undefined,jc:k.jc,hold:v('hold')?'g_'+v('hold'):'',gear:(...a)=>{base?.(...a);ex?.(...a);gg(...a)},key:JSON.stringify([F,fx,c,girl,flip,v('ring'),v('hold'),sk,k.cap,Z().me.no]),stand:v('stand'),sig:v('sig')||'hop'}}
 // 大頭照也要換（love.js 的 draw()）。回傳 [臉, 裝飾, 衣服顏色]
-const head=l=>{if(l!==Z().love||!l.st)return[l.f,{},''];const c=val(l,'c'),fx={};for(const s of['neck','shades','paint'])if(val(l,s))fx[s]=val(l,s);return[faceOf(l),fx,c?(C1[c]?C1[c][3]:GL.C1[c][4])||K.kit().cap:'']};
+const head=l=>{if(l!==Z().love||!l.st)return[l.f,{},''];const c=val(l,'c'),fx={};for(const s of['neck','shades','paint','erg'])if(val(l,s))fx[s]=val(l,s);return[faceOf(l),fx,c?(C1[c]?C1[c][3]:GL.C1[c][4])||K.kit().cap:'']};
 
 /* ==================== 打扮的清單 ==================== */
 const key=(s,id)=>/^(hair|hc|c)$/.test(s)?s+':'+id:id;
@@ -101,7 +101,7 @@ function items(s){const hs=HS(),l=bag(mine()),W=K.P0.wears(),g=sx(l)==='f',H1=x=
  // 以前買過、不在這一套裡的排在最後面
  return A.concat(B.filter(x=>own(x)&&!ids.has(x[0]))).filter(x=>!(s==='hair'&&x[0]===l.f.hair||s==='hc'&&x[0]===l.f.hc)&&(x[6]?hs:!hs||x[5]||own(x))).sort((a,b)=>own(b)-own(a)||a[2]-b[2])}
 const has1=(l,s,x)=>s==='hold'||s==='ring'||!!l.dw[x[4]?x[0]:key(s,x[0])];
-function list(){const l=bag(mine());if(!l.sx)return`<h4>對方是男生還是女生？</h4>${sexH(l)}<p style="grid-column:1/-1">男生和女生的打扮不一樣，選了以後才看得到。已經買過的都會留著。</p>`;return TABS.find(x=>x[0]===cat)[2].map(s=>{const[n,f]=SLOT[s],u=String(s==='c'?val({...l},'c'):l.dr[s]??''),I=items(s);if(s==='ring'&&!I.length)return'';
+function list(){const l=bag(mine());if(!l.sx)return`<h4>對方是男生還是女生？</h4>${sexH(l)}<p style="grid-column:1/-1">男生和女生的打扮不一樣，選了以後才看得到。已經買過的都會留著。</p>`;return TABS.find(x=>x[0]===cat)[2].map(s=>{const[n,f]=SLOT[s],u=String(s==='c'?val({...l},'c'):l.dr[s]??''),I=items(s);if(/^(ring|erg|brc|hbg)$/.test(s)&&!I.length)return'';
   return`<h4>${n}</h4>`+(f?[['',f,0]]:[]).concat(I).map(x=>{const on=!(pv&&pv.s===s)&&String(x[0])===u,own=x[0]===''||has1(l,s,x),p=pv&&pv.s===s&&String(pv.id)===String(x[0]);return`<button data-swi="${s}:${x[0]}" aria-pressed="${on}" class="${p?'pv':''}">${x[3]?`<u style="background:${x[3]}"></u>`:''}${x[1]}<small>${on?'使用中':own?x[0]===''?'不用錢':'已經有了':x[4]?'送禮物才有':x[2]+' 萬'+(x[6]?'，高中限定':'')}</small></button>`}).join('')+(s==='hold'&&!I.length?'<p style="grid-column:1/-1">送過的小禮物會放在這裡，可以選一個拿著。</p>':'')}).join('')+(cat==='hr'?`<h4>長相</h4><button data-swx="${sx(l)==='f'?'m':'f'}">改成${sx(l)==='f'?'男生':'女生'}<small>兩邊的打扮都會留著</small></button>`:'')}
 const pvx=()=>items(pv.s).find(x=>String(x[0])===String(pv.id));
 function bar(){const l=mine();if(!l.sx)return'<p>選錯了也沒關係，之後可以在「頭髮」那一頁改。</p>';if(!pv)return`<p>${said||(HS()&&!cash()?'高中生沒有存款，先點來看看樣子。等進職棒領到錢，或是家裡有留存款，就買得起。':`點一下先看樣子，喜歡再買給${l.n}。`)}</p>`;const x=pvx();if(x[4])return HS()?'<button class="big" disabled>進職棒以後才能送</button>':`<button class="big" data-gfo>去送「${x[1]}」</button>`;return`<button class="big" data-swb ${cash()<x[2]?'disabled':''}>${cash()<x[2]?short(x[2]):`買「${x[1]}」給${l.n}　${x[2]} 萬`}</button>`}

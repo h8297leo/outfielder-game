@@ -29,11 +29,14 @@ const LIST=[
  ['ground','圓框眼鏡',40,1,'shades'],['gcate','貓眼墨鏡',120,0,'shades'],['gflos','花朵墨鏡',150,0,'shades'],
  ['gblush','愛心腮紅',20,1,'paint'],['gspark','亮片星星',40,1,'paint'],['gdaisy','小花貼紙',40,1,'paint'],
  ['grib','緞帶領結',40,1,'neck'],['gcandy','糖果項鍊',50,1,'neck'],['gfur','毛茸茸圍巾',90,1,'neck'],['gpearl','珍珠項鍊',350,0,'neck'],
+ ['gesta','星星耳環',50,1,'erg'],['gecher','櫻桃耳環',60,1,'erg'],['gefry','雞排耳環',80,1,'erg'],['gehoop','大圓圈耳環',180,0,'erg'],['gepea','珍珠耳環',250,0,'erg'],
+ ['gbbead','糖果珠手環',30,1,'brc'],['gbsew','棒球縫線手環',40,1,'brc'],['gbflow','小花手環',50,1,'brc'],['gbbell','鈴鐺手環',120,0,'brc'],['gbgold','疊三圈金手鐲',400,0,'brc'],
+ ['ghtote','雞排帆布袋',60,1,'hbg'],['ghstraw','草莓手提包',120,1,'hbg'],['ghbase','壘包手提包',150,1,'hbg'],['ghcat','貓咪手提包',200,0,'hbg'],['ghgem','亮晶晶晚宴包',450,0,'hbg'],
  ['gbear','熊熊背包',120,1,'back'],['gball','一串氣球',100,1,'back'],['gsash','超大腰後蝴蝶結',150,1,'back'],['gwing','小天使翅膀',500,0,'back'],
  ['gback','雙手放背後',30,1,'stand'],['gskirt','拉著衣角',60,1,'stand'],['gcheek','捧著臉',80,1,'stand'],['gsway','哼歌搖擺',100,1,'stand'],
  ['gheart','雙手比愛心',60,1,'sig'],['gpeace','蹦跳比耶',80,1,'sig'],['gcheer','應援舞',180,1,'sig'],['gjab','小拳頭連打',200,1,'sig'],['gtwirl','轉圈敬禮',350,0,'sig'],['gleap','芭蕾大跳',900,0,'sig']];
 // 換好以後說的話
-const SAID={gegg:'{n}：「蛋黃要幾分熟？」',gstraw:'{n}：「不能吃。」你把手收回來。',gnest:'{n}：「小聲一點，裡面在睡覺。」',gtiara:'{n}：「平身。」',gberet:'{n}開始說自己是畫家，畫了一隻像馬鈴薯的狗。',gquilt:'你家阿嬤找不到棉被，一直看著{n}。',gberry:'{n}：「我是水果，今天不洗碗。」',gfrog:'{n}：「呱。」外面就下雨了。',gprin:'裙子太澎，{n}卡在門口五分鐘。',gfluff:'{n}：「不要舔。」',gstar:'{n}把燈關掉，說這樣比較像星空。你撞到桌子。',gjab:'{n}：「這招打過你們總教練。」',gcheer:'{n}：「加油！加油！加什麼油都可以！」',gleap:'{n}落地的時候，隔壁的狗都站起來鼓掌。',gtwirl:'{n}轉完敬禮，方向是對著冰箱。',gball:'{n}：「你拉著我，我怕飛走。」',gbear:'{n}：「它比你會背東西。」',gover:'{n}：「口袋裡有兩塊雞排。」'};
+const SAID={gefry:'{n}甩了一下頭，整條街的狗都跟過來了。',gepea:'{n}：「聽得到海的聲音。」那是隔壁在洗碗。',gbsew:'{n}：「總共一百零八針，我數過了。」',gbbell:'{n}走到哪裡都有聲音，你再也不能偷懶了。',ghtote:'{n}：「裡面真的有雞排。」',ghbase:'主審打電話來問二壘去哪裡了。',ghcat:'{n}把手伸進包包，包包說：「喵。」',ghgem:'{n}：「裡面只放得下一顆花生。」',gegg:'{n}：「蛋黃要幾分熟？」',gstraw:'{n}：「不能吃。」你把手收回來。',gnest:'{n}：「小聲一點，裡面在睡覺。」',gtiara:'{n}：「平身。」',gberet:'{n}開始說自己是畫家，畫了一隻像馬鈴薯的狗。',gquilt:'你家阿嬤找不到棉被，一直看著{n}。',gberry:'{n}：「我是水果，今天不洗碗。」',gfrog:'{n}：「呱。」外面就下雨了。',gprin:'裙子太澎，{n}卡在門口五分鐘。',gfluff:'{n}：「不要舔。」',gstar:'{n}把燈關掉，說這樣比較像星空。你撞到桌子。',gjab:'{n}：「這招打過你們總教練。」',gcheer:'{n}：「加油！加油！加什麼油都可以！」',gleap:'{n}落地的時候，隔壁的狗都站起來鼓掌。',gtwirl:'{n}轉完敬禮，方向是對著冰箱。',gball:'{n}：「你拉著我，我怕飛走。」',gbear:'{n}：「它比你會背東西。」',gover:'{n}：「口袋裡有兩塊雞排。」'};
 
 /* ==================== 大頭照和臉上的頭髮（格式看 career.js 的 HP） ==================== */
 const TOP='M-103 4 C-114 -66 -76 -124 0 -124 C76 -124 114 -66 103 4 ',LOCK='M-103 -20 C-114 -76 -72 -124 0 -124 C72 -124 114 -76 103 -20 C110 20 106 56 98 84 Q86 80 80 66 C90 30 88 0 80 -30 ',FR='Q58 -20 40 -36 Q20 -20 0 -36 Q-20 -20 -40 -36 Q-58 -20 -80 -32 ';
@@ -67,6 +70,12 @@ WX.NECK=(g,id)=>{const E=(x,y,a,b,c)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.
  if(id==='grib'){for(const s of[-1,1]){g.beginPath();g.moveTo(100,172);g.lineTo(100+s*18,206);g.lineTo(100+s*8,206);g.closePath();g.fillStyle='#ff8fb0';g.fill();g.stroke();E(100+s*15,170,14,10,'#ff8fb0')}E(100,171,6,7,'#ff5f8c')}
  if(id==='gfur'){for(let i=0;i<8;i++)E(58+i*12,166+Math.sin(i/7*Math.PI)*8,13,13,'#ffd9e6');E(122,192,13,15,'#ffd9e6')}
  if(id==='gpearl'||id==='gcandy')for(let i=0;i<9;i++){g.lineWidth=3;const a=.15+i/8*(Math.PI-.3);E(100+Math.cos(a)*38,160+Math.sin(a)*26,6.5,6.5,id==='gpearl'?'#fffaf0':['#ff7fb0','#ffd23e','#7fd6f5','#9be07a'][i%4])}};
+
+// 大頭照的耳環，x、y 是耳垂
+const ears=(g,id,x,y,s)=>{const C=(u,v,r,c)=>{g.beginPath();g.arc(x+u,y+v,r,0,7);if(c){g.fillStyle=c;g.fill()}g.stroke()};g.save();g.lineWidth=3;g.strokeStyle=INK;
+ if(id==='gesta'){g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?4.5:10;g.lineTo(x+Math.cos(a)*r,y+8+Math.sin(a)*r)}g.closePath();g.fillStyle='#ffd23e';g.fill();g.stroke()}
+ if(id==='gecher'){C(-4,11,5.5,'#e8303f');C(5,13,5.5,'#e8303f')}if(id==='gefry'){g.beginPath();g.ellipse(x,y+10,8,11,.2,0,7);g.fillStyle='#d98a2b';g.fill();g.stroke()}
+ if(id==='gehoop'){g.lineWidth=8;C(0,13,11);g.lineWidth=3.5;g.strokeStyle='#ffcf3a';C(0,13,11)}if(id==='gepea'){C(0,2,4,'#fffaf0');C(0,11,6.5,'#fffaf0')}g.restore()};
 
 /* ==================== 動作（單位和 wear.js 的 pose 一樣） ==================== */
 const sin=Math.sin,abs=Math.abs,HIP=[[30,206],[0,224]];
@@ -128,6 +137,29 @@ function gear(x,f,cap){return(q,bake,sph,at)=>{const id=x?.[0],o=x?.[5]||{},w=q.
  if(n==='gcandy')N.push(...Array.from({length:14},(_,i)=>{const a=i*Math.PI/7;return[at(sph(.05),Math.sin(a)*.26,.46-Math.cos(a)*.1,Math.cos(a)*.245+.03),['#ff7fb0','#ffd23e','#7fd6f5','#9be07a'][i%4]]}),[at(sph(.085),0,.25,.29),'#ff5a6e'],...[-1,1].map(s=>[at(new T.ConeGeometry(.07,.1,7).rotateZ(s*Math.PI/2).scale(1,1,.6),s*.12,.25,.29),'#ffffff']));
  if(n==='gfur')N.push(...Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return[at(sph(.125),Math.sin(a)*.27,.47-Math.cos(a)*.07,Math.cos(a)*.25+.02),'#ffd9e6']}),...[[.12,.32,.3],[.14,.19,.31],[.14,.06,.29]].map(p=>[at(sph(.1),...p),'#ffd9e6']));
  if(n==='gpearl')N.push(...Array.from({length:20},(_,i)=>{const a=i*Math.PI/10;return[at(sph(.045),Math.sin(a)*.26,.45-Math.cos(a)*.13,Math.cos(a)*.245+.035),'#fffaf0']}),[at(sph(.07),0,.25,.285),'#fffaf0']);
+ // 耳環掛在兩邊耳垂下面
+ const e=f.erg,ER=[];if(e)for(const s of[-1,1]){const x=s*.455,y=-.12,z=.07,A=(a,c,i)=>ER.push([a.translate(x,y,z),c,i]);
+  if(e==='gesta'){const S=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.05:.11;S.lineTo(Math.cos(a)*r,Math.sin(a)*r)}A(new T.ExtrudeGeometry(S,{depth:.035,bevelEnabled:false}).translate(0,-.07,0),'#ffd23e')}
+  if(e==='gecher'){for(const[u,v]of[[-.045,-.15],[.05,-.17]]){A(sph(.062).translate(u,v,0),'#e8303f');A(sweep([[u,v+.05,0],[u*.5,v+.11,0],[0,0,0]],.01,.01,{n:5,m:5}),'#4fae45')}A(sph(.04).scale(1.5,.6,.6).translate(.03,0,0),'#4fae45')}
+  if(e==='gefry'){A(sph(.1).scale(1,1.3,.45).rotateZ(s*.2).translate(0,-.11,0),'#d98a2b');for(const[u,v]of[[-.03,-.07],[.035,-.13],[-.02,-.17]])A(sph(.018).translate(u,v,.045),'#8a4f1f',1)}
+  if(e==='gehoop')A(new T.TorusGeometry(.11,.022,8,22).rotateY(-s*.35).translate(0,-.11,0),'#ffcf3a');
+  if(e==='gepea'){A(sph(.035).translate(0,0,0),'#ffcf3a');A(sph(.075).translate(0,-.1,0),'#fffaf0')}}
+ b(ER,q.H,.016);
+ // 手環套在兩隻手腕上，手臂轉了也看得到
+ const r=f.brc;if(r)for(const a of q.arms){const R=[],rg=(y,t,c,rr=.118)=>R.push([at(new T.TorusGeometry(rr,t,8,20).rotateX(Math.PI/2),0,y,0),c]),rnd=(n,fn)=>{for(let i=0;i<n;i++){const t=i*Math.PI*2/n;fn(Math.sin(t)*.125,Math.cos(t)*.125,i)}};
+  if(r==='gbbead')rnd(9,(x,z,i)=>R.push([at(sph(.043),x,.17,z),['#ff7fb0','#ffd23e','#7fd6f5','#9be07a'][i%4]]));
+  if(r==='gbsew'){R.push([at(cyl(.125,.125,.1),0,.17,0),'#ffffff']);rnd(9,(x,z,i)=>R.push([at(new T.BoxGeometry(.016,.07,.016).rotateZ(.5),x*1.03,.17,z*1.03),'#e8402f',1]))}
+  if(r==='gbflow'){rg(.17,.022,'#4fae45');rnd(6,(x,z,i)=>{R.push([at(sph(.05),x,.17,z),i%2?'#ffffff':'#ff9fc0']);R.push([at(sph(.022),x*1.35,.17,z*1.35),'#ffc21f',1])})}
+  if(r==='gbbell'){rg(.19,.024,'#ff5f6f');rnd(4,(x,z)=>{R.push([at(sph(.05),x*1.1,.14,z*1.1),'#ffd23e']);R.push([at(sph(.014),x*1.45,.125,z*1.45),INK,1])})}
+  if(r==='gbgold')for(const y of[.1,.155,.21])rg(y,.023,'#ffcf3a');b(R,a.b,.014)}
+ // 手提包：原點是左手掌，body.js 讓它一直垂直掛著
+ const g=f.hbg;if(g){const G=new T.Group(),Q=[],hd=(w,h,c)=>Q.push([sweep([[-w,-.2,0],[-w*.8,-.2+h*.75,0],[0,-.2+h,0],[w*.8,-.2+h*.75,0],[w,-.2,0]],.02,.02,{n:12,m:6}),c]);
+  if(g==='ghtote'){hd(.11,.24,'#c9a06a');Q.push([box(.36,.36,.13,0,-.36,0),'#fff3dc'],[at(sph(.09).scale(1,1.25,.25).rotateZ(.2),0,-.37,.07),'#d98a2b'],[at(sph(.016),-.03,-.33,.095),'#8a4f1f',1],[at(sph(.016),.03,-.39,.095),'#8a4f1f',1])}
+  if(g==='ghstraw'){hd(.1,.24,'#4fae45');Q.push([at(sph(.2).scale(1,1.05,.55),0,-.37,0),'#ff4f5f'],...[-.1,0,.1].map(x=>[at(new T.ConeGeometry(.06,.11,5).rotateX(Math.PI),x,-.2,.05),'#4fae45']),...[[-.09,-.33],[.09,-.33],[0,-.38],[-.07,-.46],[.07,-.46]].map(([x,y])=>[at(sph(.016).scale(.8,1.4,.8),x,y,.107),'#fff0a8',1]))}
+  if(g==='ghbase'){hd(.12,.24,'#e8402f');Q.push([at(new T.BoxGeometry(.38,.38,.14),0,-.37,0),'#ffffff'],[at(new T.BoxGeometry(.3,.3,.01),0,-.37,.073),'#e8eef2',1],[at(sph(.055).scale(1.4,.7,.2),.07,-.45,.075),'#c98750',1],[at(sph(.035),0,-.24,.08),'#ffd23e'])}
+  if(g==='ghcat'){hd(.1,.24,'#ff6f91');Q.push([at(sph(.2).scale(1.05,.95,.6),0,-.37,0),'#39434f'],...[-1,1].flatMap(s=>[[at(new T.ConeGeometry(.07,.13,4),s*.12,-.19,0),'#39434f'],[at(sph(.035).scale(1,1.2,.5),s*.075,-.35,.11),'#ffd23e',1],[at(sph(.014).scale(.7,1.8,1),s*.075,-.35,.13),INK,1]]),[at(sph(.022),0,-.4,.125),'#ff8fb0',1])}
+  if(g==='ghgem'){hd(.12,.2,'#ffcf3a');Q.push([box(.38,.24,.12,0,-.32,0),'#8a5fe0'],[box(.4,.03,.14,0,-.2,0),'#ffcf3a'],[at(new T.OctahedronGeometry(.06),0,-.27,.08),'#9ff0ff'],...Array.from({length:10},(_,i)=>[at(sph(.016),-.15+(i*.113%.3),-.27-(i*.047%.13),.062),i%2?'#ffe66b':'#ffffff',1]))}
+  b(Q,G,.018);q.R.add(G);q.bag=G}
  const k=f.bk;if(k==='gbear')N.push(...[-1,1].map(s=>[sweep([[s*.17,.56,-.02],[s*.17,.5,.19],[s*.18,.3,.235],[s*.2,.1,.2]],.035,.022,{n:8,m:6}),'#8a5a34']),...(()=>{const X=.34,Y=.72,b='#c98a4f';return[[at(sph(.33).scale(1.1,1,.6),0,.16,-.36),b],[at(sph(.25).scale(1.08,.95,.8),X,Y,-.28),b],...[-1,1].flatMap(s=>[[at(sph(.095),X+s*.21,Y+.2,-.28),b],[at(sph(.03),X+s*.09,Y+.05,-.085),INK,1]]),[at(sph(.1).scale(1.1,.8,.6),X,Y-.05,-.1),'#ffe6c4'],[at(sph(.033),X,Y-.02,-.04),INK,1],[at(sph(.085),X+.1,Y-.2,-.06),b]]})());
  if(k==='gball')for(const[x,y,z,c]of[[-.5,1.3,-.35,'#ff6f91'],[.52,1.42,-.4,'#ffd23e'],[-.16,1.75,-.5,'#7fd6f5'],[.26,1.9,-.45,'#9be07a']])N.push([at(sph(.2).scale(1,1.18,1),x,y,z),c],[at(new T.ConeGeometry(.045,.07,6),x,y-.25,z),c],[sweep([[x,y-.27,z],[x*.6,(y+.1)/2,-.5],[0,.05,-.25]],.011,.011,{n:8,m:5}),INK,1]);
  if(k==='gsash')N.push(...[-1,1].flatMap(s=>[[at(new T.ConeGeometry(.42,.7,10).rotateZ(s*Math.PI/2).scale(1,1,.4),s*.4,.24,-.36),'#ff8fb0'],[sweep([[s*.05,.02,-.36],[s*.17,-.24,-.46],[s*.22,-.48,-.54]],[.06,.1],.025,{n:8,m:6}),'#ff8fb0']]),[at(sph(.14),0,.24,-.4),'#ff5f8c'],[ring(.275*w,.045,1,.82,.04),'#ff8fb0']);
@@ -135,4 +167,4 @@ function gear(x,f,cap){return(q,bake,sph,at)=>{const id=x?.[0],o=x?.[5]||{},w=q.
  b(N,q.B);
  // 做動作用的東西：愛心、比耶的兩根手指、兩顆彩球
  for(const i in ITEM){const g=new T.Group();g.add(bake(ITEM[i](sph,at,q.o.sk),.02));g.visible=false;q.R.add(g);(q.it||={})[i]=g}const p2=new T.Group();p2.add(bake(pom(sph,at),.02));p2.visible=false;q.R.add(p2);q.it2={gpom:p2}}}
-return{HAIR,DYES,HC,CLOTH,C1,LIST,SAID,HP,hair,plain,dress,gear}};
+return{HAIR,DYES,HC,CLOTH,C1,LIST,SAID,HP,hair,plain,dress,gear,ears}};
