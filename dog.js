@@ -51,7 +51,7 @@ function draw(y,P,cam,near,hey){G.visible=!!y.dog;if(!y.dog){drop();q.k='sit';q.
  if(q.k==='ride'&&gf.spa()){bk.back();stay('sit')}if(gf.spa()){if(q.k!=='spa')start('spa',y,P)}else if(q.k==='spa'){q.z+=1.3;stay('sit')}
  // 追牛：一直往牛那邊跑，追到牛就跑開
  if(q.k==='cow'){const c=gf.cowOn()&&gf.prey();if(!c||(q.ct-=dt)<0)stay('sit');else{q.way[q.way.length-1]=c;q.run=1;if(Math.hypot(c[0]-q.x,c[1]-q.z)<1.15){gf.scare();q.way=[c]}}}
- if(hey&&!by&&!/com|ride|spa/.test(q.k))start('com',y,P);// 叫牠就會過來
+ if(hey&&!by&&(q.k!=='com'||!q.way.length)&&!/ride|spa/.test(q.k))start('com',y,P);// 叫牠就會過來
  let v=0,face=null;
  if(q.way.length){if(q.k==='com')q.way[q.way.length-1]=b;const p=q.way[0],n=q.way.length,dx=p[0]-q.x,dz=p[1]-q.z,d=Math.hypot(dx,dz);v=q.k==='ride'?BIKE:q.run&&!(q.k==='den'&&n<2)?n>1&&p!==DOOR?RUN:cl(d*3,WALK,RUN):WALK;if(q.k==='cow'&&n<2)v=d>1?3.9:0;const s=Math.min(d,v*dt);
   if(d<(n>1?.2:.05)){q.way.shift();if(n<2){if(q.k==='get'){const w=bk.free()&&lap(y,P);if(w){q.k='ride';q.way=w;bk.take()}else stay('sit')}else if(q.k==='ride'){bk.back();stay('sit')}else if(q.k==='walk')stay(Math.random()<.6?'sniff':'sit');else{q.in=q.k==='den'?1:0;stay(q.k)}v=0}}else{face=Math.atan2(dx,dz);q.x+=dx/d*s;q.z+=dz/d*s}}

@@ -104,4 +104,4 @@ function draw(o,tab,cat,tall,pan,who,snap,hey){if(!S)build();sync(o);const cv=re
 /* 自己正在忙什麼：u 走了多遠，x、z 是目的地 */
 const man=()=>{const m=bk?.man();return m?{x:bk.SPOT[0]-2.3,z:bk.SPOT[1]+.9,r:1.5,...m}:gf?.man()};
 let tap=()=>'';
-return{draw,tap:(x,y)=>tap(x,y),man,get gifts(){return gf},more:()=>gC?.n||0,font(){font++}}};
+return{draw,tap:(x,y)=>tap(x,y),man,get gifts(){return gf},more:()=>gC?.n||0,dog:()=>dog?.q,font(){font++}}};
