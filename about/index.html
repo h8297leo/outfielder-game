@@ -122,6 +122,19 @@ h3{font-size:19px;line-height:1.4}
 #new time{color:var(--sub)}
 @media(max-width:600px){#new li{grid-template-columns:minmax(0,1fr)}}
 
+#talk .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(24px,4vw,48px);align-items:start}
+#talk form{background:var(--soft);border-radius:22px;padding:20px;display:grid;gap:6px}
+#talk input,#talk textarea{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--edge);border-radius:12px;padding:9px 12px;width:100%;resize:vertical}
+#talk #tt{margin-bottom:4px}#talk #tw{position:absolute;left:-9999px;width:1px}
+#talk form p,#t0{color:var(--sub);font-size:15px;line-height:1.55}#talk #tm{color:var(--ink);font-size:16px}#tm:empty{display:none}
+#talk .play{justify-self:start;margin-top:6px;cursor:pointer}#talk .play:disabled{opacity:.55;cursor:default}
+#tl li{padding:14px 0;border-top:2px dashed var(--line);display:flow-root}
+#tl li:first-child{border:0;padding-top:0}
+#tl b{font-size:19px}#tl time{float:right;color:var(--sub);font-size:15px}
+#tl p{white-space:pre-wrap;overflow-wrap:anywhere}
+#tb{min-height:44px;padding:0 20px;border-radius:12px;border:2px solid var(--edge);background:none}
+@media(max-width:760px){#talk .in{grid-template-columns:minmax(0,1fr)}}
+
 #faq details{border-top:2px dashed var(--line)}
 #faq summary{min-height:56px;display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
 #faq summary::-webkit-details-marker{display:none}
@@ -142,7 +155,7 @@ footer p{font-size:14px}
 </style>
 </head>
 <body>
-<header id="bar"><img src="img/icon.webp" alt=""><b>野球大追擊</b><nav aria-label="頁面內容"><a href="#modes">玩法</a><a href="#days">特殊日</a><a href="#star">明星賽</a><a href="#teams">球隊</a><a href="#new">更新</a><a href="#faq">常見問題</a></nav><a class="play" href="../">遊玩</a></header>
+<header id="bar"><img src="img/icon.webp" alt=""><b>野球大追擊</b><nav aria-label="頁面內容"><a href="#modes">玩法</a><a href="#days">特殊日</a><a href="#star">明星賽</a><a href="#teams">球隊</a><a href="#new">更新</a><a href="#talk" hidden>留言</a><a href="#faq">常見問題</a></nav><a class="play" href="../">遊玩</a></header>
 <main>
 <div id="art"><img src="img/hero.webp" alt="從外野看出去的球場，手套在畫面下方，觀眾坐滿看台" width="2000" height="950"></div>
 <div id="app"><img src="img/icon.webp" alt="野球大追擊圖示" width="360" height="360"><div><h1>野球大追擊</h1><p class="t">第一人稱卡通棒球</p><div class="r"><a class="play" id="go" href="../">遊玩</a><span>網頁遊戲，免費</span></div></div></div>
@@ -210,6 +223,14 @@ footer p{font-size:14px}
 <li><time datetime="2026-12-30">2026 年 12 月 30 日</time><p>新增盜壘王和完整統計數據，商店的嗆聲風格增加到 7 種，可以先試聽。</p></li>
 </ol></div></section>
 
+<section id="talk" hidden><div class="h"><h2>玩家留言</h2></div><div class="in">
+<form id="tf"><label for="tn">暱稱</label><input id="tn" name="n" maxlength="12" autocomplete="off" required>
+<label for="tt">留言</label><textarea id="tt" name="t" maxlength="200" rows="4" required></textarea>
+<input id="tw" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p>不用登入。作者看過才會公開，請不要寫電話、學校這些個人資料。</p>
+<button class="play" id="ts">送出</button><p id="tm" role="status"></p></form>
+<div><p id="t0">載入留言中…</p><ul id="tl"></ul><button id="tb" hidden>看更多</button></div></div></section>
+
 <section id="faq"><div class="h"><h2>常見問題</h2></div><div class="in">
 <details open><summary>要怎麼開始玩？</summary><p>按「遊玩」就會打開遊戲，不用下載，也不用註冊。第一次玩會先帶你走一遍草皮大追擊的教學，可以跳過。</p></details>
 <details><summary>手機和電腦怎麼操作？</summary><p>手機用左手拖曳跑位，右手按畫面上的按鈕，請直著拿。電腦用滑鼠，或用方向鍵、WASD 移動，空白鍵接球和揮棒，數字 1 到 4 傳壘包。</p></details>
@@ -229,6 +250,7 @@ footer p{font-size:14px}
 </dl></div></section>
 </main>
 <footer><img src="../logo-main.webp" alt="野球大追擊" loading="lazy" width="1529" height="415"><p>球隊、球員和比賽都是虛構的。</p></footer>
+<script src="board.js"></script>
 <script>
 {
 const $=(s,e=document)=>e.querySelector(s),all=(s,e=document)=>[...e.querySelectorAll(s)];
@@ -252,6 +274,18 @@ $('.seg').onclick=e=>{const b=e.target.closest('button');if(b)dev(b.dataset.v)};
 if(matchMedia('(min-width:1000px) and (hover:hover)').matches)dev('pc');
 /* 大按鈕捲出畫面後，上方列才出現遊玩 */
 const io=new IntersectionObserver(([e])=>$('#bar').classList.toggle('on',!e.isIntersecting),{rootMargin:'-60px 0px 0px'});io.observe($('#go'));
+/* 玩家留言：讀寫都在 board.js。沒設定 Firebase 就整區不顯示 */
+const B=window.BOARD;
+if(B?.on){$('#talk').hidden=$('#bar [href="#talk"]').hidden=false;let next=null,n=0;
+  const load=async()=>{try{const r=await B.list('comments',{page:next});next=r.next;n+=r.list.length;$('#tl').append(...r.list.map(c=>B.item(c)));$('#t0').textContent='還沒有留言，來當第一個。';$('#t0').hidden=!!n;$('#tb').hidden=!next;$('#tb').textContent='看更多'}catch{$('#t0').hidden=!!n;$('#t0').textContent='留言暫時讀不到，請晚點再來看。';if(n)$('#tb').textContent='沒讀到，再按一次'}};load();$('#tb').onclick=load;
+  /* 同一個瀏覽器一分鐘只能送一則。website 是給機器人填的假欄位，有填就不真的送出 */
+  let last=0;try{last=+localStorage.getItem('about_sent')||0}catch{}
+  $('#tf').onsubmit=async e=>{e.preventDefault();const a=$('#tn').value.trim(),t=$('#tt').value.trim(),m=$('#tm'),b=$('#ts');
+    if(!a||!t){m.textContent='暱稱和留言都要寫。';return}
+    if(Date.now()-last<60000){m.textContent='剛剛才送出一則，請等一分鐘再寫。';return}
+    b.disabled=true;m.textContent='送出中…';
+    try{if(!$('#tw').value)await B.send(a,t);last=Date.now();try{localStorage.setItem('about_sent',last)}catch{}$('#tt').value='';m.textContent='收到了，作者看過就會公開。'}catch{m.textContent='沒有送出去，請再試一次。'}
+    b.disabled=false}}
 }
 </script>
 </body>

@@ -1,0 +1,28 @@
+rules_version = '2';
+// 貼到 Firebase 主控台的 Firestore → 規則。把 ADMIN_EMAIL 換成作者登入審核頁用的 Google 帳號，不要把真的帳號存進這個 repo。
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function admin() {
+      return request.auth != null
+        && request.auth.token.email == 'ADMIN_EMAIL'
+        && request.auth.token.email_verified == true;
+    }
+    function good(d) {
+      return d.keys().hasOnly(['n', 't', 'at']) && d.keys().hasAll(['n', 't', 'at'])
+        && d.n is string && d.n.size() >= 1 && d.n.size() <= 12
+        && d.t is string && d.t.size() >= 1 && d.t.size() <= 200
+        && d.at is timestamp;
+    }
+    // 還沒審的：誰都能送，只有作者能看和刪
+    match /inbox/{id} {
+      allow create: if good(request.resource.data) && request.resource.data.at == request.time;
+      allow read, delete: if admin();
+    }
+    // 審過的：誰都能看，只有作者能放和刪
+    match /comments/{id} {
+      allow read: if true;
+      allow create: if admin() && good(request.resource.data);
+      allow delete: if admin();
+    }
+  }
+}

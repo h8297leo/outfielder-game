@@ -76,7 +76,7 @@ GitHub 的 `main` 是唯一的最新版。電腦或其他地方的副本都只�
 | `words.js` | 棒球小知識：棒球詞的白話說明，文字在最上面的 `W`。加了 `data-words` 的按鈕都會打開它 |
 | `home.js` | 首頁的「加到主畫面」教學，照 iPhone、Android、電腦顯示不同步驟 |
 | `teams/` | 隊徽。`代號.png` 用在表格，`代號-name.png` 有隊名，用在對戰畫面 |
-| `about/` | 官網介紹頁，網址是遊戲網址後面加 `about/`。自己一個檔案，不影響遊戲。logo 和隊徽直接用根目錄的，`img/` 是遊戲截圖 |
+| `about/` | 官網介紹頁，網址是遊戲網址後面加 `about/`。不影響遊戲。logo 和隊徽直接用根目錄的，`img/` 是遊戲截圖。評論區在 `board.js`，`admin.html` 是作者的審核頁 |
 | `logo-source/` | logo 和隊徽的原始檔與製作程式，遊戲不會載入，用法見裡面的 README |
 
 - 每個模組是 `window.makeXxx(X)`，`index.html` 建好場景後把共用工具 `TOOLS` 傳進去。

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>審核留言</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="48x48" href="../favicon-48.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0 auto;max-width:680px;padding:20px 16px 60px;background:#fffdf2;color:#17324a;font:17px/1.6 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;font-synthesis:none}
+h1,h2,b{font-weight:400}h1{font-size:28px;margin:0 0 8px}h2{font-size:22px;margin:28px 0 6px}
+p{margin:0}ul{list-style:none;margin:0;padding:0}
+li{border:2px solid #17324a;border-radius:14px;padding:12px 14px;margin-top:12px;background:#fff}
+li time{float:right;color:#4c6577;font-size:15px}li p{white-space:pre-wrap;overflow-wrap:anywhere}
+li div{display:flex;gap:10px;margin-top:10px}
+button{font:inherit;min-height:44px;padding:0 20px;border-radius:12px;border:2px solid #17324a;background:#fffdf2;color:#17324a;cursor:pointer}
+button.go{background:#d8402d;color:#fff}button:disabled{opacity:.5}
+button:focus-visible{outline:3px solid #2f8fd0;outline-offset:2px}
+.n{color:#4c6577}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>審核留言</h1>
+<p id="msg" class="n" aria-live="polite">載入中…</p>
+<button id="in" class="go" hidden>用 Google 登入</button>
+<main id="m" hidden>
+<h2>還沒審的</h2><p class="n" id="e1" hidden>沒有新的留言。</p><ul id="inbox"></ul>
+<p style="margin-top:12px"><button id="all" hidden>把上面這些全部刪除</button></p>
+<h2>已經公開的</h2><p class="n" id="e2" hidden>還沒有公開的留言。</p><ul id="comments"></ul>
+<p style="margin-top:12px"><button id="more" hidden>看更多</button></p>
+<p style="margin-top:32px"><button id="out">登出</button></p>
+</main>
+<script src="board.js"></script>
+<script type="module">
+const $=i=>document.getElementById(i),B=window.BOARD,say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+if(!B.on)say('還沒設定 Firebase。');
+else try{
+ const v='https://www.gstatic.com/firebasejs/13.5.1/',[{initializeApp},A]=await Promise.all([import(v+'firebase-app.js'),import(v+'firebase-auth.js')]);
+ const auth=A.getAuth(initializeApp(window.FB));let me=null,next=null,box=[];
+ const tok=()=>me.getIdToken(),why=e=>say(e.status===403?'這個帳號不能審核，請登出後換作者的 Google 帳號。':'連線失敗，請重新整理再試一次。');
+ /* 刪除要按兩下 */
+ const twice=(b,f)=>{const t=b.textContent;b.onclick=()=>{if(b.dataset.s){delete b.dataset.s;b.textContent=t;f()}else{b.dataset.s=1;b.textContent='再按一次刪除';setTimeout(()=>{delete b.dataset.s;b.textContent=t},4000)}}};
+ const act=async(li,f)=>{for(const b of li.querySelectorAll('button'))b.disabled=true;try{await f();return true}catch(e){why(e);for(const b of li.querySelectorAll('button'))b.disabled=false}};
+ const empty=()=>{$('e1').hidden=!!$('inbox').children.length;$('all').hidden=$('inbox').children.length<2;$('e2').hidden=!!$('comments').children.length};
+ const row=(c,col)=>{const li=B.item(c),d=document.createElement('div'),x=document.createElement('button');x.textContent='刪除';
+  twice(x,async()=>{if(await act(li,async()=>B.del(col,[c.id],await tok()))){li.remove();box=box.filter(y=>y!==c);empty()}});
+  if(col==='inbox'){const g=document.createElement('button');g.className='go';g.textContent='公開';g.onclick=async()=>{if(await act(li,async()=>B.ok(c,await tok()))){li.remove();box=box.filter(y=>y!==c);$('comments').prepend(row(c,'comments'));empty()}};d.append(g)}
+  d.append(x);li.append(d);return li};
+ const inbox=async()=>{box=(await B.list('inbox',{size:100,tok:await tok()})).list;$('inbox').replaceChildren(...box.map(c=>row(c,'inbox')))};
+ const pub=async first=>{const r=await B.list('comments',{page:first?null:next});next=r.next;if(first)$('comments').replaceChildren();$('comments').append(...r.list.map(c=>row(c,'comments')));$('more').hidden=!next};
+ twice($('all'),async()=>{if(await act($('m'),async()=>B.del('inbox',box.map(c=>c.id),await tok()))){await inbox().catch(why);for(const b of document.querySelectorAll('button'))b.disabled=false;empty()}});
+ $('more').onclick=()=>pub().catch(why);
+ $('in').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(e=>{if(!/closed|cancelled/.test(e.code))say('登入沒有成功（'+e.code+'）。')});
+ $('out').onclick=()=>A.signOut(auth);
+ A.onAuthStateChanged(auth,async u=>{me=u;$('in').hidden=!!u;$('m').hidden=true;$('inbox').replaceChildren();$('comments').replaceChildren();
+  if(!u)return say('請用作者的 Google 帳號登入。');say('載入中…');
+  try{await inbox();await pub(1);empty();say('')}catch(e){why(e)}$('m').hidden=false});
+}catch{say('連線失敗，請重新整理再試一次。')}
+</script>
+</body>
+</html>
