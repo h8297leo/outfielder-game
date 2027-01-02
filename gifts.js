@@ -6,10 +6,12 @@ window.makeGifts=function({K,X,S,sign,busP,rod}){
 const{T,bake,at,sph,flat,cl,sfx,noise}=X,{INK}=K,GOLD='#ffcf3a';
 /* ==================== 可以調整的數值 ==================== */
 const TURN=20,WAIT=10,SLIDE=1.6,// 每一組待幾秒、剛點過就多留幾秒、進場和退場幾秒
- COWS=10,COW=.74,// 最多畫幾頭牛、牛多大。草皮多大在 home3d.js 的 lawn()
+ COWS=10,COW=.95,// 最多畫幾頭牛、牛多大。草皮多大在 home3d.js 的 lawn()
  STACK=5,STEP=.25,// 煙囪上最多疊幾枚戒指、每枚多高
  DIGS=3,DIG=.82,SCOOP=1.9,FILL=1.5,SOAK=8,WALK=1.3,// 最多畫幾台挖土機、多大、挖一下幾秒、填一個洞幾秒、泡溫泉幾秒、走過去幾秒
  HULA=4.5,BUS=.6,BUSV=2.1,BUSES=3;// 搖呼拉圈幾秒、遊覽車多大、一秒幾公尺、最多幾台
+let feed=()=>[];// 水槽在哪（yard.js），牛會過去
+const FEED=.3,MEAL=[5,9];// 牛走去喝水的機會、喝幾秒
 const R=(a,b)=>a+Math.random()*(b-a),G=(p=S)=>{const g=new T.Group();p.add(g);return g},box=(w,h,d,x,y,z)=>at(new T.BoxGeometry(w,h,d),x,y,z),ease=u=>u*u*(3-2*u),
  blob=(r,p)=>{const m=new T.Mesh(new T.CircleGeometry(r,18).rotateX(-Math.PI/2),flat({color:'#1d3a2a',transparent:true,opacity:.28,depthWrite:false}));m.position.y=.02;p.add(m);return m},
  board=(p,txt,x,y,z,k=.68)=>{const g=G(p);g.scale.setScalar(k);bake([[at(new T.CylinderGeometry(.06,.06,1.1,10),0,.5,0),'#b0602f'],[box(1.5,.7,.1,0,1.3,0),'#fffdf2']],.06,g,1);const m=sign(1.4,.6,(c,W,H)=>{c.font=`900 ${txt.length>5?66:80}px Huninn,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#17324a';c.fillText(txt,W/2,H/2+4)});m.position.set(0,1.3,.08);g.add(m);g.position.set(x,y,z);return g},
@@ -27,7 +29,7 @@ const stackN=n=>Math.min(STACK,(n>2?1:0)+Math.max(0,n-4));
 /* 屋頂重蓋時叫一次：把戒指套上去。par 是屋頂那一組，a 是套在哪裡 */
 function roof(par,a,n){pile.length=0;roofG=null;const k=stackN(n);if(!k)return;roofG=G(par);roofG.position.set(...a);for(let i=0;i<k;i++){const g=ring(roofG);g.position.set(i%2?.05:-.05,i*STEP,0);g.rotation.y=[.1,-.35,.3,-.15,.4][i];pile.push(g)}if(n>8)board(roofG,`共 ${n} 枚`,0,k*STEP-.45,0,1)}
 function rings(c,show){const n=O.ring||0,bob=Math.sin(t*1.6);hoop.visible=n>0&&show;post.visible=n>1&&!c.dog;col.visible=n>1&&c.dog;swim.visible=n>3;
- swim.position.set(c.pool?-3.1:-3.4,c.pool?.33+bob*.03:.14,c.pool?5.4:5.6);swim.rotation.set(c.pool?bob*.05:-.02,c.pool?t*.12:.4,c.pool?Math.cos(t*1.3)*.05:0);
+ swim.position.set(c.pool?c.pool[0]+.5:-3.4,c.pool?.33+bob*.03:.14,c.pool?c.pool[1]:5.6);swim.rotation.set(c.pool?bob*.05:-.02,c.pool?t*.12:.4,c.pool?Math.cos(t*1.3)*.05:0);
  // 呼拉圈：平常靠在門邊，點了就飛到自己腰上轉
  const u=hoopT<0?-1:t-hoopT;if(u>HULA+1.6)hoopT=-1;const v=u<0?0:u<.8?ease(u/.8):u<HULA+.8?1:ease(cl(1-(u-HULA-.8)/.8,0,1)),a=u*9,w=v>=1?.16:0,[mx,mz]=c.me;
  hoop.position.set(.2+(mx+Math.cos(a)*w-.2)*v,.9+(1.12-.9)*v+Math.sin(v*Math.PI)*1.6,.55+(mz+Math.sin(a)*w-.55)*v);hoop.rotation.set(-(Math.PI/2+.18)*(1-v)+Math.sin(a)*w*.8,v>=1?-a*.7:0,Math.cos(a)*w*.8);
@@ -47,21 +49,19 @@ let turnN=Math.random()*2|0;function go(k){who=k;ph=0;pt=t;if(k==='bus')busT=t}
 const off=k=>who!==k?1:ph===0?1-ease(cl((t-pt)/SLIDE,0,1)):ph===2?ease(cl((t-pt)/SLIDE,0,1)):0;
 
 /* ==================== 年度 MVP 的牛 ==================== */
-const gCow=G(),herd=[];let tmpl=null,cowTag=null,cowN=-1;
-function cowM(){const W='#fffdf2',B='#39434f',P='#ffb3c4',g=new T.Group(),trunk=bake([[at(sph(.5).scale(.92,.86,1.42),0,.98,0),W],[at(sph(.3).scale(.7,1,1.15),.27,1.12,.22),B],[at(sph(.3).scale(.8,.9,1.3),-.24,1.1,-.32),B],[at(sph(.2).scale(1.1,.8,1),0,.56,-.3),P],[at(new T.TorusGeometry(.3,.06,8,18).rotateX(.5),0,1.13,.62),'#e8402f'],[at(sph(.13),0,.82,.84),GOLD]],.045,g,1);
- const hd=bake([[at(sph(.33).scale(1,1,1),0,.12,.22),W],[at(sph(.2).scale(.8,1,.7),.17,.2,.38),B],[at(sph(.24).scale(1.15,.75,.85),0,-.02,.5),P],...[-1,1].flatMap(s=>[[at(sph(.035),s*.1,0,.71),INK,1],[at(sph(.055),s*.14,.22,.52),s>0?W:INK,1],[at(sph(.14).scale(1.5,.6,.6),s*.42,.2,.12),s>0?B:W],[at(new T.ConeGeometry(.07,.24,8).rotateZ(-s*.5),s*.2,.48,.16),'#ffe28a']])],.045,g,1);hd.position.set(0,1.18,.66);hd.name='h';
- [[1,-1],[-1,1]].forEach((q,i)=>{const l=bake(q.flatMap((s,j)=>{const z=j?-.42:.42;return[[at(new T.CylinderGeometry(.12,.11,.5,10),s*.25,-.28,z),W],[at(new T.CylinderGeometry(.125,.14,.16,10),s*.25,-.56,z),B]]}),.045,g,1);l.position.y=.66;l.name='l'+i});
- const tl=bake([[rod([0,0,0],[0,-.5,-.12],.035),W],[at(sph(.09),0,-.54,-.13),B]],.04,g);tl.position.set(0,1.15,-.7);tl.name='t';void trunk;return g}
+const gCow=G(),herd=[];let pet=0,cowTag=null,cowN=-1;
+const MK=window.makeCows({T,bake,at,sph,rod,INK,GOLD});// 每頭是哪一種照 O.cw，樣子在 cows.js
 // 找下一個吃草的地方：挑離其他牛最遠的，才不會擠在一起。位置記成草皮的比例，換畫面大小也不會跑出去
-const px=c=>[c.g0[0]*L.lawn.w,c.g0[1]*L.lawn.d],graze=c=>{let b=-1,g=[0,0];for(let k=0;k<12;k++){const q=c.g0=[R(-1,1),R(-1,1)],[x,z]=px(c),m=Math.min(9,...herd.filter(o=>o!==c).map(o=>{const[a,e]=px(o);return Math.hypot(a-x,e-z)}));if(m>b){b=m;g=q}}c.g0=g;c.wait=R(3,7)};
-function mkCows(n){cowN=n;for(const c of herd)c.m.removeFromParent();herd.length=0;clear(cowTag);cowTag=null;tmpl||=cowM();for(let i=0;i<Math.min(n,COWS);i++){const m=tmpl.clone();m.scale.setScalar(COW);gCow.add(m);const c={m,hd:m.getObjectByName('h'),l:[m.getObjectByName('l0'),m.getObjectByName('l1')],tl:m.getObjectByName('t'),x:0,z:0,r:R(-3,3),g0:[0,0],wait:0,run:0,eat:0,moo:-9,i,ph:R(0,6)};herd.push(c);graze(c);[c.x,c.z]=px(c)}
+const px=c=>{const e=L.fence?.45:0,/* 有圍欄就離左邊和後面遠一點，頭才不會穿出去 */f=c.fd&&feed().find(q=>q[0]===c.fd);return f?[f[1],f[2]]:[c.g0[0]*(L.lawn.w-e)+e,c.g0[1]*(L.lawn.d-e)*(feed().length?.65:1)+(feed().length?(L.lawn.d-e)*.35:0)+e]},graze=c=>{c.fd='';if(Math.random()<FEED){const f=feed().filter(q=>!herd.some(o=>o.fd===q[0]));if(f.length){c.fd=f[Math.random()*f.length|0][0];c.wait=R(...MEAL);return}}let b=-1,g=[0,0];for(let k=0;k<12;k++){const q=c.g0=[R(-1,1),R(-1,1)],[x,z]=px(c),m=Math.min(9,...herd.filter(o=>o!==c).map(o=>{const[a,e]=px(o);return Math.hypot(a-x,e-z)}));if(m>b){b=m;g=q}}c.g0=g;c.wait=R(3,7)};
+const cowKey=()=>(O.cow||0)+':'+(O.cw||[]);
+function mkCows(n){cowN=cowKey();for(const c of herd)c.m.removeFromParent();herd.length=0;clear(cowTag);cowTag=null;/* 畫不下的時候留最新的 */const i0=Math.max(0,n-COWS);for(let i=0;i<Math.min(n,COWS);i++){const kd=O.cw?.[i0+i]||0,m=MK.make(kd);m.scale.setScalar(COW);gCow.add(m);const c={m,nm:MK.name(kd),hd:m.getObjectByName('h'),l:[m.getObjectByName('l0'),m.getObjectByName('l1')],tl:m.getObjectByName('t'),x:0,z:0,r:R(-3,3),g0:[0,0],wait:0,run:0,eat:0,moo:-9,i,ph:R(0,6)};herd.push(c);graze(c);[c.x,c.z]=px(c)}
  if(n>COWS)cowTag=board(gCow,`共 ${n} 頭`,0,0,0)}
-function cows(show){const n=O.cow||0;if(n!==cowN||font!==O.font&&n>COWS)mkCows(n);gCow.visible=show&&n>0;if(!gCow.visible)return;gCow.position.set(L.lawn.x,.03,L.lawn.z);cowTag?.position.set(-L.lawn.w*.5,0,L.lawn.d+.5);
- herd.forEach((c,i)=>{const p=px(c),dx=p[0]-c.x,dz=p[1]-c.z,d=Math.hypot(dx,dz);let v=0,fc=c.r;c.run-=dt;if(d>.04){v=Math.min(c.run>0?3.4:.7,d/Math.max(dt,.001));c.x+=dx/d*v*dt;c.z+=dz/d*v*dt;if(d>.15)fc=Math.atan2(dx,dz)}else{c.run=0;if((c.wait-=dt)<0)graze(c)}
-  let a=fc-c.r;a=Math.atan2(Math.sin(a),Math.cos(a));c.r+=a*(1-Math.exp(-dt*6));c.ph+=dt*(3+v*4);const wk=cl(v,0,1),mo=cl(1-(t-c.moo)/1.1,0,1),eat=!v&&!mo&&c.wait<6.2?1:0;c.eat+=(eat-c.eat)*(1-Math.exp(-dt*4));
+function cows(show){const n=O.cow||0;if(cowKey()!==cowN||font!==O.font&&n>COWS)mkCows(n);gCow.visible=show&&n>0;if(!gCow.visible)return;gCow.position.set(L.lawn.x,.03,L.lawn.z);cowTag?.position.set(-L.lawn.w*.5,0,L.lawn.d+.5);
+ herd.forEach((c,i)=>{const p=px(c),dx=p[0]-c.x,dz=p[1]-c.z,d=Math.hypot(dx,dz);let v=0,fc=c.r;c.run-=dt;if(d>.04){v=Math.min(c.run>0?3.4:.7,d/Math.max(dt,.001));c.x+=dx/d*v*dt;c.z+=dz/d*v*dt;if(d>.15)fc=Math.atan2(dx,dz)}else{c.run=0;if(c.fd)fc=Math.PI;if((c.wait-=dt)<0)graze(c)}
+  let a=fc-c.r;a=Math.atan2(Math.sin(a),Math.cos(a));c.r+=a*(1-Math.exp(-dt*6));c.ph+=dt*(3+v*4);const wk=cl(v,0,1),mo=cl(1-(t-c.moo)/1.1,0,1),eat=!v&&!mo&&(c.fd||c.wait<6.2)?c.fd?.62:1:0;c.eat+=(eat-c.eat)*(1-Math.exp(-dt*4));
   c.m.position.set(c.x,Math.abs(Math.sin(c.ph))*.05*wk,c.z);c.m.rotation.set(0,c.r,Math.sin(t*22)*.05*mo);c.l.forEach((l,j)=>l.rotation.x=Math.sin(c.ph+j*Math.PI)*.45*wk);
   c.hd.rotation.set(c.eat*(.95+Math.sin(t*7+i)*.09)-mo*.55,0,0);c.hd.position.y=1.18-c.eat*.34;c.tl.rotation.set(-.15,0,Math.sin(t*3+i*2)*.5)})}
-function pokeCow(){herd.forEach((c,i)=>c.moo=t+i*.12);moo()}
+function pokeCow(c){pet=c;herd.forEach((c,i)=>c.moo=t+i*.12);moo()}
 // 給狗用的：追哪一頭。狗靠近就跑開。畫面看不到牛的時候不追，狗才不會跑不見
 const cowOn=()=>gCow.visible&&(L.ls||L.pan>3),prey=()=>{const c=herd[chaseI%herd.length];return c&&[L.lawn.x+c.x,L.lawn.z+c.z]};let chaseI=0;
 function scare(){const c=herd[chaseI%herd.length];if(!c||c.run>0)return;graze(c);c.run=3;c.moo=t;if(Math.random()<.4)moo()}
@@ -124,11 +124,11 @@ function bus(show){const run=O.run||0,k=run>1?Math.min(BUSES,run-1):0,key=k+'_'+
 
 /* ==================== 每格畫一次、點擊 ==================== */
 /* o 是拿過幾個（house.js 的 gifts()），c 是 {me:[x,z], lot, dog, pool, show} */
-function draw(o,c){t=X.time();dt=cl(t-last,0,.1);last=t;O={...o,font:c.font};Object.assign(L,c.lot);L.pan=c.pan;if(!c.show){hoopT=-1;job=null;who='';busT=-1}else turn();rings(c,c.show);cows(c.show);digs(c.show);bus(c.show);font=c.font}
+function draw(o,c){t=X.time();dt=cl(t-last,0,.1);last=t;O={...o,font:c.font};Object.assign(L,c.lot);L.pan=c.pan;L.fence=c.fence;if(!c.show){hoopT=-1;job=null;who='';busT=-1}else turn();rings(c,c.show);cows(c.show||c.ranch);digs(c.show);bus(c.show);font=c.font}
 /* 點到哪一個，回傳名字。at 把場景裡的位置換成畫面座標和一公尺幾個像素 */
 function tap(x,y,at){const In=(px,pz,w,h,lo=.3)=>{const[a,b,s]=at(px,0,pz);return Math.abs(x-a)<Math.max(22,w*s)&&y<b+Math.max(10,lo*s)&&y>b-Math.max(40,h*s)};
  if(gBus.visible&&BS.some(b=>In(b.g.position.x,L.lane,1.7,2.7))){X.cheer(1);poked=t;return'bus'}
- if(gCow.visible&&herd.some(c=>{const[a,b,s]=at(L.lawn.x+c.x,.7*COW,L.lawn.z+c.z);return Math.hypot(x-a,y-b)<Math.max(24,s*.85*COW)})){poked=t;pokeCow();return'cow'}
+ if(gCow.visible){let m=1,q=null;for(const c of herd){const[a,b,s]=at(L.lawn.x+c.x,.7*COW,L.lawn.z+c.z),d=Math.hypot(x-a,y-b)/Math.max(24,s*.85*COW);if(d<m)m=d,q=c}if(q){poked=t;pokeCow(q);return'cow'}}
  if(gDig.visible&&(In(L.x-DX(),L.z,1.2,.5,1)||EX.some((q,i)=>In(L.x-DX()+EXAT[i][0]*L.gs,L.z+EXAT[i][1]*L.gs,1.05,2)))){poked=t;if(ready()&&hoopT<0)pokeDig();return'dig'}
  if(hoop.visible&&hoopT<0&&In(.2,.55,.9,1.9)){if(!job){hoopT=t;sfx('throw')}return'hoop'}
  if(post.visible&&In(post.position.x,post.position.z,.5,1.8))return'ring';
@@ -137,7 +137,7 @@ function tap(x,y,at){const In=(px,pz,w,h,lo=.3)=>{const[a,b,s]=at(px,0,pz);retur
  return''}
 return{draw,tap,man,hold,roof,stackN,collar,busy,
  // 給狗用的：有沒有牛可以追、追誰、嚇牠一下、有沒有人在泡溫泉
- cowOn,prey,scare,pickCow(){chaseI=Math.random()*9|0},spa:()=>job?.k==='soak'||job?.k==='go'&&O.dig>2?[L.x-DX()-.5*L.gs,L.z+.12]:null,
+ pet:()=>pet?.nm||'',cowOn,prey,scare,feed(f){feed=f},pickCow(){chaseI=Math.random()*9|0},spa:()=>job?.k==='soak'||job?.k==='go'&&O.dig>2?[L.x-DX()-.5*L.gs,L.z+.12]:null,
  walls:()=>gDig.visible?[[L.x-DX(),L.z,1.6,1.6],...EX.map((_,i)=>[L.x-DX()+EXAT[i][0]*L.gs,L.z+EXAT[i][1]*L.gs,1.5,1.5])]:[],
  // 測試用：直接換到哪一組
  go(k){go(k)},get who(){return who}}};
