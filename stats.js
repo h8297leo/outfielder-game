@@ -92,5 +92,7 @@ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 // 點別隊：那一隊的打者和投手
 function team(t){const a=O;kind='bat';key='avg';dir=1;own=true;O={...a,sw:0,title:t.n+(a.sw?a===a.sw[1]?'　季後賽':'　例行賽':''),teams:[{...t,me:1}],back:'回全聯盟',close(){O=a;own=false;kind='team';key='pct';render()}};render()}
 function open(o,k){O=o;if(o.po){const q={...o,...o.po};o.sw=q.sw=[o,q];if(o.po.on)O=q}who=null;kind=k||'bat';key=cols()[0].k;dir=1;own=false;render();show('stats');el.scrollTop=0}
-return{add,v,even,F,G,T,open,ip,r3,r2,BR,FK,KING,riot,fold,starH,tree,poTm,poNeed};
+/* 年度 MVP 裡投球算幾分：局數、失分、三振、勝投、救援。賽季和生涯共用，丟分多的不會倒扣打擊 */
+const pitV=(ip=0,ra=0,k=0,w=0,sv=0)=>Math.max(0,ip*1.5-ra*2)+k+w*3+sv*2;
+return{pitV,add,v,even,F,G,T,open,ip,r3,r2,BR,FK,KING,riot,fold,starH,tree,poTm,poNeed};
 };
