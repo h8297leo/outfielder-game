@@ -26,7 +26,7 @@ tail.position.set(0,.3,-.16);S.add(G);
 
 const q={x:HOME[0],z:HOME[1],r:.4,k:'sit',t:0,on:0,ph:0,v:0,way:[],in:0,sit:1,lie:0,snf:0,hop:0};let last=0;
 /* 會擋路的東西：狗屋、游泳池、銅像、人。每個是中心和半徑（已經加上狗的寬度） */
-const walls=(y,P)=>[[-3.1,2,1.1,1.05],...y.pool?[[-3.6,5.4,2.5,1.75]]:[],...y.statue?[[2.85,3,1.35,1.35]]:[],...bk.any()?[[...bk.SPOT,1.9,1.5]]:[],...gf.walls(),...P.map(([x,z])=>[x,z,.75,.75])];
+const walls=(y,P)=>[[-3.1,2,1.1,1.05],...y.pool?[[-3.6,5.4,2.5,1.75]]:[],...y.statue?[[2.85,3,1.35,1.35]]:[],...y.stall?[[1,1.75,1.6,1]]:[],...bk.any()?[[...bk.SPOT,1.9,1.5]]:[],...gf.walls(),...P.map(([x,z])=>[x,z,.75,.75])];
 const hit=(x,z,O)=>O.some(([a,b,w,h])=>((x-a)/w)**2+((z-b)/h)**2<1);
 // 直直走過去會不會撞到。一開始就站在裡面的話，只看後半段，才走得出來
 const clear=(x,z,O,a=q.x,b=q.z)=>{const n=Math.ceil(Math.hypot(x-a,z-b)/.25)||1;for(let i=hit(a,b,O)?n>>1:1;i<=n;i++)if(hit(a+(x-a)*i/n,b+(z-b)*i/n,O))return false;return true};
@@ -70,4 +70,4 @@ function draw(y,P,cam,near,hey){G.visible=!!y.dog;if(!y.dog){drop();q.k='sit';q.
  const wag=(q.k==='com'||hey?15:7),w=(1-q.lie)*(q.snf>.5?.35:.6);q.wg=(q.wg||0)+dt*wag;tail.rotation.set(-.45-.5*q.sit-.8*q.lie,0,Math.sin(q.wg)*w);
  const bl=q.lie>.6||t%3.7<.12?.15:1;for(const o of eyes)o.scale.y=bl;
  return q.lie>.8&&[q.x,q.z+.5]}// 睡著時回傳頭在哪裡，畫 Z 用
-return{draw,q}};
+return{draw,q,head}};

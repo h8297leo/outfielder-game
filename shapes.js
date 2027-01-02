@@ -66,4 +66,5 @@ return{GLOVE,BAT,BALL,
  ball(G,k){k=BALL[k]?k:'';swap(G,k&&'o'+k,()=>BALL[k](),.0045)},
  // 家門口的人物比較胖，球具也放大。回傳零件，沒有造型就回傳 null
  bodyGlove(k){const q=GLOVE[k],s=q?.up?1.05:1.2;return q?q.P().map(([g,...x])=>[g.translate(0,q.up||0,0).scale(s,s,s),...x]):null},
+ bodyBall(k){const s=.1/BR;return BALL[k]?BALL[k]().map(([g,...x])=>[g.scale(s,s,s),...x]):null},
  bodyBat(k,y=1){return BAT[k]?BAT[k]().map(([g,...x])=>[g.scale(1.75,y,1.75),...x]):null}}};

@@ -20,8 +20,8 @@ const LIST=[
  // 招牌動作：點自己、贏球和打贏架的時候會做
  ['thumb','比讚',40,'','sig'],['hop','握拳跳',80,'','sig'],['sky','手指天空',120,'','sig'],['flex','秀肌肉',180,'','sig'],['dance','左右搖擺',250,'','sig'],['spin','原地轉圈',350,'','sig'],['toss2','甩棒',600,'','sig'],['flip','後空翻',1200,'','sig']];
 // 打扮自己的分頁：代號、名字、裡面有哪幾格。free 是一開始就有、不用錢的那個
-const TABS=[['act','動作',['stand','sig']],['hd','頭上',['cap','head']],['fc','臉上',['shades','paint']],['bd','身上',['neck','back']],['hd2','手上',['hold']],['hf','手腳',['wrist','shoe']]];
-const SLOT={stand:['平常站著','輕鬆站'],sig:['招牌動作（點自己、贏球時會做）','揮手'],cap:['球帽','戴球帽'],head:['頭上的裝飾','不戴裝飾'],shades:['眼睛'],paint:['臉上彩繪'],hold:['手上拿的','空手'],neck:['脖子'],back:['背後'],wrist:['手腕'],shoe:['球鞋']};
+const TABS=[['act','動作',['stand','sig']],['hd','頭上',['cap','head']],['fc','臉上',['shades','paint']],['bd','身上',['neck','back']],['hd2','手上',['hold']],['hf','手腳',['wrist','shoe']],['gr','球具',['bat','glove','ball','chair']]];
+const SLOT={stand:['平常站著','輕鬆站'],sig:['招牌動作（點自己、贏球時會做）','揮手'],cap:['球帽','戴球帽'],head:['頭上的裝飾','不戴裝飾'],shades:['眼睛'],paint:['臉上彩繪'],hold:['手上拿的','空手'],neck:['脖子'],back:['背後'],wrist:['手腕'],shoe:['球鞋'],bat:['球棒','原本的球棒'],glove:['手套','原本的手套'],ball:['比賽用球（只是樣子不同）','原本的球'],chair:['休息室的座位','普通板凳']};
 const BY=Object.fromEntries(LIST.map(x=>[x[0],x]));
 
 /* ==================== 2D：臉上，256×256 的格子，3D 的臉也用這張 ==================== */
@@ -73,7 +73,7 @@ const HOLD={hbat:{m:'hand',R:[[20,206],[26,222]],r:[.12,0,2.95]},hstick:{m:'two'
 function carry(o,id,sig,t){const h=HOLD[id];if(!h||o.it)return o;o.hold=id;if(h.m==='top'){if(!o.rot)o.L=o.R=[[32,136],[13,70]];o.f=o.fr=0;return o}if(sig){o.hang=1;return o}
  if(h.m==='hug'){o.L=[[20,214],[-4,214]];o.R=[[20,214],[-5,214]];o.f=1;o.z2=.15}else if(h.m==='two'){const a=sin(t*6)*9;o.L=[[24,204],[22+a,172]];o.R=[[24,204],[22+a,172]];o.f=0}else{if(o.f)o.L=REST;o.R=h.R;o.f=0;o.fr=h.fr}return o}
 // 一個東西的形狀，原點是手掌（頂在頭上的是頭頂）。two 的左右手顏色不同
-function held(id,T,sweep,sph,at,c,bat,s=1){const cyl=(a,b,h,n=14,...x)=>new T.CylinderGeometry(a,b,h,n,...x),box=(x,y,z)=>new T.BoxGeometry(x,y,z);switch(id){
+function held(id,T,sweep,sph,at,c,bat,s=1){const cyl=(a,b,h,n=14,...x)=>new T.CylinderGeometry(a,b,h,n,...x),box=(x,y,z)=>new T.BoxGeometry(x,y,z);if(HOLD[id].P)return HOLD[id].P(sph,at);/* 送對象的禮物，在 sweet.js */switch(id){
  case'hbat':return[[sweep([[0,-.1,0],[0,.2,0],[0,.78,0]],[.045,.1],.1,{n:12,m:12}),bat[0]],[at(sph(.065).scale(1,.6,1),0,-.11,0),bat[1]]];
  case'hstick':return[[sweep([[0,-.12,0],[0,.3,0],[0,.72,0]],.1,.1,{n:8,m:10}),s<0?'#3f8fe8':'#ff5a45'],[at(cyl(.106,.106,.07),0,.36,0),'#fffdf2']];
  case'hball':{const B=[[-.11,-.17,.13],[.11,-.17,.13],[0,-.17,-.09],[0,-.07,.06]];return[[at(cyl(.25,.19,.36),0,-.4,.03),'#3f8fe8'],[at(cyl(.262,.262,.06),0,-.24,.03),'#fffdf2'],[sweep([[-.23,-.22,.03],[-.17,-.03,.03],[0,.02,.03],[.17,-.03,.03],[.23,-.22,.03]],.022,.022,{n:10,m:6}),'#56636f'],...B.map(([x,y,z])=>[at(sph(.11),x,y,z),'#ffffff']),...B.flatMap(([x,y,z])=>[-1,1].map(s=>[at(new T.TorusGeometry(.075,.011,6,18).rotateY(s*1.05),x+s*.07,y,z+.045),'#e8402f',1]))]}
