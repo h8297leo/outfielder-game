@@ -288,10 +288,16 @@ function why(){const z=Z(),p=lastPf(),bro=mates().filter(m=>m.f>=4).length,foe=m
   [foe?0:bro?2:1,'人緣',foe?'有 '+foe+' 個隊友不想跟你同隊，請他們喝飲料':bro?'好兄弟會幫你說話':'沒有人討厭你'],[ej>3?0:ej?1:2,'鬧事',ej>3?'被驅逐 '+ej+' 次，老闆很頭痛':ej?'被驅逐過 '+ej+' 次':'很乖']]}
 const pre=(lab=1)=>{const n=Z().T.filter((_,i)=>want(i)>0).length;return n>3?'照現在看，很多隊都要你':n?'照現在看，只剩 '+n+' 隊還有興趣':'照現在看，沒有球隊會續約！'};
 const pays=(i,p)=>cl(Math.round((CFG.pay.base+Math.pow(p,CFG.pay.pw)*CFG.pay.k)*(.7+Z().ts[i].r*.4)/10)*10,60,CFG.top);
-function offers(){const z=Z(),old=z.age+1>=CFG.old,p=lastPf(),ok=i=>!old||want(i)>0,L=[],I=z.T.map((_,i)=>i).filter(i=>i!==mi()&&ok(i)),put=(i,t)=>{if(i!==undefined&&!L.some(x=>x.i===i))L.push({i,sal:pays(i,p),t})};
-  if(ok(mi())&&(old||z.trust>=16||p>=40))put(mi(),'留下來，跟大家再拚幾年');const rich=I.slice().sort((a,b)=>(z.ts[b].r-z.ts[b].s*.8)-(z.ts[a].r-z.ts[a].s*.8));put(rich[z.py%2]??rich[0],'錢很多，戰績很慘，老闆自己也打第四棒');
-  const S=I.slice().sort((a,b)=>z.ts[b].s-z.ts[a].s),b=S.find(i=>ros(i).some(n=>z.fe[n]?.bro));put(b??S[z.py%2]??S[0],b!==undefined?'你的好兄弟'+ros(b).find(n=>z.fe[n]?.bro)+'在這裡，球隊很強':'很強，但是很省，便當沒有雞腿');
+// 開價那一行的介紹，照今年的戰績挑：[戰績好, 普通, 很慘]
+const OFR={rich:['錢很多，戰績也很好，老闆笑到合不攏嘴','錢很多，戰績普通，老闆很想自己上去代打','錢很多，戰績很慘，老闆自己也打第四棒'],save:['很強，但是很省，便當沒有雞腿','戰績普通，也很省，便當沒有雞腿','戰績很慘，也很省，便當只有白飯'],bro:['球隊很強','戰績普通','戰績很慘'],
+  more:[['戰績很好，老闆說就差你一個','今年很會贏球，置物櫃已經先寫上你的名字','戰績很好，只是休息室有一點擠'],['戰績普通，想靠你多賣幾張票','不好也不壞，總教練說你來就會變好','戰績普通，但是球場旁邊的滷肉飯很好吃'],['戰績很慘，很需要你','今年一直輸，球迷都帶枕頭來看球','戰績很慘，老闆說輸球可以，打架不能輸']]};
+const recN=i=>{const r=Z().rec[i],n=r.w+r.l,p=n?r.w/n:.5;return p>=.57?0:p>=.43?1:2};
+// 誰來開價。n 是 FA 市場至少要有幾隊（包含原球隊）
+function offers(n=0){const z=Z(),old=z.age+1>=CFG.old,p=lastPf(),ok=i=>!old||want(i)>0,L=[],I=z.T.map((_,i)=>i).filter(i=>i!==mi()&&ok(i)),put=(i,t)=>{if(i!==undefined&&!L.some(x=>x.i===i))L.push({i,sal:pays(i,p),t})};
+  if(ok(mi())&&(old||z.trust>=16||p>=40))put(mi(),'留下來，跟大家再拚幾年');const rich=I.slice().sort((a,b)=>(z.ts[b].r-z.ts[b].s*.8)-(z.ts[a].r-z.ts[a].s*.8));const ri=rich[z.py%2]??rich[0];if(ri!==undefined)put(ri,OFR.rich[recN(ri)]);
+  const S=I.slice().sort((a,b)=>z.ts[b].s-z.ts[a].s),b=S.find(i=>ros(i).some(n=>z.fe[n]?.bro)),si=b??S[z.py%2]??S[0];if(si!==undefined)put(si,b!==undefined?'你的好兄弟'+ros(b).find(n=>z.fe[n]?.bro)+'在這裡，'+OFR.bro[recN(b)]:OFR.save[recN(si)]);
   if(old&&brawls()>3){const b=I.find(i=>fans().includes(i)&&!L.some(x=>x.i===i));put(b,'老闆最愛看打架，板凳第一個位子留給你')}
+  for(const i of K.shuf(I.filter(i=>!L.some(x=>x.i===i)))){if(L.length>=n)break;put(i,OFR.more[recN(i)].find(t=>!L.some(x=>x.t===t)))}
   for(const x of L){const f=ros(x.i).find(n=>z.fe[n]?.foe);if(f&&x.i!==mi())x.t+='。小心，死對頭'+f+'也在'}return L}
 // 季後一步一步來：退休年齡、合約、交易消息、特訓
 function next(){const z=Z();if(z.age>=CFG.max)return retire('age');z.slot=z.help.box===z.py?1:0;z.ph='off';z.ask=z.age>=38&&lastPf()<34?1:0;LV.offS();
