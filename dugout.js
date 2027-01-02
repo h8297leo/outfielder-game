@@ -169,8 +169,8 @@ const bangs=[];for(let i=0;i<17;i++){const s=new T.Sprite(M.bang);s.visible=fals
 const frame=new T.Group(),fans=[];root.add(frame);bake([[new T.BoxGeometry(9,.42,.1),'#1b4f9c'],[at(new T.BoxGeometry(9,.07,.12),0,-.24,0),'#ffd23e']],.012,frame).position.set(0,1.12,-1);const rail=bake([[new T.CylinderGeometry(.035,.035,9,8).rotateZ(Math.PI/2),'#ffd23e'],...[-3,-2,-1,0,1,2,3].map(i=>[at(new T.CylinderGeometry(.022,.022,1,8),i*.55+.27,-.5,0),'#ffd23e'])],.01,frame);
 for(let i=0;i<4;i++){const g=bake([[sph(.17),i%2?'#c98f62':'#ffcfa3'],[at(sph(.182,0,7,0,1.6),0,.01,0),'#1d62d8'],[at(sph(.02),0,.19,0),'#1d62d8'],[sweep([[0,-.1,0],[0,-.5,0]],[.13,.26],.16,{n:6,m:10}),'#ffffff']],.012,frame);fans.push(g)}
 
-// 生涯買的座位（X.mo.chair，造型在 chairs.js）：取代最右邊那個隊友，那是你的位置。只在休息室往外看的畫面出現，打架時收起來
-const SQ=new T.Quaternion().setFromEuler(new T.Euler(.32,-.5,0)),seat=new T.Group();seat.visible=false;root.add(seat);
+// 生涯買的座位（X.mo.chair，造型在 chairs.js）：取代最右邊那個隊友，那是你的位置，跟隊友一樣面向球場，所以看到的是椅背。只在休息室往外看的畫面出現，打架時收起來
+const SQ=new T.Quaternion().setFromEuler(new T.Euler(.32,Math.PI-.5,0,'XYZ')),seat=new T.Group();seat.visible=false;root.add(seat);
 
 /* ==================== 鏡頭 ==================== */
 const DUG=[-17,4],cf={x:0,y:14,z:1.4,w:7},cw={...cf};let view='dug',snapC=1,over01=0,shake=0;
