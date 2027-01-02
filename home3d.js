@@ -1,6 +1,6 @@
 /* 家門口的 3D 場景：房子、車庫、車、院子、學校、球場，跟比賽裡的人物同一種粗線卡通。由 house.js 建立，要畫什麼也由它決定。
    自己一個場景，不動到球場。單位是公尺，x 往右，y 往上，z 往玩家 */
-window.makeHome3D=function({K,X,WALL,ROOF,BIKE}){
+window.makeHome3D=function({K,X,WALL,ROOF,BIKE,PAL}){
 const{T,ren,bake,at,sph,tex,flat,dome,cl}=X,{INK}=K,Z=()=>K.Z;
 let S=null,cam,gH,gG,gY,gC,kH='',kG='',kY='',kC='',top=5,cur=null,chr=null,szK='',font=0;
 const box=(w,h,d,x,y,z)=>at(new T.BoxGeometry(w,h,d),x,y,z),cyl=(r,h,x,y,z,r2=r,n=16)=>at(new T.CylinderGeometry(r2,r,h,n),x,y,z),
@@ -50,18 +50,19 @@ function mkGarage(o){const c=WALL[o.wc][1],r=ROOF[o.rc][1],wh='#fffdf2';wipe(gG)
   // 牆上的工具架、輪胎和球棒
   [box(2,.12,.4,x-.6,1.95,-4.4),'#b0602f'],[box(.4,.4,.3,x-1.2,2.2,-4.4),'#ff5a45'],[box(.3,.55,.3,x-.6,2.28,-4.4),'#ffd23e'],[at(new T.TorusGeometry(.36,.14,8,18),x+1.35,2,-4.4),'#2a323c'],[rod([x+1.75,.1,-3.6],[x+1.95,1.4,-4.3],.07),'#e0b070']],LW*.85,gG,1);
  const no=Z().me.no,m=sign(.95,.95,(g,W)=>{g.fillStyle='#fffdf2';g.strokeStyle=INK;g.lineWidth=16;g.beginPath();g.arc(W/2,W/2,W/2-12,0,7);g.fill();g.stroke();g.font='900 128px Huninn,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=INK;g.fillText(no,W/2,W/2+8)});m.position.set(x,3.02,.64);gG.add(m)}
-/* 車子：車頭朝 +z。bake 出來的群組，r 是停的角度 */
+/* 車子：車頭朝 +z。bake 出來的群組，r 是停的角度。cc 是玩家換的顏色，沒換就用原本的 */
+const cc=(o,k,c)=>PAL[o.cc?.[k]]?.[1]||c;
 const CARS={
  bike:o=>{const c=BIKE[o.bk][1],w=.62,P=[];for(const z of[-.85,.85])P.push([at(new T.TorusGeometry(w-.05,.075,8,26).rotateY(Math.PI/2),0,w,z),'#2a323c'],[at(new T.CylinderGeometry(.09,.09,.16,10).rotateZ(Math.PI/2),0,w,z),'#dfe7ec'],...[0,1,2].map(i=>{const a=i*Math.PI/3,s=Math.sin(a)*.54,k=Math.cos(a)*.54;return[rod([0,w-s,z-k],[0,w+s,z+k],.014),'#b9c6cf',1]}));
   const A=[0,w,-.85],B=[0,.58,-.1],C=[0,1.36,-.32],D=[0,1.34,.52],E=[0,w,.85];for(const[a,b]of[[A,B],[A,C],[B,C],[C,D],[B,D]])P.push([rod(a,b,.055),c]);P.push([rod(D,E,.05),'#dfe7ec'],[rod(D,[0,1.68,.46],.045),'#dfe7ec'],[rod([-.42,1.7,.36],[.42,1.7,.36],.045),INK],[box(.3,.13,.5,0,1.5,-.38),INK],[box(.5,.36,.4,0,1.3,.92),'#d9a35c'],[at(sph(.13),-.1,1.52,.9),'#ffffff'],[rod([.12,1.4,.95],[.2,2.15,.75],.05),'#e0b070']);return P},
- car1:()=>[...wheel(0,.42,-.85,.42,.24),...wheel(0,.42,.95,.42,.24),[side([[-1.15,.6],[-1.2,1.05],[-.2,1.12],[.05,.62],[.45,.55],[.78,1.55],[.95,1.5],[.85,.45],[-.2,.4]],.62),'#36b0a0'],[at(sph(.3).scale(1,.35,1.7),0,1.2,-.62),INK],[at(sph(.2),0,1.5,.95),'#fff6b8'],[rod([-.45,1.75,.72],[.45,1.75,.72],.05),INK],[at(sph(.34).scale(1,.9,1),0,1.55,-.65),'#ff5a45']],
- car2:()=>car('#8fb7c9',{patch:'#d98b5a'}),
- car4:()=>[...axle(.42),[side([[-1.75,.45],[-1.8,1],[-1.1,1.12],[.5,1.1],[1.6,.98],[1.75,.5]],2.1),'#ff7f6b'],[box(1.7,.35,1.5,0,1.1,-.35),'#fff3dc'],[box(1.6,.75,.28,0,1.35,-1),'#fff3dc'],[at(poly([[-.9,0],[.9,0],[.78,.6],[-.78,.6]],.08).rotateX(-.35),0,1.1,.5),'#bfe9fb'],[at(new T.TorusGeometry(.2,.04,6,16).rotateX(-.4),-.42,1.4,.18),INK],...lamps(.8,1.7)],
- car5:()=>[...axle(.45,-1.25,1.35),[side([[-2.1,.45],[-2.1,2.75],[1.05,2.75],[1.25,2],[2,1.45],[2.05,.45]],2.2),'#fffdf2'],[side([[-2.13,.95],[-2.13,1.3],[1.99,1.3],[2.08,.95]],2.24,.02),'#ff9d2e',1],[at(poly([[-.88,0],[.88,0],[.8,.62],[-.8,.62]],.1).rotateX(-.75),0,1.5,1.88),'#8fd4f5'],[side([[-1.7,1.6],[-1.7,2.3],[-.6,2.3],[-.6,1.6]],2.28,.02),'#8fd4f5',1],[box(1.9,.22,1.6,0,2.92,-.6),'#8ea1ae'],...lamps(.85,2.08)],
- car6:()=>[...axle(.42),[side([[-1.95,.4],[-2,1],[-1.2,1.05],[-.5,1.5],[.25,1.48],[.95,.95],[2.05,.62],[2.1,.35]],2.15),'#e8281c'],[at(poly([[-.85,0],[.85,0],[.68,.7],[-.68,.7]],.08).rotateX(-.92),0,.98,.93),'#26313c'],[side([[-.75,1.08],[-.4,1.38],[.2,1.36],[.6,1.05]],2.2,.02),'#26313c',1],[box(2.2,.1,.45,0,1.55,-1.85),'#26313c'],...[-.75,.75].map(x=>[box(.1,.5,.2,x,1.28,-1.85),'#26313c']),[box(.5,.05,1.3,0,.94,1.35).rotateX(0),'#ffd23e',1],...lamps(.72,1.95,.13)],
- car3:()=>{const k=K.kit(),P=[...axle(.5,-1.5,1.6),[side([[-2.7,.45],[-2.7,2.8],[2.55,2.8],[2.75,2.4],[2.8,.45]],2.4,.12),k.cap],[box(2,1.05,.12,0,2,2.82),'#bfe9fb'],[box(1.7,.3,.14,0,2.68,2.66),'#ffd23e'],...lamps(.85,2.86)];for(let i=0;i<4;i++)P.push([box(2.5,.75,.95,0,2.05,-2+i*1.18),'#bfe9fb',1]);P.push([box(2.47,.2,5.2,0,1.25,.05),'#fffdf2',1]);return P}};
+ car1:o=>[...wheel(0,.42,-.85,.42,.24),...wheel(0,.42,.95,.42,.24),[side([[-1.15,.6],[-1.2,1.05],[-.2,1.12],[.05,.62],[.45,.55],[.78,1.55],[.95,1.5],[.85,.45],[-.2,.4]],.62),cc(o,'car1','#36b0a0')],[at(sph(.3).scale(1,.35,1.7),0,1.2,-.62),INK],[at(sph(.2),0,1.5,.95),'#fff6b8'],[rod([-.45,1.75,.72],[.45,1.75,.72],.05),INK],[at(sph(.34).scale(1,.9,1),0,1.55,-.65),'#ff5a45']],
+ car2:o=>car(cc(o,'car2','#8fb7c9'),{patch:'#d98b5a'}),
+ car4:o=>[...axle(.42),[side([[-1.75,.45],[-1.8,1],[-1.1,1.12],[.5,1.1],[1.6,.98],[1.75,.5]],2.1),cc(o,'car4','#ff7f6b')],[box(1.7,.35,1.5,0,1.1,-.35),'#fff3dc'],[box(1.6,.75,.28,0,1.35,-1),'#fff3dc'],[at(poly([[-.9,0],[.9,0],[.78,.6],[-.78,.6]],.08).rotateX(-.35),0,1.1,.5),'#bfe9fb'],[at(new T.TorusGeometry(.2,.04,6,16).rotateX(-.4),-.42,1.4,.18),INK],...lamps(.8,1.7)],
+ car5:o=>[...axle(.45,-1.25,1.35),[side([[-2.1,.45],[-2.1,2.75],[1.05,2.75],[1.25,2],[2,1.45],[2.05,.45]],2.2),cc(o,'car5','#fffdf2')],[side([[-2.13,.95],[-2.13,1.3],[1.99,1.3],[2.08,.95]],2.24,.02),o.cc?.car5?'#fffdf2':'#ff9d2e',1],[at(poly([[-.88,0],[.88,0],[.8,.62],[-.8,.62]],.1).rotateX(-.75),0,1.5,1.88),'#8fd4f5'],[side([[-1.7,1.6],[-1.7,2.3],[-.6,2.3],[-.6,1.6]],2.28,.02),'#8fd4f5',1],[box(1.9,.22,1.6,0,2.92,-.6),'#8ea1ae'],...lamps(.85,2.08)],
+ car6:o=>[...axle(.42),[side([[-1.95,.4],[-2,1],[-1.2,1.05],[-.5,1.5],[.25,1.48],[.95,.95],[2.05,.62],[2.1,.35]],2.15),cc(o,'car6','#e8281c')],[at(poly([[-.85,0],[.85,0],[.68,.7],[-.68,.7]],.08).rotateX(-.92),0,1.05,1),'#26313c'],[side([[-.75,1.08],[-.4,1.38],[.2,1.36],[.6,1.05]],2.2,.02),'#26313c',1],[box(2.2,.1,.45,0,1.55,-1.85),'#26313c'],...[-.75,.75].map(x=>[box(.1,.5,.2,x,1.28,-1.85),'#26313c']),[box(.5,.05,1.3,0,.94,1.35).rotateX(0),PAL[o.cc?.car6]?.[0]==='黃色'?'#fffdf2':'#ffd23e',1],...lamps(.72,1.95,.13)],
+ car3:o=>{const c=cc(o,'car3',K.kit().cap),P=[...axle(.5,-1.5,1.6),[side([[-2.7,.45],[-2.7,2.8],[2.55,2.8],[2.75,2.4],[2.8,.45]],2.4,.12),c],[box(2,1.05,.12,0,2,2.82),'#bfe9fb'],[box(1.7,.3,.14,0,2.68,2.66),'#ffd23e'],...lamps(.85,2.86)];for(let i=0;i<4;i++)P.push([box(2.5,.75,.95,0,2.05,-2+i*1.18),'#bfe9fb',1]);P.push([box(2.47,.2,5.2,0,1.25,.05),PAL[o.cc?.car3]?.[0]==='白色'?'#ff9d2e':'#fffdf2',1]);return P}};
 const lamps=(x,z,r=.17)=>[-x,x].flatMap(q=>[[at(new T.CylinderGeometry(r,r,.12,14).rotateX(Math.PI/2),q,.85,z),'#fff6b8']]),axle=(r,a=-1.1,b=1.15)=>[-1,1].flatMap(s=>[...wheel(s*.95,r,a,r),...wheel(s*.95,r,b,r)]);
-function car(c,o){return[...axle(.42),[side([[-1.85,.45],[-1.85,1.15],[-1.5,1.2],[-1.15,1.95],[.35,1.95],[.8,1.2],[1.75,1.08],[1.85,.45]],2.1),c],[at(poly([[-.84,0],[.84,0],[.72,.62],[-.72,.62]],.08).rotateX(-.56),0,1.25,.8),'#bfe9fb'],[side([[-1.2,1.28],[-1,1.8],[.25,1.8],[.55,1.28]],2.15,.02),'#bfe9fb',1],[box(2.14,.6,.95,0,.85,-.2),o.patch,1],[box(1.9,.18,.16,0,.5,1.9),'#dfe7ec'],...lamps(.75,1.82)]}
+function car(c,o){return[...axle(.42),[side([[-1.85,.45],[-1.85,1.15],[-1.5,1.2],[-1.15,1.95],[.35,1.95],[.8,1.2],[1.75,1.08],[1.85,.45]],2.1),c],[at(poly([[-.84,0],[.84,0],[.72,.62],[-.72,.62]],.08).rotateX(-.56),0,1.29,.88),'#bfe9fb'],[side([[-1.2,1.28],[-1,1.8],[.25,1.8],[.55,1.28]],2.15,.02),'#bfe9fb',1],[box(2.14,.6,.95,0,.85,-.2),o.patch,1],[box(1.9,.18,.16,0,.5,1.9),'#dfe7ec'],...lamps(.75,1.82)]}
 const TURN={bike:1.05,car1:.75};
 function mkCars(o){wipe(gC);const ow=K.P0.garage(),m=o.car||'bike',put=(k,x,z,r)=>{const g=bake(CARS[k](o),.06,gC,1);g.position.set(x,.03,z);g.rotation.y=r;return g};put(m,6.2,m==='car3'?.6:m==='bike'?-.2:.1,TURN[m]||0);
  const L=['bike',...ow].filter(k=>k!==m&&Z().own?.[k]||k==='bike'&&k!==m);gC.n=L.length;L.forEach((k,i)=>put(k,10.3+i*2.95,k==='car3'?.6:.4,k==='bike'?1.2:TURN[k]||.12))}
@@ -74,7 +75,7 @@ function mkYard(o){wipe(gY);const P=[],y=o.yd;
  if(y.statue){const x=2.85,z=3,b='#d9a13a',S0=1.15,q=(g,c=b,k)=>P.push([g.scale(S0,S0,S0).translate(x,1,z),c,k]);P.push([box(1.7,.75,1.7,x,.38,z),'#c3cdd6'],[box(1.95,.22,1.95,x,.85,z),'#e4eaee']);q(rod([-.3,0,0],[-.14,.75,0],.15));q(rod([.34,0,.1],[.14,.75,0],.15));q(rod([0,.7,0],[0,1.35,0],.28));q(at(sph(.38),0,1.75,0));q(at(new T.SphereGeometry(.41,16,8,0,7,0,1.4),0,1.8,0),'#b9822a');q(at(new T.CylinderGeometry(.27,.27,.05,14),0,1.86,.32),'#b9822a');q(rod([-.28,1.25,0],[.32,1.45,.38],.1));q(rod([.28,1.25,0],[.42,1.5,.36],.1));q(rod([.36,1.45,.38],[.85,2.75,.1],.085),'#ffcf3a')}
  if(P.length)bake(P,.06,gY,1)}
 // 有改到的才重做。o 是 house.js 的 now()
-function sync(o){const a=[o.fl,o.rf,o.wc,o.rc,o.rf==='cap'?K.kit().l:'',font].join(),b=[o.wc,o.rc,Z().me.no,font].join(),c=JSON.stringify(o.yd),d=[o.car,o.bk,...K.P0.garage().map(k=>Z().own?.[k]?k:''),K.kit().cap].join();if(a!==kH){kH=a;mkHouse(o)}if(b!==kG){kG=b;mkGarage(o)}if(c!==kY){kY=c;mkYard(o)}if(d!==kC){kC=d;mkCars(o)}}
+function sync(o){const a=[o.fl,o.rf,o.wc,o.rc,o.rf==='cap'?K.kit().l:'',font].join(),b=[o.wc,o.rc,Z().me.no,font].join(),c=JSON.stringify(o.yd),d=[o.car,o.bk,JSON.stringify(o.cc),...K.P0.garage().map(k=>Z().own?.[k]?k:''),K.kit().cap].join();if(a!==kH){kH=a;mkHouse(o)}if(b!==kG){kG=b;mkGarage(o)}if(c!==kY){kY=c;mkYard(o)}if(d!==kC){kC=d;mkCars(o)}}
 
 /* ==================== 鏡頭：照畫面大小把房子放進按鈕中間的空位 ==================== */
 const TAN=Math.tan(20*Math.PI/180);
@@ -83,7 +84,7 @@ function shot(W,H,tab,cat,tall){const ls=W>H,low=ls&&H<=560,sw=ls?Math.min(430,W
  const home=()=>{const t0=low?H*.1:ls?H*.2:H*.27,Y0=low?H*.72:ls?H*.72:H*.66,s=Math.min((W-(ls?W*.14:14))/(ls?15:13.2),(Y0-t0)/top,H/9),sc=Math.max(s*1.5,(low?.44:ls?.36:.235)*H/2.55),Fy=H-(low?64:ls?110:118),X0=ls?W*.54:W/2,xc=ls?W*.27:W*.23,yc=cl((Fy-Y0)/(sc-s),.8,9);return{x:2.15,z:0,s,X0,Y0,yc,D:H/(2*s*TAN),ch:{x:2.15+(xc-X0)/sc,z:H/(2*s*TAN)-H/(2*sc*TAN)}}},h=home();if(!o)return h;
  const Rw=W-sw,Rt=ls?(low?52:90):74,Rb=ls?H-24:H*.5-14,fit=(x0,x1,hh,yc,z,ch)=>{const s=Math.min((Rw-24)/(x1-x0),(Rb-Rt)/hh);return{x:(x0+x1)/2,z,s,X0:Rw/2,Y0:Rb-(ls?H*.05:6),yc,D:H/(2*s*TAN),ch}};
  if(o==='me')return fit(h.ch.x-1.7,h.ch.x+1.7,tall?4.3:3.7,1.5,h.ch.z,h.ch);
- if(o==='car')return fit(3.3,gC.n?Math.min(17.5,9.3+gC.n*2.95):9.6,4.6,2.6,1,{x:3.1,z:2.4});
+ if(o==='car')return fit(3.3,cat!=='col'&&gC.n?Math.min(17.5,9.3+gC.n*2.95):9.6,4.6,2.6,1,{x:3.1,z:2.4});
  return cat==='yd'?fit(-8.6,8.6,Math.min(top,9),4.6,1,{x:1,z:4.4}):fit(-4.4,8.7,top+.4,3.4,0,{x:1.9,z:2.2})}
 /* 畫一格。who 是 [人物, 往右幾公尺] 的名單，第一個是自己。pan 是拖曳往左右看。回傳把某個人頭上的位置換成畫面座標的函式 */
 function draw(o,tab,cat,tall,pan,who,snap){if(!S)build();sync(o);const cv=ren.domElement,W=cv.clientWidth||innerWidth,H=cv.clientHeight||innerHeight,a=shot(W,H,tab,cat,tall),k=W+'x'+H;if(snap||!cur||szK!==k){szK=k;cur={...a,ch:null};chr={...a.ch}}
