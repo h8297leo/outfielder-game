@@ -24,7 +24,7 @@ const HOUSE=[
  ['wc','牆壁顏色',WALL.map(([n,c,p],i)=>[i,n,p||0,c])],
  ['rc','屋頂顏色',ROOF.map(([n,c,p],i)=>[i,n,p||0,c])],
  ['yd','院子',[['flower','花圃',30],['dog','狗和狗屋',50],['pool','游泳池',800],['statue','自己的銅像',1500]]],
- ['bp','球場',[['net','打擊籠',120],['mound','投手丘',150],['board','計分板',250],['pen','牛棚',300]]],
+ ['bp','球場',[['net','打擊籠',120],['mound','投手丘',150],['board','計分板',250]]],
  ['rn','牧場',[['trough','水槽',50],['fence','木柵欄',60]]]];
 const YD=s=>s==='yd'||s==='bp'||s==='rn';// 擺在外面、可以收起來的
 const RFN=9;
@@ -34,7 +34,7 @@ const ccOf=k=>PAL.map(([n,c],i)=>i?[k+':'+i,n,CPAINT,c]:[k+':0',CARC[k][0].call?
 const DEF={fl:1,rf:'gable',wc:0,rc:0,bk:0};
 const WX=K.WX;// 打扮自己的名單、價錢和畫法都在 wear.js
 // 正在用的顏色一律算買過，以前免費換的不會不見
-const hm=()=>{const z=Z();z.hm||={};for(const k in DEF)z.hm[k]??=DEF[k];z.hm.yd||={};z.hm.cc||={};z.hm.own||={};if(z.hm.own['yd:net'])z.hm.own['bp:net']=1;/* 以前打擊練習網放在院子那一頁 */for(const k of['wc','rc','bk'])z.hm.own[k+':'+z.hm[k]]=1;return z.hm};
+const hm=()=>{const z=Z();z.hm||={};for(const k in DEF)z.hm[k]??=DEF[k];z.hm.yd||={};z.hm.cc||={};z.hm.own||={};if(z.hm.own['yd:net'])z.hm.own['bp:net']=1;/* 以前打擊練習網放在院子那一頁 */if(z.hm.own['bp:pen']){delete z.hm.own['bp:pen'];delete z.hm.yd.pen;K.SW.pay(-300);K.save()}/* 牛棚收掉了，買過的把 300 萬退回去 */for(const k of['wc','rc','bk'])z.hm.own[k+':'+z.hm[k]]=1;return z.hm};
 const rich=()=>!!Z().T||K.HR.fam().length>0&&!(pv&&/^(bat|glove|ball|chair)$/.test(pv.s)),money=()=>K.SW.cash();// 富二代高中就能花繼承的存款，球具等進職棒再買
 
 /* ==================== 狀態 ==================== */
