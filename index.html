@@ -296,6 +296,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <script src="girl.js"></script>
 <script src="sweet.js"></script>
 <script src="heir.js"></script>
+<script src="spend.js"></script>
 <script src="pro.js"></script>
 <script src="coach.js"></script>
 <script src="words.js"></script>
@@ -912,7 +913,7 @@ function noise(...a){try{noise0(...a)}catch{}}// 聲音出錯不影響遊戲
 function noise0(f,q,v,a,d){if(!ac||opt.mute)return;const t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),o=ac.createGain();s.buffer=nz;b.type='bandpass';b.frequency.value=f;b.Q.value=q;o.gain.setValueAtTime(.0001,t);o.gain.linearRampToValueAtTime(v,t+a);o.gain.exponentialRampToValueAtTime(.0001,t+a+d);s.connect(b).connect(o).connect(ac.destination);s.start(t);s.stop(t+a+d)}
 function sfx(k){if(k==='bat'){noise(1900,3,1.6,.001,.09);noise(700,2,1,.001,.07)}if(k==='glove')noise(420,1.5,1.5,.001,.1);if(k==='drop')noise(160,1,1,.001,.12);if(k==='throw')noise(1200,1,.25,.06,.16)}
 // 觀眾：side 0 是積分模式，1 主場，2 客場。foe 表示這件事對對手有利。客場觀眾站在對手那邊，反應相反
-let SQ=null,side=0;function cheer(v,foe){SQ?.cheer(v,foe);if(side&&(side===2)!==!!foe){noise(230,1.6,.55*v,.3,1.6);noise(430,2.5,.25*v,.35,1.3)}else noise(900,.5,.4*v,.25,1.5)}
+let SQ=null,BRD=null,side=0;function cheer(v,foe){SQ?.cheer(v,foe);if(side&&(side===2)!==!!foe){noise(230,1.6,.55*v,.3,1.6);noise(430,2.5,.25*v,.35,1.3)}else noise(900,.5,.4*v,.25,1.5)}
 
 /* ==================== 3D 場景。three 座標 = (x, 高, -y) ==================== */
 const BG=[],LN=[],S3=new T.Scene(),grad=new T.DataTexture(new Uint8Array([130,130,130,255,200,200,200,255,255,255,255,255]),3,1);grad.needsUpdate=true;
@@ -1070,8 +1071,8 @@ const IC=Object.fromEntries(Object.entries({
  coin:'<circle cx="16" cy="16" r="12" fill="#ffd23e"/><path d="M16 9v14M20 12c-2-2-8-2-8 1s8 3 8 6-6 3-8 1" fill="none"/>'}).map(([k,v])=>[k,`<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#17324a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${v}</svg>`]));
 const nav=(l,v,a)=>`<div class="navs"></div><nav class="nav">${l.map(([k,i,t])=>`<button data-${a}="${k}" aria-pressed="${k===v}">${IC[i]}${t}</button>`).join('')}</nav>`,topB=(h,c)=>`<div class="top"><button data-${c?'hzh>‹ 回家':'exit>‹ 首頁'}</button>${h}<button data-words>小知識</button></div>`;
 const FIRE=window.makeFire({T,S3,flat,rnd});
-const TOOLS={fire:FIRE,squad:c=>{if(c)SQ||=window.makeSquad?.(TOOLS)||null;SQ?.set(c)},/* 看台前的啦啦隊，第一次用到才做 */shapes:window.makeShapes({T,bake,sweep,sph,at}),chairs:window.makeChairs({T,bake,sweep,sph,at,ren}),nav,topB,/* 賽季和生涯第一次輪到某個位置時先教，教完呼叫 f 接著打；回傳 true 表示正在教 */teach(k,f){if(!CO?.fresh(k))return false;CO.run(k,0,f);return true},mo:MO,byD,dif,SKIN,lay,rdia,env:setEnv,round:setRound,PS,PX,fans,record,honors,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,skyT,time:()=>time,
-  homer:()=>SN?.homer(),smack:k=>[...(SN?.smack(k)||[]),...(MO.say?.[k]||[])],waiting:()=>mode==='play'&&!paused&&(sit>0||duel()&&!DL.brawl&&DL.s.phase==='card'),enter(m){for(const x of FBTN)$(x).hidden=true;mode=m;paused=false;S=null;PL=null;sit=0;joy=null;keys={};stk()},stick(){let x=joy?joy.dx:0,y=joy?joy.dy:0;if(keys.l)x--;if(keys.r)x++;if(keys.u)y++;if(keys.d)y--;const m=hyp(x,y);return m>1?[x/m,y/m]:[x,y]}};
+const TOOLS={fire:FIRE,squad:c=>{if(c)SQ||=window.makeSquad?.(TOOLS)||null;SQ?.set(c)},/* 看台前的啦啦隊，第一次用到才做 */board:o=>{if(o)BRD||=window.makeBoard?.(TOOLS)||null;BRD?.set(o)},/* 客場的電視牆廣告，在 spend.js */shapes:window.makeShapes({T,bake,sweep,sph,at}),chairs:window.makeChairs({T,bake,sweep,sph,at,ren}),nav,topB,/* 賽季和生涯第一次輪到某個位置時先教，教完呼叫 f 接著打；回傳 true 表示正在教 */teach(k,f){if(!CO?.fresh(k))return false;CO.run(k,0,f);return true},mo:MO,byD,dif,SKIN,lay,rdia,env:setEnv,round:setRound,PS,PX,fans,record,honors,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,skyT,time:()=>time,
+  homer:()=>SN?.homer(),smack:k=>[...(SN?.smack(k)||[]),...(MO.say?.(k)||[])],waiting:()=>mode==='play'&&!paused&&(sit>0||duel()&&!DL.brawl&&DL.s.phase==='card'),enter(m){for(const x of FBTN)$(x).hidden=true;mode=m;paused=false;S=null;PL=null;sit=0;joy=null;keys={};stk()},stick(){let x=joy?joy.dx:0,y=joy?joy.dy:0;if(keys.l)x--;if(keys.r)x++;if(keys.u)y++;if(keys.d)y--;const m=hyp(x,y);return m>1?[x/m,y/m]:[x,y]}};
 DG=window.makeDugout?.(TOOLS);
 if(DG)DL=window.makeDuel?.({...TOOLS,DG,fly,BASE,HOMEP,POS,person,put,rpos,ball,trl,mitt:gl,hand:hd});
 for(const[k,o]of[['dug',DG],['bat',DL],['cat',DL],['pit',DL]])if(!o){document.querySelector(`[data-side=${k}]`).hidden=true;if(opt.side===k)opt.side='out'}
