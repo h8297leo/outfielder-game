@@ -34,7 +34,7 @@ const CFG={
      投球：thr 球飛幾秒 [輕丟, 蓄滿]、charge 蓄滿幾秒、ai 打者閃開的機率、fool 假動作騙到的機率、swing 打者揮棒的機率、hit 揮棒打到的機率、foul 打到時變界外的機率 */
   derby:{go:.65,fan:.2,rob:.75,top:3,run:10}, // 全壘打大賽：球迷伸手去搶的機率、搶了真的接到的機率（其他都漏接，全壘打照算）、外野手沒收剛好過牆球的機率、過牆多高（公尺）以內搆得到、跑多快
   dodge:{T:{easy:1.4,mid:1.18,pro:1},ramp:.95,hot:.985,hint:{easy:.06,mid:.14,pro:.26},bluff:{easy:.3,mid:.45,pro:.55},aid:{easy:.06,mid:.045,pro:.03},wide:.12,pb:.16,thr:[.95,.52],charge:.85,ai:{easy:.45,mid:.55,pro:.65},fool:.65,swing:.24,hit:.55,foul:.4},
-  ump:{miss:.45,give:.15,near:1.32,edge:.24,seaEdge:.36,bad:20,pit:.3,sea:.45,wrong:.5,t:4.5,ko:9,ask:3,old:3,mad:.5},
+  ump:{miss:.45,give:.15,near:1.32,edge:.24,seaEdge:.36,bad:20,pit:.3,sea:.45,wrong:.5,t:4.5,ko:9,ask:3,mad:.5},
   opp:[0,0,0,0,1,1,1,2,2],             // 打者模式：對手每局得分抽這裡
   ours:[0,0,0,0,0,0,1,1],              // 捕手模式：我們每局得分抽這裡
   grade:{bat:[82,70,55],cat:[90,76,58],pit:[90,76,58]}
@@ -459,10 +459,11 @@ function stealDone(){const{ok,pk,f}=W,B=S.bases,j=cl(1.15-W.p,0,1);A.run=null;W=
 
 /* ==================== 不服判決，揍裁判 ====================
    urun 衝過去、ump 五秒內一直揍、uend 被驅逐、urep 電視重播。真的誤判會改判，看錯的是你就維持原判 */
-// 主審有名字，會記得被你揍過幾次（存在 umps，所有模式共用）。now 是賽季和生涯這場的主審，打席編號變小就是新的一場
-const UMPS=['林老花','吳看錯','蔡沒看','甄準'],umps=()=>{const u=store.get('umps',{})||{};u.c||={};return u},umpNow=n=>{const u=umps();if(!UMPS.includes(u.now)||n<u.n)u.now=pick(UMPS);u.n=n;store.set('umps',u);return u.now},umpHate=()=>umps().c[S.um]||0;
+// 主審有名字，會記得被你揍過幾次。積分模式記在 umps 的 c；賽季和生涯記在自己的存檔，由 S.ub 傳進來：{k 代號, l 名單, c 恩怨}，見 umps.js
+// umps 的 w 是賽季和生涯這場的主審，打席編號變小就是新的一場
+const UMPS=UMPD.PRO,umps=()=>{const u=store.get('umps',{})||{};u.c||={};u.w||={};return u},umpL=()=>S.ub?.l||UMPS,umpNow=n=>{const u=umps(),w=u.w[S.ub?.k||'x']||={},l=umpL();if(!l.includes(w.now)||n<w.n)w.now=pick(l.filter(x=>x!==w.now));w.n=n;store.set('umps',u);return w.now},umpHate=()=>(S.ub?S.ub.c[S.um]?.c:umps().c[S.um])||0;
 // 揍過就記一筆，然後換另一個主審
-function umpSwap(){const u=umps(),o=S.um;u.c[o]=(u.c[o]||0)+1;S.um=pick(UMPS.filter(n=>n!==o));if(S.sea)u.now=S.um;store.set('umps',u)}
+function umpSwap(){const u=umps(),o=S.um;if(S.ub)UMPD.hit(S.ub.c,o);else u.c[o]=(u.c[o]||0)+1;S.um=pick(umpL().filter(n=>n!==o));if(S.sea)(u.w[S.ub?.k||'x']||={}).now=S.um;store.set('umps',u)}
 const UPH=['urun','ump','uend'],UP=[.55,-2.7],isU=()=>UPH.includes(phase);
 // 沒有人可以換上來時不能動手
 const canU=()=>S.db?false:!game()||rl('fre')&&bat()||(bat()?(S.sea?left():S.bench.length)>0:S.sea?S.pen.length>0&&S.out<S.max:S.spare.length>0);
@@ -477,7 +478,7 @@ function stepUmp(){const u=A.u;u.t+=DT;u.cd-=DT;u.jab+=DT;u.ow=(u.ow||0)-DT;gaze
   if(u.q){if(ph>2.4)askDone()}else if(ph>1.8)umpRep()}
 /* 衝過去但沒出手，只算質疑（作者定的）：維持原判、吃一次警告，不扣分也不罰款。
    以前揍過很多次的同一個主審，才有機會直接趕人 */
-function umpAsk(){const u=A.u,o=bat()?A.who:S.me,f=rl('fre'),out=!f&&umpHate()>=CFG.ump.old&&luck(CFG.ump.mad),L=[];u.q=1;clear();go('uend');
+function umpAsk(){const u=A.u,o=bat()?A.who:S.me,f=rl('fre'),out=!f&&umpHate()>=UMPD.OLD&&luck(CFG.ump.mad),L=[];u.q=1;clear();go('uend');
   if(out){if(bat()){if(A.end!=='k')off();const n=relieve(o);if(A.end!=='k'){A.who=n;A.tot=S.tot?.(n)}L.push(o+'被驅逐，換'+n+(A.end==='k'?'替補':'接著打'))}else{off();if(S.sea)seaSub();else S.me=S.spare.shift();S.slip=0;inc('ej');L.push(o+'被驅逐，換'+S.me+'上來投')}}
   else L.push(f?'捕手：不然你來蹲':'維持原判，沒有被驅逐');A.UL=L;hud();if(!f)noise(2600,8,.8,.02,.5);toast(out?'又是你，出去！':f?'只是問問':'警告！',[f?'沒有出手，維持原判':out?S.um+'被你揍過 '+umpHate()+' 次，記仇了':S.um+'：'+pick(['再吵就請你出去','我看得很清楚','回去站好']),...(f?[]:L)],2300)}
 function askDone(){const L=A.UL;toast('');if(pit()){stand();W.zm=.2;W.g=[0,0,.95];W.pit=-.04;return jcEnd(0,2)}W=null;if(A.end==='k')return finishPA('三振…',...L);ready()}

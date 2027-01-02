@@ -8,7 +8,7 @@ window.makeChamp=function(X){
 const{DG,DL,show}=X;if(!DG||!DL)return null;
 /* ==================== 可以調整的數值 ==================== */
 const CFG={n:6,foe:1.15,ump:1.3,sec:36.4}; // 一隊幾個人、第一回合對手和裁判的血量是一般人幾倍、一回合打幾秒
-const UMP=[...(DL.UMPS||['主審']),'裁判長','紀錄員','場務阿伯'].slice(0,CFG.n);
+const UMP=[...(DL.UMPS||['主審']).slice(0,4),'裁判長','紀錄員','場務阿伯'].slice(0,CFG.n);
 const RULE=['球迷投票選人，兩隊各派 '+CFG.n+' 個人出來打。','第一回合兩隊互打。','第二回合，贏的那隊要打裁判。','第一回合輸了也不用走，對手會拉你進他們那隊，一起打裁判。','打贏裁判，你就是打架冠軍。打輸或打平，全部的人都被驅逐，今年沒有冠軍。'];
 function vote({us,them,me,hot}){const f=(L,n)=>[...new Set(L)].filter(x=>x&&x!==me).sort((a,b)=>hot(b)-hot(a)).slice(0,n);return{us:[me,...f(us,CFG.n-1)],them:f(them,CFG.n),r:1,w1:0,end:''}}
 const side=q=>q.r>1&&!q.w1?[q.us[0],...q.them.slice(0,CFG.n-1)]:q.us;
