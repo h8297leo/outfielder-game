@@ -262,6 +262,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <script src="lines.js"></script>
 <script src="stats.js"></script>
 <script src="dugout.js"></script>
+<script src="fire.js"></script>
 <script src="duel.js"></script>
 <script src="parks.js"></script>
 <script src="squad.js"></script>
@@ -595,11 +596,11 @@ function runners(){
 // 全壘打才得分日：不是靠全壘打回本壘就出局，跑者會停在三壘，只有滿壘被擠回來的人會出局
 const hrd=()=>S.rl?.hro&&!(PL.b.hr>0&&!PL.caught),hrOut3=r=>{r.out=1;PL.outs=Math.min(3,PL.outs+1);PL.fo=1;toast('回本壘出局！',['今天只有全壘打可以回本壘'],1300)};
 const flying=()=>PL.i<=PL.b.end;
-/* 大球日：球太大，抓到了也可能彈出來，掉在腳邊要再撿一次。一球最多一次 */
+/* 大球日和禁止揍人日：抓到了也可能彈出來，掉在腳邊要再撿一次。一球最多一次 */
 function fumble(){const b=PL.b,i=PL.i,p=b.P[Math.min(i,b.P.length-1)],a=rnd(0,6.28),d=rnd(1.9,2.9),z=Math.max(.6,Math.min(1.8,p[2]));PL.fb=1;b.P=b.P.slice(0,i+1);for(let j=1;j<=50;j++){const u=j/50,k=1-(1-u)*(1-u);b.P.push([p[0]+Math.sin(a)*d*k,p[1]+Math.cos(a)*d*k,Math.max(.1,Math.abs(Math.cos(u*7.8))*z*(1-u))])}
-  b.rope=-1;b.end=Math.min(b.end,i-1);b.land=Math.min(b.land,i-1);b.wall=b.hr=-1;PL.live='loose';PL.passed=0;if(PL.help)PL.help={...PL.help,j:i+150,p:b.P.at(-1)};F.st='down';F.t=.3;F.dr=0;F.vx=F.vy=0;sfx('drop');toast('沒抓穩！',['球太大彈出來了，快撿'],900)}
+  b.rope=-1;b.end=Math.min(b.end,i-1);b.land=Math.min(b.land,i-1);b.wall=b.hr=-1;PL.live='loose';PL.passed=0;if(PL.help)PL.help={...PL.help,j:i+150,p:b.P.at(-1)};F.st='down';F.t=.3;F.dr=0;F.vx=F.vy=0;sfx('drop');toast('沒抓穩！',[S.rl.big?'球太大彈出來了，快撿':'彈出來了，快撿'],900)}
 function secure(kind){
-  if(S?.rl?.big&&!PL.fb&&!(PL.b.hr>0)&&Math.random()<S.rl.big[flying()?0:1])return fumble();
+  const sl=S?.rl?.big||S?.rl?.er;if(sl&&!PL.fb&&!(PL.b.hr>0)&&Math.random()<sl[flying()?0:1])return fumble();
   const fl=flying();F.ball=true;PL.live='held';PL.held=0;PL.kind=kind;PL.gotT=PL.t;sfx('glove');
   if(fl){PL.caught=true;if(S)S.st.catch++;const rob=PL.b.hr>0;if(rob||kind)S.st.sp++;
     toast(rob?'沒收全壘打！':kind==='dive'?'飛身撲接！':kind==='jump'?'跳接成功！':'接殺！');cheer(rob||kind?1:.5);
@@ -714,7 +715,7 @@ function view(){
 /* ==================== 隊友漏接（只在正式比賽）或你暴傳（練習也算），處理完給 5 秒衝過去揍他 ==================== */
 let RG=null;
 // 一場最多兩次，不會漏本壘的球，也不會在 9 局勝負關頭害你輸
-const willDrop=n=>!!S?.game&&MO.drop?.(n)?1:!!S?.game&&n!==4&&S.err<(S.rl?.big?4:2)&&S.n>1&&S.n-S.errN>(S.rl?.big?1:3)&&!(S.inn>=9&&S.us-S.opp<2)&&Math.random()<(S.rl?.big?.25:S.err||S.n<6?.1:.35);
+const slk=()=>S.rl?.big||S.rl?.er,willDrop=n=>!!S?.game&&MO.drop?.(n)?1:!!S?.game&&n!==4&&S.err<(slk()?4:2)&&S.n>1&&S.n-S.errN>(slk()?1:3)&&!(S.inn>=9&&S.us-S.opp<2)&&Math.random()<(slk()?.25:S.err||S.n<6?.1:.35);
 function dropIt(i,x,y){PL.drop=i;S.err++;S.errN=S.n;PL.live='dead';PL.tag=null;PL.nc=1;PL.wb=[x+rnd(-1,1),y+rnd(-1.2,-.5),.05];sfx('drop');toast(MO.nm?MO.nm(i)+(MO.hate(i)?'故意漏接！':'漏接！'):'隊友漏接！')}
 // 你失誤時換隊友衝過來：第一次一定來，之後一半機率、不連續兩球；比賽最多三次，練習兩次。回傳是誰
 function madBy(){const b=PL.b,wild=PL.blame!==undefined,miss=!PL.caught&&PL.b.hr<=0&&(PL.passed||PL.lost||(b.inf?b.cov&&PL.wild&&!PL.recv&&!wild:PL.need<.97));
@@ -1038,7 +1039,7 @@ function draw(){if(CR?.draw())return;dzS.visible=false;if(dug())return DG.draw()
   // 跑動時會穿過別人，貼到鏡頭的人和球先不畫，免得整個畫面被擋住
   [...DEF,...OUTF,...RUN].forEach((q,i)=>{if(q.G.visible&&!(RG&&i===RG.i)&&hyp(q.G.position.x-cam.position.x,q.G.position.z-cam.position.z)<(i<DEF.length+OUTF.length?1.3:.95))q.G.visible=false});
   if(L!=='held'&&ball.visible&&ball.position.distanceTo(cam.position)<.4)ball.visible=false;
-  baseTags(mode==='play'&&PL&&!PL.over,W,H);
+  FIRE.draw(ball,play&&L==='throw'&&!!S?.rl?.mad&&S.heat>=FIRE.HOT);baseTags(mode==='play'&&PL&&!PL.over,W,H);
   sun.target.position.set(F.x,.8,-F.y);sun.position.set(F.x-9,17,-F.y-5);
   ren.render(S3,cam);
 }
@@ -1064,7 +1065,8 @@ const IC=Object.fromEntries(Object.entries({
  mate:'<path d="M17 28c0-7 2-9 6-9s6 2 6 9z" fill="#ff5a45"/><circle cx="23" cy="13" r="5" fill="#ffd9b0"/><path d="M3 28c0-8 3-10 8-10s8 2 8 10z" fill="#2b7fe0"/><circle cx="11" cy="11" r="6" fill="#ffd9b0"/>',
  coin:'<circle cx="16" cy="16" r="12" fill="#ffd23e"/><path d="M16 9v14M20 12c-2-2-8-2-8 1s8 3 8 6-6 3-8 1" fill="none"/>'}).map(([k,v])=>[k,`<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#17324a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${v}</svg>`]));
 const nav=(l,v,a)=>`<div class="navs"></div><nav class="nav">${l.map(([k,i,t])=>`<button data-${a}="${k}" aria-pressed="${k===v}">${IC[i]}${t}</button>`).join('')}</nav>`,topB=(h,c)=>`<div class="top"><button data-${c?'hzh>‹ 回家':'exit>‹ 首頁'}</button>${h}<button data-words>小知識</button></div>`;
-const TOOLS={squad:c=>{if(c)SQ||=window.makeSquad?.(TOOLS)||null;SQ?.set(c)},/* 看台前的啦啦隊，第一次用到才做 */shapes:window.makeShapes({T,bake,sweep,sph,at}),nav,topB,/* 賽季和生涯第一次輪到某個位置時先教，教完呼叫 f 接著打；回傳 true 表示正在教 */teach(k,f){if(!CO?.fresh(k))return false;CO.run(k,0,f);return true},mo:MO,byD,dif,SKIN,lay,rdia,env:setEnv,round:setRound,PS,PX,fans,record,honors,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,skyT,time:()=>time,
+const FIRE=window.makeFire({T,S3,flat,rnd});
+const TOOLS={fire:FIRE,squad:c=>{if(c)SQ||=window.makeSquad?.(TOOLS)||null;SQ?.set(c)},/* 看台前的啦啦隊，第一次用到才做 */shapes:window.makeShapes({T,bake,sweep,sph,at}),nav,topB,/* 賽季和生涯第一次輪到某個位置時先教，教完呼叫 f 接著打；回傳 true 表示正在教 */teach(k,f){if(!CO?.fresh(k))return false;CO.run(k,0,f);return true},mo:MO,byD,dif,SKIN,lay,rdia,env:setEnv,round:setRound,PS,PX,fans,record,honors,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,skyT,time:()=>time,
   homer:()=>SN?.homer(),smack:k=>[...(SN?.smack(k)||[]),...(MO.say?.[k]||[])],waiting:()=>mode==='play'&&!paused&&(sit>0||duel()&&!DL.brawl&&DL.s.phase==='card'),enter(m){for(const x of FBTN)$(x).hidden=true;mode=m;paused=false;S=null;PL=null;sit=0;joy=null;keys={};stk()},stick(){let x=joy?joy.dx:0,y=joy?joy.dy:0;if(keys.l)x--;if(keys.r)x++;if(keys.u)y++;if(keys.d)y--;const m=hyp(x,y);return m>1?[x/m,y/m]:[x,y]}};
 DG=window.makeDugout?.(TOOLS);
 if(DG)DL=window.makeDuel?.({...TOOLS,DG,fly,BASE,HOMEP,POS,person,put,rpos,ball,trl,mitt:gl,hand:hd});
