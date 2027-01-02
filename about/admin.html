@@ -20,13 +20,23 @@ li div{display:flex;gap:10px;margin-top:10px}
 button{font:inherit;min-height:44px;padding:0 20px;border-radius:12px;border:2px solid #17324a;background:#fffdf2;color:#17324a;cursor:pointer}
 button.go{background:#d8402d;color:#fff}button:disabled{opacity:.5}
 button:focus-visible{outline:3px solid #2f8fd0;outline-offset:2px}
+label{display:block;margin-top:12px}
+input{display:block;width:100%;font:inherit;min-height:48px;padding:0 12px;border-radius:12px;border:2px solid #17324a;background:#fff;color:#17324a}
+input:focus-visible{outline:3px solid #2f8fd0;outline-offset:2px}
+form button{display:block;width:100%;margin-top:12px}
 .n{color:#4c6577}[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <h1>審核留言</h1>
 <p id="msg" class="n" aria-live="polite">載入中…</p>
-<button id="in" class="go" hidden>用 Google 登入</button>
+<form id="log" hidden>
+<label>Email<input id="em" type="email" name="email" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+<label>密碼<input id="pw" type="password" name="password" autocomplete="current-password" required></label>
+<button id="go" class="go">登入</button>
+<button id="set" type="button">第一次用或忘記密碼，寄設定信給我</button>
+<button id="in" type="button">用 Google 登入</button>
+</form>
 <main id="m" hidden>
 <h2>還沒審的</h2><p class="n" id="e1" hidden>沒有新的留言。</p><ul id="inbox"></ul>
 <p style="margin-top:12px"><button id="all" hidden>把上面這些全部刪除</button></p>
@@ -41,7 +51,7 @@ if(!B.on)say('還沒設定 Firebase。');
 else try{
  const v='https://www.gstatic.com/firebasejs/13.5.1/',[{initializeApp},A]=await Promise.all([import(v+'firebase-app.js'),import(v+'firebase-auth.js')]);
  const auth=A.getAuth(initializeApp(window.FB));let me=null,next=null,box=[];
- const tok=()=>me.getIdToken(),why=e=>say(e.status===403?'這個帳號不能審核，請登出後換作者的 Google 帳號。':'連線失敗，請重新整理再試一次。');
+ const tok=()=>me.getIdToken(),why=e=>say(e.status===403?'這個帳號不能審核，請登出後換作者的帳號。':'連線失敗，請重新整理再試一次。');
  /* 刪除要按兩下 */
  const twice=(b,f)=>{const t=b.textContent;b.onclick=()=>{if(b.dataset.s){delete b.dataset.s;b.textContent=t;f()}else{b.dataset.s=1;b.textContent='再按一次刪除';setTimeout(()=>{delete b.dataset.s;b.textContent=t},4000)}}};
  const act=async(li,f)=>{for(const b of li.querySelectorAll('button'))b.disabled=true;try{await f();return true}catch(e){why(e);for(const b of li.querySelectorAll('button'))b.disabled=false}};
@@ -54,10 +64,16 @@ else try{
  const pub=async first=>{const r=await B.list('comments',{page:first?null:next});next=r.next;if(first)$('comments').replaceChildren();$('comments').append(...r.list.map(c=>row(c,'comments')));$('more').hidden=!next};
  twice($('all'),async()=>{if(await act($('m'),async()=>B.del('inbox',box.map(c=>c.id),await tok()))){await inbox().catch(why);for(const b of document.querySelectorAll('button'))b.disabled=false;empty()}});
  $('more').onclick=()=>pub().catch(why);
+ /* 從主畫面圖示打開時，Google 的彈出視窗傳不回登入結果，所以那時只留密碼登入 */
+ $('in').hidden=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;auth.languageCode='zh-TW';
+ const bad=e=>say({'auth/invalid-credential':'email 或密碼不對。第一次用請先按下面的按鈕設定密碼。','auth/wrong-password':'密碼不對。','auth/user-not-found':'沒有這個帳號。','auth/invalid-email':'email 的格式不對。','auth/too-many-requests':'試太多次了，請過一會兒再試。','auth/operation-not-allowed':'Firebase 還沒打開「電子郵件/密碼」登入。','auth/network-request-failed':'連線失敗，請再試一次。'}[e.code]||'登入沒有成功（'+e.code+'）。');
+ const busy=async f=>{for(const b of $('log').querySelectorAll('button'))b.disabled=true;try{await f()}catch(e){bad(e)}for(const b of $('log').querySelectorAll('button'))b.disabled=false};
+ $('log').onsubmit=e=>{e.preventDefault();busy(async()=>{await A.signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value);$('pw').value='';navigator.storage?.persist?.().catch(()=>{})})};
+ $('set').onclick=()=>{if($('em').reportValidity())busy(async()=>{await A.sendPasswordResetEmail(auth,$('em').value.trim());say('設定密碼的信寄出了。照信裡的連結設好密碼，再回來登入。沒收到請看垃圾郵件。')})};
  $('in').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(e=>{if(!/closed|cancelled/.test(e.code))say('登入沒有成功（'+e.code+'）。')});
  $('out').onclick=()=>A.signOut(auth);
- A.onAuthStateChanged(auth,async u=>{me=u;$('in').hidden=!!u;$('m').hidden=true;$('inbox').replaceChildren();$('comments').replaceChildren();
-  if(!u)return say('請用作者的 Google 帳號登入。');say('載入中…');
+ A.onAuthStateChanged(auth,async u=>{me=u;$('log').hidden=!!u;$('m').hidden=true;$('inbox').replaceChildren();$('comments').replaceChildren();
+  if(!u)return say('請用作者的帳號登入。');say('載入中…');
   try{await inbox();await pub(1);empty();say('')}catch(e){why(e)}$('m').hidden=false});
 }catch{say('連線失敗，請重新整理再試一次。')}
 </script>

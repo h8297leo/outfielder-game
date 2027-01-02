@@ -579,7 +579,7 @@
 - 字體用粉圓（Huninn），數字用球衣背號風的 Jersey 10，配色和按鈕跟遊戲選單同一套。
 - 所有文案和截圖說明都是 Claude 寫的。生涯只介紹玩法和開頭的畫面，不寫後面的劇情。
 - 特殊日的圖要拍得出那一天才有的樣子（作者要的），例如躲避球日要看得到閃躲按鈕，不能只是一般的投球或守備畫面。
-- 評論區用 Firebase 的 Firestore，程式在 `about/board.js`，作者在 `about/admin.html` 用 Google 登入審核。新留言先進 `inbox`，只有作者讀得到，按「公開」才搬到 `comments`。安全規則在 `about/firestore.rules`，改了要重新貼到 Firebase 主控台，貼的時候才把 `ADMIN_EMAIL` 換成作者的帳號，不要存進 repo。
+- 評論區用 Firebase 的 Firestore，程式在 `about/board.js`，作者在 `about/admin.html` 登入審核，可以用 email 加密碼，或用 Google。從 iPhone 主畫面圖示打開時只顯示密碼登入，因為 Google 的彈出視窗在那裡傳不回結果。密碼登入要先在 Firebase 主控台打開「電子郵件/密碼」。新留言先進 `inbox`，只有作者讀得到，按「公開」才搬到 `comments`。安全規則在 `about/firestore.rules`，改了要重新貼到 Firebase 主控台，貼的時候才把 `ADMIN_EMAIL` 換成作者的帳號，不要存進 repo。
 - 留言可以順便給 1 到 5 顆星，也可以不給。官網上方的平均只算公開的留言，沒有人評分就不顯示，不放假數字。
 - 暱稱 12 個字、留言 200 個字，同一個瀏覽器一分鐘一則。沒有星等。
 - 加了新玩法、特殊日或球隊時，要一起更新 `about/index.html` 的數字、清單和「最近更新」。
