@@ -211,7 +211,7 @@ function hair3(F,bare){return(bake,sph,at)=>{const c=HAIRC[F.hc],e=bare?.8:.98,b
 const kit=(me=Z.me)=>{const c=Z?.club&&['signed','pro','ret'].includes(Z.stage)?club(Z.club):school();return{cap:c.c,l:c.l,j:'#fff',jc:c.c,no:me.no}};
 const fx=()=>({eye:Z?.fx?.eye>0,bump:Z?.fx?.bump>0,...(Z?.eq?.head==='bare'?{hat:'bare'}:{}),...(pro()?P0.look():{})});
 /* 把自己放進 3D 場景：打架和坐板凳看得到 */
-function hero(slot=0){const f=fx(),bare=f.hat==='bare',F=f.hc===undefined?Z.me.face:{...Z.me.face,hc:f.hc},k=kit();DG.hero({key:JSON.stringify([F,k.cap,k.l,f]),shoe:f.shoe,neck:f.neck==='neck',act:WX.ACT[Z.eq?.sig],j:'#ffffff',pn:'#fffdf2',cp:k.cap,sl:k.cap,sk:SKIN[F.skin],w:[.84,1,1.12,1.28,.92][F.body],l:k.l,bare,hair:hair3(F,bare),draw:(g,m)=>{if(bare)bangs(g,F);feat(g,F,m,f)},add:P0.gear(f)},slot)}
+function hero(slot=0){const f=fx(),bare=f.hat==='bare',F=f.hc===undefined?Z.me.face:{...Z.me.face,hc:f.hc},k=kit();DG.hero({key:JSON.stringify([F,k.cap,k.l,f]),shoe:f.shoe,neck:f.neck==='neck'&&WX.chain,act:WX.ACT[Z.eq?.sig],j:'#ffffff',pn:'#fffdf2',cp:k.cap,sl:k.cap,sk:SKIN[F.skin],w:[.84,1,1.12,1.28,.92][F.body],l:k.l,bare,hair:hair3(F,bare),draw:(g,m)=>{if(bare)bangs(g,F);feat(g,F,m,f)},add:P0.gear(f)},slot)}
 
 /* ==================== 特性怎麼影響比賽 ==================== */
 // 生涯沒有難度可選：每個人都一樣，高中一年級最好上手，每年自然變難一點。0 是新手、1 是一般、2 是職棒

@@ -279,6 +279,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <script src="album.js"></script>
 <script src="cup.js"></script>
 <script src="story.js"></script>
+<script src="shapes.js"></script>
 <script src="wear.js"></script>
 <script src="body.js"></script>
 <script src="home3d.js"></script>
@@ -999,7 +1000,7 @@ function draw(){if(CR?.draw())return;dzS.visible=false;if(dug())return DG.draw()
   if(L==='held')want=PL.held<.6?1:.35;if(PL?.b.inf&&L==='throw'&&PL.thr.ai&&PL.recvMe)want=1;C.c+=(want-C.c)*.2;const c=C.c,th=F.st==='throw'?Math.sin(cl(1-F.t/.45)*Math.PI):0,wide=cl(cam.aspect/.5,.85,1.6);
   rig.position.copy(cam.position);rig.quaternion.copy(cam.quaternion);const lh=MO.hand<0?-1:1;rig.scale.x=lh;/* 生涯選左投：手套戴右手，左手傳球 */rig.visible=mode!=='over'&&(C.zoom||0)<.35;
   const jig=L==='held'?Math.exp(-PL.held*9)*Math.sin(PL.held*30)*.035:0;
-  gl.position.lerpVectors(PO.g0[0],PO.g1[0],c);gl.position.x=gl.position.x*(1+(wide-1)*(1-c))+(C.gx*c+C.dx)*lh;gl.position.y+=C.gy*c+bob*.02+Math.sin(time*2)*.004-jig-th*.15;gl.quaternion.slerpQuaternions(PO.g0[1],PO.g1[1],c);
+  gl.position.lerpVectors((gl.userData.g0||PO.g0)[0],PO.g1[0],c);gl.position.x=gl.position.x*(1+(wide-1)*(1-c))+(C.gx*c+C.dx)*lh;gl.position.y+=C.gy*c+bob*.02+Math.sin(time*2)*.004-jig-th*.15;gl.quaternion.slerpQuaternions((gl.userData.g0||PO.g0)[1],PO.g1[1],c);
   hd.position.lerpVectors(PO.h0[0],PO.h1[0],c*.8);hd.position.x=hd.position.x*(1+(wide-1)*(1-c))+(C.gx*c+C.dx)*lh;hd.position.y+=C.gy*c-bob*.02+Math.sin(time*2+1)*.004;hd.quaternion.slerpQuaternions(PO.h0[1],PO.h1[1],c*.8);if(th){hd.position.lerp(PO.hT[0],th);hd.quaternion.slerp(PO.hT[1],th)}
   hd.visible=!RG;fist.visible=!!RG;if(RG){const j=RG.jab>0?Math.sin(cl(1-RG.jab/.26)*Math.PI):0;fist.position.set(mix(.2,.03,j),mix(-.27,-.07,j)+bob*.02,mix(-.5,-.85,j));fist.rotation.set(mix(-.5,.1,j),mix(.25,0,j),0)}
   // 隊友的拳頭：先舉到肩後，再打到你面前
@@ -1057,12 +1058,12 @@ const IC=Object.fromEntries(Object.entries({
  mate:'<path d="M17 28c0-7 2-9 6-9s6 2 6 9z" fill="#ff5a45"/><circle cx="23" cy="13" r="5" fill="#ffd9b0"/><path d="M3 28c0-8 3-10 8-10s8 2 8 10z" fill="#2b7fe0"/><circle cx="11" cy="11" r="6" fill="#ffd9b0"/>',
  coin:'<circle cx="16" cy="16" r="12" fill="#ffd23e"/><path d="M16 9v14M20 12c-2-2-8-2-8 1s8 3 8 6-6 3-8 1" fill="none"/>'}).map(([k,v])=>[k,`<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#17324a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${v}</svg>`]));
 const nav=(l,v,a)=>`<div class="navs"></div><nav class="nav">${l.map(([k,i,t])=>`<button data-${a}="${k}" aria-pressed="${k===v}">${IC[i]}${t}</button>`).join('')}</nav>`,topB=(h,c)=>`<div class="top"><button data-${c?'hzh>‹ 回家':'exit>‹ 首頁'}</button>${h}<button data-words>小知識</button></div>`;
-const TOOLS={nav,topB,/* 賽季和生涯第一次輪到某個位置時先教，教完呼叫 f 接著打；回傳 true 表示正在教 */teach(k,f){if(!CO?.fresh(k))return false;CO.run(k,0,f);return true},mo:MO,byD,dif,SKIN,lay,rdia,env:setEnv,round:setRound,PS,PX,fans,record,honors,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,skyT,time:()=>time,
+const TOOLS={shapes:window.makeShapes({T,bake,sweep,sph,at}),nav,topB,/* 賽季和生涯第一次輪到某個位置時先教，教完呼叫 f 接著打；回傳 true 表示正在教 */teach(k,f){if(!CO?.fresh(k))return false;CO.run(k,0,f);return true},mo:MO,byD,dif,SKIN,lay,rdia,env:setEnv,round:setRound,PS,PX,fans,record,honors,POS,saveOpt,sideUI,home,DIF,TYPES,ITYPES,IPOS,basesT,fits,field,T,V,cam,ren,S3,flat,bake,sweep,sph,at,tex,rnd,pick,cl,mix,hyp,wrap,DT,store,opt,$,toast,cheer,sfx,noise,snd,show,sun,dome,skyT,time:()=>time,
   homer:()=>SN?.homer(),smack:k=>[...(SN?.smack(k)||[]),...(MO.say?.[k]||[])],waiting:()=>mode==='play'&&!paused&&(sit>0||duel()&&!DL.brawl&&DL.s.phase==='card'),enter(m){for(const x of FBTN)$(x).hidden=true;mode=m;paused=false;S=null;PL=null;sit=0;joy=null;keys={};stk()},stick(){let x=joy?joy.dx:0,y=joy?joy.dy:0;if(keys.l)x--;if(keys.r)x++;if(keys.u)y++;if(keys.d)y--;const m=hyp(x,y);return m>1?[x/m,y/m]:[x,y]}};
 DG=window.makeDugout?.(TOOLS);
 if(DG)DL=window.makeDuel?.({...TOOLS,DG,fly,BASE,HOMEP,POS,person,put,rpos,ball,trl,mitt:gl,hand:hd});
 for(const[k,o]of[['dug',DG],['bat',DL],['cat',DL],['pit',DL]])if(!o){document.querySelector(`[data-side=${k}]`).hidden=true;if(opt.side===k)opt.side='out'}
-SX=window.makeStats?.(TOOLS);const scenes=DL&&window.makeScenes?.({...TOOLS,ball,mitt:gl,fence,DG,DL});if(scenes)DL.judge=scenes.judge;SN=window.makeSeason?.({...TOOLS,SX,scenes,ball,DG,DL,cast:{DEF,OUTF,RUN,rig,RM,ball,bases:BG,lines:LN,glow:[ringM,spot,beam,trl]}});if(!SN)document.querySelector('[data-mode=sea]').disabled=true;
+SX=window.makeStats?.(TOOLS);const scenes=DL&&window.makeScenes?.({...TOOLS,ball,mitt:gl,fence,DG,DL});if(scenes)DL.judge=scenes.judge;SN=window.makeSeason?.({...TOOLS,SX,scenes,ball,DG,DL,cast:{DEF,OUTF,RUN,rig,RM,ball,bases:BG,lines:LN,glow:[ringM,spot,beam,trl],mitt:gl}});if(!SN)document.querySelector('[data-mode=sea]').disabled=true;
 CR=SN&&window.makeCareer?.({...TOOLS,scenes,DG,DL,SN,SX})||null;if(!CR)document.querySelector('[data-mode=car]').disabled=true;// 生涯模式，在 career.js
 if(!store.get('rank')){const b=store.get('best',{});for(const[k,q]of[['gb9','BAT'],['gd9','DUG']])if(b[k])store.set('rank',{...store.get('rank',{}),[q]:[{...b[k],l:'',d:'之前的最高分'}]})}
 // 新手教學，在 coach.js
