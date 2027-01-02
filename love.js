@@ -113,7 +113,7 @@ function tick(){const z=K.Z,l=L();plan();l.free=0;if(l.e||z.G||!HS()&&z.ph!=='re
 function slot(skip){const z=K.Z,l=L(),C=CFG.cr;if(HS()&&z.y===3)for(const c of l.crs.filter(c=>c.w==='sen')){news(c.n+'畢業了，你們在走廊上說了再見');l.crs=l.crs.filter(x=>x!==c)}
   const n=l.crs.length;if(!skip&&n<C.many&&Math.random()<C.come[n]){const c=newcomer();if(c){l.c=c;return put('meet',{then:n?1:0,x:{n:c.n,j:c.j,...(c.t!==undefined?{t:nm(c.t)}:{})}})}}
   const A=l.crs.filter(c=>c.n!==skip);if(A.length>1)put('pick',{ns:A.map(c=>c.n)});else if(A[0])talk(A[0])}
-function newcomer(){const z=K.Z,l=L(),names=w=>WHO[w].N.filter(n=>![...l.ex,...l.rj,...l.crs].some(x=>x.n===n)&&n!==z.me.n&&!mates().some(m=>m.n===n)&&!z.ros?.some(r=>r.includes(n)));
+function newcomer(){const z=K.Z,l=L(),names=w=>WHO[w].N.filter(n=>![...l.ex,...l.rj,...l.crs].some(x=>x.n===n)&&n!==z.me.n&&!K.HR.names().includes(n)&&!mates().some(m=>m.n===n)&&!z.ros?.some(r=>r.includes(n)));
   const w=K.shuf(Object.keys(WHO).filter(w=>!!WHO[w].hs===HS()&&(!WHO[w].g||WHO[w].g.includes(z.y))&&!l.crs.some(c=>c.w===w)&&!l.rj.some(c=>c.w===w&&c.y===l.y)&&names(w).length)).sort((a,b)=>(l.met[a]||0)-(l.met[b]||0))[0];
   if(!w||(l.met[w]||0)>1&&Math.random()<.5)return;l.met[w]=(l.met[w]||0)+1;const j=[].concat(WHO[w].j).at(Math.random()<.5?0:-1);return{w,n:pick(names(w)),t:w==='mas'?team():undefined,j,f:look(w,j)}}
 // 跟一個人相處：好感夠了換成告白，有時候是對方先說
@@ -138,7 +138,7 @@ function seasonS(){const l=L();if(l.due&&l.st){l.due=0;news('你休賽季忘了�
 
 /* ==================== 跟比賽連在一起 ==================== */
 function gameOn(g){const l=L();if(l.see&&l.st){g.see=1;l.see=0}if(l.rage){g.rage=2;l.rage=0;g.lvr=1}}
-function hr(g){const l=L();if(!g.see||!l.st)return;g.shr=1;const d=document.createElement('div');d.className='lvtv';d.innerHTML=`<b>看台直播</b><canvas width="240" height="264"></canvas><span></span>`;d.lastChild.textContent=fill(pick(HR));draw(d.children[1],'happy');document.body.append(d);setTimeout(()=>d.remove(),3200)}
+function hr(g){const l=L();if(!g.see||!l.st)return K.HR.tv(g);g.shr=1;const d=document.createElement('div');d.className='lvtv';d.innerHTML=`<b>看台直播</b><canvas width="240" height="264"></canvas><span></span>`;d.lastChild.textContent=fill(pick(HR));draw(d.children[1],'happy');document.body.append(d);setTimeout(()=>d.remove(),3200)}
 // 打完一場，回傳成績單上的一句話
 function after(g){const l=L(),t=g.t;document.querySelector('.lvtv')?.remove();if(g.lvr)return'💔 你一上場就到處瞪人，對面投手也跟著火大';if(!l.st)return'';if(t.ej&&(l.kn1||0)<CFG.kneel&&!l.e&&(HS()||K.Z.ph==='reg')){l.kn1=(l.kn1||0)+1;put('kneel')}if(!g.see)return'';set(t.hr?6:g.us>g.th?4:1);l.d++;return'❤️ '+fill(SEE[g.shr||t.hr?'hr':t.ej?'ej':t.bw?'bw':t.k>1?'k':g.us>g.th?'win':'lose'])}
 
