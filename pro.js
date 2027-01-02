@@ -332,6 +332,8 @@ const tree=P=>SX.tree({...P,ch:P.champ,n:[CFG.semi,CFG.final],team:i=>({s:Z().T[
  preT=()=>Z().po||!Z().g?'':`<h3>季後賽對戰表</h3><p>照目前的戰績排的，打完 ${CFG.games} 場才會確定。</p>${tree({r:0,ser:semis()})}`;
 // 職棒生涯加總：打完的球季加上正在打的這一季（季末 book() 之後就不用再加）
 function carT(){const z=Z(),D={};SX.add(D,'me',z.car.me);if(z.pp.at(-1)?.y!==z.py)SX.add(D,'me',line());return D.me?.g?D.me:null}
+// 從高中到現在的累積：[高中, 打完的每一季, 這一季]。收藏櫃的里程碑用的，跟「成績」分頁的高中總計加職棒生涯一樣
+function sums(){const z=Z();return z.car?[z.hs||{},z.pp||[],z.pp?.at(-1)?.y===z.py?{}:line()]:[hsLine(z.tot||{}),[],{}]}
 // 你自己的季後賽成績：這一季的，和整個職棒生涯加起來的（以前的球季沒有記）
 function poMine(){const z=Z(),now=z.ph==='po'&&z.po?.sx[me()],D={};for(const x of z.pp)if(x.po)SX.add(D,'me',x.po);if(now)SX.add(D,'me',now);return(now?`<h3>第 ${z.py} 季季後賽</h3>${ST(now)}`:'')+(D.me&&z.pp.some(x=>x.po)?`<h3>生涯季後賽</h3>${ST(D.me)}`:'')+(D.me&&z.pp.some(x=>x.r&&!x.po)?'<p>季後賽成績從更新後才開始留，更早的球季沒有算進來。</p>':'')}
 const years=()=>Z().pp.length?`<div class="yt"><table><tr><th>球季</th><th>球隊</th><th>打擊率</th><th>全壘打</th><th>打點</th><th>結果</th></tr>${Z().pp.slice().reverse().map(x=>`<tr><td>${x.y}（${x.age} 歲）</td><td>${Z().T.find(t=>t.f===x.f).s}</td><td>${SX.r3(SX.F.avg(x.L))}</td><td>${g3(x.L,'hr')}</td><td>${g3(x.L,'rbi')}</td><td>${['第 '+x.rk+' 名','四強','亞軍','總冠軍'][x.r]}</td></tr>`).join('')}</table></div>${Z().pp.some(x=>g3(x.L,'o'))?`<div class="yt"><table><tr><th>球季</th><th>勝敗</th><th>防禦率</th><th>局數</th><th>三振</th><th>WHIP</th></tr>${Z().pp.filter(x=>g3(x.L,'o')).reverse().map(x=>`<tr><td>${x.y}（${x.age} 歲）</td><td>${g3(x.L,'w')}勝${g3(x.L,'l')}敗</td><td>${SX.r2(SX.F.era(x.L,CFG.innings))}</td><td>${SX.ip(x.L.o)}</td><td>${g3(x.L,'pk')}</td><td>${SX.r2(SX.F.whip(x.L))}</td></tr>`).join('')}</table></div>`:''}`:'';
@@ -403,6 +405,6 @@ const home=()=>K.ST.on?'story':Z().love?.e&&!Z().G&&/reg|off/.test(Z().ph)?'love
 const tot=n=>{const g=Z().G,a=Z().sx[mi()][n]||{},b=g?.bx?.[0][n]||{},t=n===me()?g?.t:null,v=k=>g3(a,k)+(t?t[k]:g3(b,k));return[v('h'),v('hr'),v('rbi'),v('ab'),v('h')]};
 const AL=window.makeAlbum({K,X});
 const LV=window.makeLove({K,X,CFG,nm,mi,mates,ros,home,retire});
-return{CFG,fight,AL,LV,gear,garage:()=>SHOP.flatMap(x=>x[1]).filter(x=>x[4]==='car').map(x=>x[0]),wears:()=>ITEM,sub,mi,teams,crew,look,dress,mods,fadd,fhp:()=>cl(26+Z().py*.6,26,33),plus,sim,bat,foe,autoBat,ev,gameOn,finish,opp,aw,str:i=>Z().ts[i].s,starG,starT,derbyAuto,rows,tot,coach,hurt,trained,lastTry,home,hub,after,click,retire,skip,season,odds,halfYear,
+return{CFG,fight,AL,LV,gear,sums,garage:()=>SHOP.flatMap(x=>x[1]).filter(x=>x[4]==='car').map(x=>x[0]),wears:()=>ITEM,sub,mi,teams,crew,look,dress,mods,fadd,fhp:()=>cl(26+Z().py*.6,26,33),plus,sim,bat,foe,autoBat,ev,gameOn,finish,opp,aw,str:i=>Z().ts[i].s,starG,starT,derbyAuto,rows,tot,coach,hurt,trained,lastTry,home,hub,after,click,retire,skip,season,odds,halfYear,
   awT:()=>`職棒第 ${Z().py} 季個人榮譽，打完 ${Math.min(CFG.games,Z().g)} 場。12 隊一起比，黃底是你。`,want,perf};
 };

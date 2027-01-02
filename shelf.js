@@ -1,4 +1,4 @@
-/* 生涯的獎盃獎項收藏櫃：從家門口的「收藏櫃」打開。只讀存檔裡已經有的紀錄（tro 獎盃、sg 故事線、hof 名人堂），不另外存東西。
+/* 生涯的獎盃獎項收藏櫃：從家門口的「收藏櫃」打開。只讀存檔裡已經有的紀錄（tro 獎盃、sg 故事線、hof 名人堂、每季成績），不另外存東西。
    獎盃的樣子跟賽季同一份（season.js 的 ART），生涯才有的畫在下面的 ART2。由 house.js 建立 */
 window.makeShelf=function({K,X}){
 const Z=()=>K.Z,I='fill="none"',
@@ -25,6 +25,27 @@ const ROWS=[
  ['職棒大賽',[['總冠軍','champ','職棒拿下總冠軍'],['亞軍','run','職棒打進總決賽'],['總決賽 MVP','fmvp','總決賽表現最好的球員'],['明星賽 MVP','asg','明星賽表現最好的球員'],['全壘打大賽冠軍','derby','贏下明星賽的全壘打大賽'],['打架冠軍','brk','在明星賽大亂鬥打到最後']]],
  ['年度個人獎',[['年度 MVP','mvp','整年綜合表現第一'],['打擊王','avg','打擊率第一'],['全壘打王','hr','全壘打最多'],['安打王','hit','安打最多'],['打點王','rbi','打點最多'],['盜壘王','sb','盜壘最多'],['最好運投手','pit','丟分最少的投手'],['勝投王','win','勝投最多'],['三振王','so','投手三振最多'],['救援王','sv','救援成功最多'],['金手套','gold','守備最好'],['打架王','brawl','打架積分第一'],['裁判收集者','ump','揍裁判揍到改判最多次']]],
  ['人生紀念品',[['第一支全壘打','hr1','打出生涯第一支全壘打'],['第一張驅逐單','ej1','第一次被趕出場'],['結婚證書','wed','跟喜歡的人結婚'],['名人堂銅牌','hof','退休後選進名人堂']]]];
+/* 累積里程碑（作者定的：同一項只擺最高的那一個，200 會蓋掉 100）。高中和職棒加在一起算。
+   一項是 [stats.js 的代號, 名字, 單位, 怎麼累積, 幾個開始有, 圖案]，超過表上最後一個以後每 100 一個 */
+const LO=[10,25,50,100],HI=[50,100],MS=[
+ ['h','安打','支','打出安打',HI,'<path d="M27 40L48 15" stroke-width="12"/><path d="M27 40L48 15" stroke="#e8a552" stroke-width="6"/><path d="M23 36L31 43" stroke-width="5"/>'],
+ ['hr','全壘打','支','打出全壘打',LO,'<circle cx="40" cy="27" r="13" fill="#fff"/><path d="M32 17Q39 27 32 37M48 17Q41 27 48 37" fill="none" stroke="#e23b2e" stroke-width="2.500"/>'],
+ ['rbi','打點','分','打回隊友得分',HI,'<path d="M27 15H53V28L40 41L27 28Z" fill="#fff"/>'],
+ ['sb','盜壘','次','盜壘成功',LO,'<path d="M20 20H27M18 29H25" stroke-width="4"/><path d="M31 15H40L43 24Q57 26 58 36H31Z" fill="#35a7e8"/><path d="M30 37H58" stroke="#fff" stroke-width="3"/>'],
+ ['g','出賽','場','上場比賽',HI,'<path d="M25 32Q25 13 40 13T55 32Z" fill="#d92f2f"/><path d="M25 32H64Q62 38 52 38H25Z" fill="#a81f24"/><path d="M40 13V17" stroke-width="4"/>'],
+ ['w','勝投','勝','當勝利投手',LO,'<path d="M24 16L32 38L40 22L48 38L56 16" fill="none" stroke-width="10"/><path d="M24 16L32 38L40 22L48 38L56 16" fill="none" stroke="#fff" stroke-width="4.500"/>'],
+ ['pk','投手三振','次','投球三振打者',HI,'<path d="M32 14V40M50 14L33 28L50 40" fill="none" stroke-width="10"/><path d="M32 14V40M50 14L33 28L50 40" fill="none" stroke="#fff" stroke-width="4.500"/>'],
+ ['sv','救援','次','救援成功',LO,'<circle cx="40" cy="27" r="10" fill="none" stroke-width="12"/><circle cx="40" cy="27" r="10" fill="none" stroke="#fff" stroke-width="6"/><circle cx="40" cy="27" r="10" fill="none" stroke="#ff8a1e" stroke-width="6" stroke-dasharray="7.850 7.850" stroke-linecap="butt"/>'],
+ ['bw','打贏的架','場','打贏架',LO,'<path d="M27 21Q27 14 33 16Q36 12 40 15Q45 12 47 16Q54 15 54 23V31Q54 37 48 38V42H32V37Q27 34 27 28Z" fill="#d92f2f"/><path d="M27 27H40Q43 26 42 22" fill="none" stroke-width="2.500"/>'],
+ ['uo','揍到改判','次','揍裁判揍到改判',LO,'<path d="M25 27Q24 12 40 12T55 27L52 36Q48 42 40 42T28 36Z" fill="#39434f"/><path d="M30 24H50M31 32H49M40 20V39" fill="none" stroke="#c9d6e0" stroke-width="3"/>']];
+const next=(S,n)=>S.find(x=>x>n)||(Math.floor(n/100)+1)*100,top=(S,n)=>n>=S.at(-1)?Math.floor(n/100)*100:S.filter(x=>x<=n).at(-1)||0;
+// 牌子的顏色：銅、銀、金，200 紅、300 藍、400 紫，500 以上彩色
+const TC=[['#d98a4e','#f0b582'],['#b3c1cd','#eef4f8'],['#f0b020','#ffe28a'],['#d8402f','#ff9a80'],['#1d62d8','#8fc0ff'],['#7a3fd1','#cfa8ff']],tier=m=>m<50?0:m<100?1:Math.min(6,1+m/100);
+function msI(x,m){const r=tier(m),[a,b]=TC[r]||['#ff7fb0','#fff0a0'],big=String(m||'').length>3;return`<svg viewBox="0 0 80 80" aria-hidden="true"><g stroke="#17324a" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"><path d="M40 2L50 7L61 7L66 17L74 24L72 35L74 46L66 53L61 63L50 63L40 68L30 63L19 63L14 53L6 46L8 35L6 24L14 17L19 7L30 7Z" fill="${a}"/><circle cx="40" cy="33" r="25" fill="${b}" stroke-width="2.500"/>${r>5?'<path d="M17 24A25 25 0 0 1 40 8" fill="none" stroke="#35c8e8" stroke-width="4"/><path d="M40 8A25 25 0 0 1 63 24" fill="none" stroke="#5fce5a" stroke-width="4"/>':''}${x[5]}<path d="M10 51L2 57L8 64L3 73H16M70 51L78 57L72 64L77 73H64" fill="#17324a"/><path d="M9 46H71V74H9Z" fill="#fff"/>${m?`<text x="40" y="${big?68.5:70}" text-anchor="middle" font-size="${big?27:31}" font-family="'Jersey 10',Huninn,sans-serif" fill="#17324a" stroke="none">${m}</text>`:''}</g></svg>`}
+// 現在累積多少、擺哪一個、什麼時候達成的
+function ms(x){const[H,P,L]=K.P0.sums(),v=q=>q[x[0]]||0,all=v(H)+P.reduce((s,p)=>s+v(p.L),0)+v(L),m=top(x[4],all);let c=v(H),t='';if(m){if(c>=m)t='高中時';else{for(const p of P){c+=v(p.L);if(c>=m){t=`職棒第 ${p.y} 季`;break}}t||=`職棒第 ${Z().py} 季`}}return{n:all,m,t,nx:next(x[4],all)}}
+const msH=()=>`<h4>累積里程碑</h4><div class="sfr">${MS.map(x=>{const q=ms(x),k='m:'+x[0];return`<button data-sf="${k}" class="${q.m?'':'no'}" aria-pressed="${k===sel}" aria-label="${x[1]}，${q.m?q.m+' '+x[2]+'里程碑':'還沒拿到'}">${msI(x,q.m)}${x[1]}</button>`}).join('')}</div>`;
+const msD=()=>{const x=MS.find(x=>'m:'+x[0]===sel),q=ms(x);return q.m?`<b>${x[1]} ${q.m} ${x[2]}</b>${q.t}達成。現在 ${q.n} ${x[2]}，到 ${q.nx} ${x[2]}就換新的。`:`<b>${x[1]}里程碑</b>還沒拿到。${x[3]}，累積 ${q.nx} ${x[2]}就有，現在 ${q.n} ${x[2]}。`};
 const when=t=>t.p?`職棒第 ${t.y} 季`:`高中${'一二三'[t.y-1]||''}年級`;
 // 拿過幾次、什麼時候拿的
 function got(n){const z=Z(),s=z.sg||{};if(n==='第一支全壘打')return s.hr1?[s.hr1.o?`${s.hr1.t}，對手是${s.hr1.o}`:'很久以前打的']:[];if(n==='第一張驅逐單')return s.ej1?[s.ej1==='上次'?'很久以前的事':s.ej1]:[];if(n==='名人堂銅牌')return z.hof?.w?[`${z.hof.age} 歲退休`]:[];
@@ -40,6 +61,6 @@ let sel='';
 const KA=Object.fromEntries(ROWS.flatMap(r=>r[1]).map(x=>[x[0],x[1]])),FR=()=>K.HR.fam().map((a,i)=>[a,i,Object.entries(a.tro).filter(([n])=>KA[n])]).reverse();
 function famH(){return FR().map(([a,i,L])=>`<h4>${K.HR.call(i)}${a.n}的獎盃</h4>`+(L.length?`<div class="sfr">${L.map(([n,c])=>{const k='f:'+i+':'+n;return`<button data-sf="${k}" aria-pressed="${k===sel}" aria-label="${n}，${c} 次">${svg(KA[n])}${n}${c>1?`<i>${c}</i>`:''}</button>`}).join('')}</div>`:'<p style="margin:0;font-size:15px;font-weight:700">一座都沒有，只留下一張全勤獎。</p>')).join('')}
 const famD=()=>{const[,i,n]=sel.split(':'),a=K.HR.fam()[+i];return a?`<b>${n}</b>${K.HR.call(+i)}${a.n}拿過 ${a.tro[n]} 次。`:''};
-function html(){const all=ROWS.flatMap(r=>r[1]),n=all.filter(x=>got(x[0]).length).length,x=all.find(a=>a[0]===sel),g=x?got(sel):[];
- return`<div class="hzp sf" role="group" aria-label="收藏櫃"><header><h3>收藏櫃<small>${n?`收集到 ${n} 種，共 ${all.length} 種`:'還是空的，去拿第一座回來吧'}</small></h3><button data-hzt="">好了</button></header><div class="sfl hzl2">${ROWS.map(([t,L,w])=>`<h4>${t}</h4><div class="sfr ${w||''}">${L.map(([k,a])=>{const c=got(k).length;return`<button data-sf="${k}" class="${c?'':'no'}" aria-pressed="${k===sel}" aria-label="${k}，${c?'拿過 '+c+' 次':'還沒拿到'}">${svg(a)}${k}${c>1?`<i>${c}</i>`:''}</button>`}).join('')}</div>`).join('')}${famH()}</div><div class="sfd">${sel.startsWith('f:')?famD():x?`<b>${sel}</b>${g.length?[...new Set(g)].join('、'):'還沒拿到。'+x[2]+'就有。'}`:'點一個看看是什麼時候拿到的。'}</div></div>`}
+function html(){const all=ROWS.flatMap(r=>r[1]),n=all.filter(x=>got(x[0]).length).length+MS.filter(x=>ms(x).m).length,x=all.find(a=>a[0]===sel),g=x?got(sel):[];
+ return`<div class="hzp sf" role="group" aria-label="收藏櫃"><header><h3>收藏櫃<small>${n?`收集到 ${n} 種，共 ${all.length+MS.length} 種`:'還是空的，去拿第一座回來吧'}</small></h3><button data-hzt="">好了</button></header><div class="sfl hzl2">${ROWS.map(([t,L,w],i)=>(i===3?msH():'')+`<h4>${t}</h4><div class="sfr ${w||''}">${L.map(([k,a])=>{const c=got(k).length;return`<button data-sf="${k}" class="${c?'':'no'}" aria-pressed="${k===sel}" aria-label="${k}，${c?'拿過 '+c+' 次':'還沒拿到'}">${svg(a)}${k}${c>1?`<i>${c}</i>`:''}</button>`}).join('')}</div>`).join('')}${famH()}</div><div class="sfd">${sel.startsWith('f:')?famD():sel.startsWith('m:')?msD():x?`<b>${sel}</b>${g.length?[...new Set(g)].join('、'):'還沒拿到。'+x[2]+'就有。'}`:'點一個看看是什麼時候拿到的。'}</div></div>`}
 return{html,svg,pick(k){sel=sel===k?'':k},reset(){sel=''}}};
