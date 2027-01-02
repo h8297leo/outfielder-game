@@ -114,8 +114,19 @@ const TOO=/^聯盟承認仲裁算錯了，你的年薪補回 (\d+) 萬，少領�
 function redo(i,s,m){const z=Z(),c=z.con,k=c.ag?1-CFG.cut:1;if(c.sal!==s)return'';const g=m/k,paid=g>s*.6,B=paid?(2*s-g)/(1+cut1):s-g,S=B*cut1,n=Math.min(s,Math.max(r10(B),mid(s,S))),y=Math.round((mid(s,B)-B+(paid?n-S:0))*k);
  c.sal=n;z.money=Math.max(0,z.money+y-m-(!paid&&z.ph!=='off'?Math.round((s-n)*k):0));return said(i,n,y)}
 // 寫成新聞，也當成卡片上的字
-function said(i,n,m){const z=Z();if(z.ph==='deal'&&z.dl?.k==='home'&&z.of?.[0])z.of=[homeO()];/* 正在談下一張約，球隊照補回的年薪重新開價 */const T=`仲裁重新算過，你的年薪改成 ${wan(n)}`+(m?`，以前少領的總共還你 ${wan(m)}`:'');z.news.splice(i,1);z.news.unshift(T);K.save();return T}
-function repair(){const z=Z();if(z?.stage!=='pro'||!z.con||!z.pp?.length)return'';const T0=(z.news||[]).findIndex(s=>TOO.test(s));if(T0>=0)return redo(T0,...z.news[T0].match(TOO).slice(1).map(Number));const L=(z.news||[]).map((s,i)=>[i,...(String(s).match(BAD)||[]).slice(1).map(Number)]).filter(x=>x.length>1);if(!L.length)return'';
+function said(i,n,m,t){const z=Z();if(z.ph==='deal'&&z.dl?.k==='home'&&z.of?.[0])z.of=[homeO()];/* 正在談下一張約，球隊照補回的年薪重新開價 */const T=t||`仲裁重新算過，你的年薪改成 ${wan(n)}`+(m?`，以前少領的總共還你 ${wan(m)}`:'');z.news.splice(i,1);z.news.unshift(T);K.save();return T}
+/* 有人還記得被誤判那兩年的開價，照真的數字判：第一年 3100 在兩邊的價錢之間，維持原判（作者說合理）；第二年比球隊開的還低，改成兩邊的中間。A 是 [原本年薪, 球隊開, 球員要, 當時判多少]。
+   存檔可能還沒補、補到最高、或補過中間，從新聞的數字推回誤判前的年薪，對得上（差 100 以內）才改，改完新聞換掉就不會再算 */
+const KNOWN=[[1550,3050,3600,3100],[3100,3300,4050,1800]],FIX=/^仲裁重新算過，你的年薪改成 (\d+) 萬(?:，以前少領的總共還你 (\d+) 萬)?$/;
+function known(){const z=Z(),c=z.con,k=c.ag?1-CFG.cut:1,[A,B]=KNOWN,L=z.news||[],near=b=>Math.abs(b-B[0])<=100,n1=A[3],n2=mid(B[1],B[2]);let i,m,s,got=0,paid;
+ if((i=L.findIndex(x=>BAD.test(x)))>=0){s=+L[i].match(BAD)[1];if(s!==B[3]||!near(s/(1-L[i].match(BAD)[2]/100)))return'';paid=z.ph!=='off'}
+ else if((i=L.findIndex(x=>TOO.test(x)))>=0){m=L[i].match(TOO);s=+m[1];got=+m[2];const g=got/k;if(near(s-g))paid=0;else if(near(2*s-g-B[3]))paid=1;else return''}
+ else if((i=L.findIndex(x=>FIX.test(x)))>=0){m=L[i].match(FIX);s=+m[1];got=+m[2]||0;const g=got/k,S=[B[3],B[0]*cut1];if(S.some(q=>near(2*s-q-2*g)))paid=0;else if(S.some(q=>near(2*s-q-2*(g-s+q))))paid=1;else return''}
+ else return'';if(c.sal!==s)return'';
+ const due=(paid?Math.round((n2-B[3])*k):!got||z.ph==='off'?0:Math.round((n2-s)*k)),y=z.pp.length-(c.left<1?1:0);c.sal=n2;z.money=Math.max(0,z.money+due-got);
+ z.cx||=[];if(!z.cx.some(x=>x.y===y))[[A,n1,y-1,A[0]],[B,n2,y,n1]].forEach(([q,n,yy,w])=>z.cx.push({y:yy,t:z.T[mi()].s,was:w,sal:n,n:1,o:q[1],a:q[2],h:1}));
+ return said(i,n2,0,`仲裁照你們的開價重判：球隊 ${wan(B[1])}，你 ${wan(B[2])}，判中間。你的年薪改成 ${wan(n2)}`+(paid?'，少領的也還你了':''))}
+function repair(){const z=Z();if(z?.stage!=='pro'||!z.con||!z.pp?.length)return'';const kn=known();if(kn)return kn;const T0=(z.news||[]).findIndex(s=>TOO.test(s));if(T0>=0)return redo(T0,...z.news[T0].match(TOO).slice(1).map(Number));const L=(z.news||[]).map((s,i)=>[i,...(String(s).match(BAD)||[]).slice(1).map(Number)]).filter(x=>x.length>1);if(!L.length)return'';
  const c=z.con,S=L[0][1],now=c.sal===S,paid=!(now&&z.ph==='off'),over=now&&c.left<=0,keep={sal:c.sal,pp:z.pp,py:z.py,dl:z.dl,of:z.of},was=Math.max(...L.map(x=>x[1]/(1-(x[2]+.5)/100)));let s=was;
  if(over&&z.pp.length>1)z.pp=z.pp.slice(0,-1);z.py=z.pp.at(-1).y;c.sal=was;z.dl={k:'home'};const o=homeO();z.of=[o];const t=cards(o).map(x=>x[3]).sort((a,b)=>b-a).slice(0,CFG.cards).reduce((a,b)=>a+b,0);
  if(!o.ov)s=Math.max(s*(1-CFG.limit[1]),o.c+t);z.pp=keep.pp;z.py=keep.py;z.dl=keep.dl;z.of=keep.of;s=Math.min(P.top,Math.ceil(s*(1-(CLA.find(x=>x[0]===c.cl)?.[4]||0))/10)*10);
