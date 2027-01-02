@@ -931,7 +931,7 @@ const PK=V(-.004,.02,.03),qa=new T.Quaternion(),qb=new T.Quaternion(),Eu=(x,y,z)
 // 手套：球快到就伸出去，接到後球在手套裡，觸殺時往前伸；傳球時右手甩出去
 function hands(){let near=0;const L=pit()?sP():X.mo.hand||1;if(phase==='pop')near=hyp(W.x-W.bx,W.y-W.by)<2.4&&W.t>W.T-.5;else if(phase==='home')near=!W.has&&W.t>W.T-.35&&W.t<W.T*1.35&&hyp(W.x-W.bx,W.y-W.by)<2.4;else near=!W.has&&hyp(W.x-W.ball[0],W.y-W.ball[1])<2.6&&W.ball[2]<2.6;
   reach+=((near?1:W.has&&!W.th?.3:0)-reach)*.22;const wd=cl(cam.aspect/.5,.85,1.6),tg=W.lu>0||W.out?1:0,sw=W.th?Math.sin(cl((W.t-W.th)/.4)*Math.PI):0,bob=Math.sin((W.ph||0)*2.6)*.012;
-  mitt.visible=hand.visible=true;mitt.scale.setScalar(1);tv.lerpVectors(GP.m0[0],GP.m1[0],reach);tv.x*=1+(wd-1)*(1-reach);tv.y+=bob-sw*.1;qa.slerpQuaternions(GP.m0[1],GP.m1[1],reach);if(tg){tv.lerp(GP.mT[0],.8);qa.slerp(GP.mT[1],.8)}
+  mitt.visible=hand.visible=true;mitt.scale.setScalar(1);tv.lerpVectors((mitt.userData.g0||GP.m0)[0],GP.m1[0],reach);tv.x*=1+(wd-1)*(1-reach);tv.y+=bob-sw*.1;qa.slerpQuaternions((mitt.userData.g0||GP.m0)[1],GP.m1[1],reach);if(tg){tv.lerp(GP.mT[0],.8);qa.slerp(GP.mT[1],.8)}
   const kf=Math.tan(cam.fov*Math.PI/360)/Math.tan((cam.aspect<.8?68:54)*Math.PI/360);tv.x*=kf*L;tv.y*=kf;qa.y*=L;qa.z*=L;mitt.scale.set(kf*L,kf,kf);hand.scale.set(kf*L,kf,kf);
   mitt.position.copy(tv).applyMatrix4(cam.matrixWorld);mitt.quaternion.copy(cam.quaternion).multiply(qa);
   tv.copy(GP.h0[0]);tv.x*=wd;tv.y-=bob;tv.lerp(GP.hT[0],sw);if(pit()&&phase==='wind'){const u=cl(ph/.5);tv.y+=.3*u;tv.x+=.05*u}tv.x*=kf*L;tv.y*=kf;qb.slerpQuaternions(GP.h0[1],GP.hT[1],sw);qb.y*=L;qb.z*=L;hand.position.copy(tv).applyMatrix4(cam.matrixWorld);hand.quaternion.copy(cam.quaternion).multiply(qb);
