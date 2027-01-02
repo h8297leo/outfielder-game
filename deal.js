@@ -13,6 +13,7 @@ const CFG={
   stay:8,                           // 35 歲後原球隊比別隊多給幾分機會（每年都要重簽）
   bid:[[65,6],[48,5],[30,4],[0,3]], // FA 市場有幾隊開價（包含原球隊）：成績幾分以上、幾隊。35 歲起還要看有沒有隊要你
   prem:1.15,hold:[60,.95,.25],free:.85, // FA 行情乘多少；成績幾分以上，開價不低於現在年薪的幾倍（加上球隊多有錢）；被放走時乘多少
+  cards:2,                          // 一次談判最多拿幾個籌碼
   tries:3,                          // 最多喊幾次，有經紀人多一次
   ask:[['客氣一點',.08],['大膽喊',.2],['獅子大開口',.4]], // 一次多要幾成
   luck:[1.04,.14],                  // 老闆的上限是開價的幾倍：最少、最多再加多少
@@ -24,10 +25,10 @@ const CFG={
   camp:[50,.05],                    // 自費春訓：花多少、老闆的上限多幾成
   arb:[.85,.88,.24],arbT:-8,        // 仲裁：往行情靠近多少、再乘多少（最少、最多再加）；教練團信任加減多少
   quick:3,                          // 一次就簽，教練團多信任你多少
-  cut:.1,hr:[.01,10],win:[.02,20]   // 經紀人抽幾成；每支全壘打、每場勝投多領年薪的幾成，最少幾萬
+  cut:.1,hr:[.01,5,10],win:[.02,10,20]   // 經紀人抽幾成；每支全壘打、每場勝投多領年薪的幾成，最少幾萬（最後一個是更新前簽的約）
 };
-// 條款：代號、名字、說明、什麼人才有
-const CLA=[['','不用加','省下來的紙可以包便當'],['leg','便當要有雞腿','每季開始，全隊都因為雞腿更喜歡你'],['hr','全壘打獎金','例行賽每支全壘打，多領年薪的 1%，最少 10 萬',()=>!K.noBat()],['win','勝投獎金','例行賽每場勝投，多領年薪的 2%，最少 20 萬',()=>Z().me.pos==='P'],['fine','罰款球隊出','揍人、揍裁判被罰的錢，都由老闆付']];
+// 條款：代號、名字、說明、什麼人才有、年薪（新人是簽約金）要少幾成
+const CLA=[['','不用加','錢最多，省下來的紙可以包便當'],['leg','便當要有雞腿','每季開始，全隊都因為雞腿更喜歡你',0,.03],['hr','全壘打獎金','例行賽每支全壘打，多領年薪的 1%，最少 5 萬',()=>!K.noBat(),.1],['win','勝投獎金','例行賽每場勝投，多領年薪的 2%，最少 10 萬',()=>Z().me.pos==='P',.1],['fine','罰款球隊出','揍人、揍裁判被罰的錢，都由老闆付',0,.05]];
 const SAY={
  hi:['「坐。茶自己倒，一杯二十塊，開玩笑的。」','「先說好，我昨天才換屋頂，手頭有點緊。」','「你先開口，我再假裝嚇一跳。」','「合約在這裡，筆在這裡，計算機我收起來了。」'],
  home:['「自己人，不要談錢，傷感情。好啦，談。」','「你的櫃子我都幫你留著，襪子也還在裡面。」','「明年也拜託了。這是球隊算出來的數字，你先喝口茶再看。」'],
@@ -52,7 +53,7 @@ const r10=n=>Math.round(n/10)*10,ro=()=>Z().stage==='draft',old=()=>!ro()&&Z().a
  // 打完幾季才有 FA 權，0 是已經有了
  faIn=()=>{const z=Z();return Math.max(0,(z.fa0?CFG.fa2:CFG.fa)-(z.pp.length-(z.fa0||0)))},
  YF=()=>ro()?{1:1}:old()?CFG.yearO:faIn()?CFG.year:CFG.yearF,YS=()=>Object.keys(YF()).map(Number).filter(n=>ro()||n<=P.max-Z().age),top=()=>ro()?CFG.rook.top:P.top,
- live=()=>Z().of.filter(o=>!o.x),tries=()=>CFG.tries+(SP.on('agent')?1:0),left=o=>tries()-o.n,pay=(s,n=yr)=>Math.min(top(),Math.max(60,r10(s*(YF()[n]||1)))),
+ live=()=>Z().of.filter(o=>!o.x),tries=()=>CFG.tries+(SP.on('agent')?1:0),left=o=>tries()-o.n,ccut=()=>CLA.find(x=>x[0]===cla)?.[4]||0,pay=(s,n=yr,c=ccut())=>Math.max(60,r10(Math.min(top(),s*(YF()[n]||1))*(1-c))),full=o=>pay(o.sal,yr,0)>=top(),
  talk=(o,k,m)=>{o.q=pick(SAY[k]);o.m=m},off=()=>ro()?Z().draft.dl:Z().of?.[at],
  // 今年的成績為主，去年為輔
  yp=()=>{const L=Z().pp.slice(-2).map(x=>x.pf);return L.length>1?L[1]*.7+L[0]*.3:L[0]??40};
@@ -66,7 +67,7 @@ function market(k){const z=Z(),c=z.con.sal,[a,b,d]=CFG.hold;return offers(k==='f
  if(k==='fa'&&o.i===mi())s=Math.max(s,homeO().sal);return open({i:o.i,t:o.t,sal:cl(r10(s),60,P.top)},z.T[o.i].f,o.i===mi()?'home':'hi')})}
 // 冬天到了，輪到談合約。更新前簽的三年約，成績還可以就提早改成每年談
 function begin(){const z=Z(),c=z.con,w=mi();if(!c.v&&c.left>0&&yp()>=40&&!old()){c.left=0;K.news('聯盟改成每年冬天談一次合約，你的舊約提早重談')}if(c.left>0)return;
- const out=old()?want(w)+CFG.stay<=0:z.trust<16&&yp()<40;at=0;yr=1;cla=c.cl||'';
+ const out=old()?want(w)+CFG.stay<=0:z.trust<16&&yp()<40;at=0;yr=1;cla='';
  if(out){z.dl={k:'free'};z.of=market('free');K.news(nm(w)+'沒有跟你續約')}else{z.dl={k:faIn()?'home':'ask'};z.of=[homeO()]}z.ph=z.of.length?'deal':'none'}
 // 更新前存的開價（沒有 c）換成新行情
 function fix(){const z=Z();if(z.dl)return;z.dl={k:'old'};at=-1;for(const o of z.of||[])if(o.c===undefined){o.sal=Math.max(o.sal,pays(o.i,yp()));open(o,z.T[o.i].f,z.T[o.i].f===z.club?'home':'hi')}}
@@ -81,9 +82,9 @@ function cards(o){const z=Z(),L=[],C=CFG.card,add=(k,t,d,n=C[k])=>L.push([k,t,d,
  if(kind()==='home'&&faIn()<2)add('fa','🧳 FA 權',faIn()?'再一季就能去別隊':'隨時可以去別隊');
  if(b&&b.sal>o.sal)add('riv','📞 別隊的開價',`${z.T[b.i].s}出 ${wan(b.sal)}`,Math.min(C.riv,(b.sal-o.sal)*.9/o.o));
  return L}
-function card(o,k){const c=cards(o).find(x=>x[0]===k);if(!c||o.u.includes(k)||left(o)<1||o.x)return;o.u.push(k);o.c+=c[3];talk(o,k,'smirk');sfx('throw')}
-function ask(o,k){const s=CFG.ask[k]?.[1];if(!s||o.x||left(o)<1||pay(o.sal)>=top())return;o.n++;const t=Math.max(o.sal+10,r10(o.sal*(1+s))),v=t/o.c-1;
- if(v<=0){o.sal=t;talk(o,pay(t)>=top()?'top':'yes','happy');cheer(.5);return}
+function card(o,k){const c=cards(o).find(x=>x[0]===k);if(!c||o.u.includes(k)||o.u.length>=CFG.cards||left(o)<1||o.x)return;o.u.push(k);o.c+=c[3];talk(o,k,'smirk');sfx('throw')}
+function ask(o,k){const s=CFG.ask[k]?.[1];if(!s||o.x||left(o)<1||full(o))return;o.n++;const t=Math.max(o.sal+10,r10(o.sal*(1+s))),v=t/o.c-1;
+ if(v<=0){o.sal=t;talk(o,full(o)?'top':'yes','happy');cheer(.5);return}
  if(v>CFG.safe&&Math.random()<Math.min(CFG.rageM,(v-CFG.safe)*CFG.rage)){sfx('drop');
   if(own()){/* 原球隊有你的保留權，不會走，只是今年不再加 */o.n=99;return talk(o,ro()?'madR':'mad','angry')}
   if(live().length<2){/* 最後一隊不會走，不然沒有人可以簽 */o.n=99;o.sal=Math.min(o.sal,r10(o.o*CFG.back));return talk(o,'last','angry')}
@@ -98,27 +99,27 @@ function done(k,con,how){const z=Z(),o=z.of[k],a=z.con.sal,d=Math.round((con.sal
 /* ==================== 新人 ==================== */
 // 選秀後球隊來家裡談。b 是照順位算的金額
 function rook(p,b){const R=CFG.rook,d=Z().draft;if(d.dl?.p!==p.f){d.dl=open({sal:Math.min(R.top,r10(b*R.up))},p.f,'rook','happy');d.dl.p=p.f;d.dl.y=Math.min(R.sal[2],r10(R.sal[0]+b*R.sal[1]));cla=''}yr=1;return d.dl}
-const rookSign=()=>{const o=Z().draft.dl;Z().rk={sal:o.y,cl:cla};return pay(o.sal)};
+const rookSign=()=>{const o=Z().draft.dl;Z().rk={sal:o.y,cl:cla,v:2};return pay(o.sal)};
 
 /* ==================== 簽好以後 ==================== */
 // 領一年的薪水
 function wage(){const z=Z(),c=z.con;z.money+=Math.round(c.sal*(c.ag?1-CFG.cut:1));if(c.cl==='leg'){for(const m of K.mates0())K.buddy(m,1);K.news('今天的便當有雞腿，全隊都知道是你談來的')}}
 // 一季打完的獎金。L 是例行賽成績
-function bonus(L){const c=Z().con,n=c.cl==='hr'?L.hr||0:c.cl==='win'?L.w||0:0;if(!n)return'';const[a,m]=CFG[c.cl],b=n*Math.max(m,Math.round(c.sal*a));Z().money+=b;return`${n} ${c.cl==='hr'?'支全壘打':'場勝投'}，老闆照合約多給你 ${wan(b)}。`}
+function bonus(L){const c=Z().con,n=c.cl==='hr'?L.hr||0:c.cl==='win'?L.w||0:0;if(!n)return'';const[a,m1,m0]=CFG[c.cl],m=c.v>1?m1:m0,b=n*Math.max(m,Math.round(c.sal*a));Z().money+=b;return`${n} ${c.cl==='hr'?'支全壘打':'場勝投'}，老闆照合約多給你 ${wan(b)}。`}
 const conX=()=>{const c=Z().con,a=CLA.find(x=>x[0]&&x[0]===c.cl);return(a?'。條款：'+a[1]:'')+(c.ag?'。經紀人抽一成':'')},faT=()=>faIn()?`再打 ${faIn()} 季有國內 FA 權`:'你有國內 FA 權，合約到期就能去別隊談';
 
 /* ==================== 畫面 ==================== */
 const agentB=()=>SP.on('agent')?'<p>經紀人坐在旁邊，可以多喊一次，簽了要抽一成年薪。</p>':`<button class="big alt" data-pbuy="agent" ${Z().money<SP.price('agent')?'disabled':''}>請經紀人（${wan(SP.price('agent'))}）</button><p>可以多喊一次，但是簽了要抽一成年薪。</p>`;
 function page(foot){const z=Z();fix();const k=kind();if(k==='ask')return faPage(foot);if(k==='home'){at=0;return room(z.of[0],foot)}
  const o=z.of[at];if(at>=0&&o&&!o.x&&z.dl.in)return room(o);at=-1;
- return`<h2>${{fa:'FA 市場',free:'自由契約'}[k]||'合約到期'}</h2><div class="box"><p class="q">${k==='free'?'你離開原本的球隊了，有 ':'有 '}${live().length} 支球隊要簽你</p><p>先進去談，不一定要簽。每支球隊可以喊價 ${tries()} 次，喊太高老闆會翻臉。</p>${z.of.map((o,k)=>`<div class="ln"><span style="display:flex;gap:8px;align-items:center">${lg(o.i)}<span>${nm(o.i)}<small>${o.x?'翻臉了，不想再看到你':`年薪 ${wan(pay(o.sal,1))}，今年 ${rec(o.i)}`}</small><small>${o.x?o.q:o.t}</small></span></span>${o.x?'<em>😡</em>':`<button data-dlo="${k}">去談</button>`}</div>`).join('')}</div><div class="box">${agentB()}</div>${foot}`}
+ return`<h2>${{fa:'FA 市場',free:'自由契約'}[k]||'合約到期'}</h2><div class="box"><p class="q">${k==='free'?'你離開原本的球隊了，有 ':'有 '}${live().length} 支球隊要簽你</p><p>先進去談，不一定要簽。每支球隊可以喊價 ${tries()} 次，喊太高老闆會翻臉。</p>${z.of.map((o,k)=>`<div class="ln"><span style="display:flex;gap:8px;align-items:center">${lg(o.i)}<span>${nm(o.i)}<small>${o.x?'翻臉了，不想再看到你':`年薪 ${wan(pay(o.sal,1,0))}，今年 ${rec(o.i)}`}</small><small>${o.x?o.q:o.t}</small></span></span>${o.x?'<em>😡</em>':`<button data-dlo="${k}">去談</button>`}</div>`).join('')}</div><div class="box">${agentB()}</div>${foot}`}
 function faPage(foot){const z=Z(),o=z.of[0];return`<h2>你有國內 FA 權</h2><div class="box"><div class="me">${lg(o.i)}<p class="q">你打滿 ${z.fa0?CFG.fa2:CFG.fa} 季了，可以自己決定去哪一隊。</p></div><p>${nm(o.i)}想留你，提議年薪 ${wan(o.sal)}，現在是 ${wan(z.con.sal)}。</p><div class="op o1"><button data-dlf="1">宣告 FA<small>想要你的球隊都會來開價，原球隊也可以。用掉以後，要再打 ${CFG.fa2} 季才有下一次</small></button><button data-dlf="0">先不宣告，留下來改約<small>FA 權留著，合約到期再決定</small></button></div></div>${foot}`}
 const WHEN=['11 月，第一次改約','12 月，第二次改約','1 月，過完年還沒簽','2 月，大家都去春訓了'];
-function room(o,foot=''){const z=Z(),R=ro(),H=kind()==='home',Y=YS();if(!Y.includes(yr))yr=1;const now=pay(o.sal),n=left(o),mx=now>=top(),C=cards(o),A=CLA.filter(x=>!x[3]||x[3]());if(!A.some(x=>x[0]===cla))cla='';const was=z.con?.sal,df=H?Math.round((now/was-1)*100):0,why=mx?(R?'新人簽約金的上限了':'聯盟最高薪了'):n>0?`還可以喊 ${n} 次`:'老闆不想再談價錢了';
+function room(o,foot=''){const z=Z(),R=ro(),H=kind()==='home',Y=YS();if(!Y.includes(yr))yr=1;const now=pay(o.sal),n=left(o),mx=full(o),C=cards(o),A=CLA.filter(x=>!x[3]||x[3]());if(!A.some(x=>x[0]===cla))cla='';const was=z.con?.sal,df=H?Math.round((now/was-1)*100):0,why=mx?(R?'新人簽約金的上限了':'聯盟最高薪了'):n>0?`還可以喊 ${n} 次`:'老闆不想再談價錢了';
  return`<h2>${R?'球隊來你家談':H?WHEN[Math.min(3,o.n>90||z.dl.cp?3:o.n)]:nm(o.i)}</h2><div class="box"><div class="me"><canvas class="dlf" id="dlF" width="380" height="418" role="img" aria-label="老闆"></canvas><p class="q">${o.q}</p></div><p class="dlp">${R?'簽約金':'年薪'} ${wan(now)}<small>${H?`現在 ${wan(was)}，${df>0?'漲 '+df+'%':df<0?'少 '+-df+'%':'一樣'}。`:''}${why}</small></p>${R?`<p>第一年年薪 ${wan(o.y)}，照順位算，新人不能談。之後每年冬天改一次約。</p>`:''}${o.ov&&H?`<div class="nw"><span>砍得比減薪上限還多，你可以不同意，球隊就要放你走。</span></div><button class="big alt" data-dlr>不同意，去找別隊</button>`:''}
- ${n>0&&!mx?`${C.length?`<h3>先拿出籌碼</h3><p>每個籌碼只能用一次，用了再喊，老闆比較肯給。</p><div class="op">${C.map(([k,t,d])=>`<button data-dlc="${k}" aria-pressed="${o.u.includes(k)}" ${o.u.includes(k)?'disabled':''}>${t}<small>${o.u.includes(k)?'用過了':d}</small></button>`).join('')}</div>`:''}<h3>${H?'不簽，再要多一點':'喊價'}</h3><div class="op dla">${CFG.ask.map(([t,s],k)=>`<button data-dla="${k}">${wan(pay(Math.max(o.sal+10,r10(o.sal*(1+s)))))}<small>${t}</small></button>`).join('')}</div>`:''}
+ ${n>0&&!mx?`${C.length?`<h3>先拿出籌碼（還能用 ${Math.max(0,CFG.cards-o.u.length)} 個）</h3><p>一次談判最多用 ${CFG.cards} 個，挑最有用的。用了再喊，老闆比較肯給。</p><div class="op">${C.map(([k,t,d])=>`<button data-dlc="${k}" aria-pressed="${o.u.includes(k)}" ${o.u.includes(k)||o.u.length>=CFG.cards?'disabled':''}>${t}<small>${o.u.includes(k)?'用過了':d}</small></button>`).join('')}</div>`:''}<h3>${H?'不簽，再要多一點':'喊價'}</h3><div class="op dla">${CFG.ask.map(([t,s],k)=>`<button data-dla="${k}">${wan(pay(Math.max(o.sal+10,r10(o.sal*(1+s)))))}<small>${t}</small></button>`).join('')}</div>`:''}
  ${H&&n<1&&!mx?`<h3>還是不想簽</h3><div class="op o1">${!z.dl.cp&&o.n<90?`<button data-dlp ${z.money<CFG.camp[0]?'disabled':''}>自費去春訓<small>花 ${wan(CFG.camp[0])}，老闆會感動，可以再談一次</small></button>`:''}<button data-dlj>申請年薪仲裁<small>聯盟的人來決定，可能更高也可能更低，一定要接受，只簽 1 年。球隊會不高興</small></button></div>`:''}</div>
- <div class="box">${Y.length>1?`<h3>簽幾年</h3><div class="op dla">${Y.map(y=>`<button data-dly="${y}" aria-pressed="${y===yr}">${y} 年<small>年薪 ${wan(pay(o.sal,y))}</small></button>`).join('')}</div><p>${old()?P.old+' 歲以後，一次最多簽 2 年。':'1 年約明年冬天再談。簽越多年越穩，打不好也照領，但是中間不會加薪。'}</p>`:''}<h3>加一條條款</h3><div class="op o1">${A.map(([k,t,d])=>`<button data-dlk="${k}" aria-pressed="${k===cla}">${t}<small>${d}</small></button>`).join('')}</div></div>
+ <div class="box">${Y.length>1?`<h3>簽幾年</h3><div class="op dla">${Y.map(y=>`<button data-dly="${y}" aria-pressed="${y===yr}">${y} 年<small>年薪 ${wan(pay(o.sal,y))}</small></button>`).join('')}</div><p>${old()?P.old+' 歲以後，一次最多簽 2 年。':'1 年約明年冬天再談。簽越多年越穩，打不好也照領，但是中間不會加薪。'}</p>`:''}<h3>加一條條款</h3><p>加條款，${R?'簽約金':'年薪'}就會少一點。</p><div class="op o1">${A.map(([k,t,d,,c])=>`<button data-dlk="${k}" aria-pressed="${k===cla}">${t}${c?`（少 ${Math.round(c*100)}%）`:''}<small>${d}</small></button>`).join('')}</div></div>
  ${H?`<div class="box">${agentB()}</div>`:''}<button class="big" ${R?'data-sign':'data-dls'}>${R?`簽約，簽約金 ${wan(now)}`:`簽 ${yr} 年，年薪 ${wan(now)}`}</button>${!R&&!H?'<button class="link" data-dlb>先看別隊</button>':''}${R?'<button class="link" data-stage>回選秀會場</button>':''}${foot}`}
 function paint(){const c=document.getElementById('dlF'),o=c&&off();if(o)K.face(c,o.f,{cap:'',j:'#39434f',mood:o.m})}
 function click(d,has){const z=Z();if(!ro()&&(z.ph!=='deal'||!z.of))return;const ok=up=>{K.save();const e=document.getElementById('car'),y=e.scrollTop;K.render();e.scrollTop=up?0:y;return 1};
@@ -132,6 +133,6 @@ function click(d,has){const z=Z();if(!ro()&&(z.ph!=='deal'||!z.of))return;const 
  if(ro())return;
  if(has('dlp')){if(kind()==='home'&&!z.dl.cp&&left(o)<1&&o.n<90&&z.money>=CFG.camp[0]){z.money-=CFG.camp[0];z.dl.cp=1;o.n=tries()-1;o.c+=o.o*CFG.camp[1];talk(o,'camp','happy')}return ok(1)}
  if(has('dlr')){if(kind()==='home'&&o.ov){z.dl={k:'free'};z.of=market('free');at=-1;if(!z.of.length)z.ph='none';K.save();K.go(z.ph)}return 1}
- if(has('dlj')){if(kind()==='home'&&left(o)<1){const c=z.con.sal,[a,b,e]=CFG.arb,s=cl(r10((c+(pays(mi(),yp())-c)*a)*(b+rnd(0,e))),60,P.top);done(0,{left:1,sal:s,cl:cla,ag:SP.on('agent')?1:0,v:1},'年薪仲裁結果出來了')}return 1}
- if(has('dls')){if(!o.x)done(at,{left:yr,sal:pay(o.sal),cl:cla,ag:SP.on('agent')?1:0,v:1});return 1}}
+ if(has('dlj')){if(kind()==='home'&&left(o)<1){const c=z.con.sal,[a,b,e]=CFG.arb,s=cl(r10((c+(pays(mi(),yp())-c)*a)*(b+rnd(0,e))*(1-ccut())),60,P.top);done(0,{left:1,sal:s,cl:cla,ag:SP.on('agent')?1:0,v:2},'年薪仲裁結果出來了')}return 1}
+ if(has('dls')){if(!o.x)done(at,{left:yr,sal:pay(o.sal),cl:cla,ag:SP.on('agent')?1:0,v:2});return 1}}
 return{CFG,CLA,page,room,rook,rookSign,begin,paint,click,wage,bonus,conX,faT,faIn,fix,ask,card,cards,pay}};
