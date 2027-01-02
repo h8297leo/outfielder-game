@@ -1,6 +1,6 @@
 /* 家門口院子裡的狗：自己散步、聞地上、坐下搖尾巴、趴著睡覺，也會跑到主人旁邊。由 home3d.js 建立。
    座標跟 home3d.js 一樣，單位公尺，x 往右、z 往玩家，狗頭朝 +z */
-window.makeDog=function({K,X,S,bk,gf}){
+window.makeDog=function({K,X,S,bk,gf,yd}){
 const{T,bake,at,sph,cl}=X,{INK}=K;
 /* ==================== 可以調整的數值 ==================== */
 const SIZE=1.15,WALK=1.1,RUN=7.5,// 一秒幾公尺。超過 RUNAT 公尺的路用跑的
@@ -62,7 +62,7 @@ function draw(y,P,cam,near,hey){G.visible=!!y.dog;if(!y.dog){drop();q.k='sit';q.
  // 擺姿勢
  const run=cl((q.v-WALK)/(RUN-WALK),0,1),mv=cl(q.v/WALK,0,1);q.ph+=dt*(mv*9+run*9);
  const a=-.46*q.sit,sw=(.45+run*.45)*mv,bob=ride?0:Math.abs(Math.sin(q.ph))*(.02+run*.14)*mv+Math.abs(Math.sin(t*7))*.38*q.hop;
- G.position.set(q.x,.03+bob*SIZE+(ride?SEAT:spa?-.42:0),q.z);gf.collar(trunk,q.v,1);G.rotation.set(0,q.r,0);if(ride)bk.ride(q.x,.03,q.z,q.r,-cl(dr,-1,1)*.3+Math.sin(t*5)*.04);
+ G.position.set(q.x,.03+bob*SIZE+yd.hop(q.x,q.z)+(ride?SEAT:spa?-.42:0),q.z);gf.collar(trunk,q.v,1);G.rotation.set(0,q.r,0);if(ride)bk.ride(q.x,.03,q.z,q.r,-cl(dr,-1,1)*.3+Math.sin(t*5)*.04);
  trunk.position.set(0,.38-.2*q.sit-.22*q.lie,-.27);trunk.rotation.x=a+(ride?0:Math.sin(q.ph)*run*.12*mv);trunk.scale.y=1+Math.sin(t*2)*.035*q.lie;
  legs.forEach((g,i)=>{const f=i>1,s=Math.sin(q.ph+(run>.5?f?0:2.4:i===0||i===3?0:Math.PI))*sw;g.rotation.x=s+(f?-a:-1.05*q.sit)-1.4*q.lie;g.rotation.z=0;if(ride)g.rotation.x=f?-a-1.1:-.5+Math.sin(t*12+i*Math.PI)*.5});
  head.position.set(0,.5-.2*q.lie-.2*q.snf,.62+.14*q.snf);

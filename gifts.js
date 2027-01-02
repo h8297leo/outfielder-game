@@ -10,6 +10,8 @@ const TURN=20,WAIT=10,SLIDE=1.6,// 每一組待幾秒、剛點過就多留幾秒
  STACK=5,STEP=.25,// 煙囪上最多疊幾枚戒指、每枚多高
  DIGS=3,DIG=.82,SCOOP=1.9,FILL=1.5,SOAK=8,WALK=1.3,// 最多畫幾台挖土機、多大、挖一下幾秒、填一個洞幾秒、泡溫泉幾秒、走過去幾秒
  HULA=4.5,BUS=.6,BUSV=2.1,BUSES=3;// 搖呼拉圈幾秒、遊覽車多大、一秒幾公尺、最多幾台
+let feed=()=>[];// 乾草堆和水槽在哪（yard.js），牛會過去
+const FEED=.4,MEAL=[5,9];// 牛走去吃草喝水的機會、吃幾秒
 const R=(a,b)=>a+Math.random()*(b-a),G=(p=S)=>{const g=new T.Group();p.add(g);return g},box=(w,h,d,x,y,z)=>at(new T.BoxGeometry(w,h,d),x,y,z),ease=u=>u*u*(3-2*u),
  blob=(r,p)=>{const m=new T.Mesh(new T.CircleGeometry(r,18).rotateX(-Math.PI/2),flat({color:'#1d3a2a',transparent:true,opacity:.28,depthWrite:false}));m.position.y=.02;p.add(m);return m},
  board=(p,txt,x,y,z,k=.68)=>{const g=G(p);g.scale.setScalar(k);bake([[at(new T.CylinderGeometry(.06,.06,1.1,10),0,.5,0),'#b0602f'],[box(1.5,.7,.1,0,1.3,0),'#fffdf2']],.06,g,1);const m=sign(1.4,.6,(c,W,H)=>{c.font=`900 ${txt.length>5?66:80}px Huninn,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#17324a';c.fillText(txt,W/2,H/2+4)});m.position.set(0,1.3,.08);g.add(m);g.position.set(x,y,z);return g},
@@ -53,12 +55,12 @@ function cowM(){const W='#fffdf2',B='#39434f',P='#ffb3c4',g=new T.Group(),trunk=
  [[1,-1],[-1,1]].forEach((q,i)=>{const l=bake(q.flatMap((s,j)=>{const z=j?-.42:.42;return[[at(new T.CylinderGeometry(.12,.11,.5,10),s*.25,-.28,z),W],[at(new T.CylinderGeometry(.125,.14,.16,10),s*.25,-.56,z),B]]}),.045,g,1);l.position.y=.66;l.name='l'+i});
  const tl=bake([[rod([0,0,0],[0,-.5,-.12],.035),W],[at(sph(.09),0,-.54,-.13),B]],.04,g);tl.position.set(0,1.15,-.7);tl.name='t';void trunk;return g}
 // 找下一個吃草的地方：挑離其他牛最遠的，才不會擠在一起。位置記成草皮的比例，換畫面大小也不會跑出去
-const px=c=>[c.g0[0]*L.lawn.w,c.g0[1]*L.lawn.d],graze=c=>{let b=-1,g=[0,0];for(let k=0;k<12;k++){const q=c.g0=[R(-1,1),R(-1,1)],[x,z]=px(c),m=Math.min(9,...herd.filter(o=>o!==c).map(o=>{const[a,e]=px(o);return Math.hypot(a-x,e-z)}));if(m>b){b=m;g=q}}c.g0=g;c.wait=R(3,7)};
+const px=c=>{const e=L.fence?.5:0,/* 有柵欄就站裡面一點，頭才不會穿出去 */f=c.fd&&feed().find(q=>q[0]===c.fd);return f?[f[1],f[2]]:[c.g0[0]*(L.lawn.w-e),c.g0[1]*(L.lawn.d-e)*(feed().length?.65:1)+(feed().length?(L.lawn.d-e)*.35:0)]},graze=c=>{c.fd='';if(Math.random()<FEED){const f=feed().filter(q=>!herd.some(o=>o.fd===q[0]));if(f.length){c.fd=f[Math.random()*f.length|0][0];c.wait=R(...MEAL);return}}let b=-1,g=[0,0];for(let k=0;k<12;k++){const q=c.g0=[R(-1,1),R(-1,1)],[x,z]=px(c),m=Math.min(9,...herd.filter(o=>o!==c).map(o=>{const[a,e]=px(o);return Math.hypot(a-x,e-z)}));if(m>b){b=m;g=q}}c.g0=g;c.wait=R(3,7)};
 function mkCows(n){cowN=n;for(const c of herd)c.m.removeFromParent();herd.length=0;clear(cowTag);cowTag=null;tmpl||=cowM();for(let i=0;i<Math.min(n,COWS);i++){const m=tmpl.clone();m.scale.setScalar(COW);gCow.add(m);const c={m,hd:m.getObjectByName('h'),l:[m.getObjectByName('l0'),m.getObjectByName('l1')],tl:m.getObjectByName('t'),x:0,z:0,r:R(-3,3),g0:[0,0],wait:0,run:0,eat:0,moo:-9,i,ph:R(0,6)};herd.push(c);graze(c);[c.x,c.z]=px(c)}
  if(n>COWS)cowTag=board(gCow,`共 ${n} 頭`,0,0,0)}
 function cows(show){const n=O.cow||0;if(n!==cowN||font!==O.font&&n>COWS)mkCows(n);gCow.visible=show&&n>0;if(!gCow.visible)return;gCow.position.set(L.lawn.x,.03,L.lawn.z);cowTag?.position.set(-L.lawn.w*.5,0,L.lawn.d+.5);
- herd.forEach((c,i)=>{const p=px(c),dx=p[0]-c.x,dz=p[1]-c.z,d=Math.hypot(dx,dz);let v=0,fc=c.r;c.run-=dt;if(d>.04){v=Math.min(c.run>0?3.4:.7,d/Math.max(dt,.001));c.x+=dx/d*v*dt;c.z+=dz/d*v*dt;if(d>.15)fc=Math.atan2(dx,dz)}else{c.run=0;if((c.wait-=dt)<0)graze(c)}
-  let a=fc-c.r;a=Math.atan2(Math.sin(a),Math.cos(a));c.r+=a*(1-Math.exp(-dt*6));c.ph+=dt*(3+v*4);const wk=cl(v,0,1),mo=cl(1-(t-c.moo)/1.1,0,1),eat=!v&&!mo&&c.wait<6.2?1:0;c.eat+=(eat-c.eat)*(1-Math.exp(-dt*4));
+ herd.forEach((c,i)=>{const p=px(c),dx=p[0]-c.x,dz=p[1]-c.z,d=Math.hypot(dx,dz);let v=0,fc=c.r;c.run-=dt;if(d>.04){v=Math.min(c.run>0?3.4:.7,d/Math.max(dt,.001));c.x+=dx/d*v*dt;c.z+=dz/d*v*dt;if(d>.15)fc=Math.atan2(dx,dz)}else{c.run=0;if(c.fd)fc=Math.PI;if((c.wait-=dt)<0)graze(c)}
+  let a=fc-c.r;a=Math.atan2(Math.sin(a),Math.cos(a));c.r+=a*(1-Math.exp(-dt*6));c.ph+=dt*(3+v*4);const wk=cl(v,0,1),mo=cl(1-(t-c.moo)/1.1,0,1),eat=!v&&!mo&&(c.fd||c.wait<6.2)?c.fd?.62:1:0;c.eat+=(eat-c.eat)*(1-Math.exp(-dt*4));
   c.m.position.set(c.x,Math.abs(Math.sin(c.ph))*.05*wk,c.z);c.m.rotation.set(0,c.r,Math.sin(t*22)*.05*mo);c.l.forEach((l,j)=>l.rotation.x=Math.sin(c.ph+j*Math.PI)*.45*wk);
   c.hd.rotation.set(c.eat*(.95+Math.sin(t*7+i)*.09)-mo*.55,0,0);c.hd.position.y=1.18-c.eat*.34;c.tl.rotation.set(-.15,0,Math.sin(t*3+i*2)*.5)})}
 function pokeCow(){herd.forEach((c,i)=>c.moo=t+i*.12);moo()}
@@ -124,7 +126,7 @@ function bus(show){const run=O.run||0,k=run>1?Math.min(BUSES,run-1):0,key=k+'_'+
 
 /* ==================== 每格畫一次、點擊 ==================== */
 /* o 是拿過幾個（house.js 的 gifts()），c 是 {me:[x,z], lot, dog, pool, show} */
-function draw(o,c){t=X.time();dt=cl(t-last,0,.1);last=t;O={...o,font:c.font};Object.assign(L,c.lot);L.pan=c.pan;if(!c.show){hoopT=-1;job=null;who='';busT=-1}else turn();rings(c,c.show);cows(c.show);digs(c.show);bus(c.show);font=c.font}
+function draw(o,c){t=X.time();dt=cl(t-last,0,.1);last=t;O={...o,font:c.font};Object.assign(L,c.lot);L.pan=c.pan;L.fence=c.fence;if(!c.show){hoopT=-1;job=null;who='';busT=-1}else turn();rings(c,c.show);cows(c.show||c.ranch);digs(c.show);bus(c.show);font=c.font}
 /* 點到哪一個，回傳名字。at 把場景裡的位置換成畫面座標和一公尺幾個像素 */
 function tap(x,y,at){const In=(px,pz,w,h,lo=.3)=>{const[a,b,s]=at(px,0,pz);return Math.abs(x-a)<Math.max(22,w*s)&&y<b+Math.max(10,lo*s)&&y>b-Math.max(40,h*s)};
  if(gBus.visible&&BS.some(b=>In(b.g.position.x,L.lane,1.7,2.7))){X.cheer(1);poked=t;return'bus'}
@@ -137,7 +139,7 @@ function tap(x,y,at){const In=(px,pz,w,h,lo=.3)=>{const[a,b,s]=at(px,0,pz);retur
  return''}
 return{draw,tap,man,hold,roof,stackN,collar,busy,
  // 給狗用的：有沒有牛可以追、追誰、嚇牠一下、有沒有人在泡溫泉
- cowOn,prey,scare,pickCow(){chaseI=Math.random()*9|0},spa:()=>job?.k==='soak'||job?.k==='go'&&O.dig>2?[L.x-DX()-.5*L.gs,L.z+.12]:null,
+ cowOn,prey,scare,feed(f){feed=f},pickCow(){chaseI=Math.random()*9|0},spa:()=>job?.k==='soak'||job?.k==='go'&&O.dig>2?[L.x-DX()-.5*L.gs,L.z+.12]:null,
  walls:()=>gDig.visible?[[L.x-DX(),L.z,1.6,1.6],...EX.map((_,i)=>[L.x-DX()+EXAT[i][0]*L.gs,L.z+EXAT[i][1]*L.gs,1.5,1.5])]:[],
  // 測試用：直接換到哪一組
  go(k){go(k)},get who(){return who}}};
