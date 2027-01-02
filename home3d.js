@@ -31,7 +31,9 @@ function build(){S=new T.Scene();cam=new T.PerspectiveCamera(40,1,.3,900);S.add(
  const L=[];for(const x of[-13,13])L.push([cyl(.35,17,x,8.5,-3),'#e8eef2'],[box(6,3,.6,x,18,-3),'#fffbe0'],[box(6.4,.4,.8,x,16.4,-3),'#8ea1ae']);
  const st=bake([[at(new T.CylinderGeometry(14,11,7,30,1,true),0,3.5,0),'#2b5fb0'],[at(new T.TorusGeometry(14,.6,8,36).rotateX(Math.PI/2),0,7,0),'#ffd23e'],[cyl(11.4,.5,0,.4,0),'#ff5a45'],...L],.28,S);st.position.set(31,0,-62);
  gH=new T.Group();gG=new T.Group();gY=new T.Group();gC=new T.Group();gX=new T.Group();S.add(gH,gG,gY,gC,gX);bk=window.makeBikes({X,S,bike:bikeP,sign});gf=window.makeGifts({K,X,S,sign,rod,busP:cap=>CARS.car3({cap})});yd=window.makeYard({K,X,S,sign,rod});gf.feed(yd.feed);dog=window.makeDog({K,X,S,bk,gf,yd})}
-const FH=2.7;
+// 棒球的紅縫線，r 是球的半徑
+const seam=(r,x,y,z)=>{const q=[];for(let i=0;i<60;i++){const t=i/60*Math.PI*2;q.push(new T.Vector3(.75*Math.cos(t)+.25*Math.cos(3*t),.75*Math.sin(t)-.25*Math.sin(3*t),.866*Math.sin(2*t)).multiplyScalar(r*1.004))}return at(new T.TubeGeometry(new T.CatmullRomCurve3(q,true),90,r*.045,6,true).rotateX(.5).rotateY(.55),x,y,z)};
+const FH=2.7,RF=window.makeRoofs({T,at,sph,box,cyl,rod,poly,seam,INK});
 function mkHouse(o){const c=WALL[o.wc][1],r=ROOF[o.rc][1],P=[],wh='#fffdf2',gl='#8fd4f5';wipe(gH);
  const win=(x,y,z,w=1.35,h=1.25)=>P.push([box(w+.28,h+.28,.16,x,y,z),wh],[box(w,h,.2,x,y,z+.02),gl,1],[box(.09,h,.24,x,y,z+.02),wh,1],[box(w,.09,.24,x,y,z+.02),wh,1]);
  let w=7.4;for(let i=0;i<o.fl;i++){w=7.4-i*.42;const y=i*FH,d=5-i*.2,f=-i*.1;P.push([box(w,FH,d,0,y+FH/2,-2.5),c],[box(w+.24,.22,d+.24,0,y+FH,-2.5),wh]);
@@ -43,8 +45,10 @@ function mkHouse(o){const c=WALL[o.wc][1],r=ROOF[o.rc][1],P=[],wh='#fffdf2',gl='
  if(o.rf==='castle'){Q.push([box(w+.4,.5,5.4,0,y+.2,-2.5),c]);for(let i=0;i<6;i++)Q.push([box(w/11,.6,.5,-h+.35+i*(w-.7)/5,y+.7,.0),c]);for(const x of[-h,h])Q.push([cyl(.95,3.1,x,y+.6,-.4),c],[at(new T.ConeGeometry(1.25,1.9,18),x,y+3.1,-.4),r],[box(.32,.75,.2,x,y+1.1,.52),INK,1]);Q.push([cyl(1.15,2.6,0,y+1.5,-2.8),c],[at(new T.ConeGeometry(1.5,2.1,18),0,y+3.85,-2.8),r],[cyl(.05,1.2,0,y+5.3,-2.8),wh],[box(.95,.55,.06,.5,y+5.6,-2.8),'#ffd23e']);up=6;an=[h,y+3.05,-.4]}
  if(o.rf==='dome'){const D=g=>at(g.scale(h+.3,2.7,2.95),0,y+.45,-2.5);Q.push([at(new T.CylinderGeometry(1,1,.55,30).scale(h+.5,1,3.05),0,y+.2,-2.5),wh],[D(new T.SphereGeometry(1,30,12,0,7,0,Math.PI/2)),r]);for(let i=0;i<6;i++)Q.push([D(new T.TorusGeometry(1.005,.018,6,30,Math.PI).rotateY(i*Math.PI/6)),wh,1]);Q.push([at(new T.SphereGeometry(.45,14,8),0,y+3.2,-2.5),wh]);up=3.7}
  if(o.rf==='cap'){Q.push([at(new T.SphereGeometry(1,30,14,0,7,0,Math.PI/2).scale(h+.15,3,2.8),0,y+.1,-2.7),r],/* 帽簷往前斜下來，從門口才看得出來 */[at(new T.CylinderGeometry(1,1,.24,30,1,false,-Math.PI/2,Math.PI).scale(h*.86,1,2.5).rotateX(.3),0,y+.34,-.3),r],[at(sph(.32),0,y+3.15,-2.7),r]);for(let i=0;i<3;i++)Q.push([at(new T.TorusGeometry(1.004,.012,6,30,Math.PI).rotateY(i*Math.PI/3+.52).scale(h+.15,3,2.8),0,y+.1,-2.7),wh,1]);up=3.6}
+ // 其他造型在 roofs.js
+ const rf=RF[o.rf]?.({w,h,y,c,r,sign});if(rf){Q.push(...rf.Q);up=rf.up;an=rf.an}
  const gR=new T.Group(),gI=new T.Group(),k=gf.stackN(rn);gR.position.set(0,y,-2.5);gI.position.set(0,-y,2.5);if(o.gift.tilt)gR.rotation.z=-.1;gR.add(gI);gH.add(gR);gf.roof(gI,an,rn);
- top=Math.max(y+up,k?an[1]+k*.25+(rn>8?1.5:.4):0);bake(P,LW,gH,1);bake(Q,LW,gI,1);
+ top=Math.max(y+up,k?an[1]+k*.25+(rn>8?1.5:.4):0);bake(P,LW,gH,1);bake(Q,LW,gI,1);if(rf?.add)gI.add(...rf.add);
  if(o.rf==='cap'){const k=K.kit(),m=sign(1.9,1.9,(g,W,H)=>{g.font='900 190px Huninn,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=30;g.strokeStyle=INK;g.strokeText(k.l,W/2,H/2+8);g.fillStyle='#fff';g.fillText(k.l,W/2,H/2+8)});m.position.set(0,y+1.6,-.18);m.rotation.x=-.5;gI.add(m)}}
 function mkGarage(o){const c=WALL[o.wc][1],r=ROOF[o.rc][1],wh='#fffdf2';wipe(gG);const x=6.2;
  bake([[box(.3,3.1,5,x-2.25,1.55,-2.3),c],[box(.3,3.1,5,x+2.25,1.55,-2.3),c],[box(4.6,3.1,.3,x,1.55,-4.7),'#8d9aa5'],[box(4.8,.62,.34,x,2.95,.12),c],[box(5.2,.3,5.6,x,3.38,-2.25),r],[box(3.9,.32,.2,x,2.55,.05),'#dfe7ec'],[box(3.9,.08,.24,x,2.55,.06),'#9fb0bc',1],
@@ -66,9 +70,26 @@ const CARS={
  car3:o=>{const c=cc(o,'car3',o.cap||K.kit().cap),P=[...axle(.5,-1.5,1.6),[side([[-2.7,.45],[-2.7,2.8],[2.55,2.8],[2.75,2.4],[2.8,.45]],2.4,.12),c],[box(2,1.05,.12,0,2,2.82),'#bfe9fb'],[box(1.7,.3,.14,0,2.68,2.66),'#ffd23e'],...lamps(.85,2.86)];for(let i=0;i<4;i++)P.push([box(2.5,.75,.95,0,2.05,-2+i*1.18),'#bfe9fb',1]);P.push([box(2.47,.2,5.2,0,1.25,.05),PAL[o.cc?.car3]?.[0]==='白色'?'#ff9d2e':'#fffdf2',1]);return P}};
 const lamps=(x,z,r=.17)=>[-x,x].flatMap(q=>[[at(new T.CylinderGeometry(r,r,.12,14).rotateX(Math.PI/2),q,.85,z),'#fff6b8']]),axle=(r,a=-1.1,b=1.15)=>[-1,1].flatMap(s=>[...wheel(s*.95,r,a,r),...wheel(s*.95,r,b,r)]);
 function car(c,o){return[...axle(.42),[side([[-1.85,.45],[-1.85,1.15],[-1.5,1.2],[-1.15,1.95],[.35,1.95],[.8,1.2],[1.75,1.08],[1.85,.45]],2.1),c],[at(poly([[-.84,0],[.84,0],[.72,.62],[-.72,.62]],.08).rotateX(-.56),0,1.29,.88),'#bfe9fb'],[side([[-1.2,1.28],[-1,1.8],[.25,1.8],[.55,1.28]],2.15,.02),'#bfe9fb',1],[box(2.14,.6,.95,0,.85,-.2),o.patch,1],[box(1.9,.18,.16,0,.5,1.9),'#dfe7ec'],...lamps(.75,1.82)]}
-const TURN={bike:1.05,car1:.75};
-function mkCars(o){wipe(gC);const ow=K.P0.garage(),m=o.car||'bike',put=(k,x,z,r)=>{const g=bake(CARS[k](o),.06,gC,1);g.position.set(x,.03,z);g.rotation.y=r;return g};put(m,6.2,m==='car3'?.6:m==='bike'?-.2:.1,TURN[m]||0);
- const L=['bike',...ow].filter(k=>k!==m&&Z().own?.[k]||k==='bike'&&k!==m);gC.n=L.length;L.forEach((k,i)=>put(k,10.3+i*2.95,k==='car3'?.6:.4,k==='bike'?1.2:TURN[k]||.12));
+/* 立體停車塔：地上停 ROW 台，再多的兩台一層往上疊（超過 6 台改三台一層），每一層照最高的那台留高度。回傳下一個車位在哪裡 */
+const ROW=3,TS=.68,TW=3.2;let towH=0;
+function tower(L,x0,put){const P=[],N=L.length>6?3:2,mx=x0+TW*N/2,st='#8ea1ae',ye='#ffcf3a',z0=-1.2,d=1.85,X=Array.from({length:N+1},(_,i)=>x0+i*TW);let y=.12;
+ const deck=y=>P.push([box(TW*N+.3,.2,d*2+.2,mx,y,z0),'#c3cdd6'],[box(TW*N+.36,.24,.12,mx,y,z0+d+.1),ye]);deck(.06);
+ for(let i=0;i<L.length;i+=N){let hi=0;L.slice(i,i+N).forEach((k,j)=>{const g=put(k,x0+TW*(j+.5),z0,k==='bike'?1.2:Math.min(.3,TURN[k]||.12));g.scale.setScalar(TS);g.position.y=y+.06;hi=Math.max(hi,new T.Box3().setFromObject(g).max.y)});y=hi+.3;deck(y);y+=.1}
+ for(const x of X)for(const s of[-1,1])P.push([box(.2,y,.2,x,y/2,z0+s*d),st]);
+ P.push([box(2.9,.95,.3,mx,y+.75,z0+d-.1),'#2b5fb0'],...[-1,1].map(s=>[box(.16,.4,.16,mx+s*.9,y+.15,z0+d-.1),st]));bake(P,.07,gC,1);
+ const m=sign(2.7,.8,(g,W,H)=>{g.font=`${H*.72}px Huninn,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fffdf2';g.fillText('停車塔',W/2,H/2+4)},384);m.position.set(mx,y+.75,z0+d+.07);gC.add(m);towH=y+1.4;return x0+TW*N+1.8}
+const TURN={bike:1.05,car1:.75},NC=window.makeCars({T,K,at,sph,box,cyl,rod,poly,side,wheel,axle,lamps,sign,seam,car}),PK=NC.PARK;for(const k in PK){TURN[k]=PK[k].r;CARS[k]=o=>NC.CARS((i,c)=>cc(o,i,c),(i,n)=>PAL[o.cc?.[i]]?.[0]===n)[k]()}
+const carG=(k,o,w,par)=>{const P=CARS[k](o),g=bake(P,w,par,1);if(P.add)g.add(...P.add);return g};
+/* 拍一張車子的照片給球員卡，背景透明，顏色跟車庫裡的一樣 */
+let pS,pC;function photo(k,o,px=440){if(!CARS[k])return null;if(!pS){pS=new T.Scene();pS.add(new T.HemisphereLight('#ffffff','#c8d6e0',1.7));const l=new T.DirectionalLight('#fff6dc',2);l.position.set(-3,6,6);pS.add(l);pC=new T.PerspectiveCamera(22,1,.1,80)}
+ const g=carG(k,o,.07,pS);g.rotation.y=.62;const b=new T.Box3().setFromObject(g),m=b.getCenter(new T.Vector3()),z=b.getSize(new T.Vector3()),r=Math.max(z.x,z.y)*.54+.15;pC.position.set(m.x,m.y+2.4,m.z+r/Math.tan(11*Math.PI/180)+z.z*.3);pC.lookAt(m);
+ const size=ren.getSize(new T.Vector2()),d=ren.getPixelRatio(),e=Math.min(px/d,size.x,size.y),ca=ren.getClearAlpha();ren.setClearAlpha(0);ren.setScissorTest(true);ren.setScissor(0,0,e,e);ren.setViewport(0,0,e,e);ren.render(pS,pC);ren.setScissorTest(false);ren.setViewport(0,0,size.x,size.y);ren.setClearAlpha(ca);
+ const c=document.createElement('canvas'),q=Math.floor(e*d);c.width=c.height=q;c.getContext('2d').drawImage(ren.domElement,0,ren.domElement.height-q,q,q,0,0,q,q);wipe(g);g.removeFromParent();return c}
+function mkCars(o){wipe(gC);towH=0;const ow=K.P0.garage(),m=o.car||'bike',put=(k,x,z,r)=>{const g=carG(k,o,.06,gC);g.position.set(x,.03,z);g.rotation.y=r;return g};put(m,6.2,PK[m]?.z??(m==='car3'?.6:m==='bike'?-.2:.1),TURN[m]||0);
+ const L=['bike',...ow].filter(k=>k!==m&&Z().own?.[k]||k==='bike'&&k!==m);// 有的車比較寬，一台一台往右排。gC.n 是總共幾個車位（一個 2.95 公尺）
+ let X1=10.3;const up=L.length>ROW+1?L.splice(ROW):[];L.forEach((k,i)=>{const w=PK[k]?.w||2.95;if(i)X1+=(w-2.95)/2;put(k,X1,k==='car3'?.6:.4,k==='bike'?1.2:TURN[k]||.12);X1+=(w+2.95)/2});if(up.length)X1=tower(up,X1-1.2,put);gC.n=(X1-10.3)/2.95;
+ // 車子排到圍籬外面時，車道和圍籬跟著接長
+ const X2=X1+(o.love.car?3:0);if(X2>22.2){const F=[[new T.PlaneGeometry(X2-21.9,7.4).rotateX(-Math.PI/2).translate((X2+21.9)/2,.024,.4),'#cfd8de',1]];for(let x=19*1.15;x<X2+1;x+=1.15)F.push([box(.7,1.25,.12,x,.62,-8),'#fffdf2'],[at(new T.ConeGeometry(.495,.35,4).rotateY(Math.PI/4).scale(1,1,.17),x,1.42,-8),'#fffdf2'],[box(1.2,.16,.1,x,.85,-7.9),'#e8dfc8']);bake(F,.07,gC,1)}
  // 送給對象的車，車頂綁蝴蝶結，停在最後面
  if(o.love.car){const g=bake([...car('#ff8fc0',{patch:'#fffdf2'}),[box(2.2,.1,.24,0,2,-.4),'#e8402f'],[box(.24,.1,1.6,0,2.01,-.4),'#e8402f'],...[-1,1].map(s=>[at(sph(.4).scale(1.25,.7,.5).rotateZ(s*.5),s*.42,2.35,-.4),'#e8402f']),[at(sph(.2),0,2.22,-.4),'#ffd23e']],.06,gC,1);g.position.set(10.3+gC.n*2.95,.03,.4);g.rotation.y=.12;gC.n++}}
 /* 休息室的座位，在「打扮自己」的球具那一頁放在旁邊給你看，造型在 chairs.js */
@@ -87,7 +108,7 @@ function mkYard(o){wipe(gY);const P=[],y=o.yd;
  if(y.statue){const x=2.85,z=3,b='#d9a13a',S0=1.15,q=(g,c=b,k)=>P.push([g.scale(S0,S0,S0).translate(x,1,z),c,k]);P.push([box(1.7,.75,1.7,x,.38,z),'#c3cdd6'],[box(1.95,.22,1.95,x,.85,z),'#e4eaee']);q(rod([-.3,0,0],[-.14,.75,0],.15));q(rod([.34,0,.1],[.14,.75,0],.15));q(rod([0,.7,0],[0,1.35,0],.28));q(at(sph(.38),0,1.75,0));q(at(new T.SphereGeometry(.41,16,8,0,7,0,1.4),0,1.8,0),'#b9822a');q(at(new T.CylinderGeometry(.27,.27,.05,14),0,1.86,.32),'#b9822a');q(rod([-.28,1.25,0],[.32,1.45,.38],.1));q(rod([.28,1.25,0],[.42,1.5,.36],.1));q(rod([.36,1.45,.38],[.85,2.75,.1],.085),'#ffcf3a')}
  if(P.length)bake(P,.06,gY,1)}
 // 有改到的才重做。o 是 house.js 的 now()
-function sync(o){const a=[o.fl,o.rf,o.wc,o.rc,o.rf==='cap'?K.kit().l:'',font,o.gift.ring,o.gift.tilt].join(),b=[o.wc,o.rc,Z().me.no,font].join(),c=JSON.stringify(o.yd)+(o.gift.ring>3)+o.love.stall+(o.love.stall?font:''),d=[o.car,o.bk,JSON.stringify(o.cc),...K.P0.garage().map(k=>Z().own?.[k]?k:''),K.kit().cap,o.love.car].join(),toy=o.yd.dog?o.love.dog:'';if(toy!==kM){kM=toy;mkToy(toy)}if(o.chair!==kX){kX=o.chair;mkChair(kX)}if(a!==kH){kH=a;mkHouse(o)}if(b!==kG){kG=b;mkGarage(o)}if(c!==kY){kY=c;mkYard(o)}if(d!==kC){kC=d;mkCars(o)}}
+function sync(o){const a=[o.fl,o.rf,o.wc,o.rc,o.rf==='cap'?K.kit().l:'',font,o.gift.ring,o.gift.tilt].join(),b=[o.wc,o.rc,Z().me.no,font].join(),c=JSON.stringify(o.yd)+(o.gift.ring>3)+o.love.stall+(o.love.stall?font:''),d=[o.car,o.bk,JSON.stringify(o.cc),...K.P0.garage().map(k=>Z().own?.[k]?k:''),K.kit().cap,K.kit().l,font,o.love.car].join(),toy=o.yd.dog?o.love.dog:'';if(toy!==kM){kM=toy;mkToy(toy)}if(o.chair!==kX){kX=o.chair;mkChair(kX)}if(a!==kH){kH=a;mkHouse(o)}if(b!==kG){kG=b;mkGarage(o)}if(c!==kY){kY=c;mkYard(o)}if(d!==kC){kC=d;mkCars(o)}}
 
 /* ==================== 鏡頭：照畫面大小把房子放進按鈕中間的空位 ==================== */
 const TAN=Math.tan(20*Math.PI/180);
@@ -107,14 +128,14 @@ function shot(W,H,tab,cat,tall,big,cows,rn){const ls=W>H,low=ls&&H<=560,sw=ls?Ma
 /* 畫一格。who 是 [人物, 往右幾公尺] 的名單，第一個是自己。pan 是拖曳往左右看。回傳把某個人頭上的位置換成畫面座標的函式，nap 是狗睡著的位置 */
 function draw(o,tab,cat,tall,pan,who,snap,hey){if(!S)build();sync(o);const cv=ren.domElement,W=cv.clientWidth||innerWidth,H=cv.clientHeight||innerHeight,Q=o.gift,a=shot(W,H,tab,cat,tall,Q.dig||Q.run>1||W>H&&Q.cow,Q.cow,o.ranch),k=W+'x'+H;if(snap||!cur||szK!==k){szK=k;cur={...a,ch:null};chr={...a.ch}}
  for(const n of['x','z','s','X0','Y0','yc'])cur[n]+=(a[n]-cur[n])*.12;for(const n of['x','z'])chr[n]+=(a.ch[n]-chr[n])*.14;
- const D=H/(2*cur.s*TAN);cam.aspect=W/H;cam.position.set(cur.x+pan,cur.yc,cur.z+D);cam.rotation.set(0,0,0);cam.setViewOffset(W,H,W/2-cur.X0,H/2+cur.yc*cur.s-cur.Y0,W,H);S.sky.position.copy(cam.position);
+ const D=H/(2*cur.s*TAN),/* 往右看到停車塔時退後一點，才看得到塔頂 */far=towH?D*Math.max(0,(towH-cur.yc)*cur.s/Math.max(40,cur.Y0-cur.yc*cur.s-(tab?70:W>H&&H<=560?100:180))-1)*cl((pan-11)/6,0,1):0;cam.aspect=W/H;cam.position.set(cur.x+pan,cur.yc,cur.z+D+far);cam.rotation.set(0,0,0);cam.setViewOffset(W,H,W/2-cur.X0,H/2+cur.yc*cur.s-cur.Y0,W,H);S.sky.position.copy(cam.position);
  for(const q of S.ppl||[])if(!who.some(w=>w[0]===q))q.G.visible=false;S.ppl=who.map(w=>w[0]);if(tab==='me'||tab==='sf'||snap)bk.stop();bk.draw(o.prize||0,font,o.yd.statue,tab!=='car');gf.draw(Q,{me:[chr.x,chr.z],lot:a.lot,dog:!!o.yd.dog,pool:!!o.yd.pool,show:!tab&&!snap,ranch:tab==='house'&&cat==='rn',fence:!!o.yd.fence,font,pan});yd.draw(o.yd,{lot:a.lot,show:!tab&&!snap,field:!tab||tab==='house',ranch:!tab&&Q.cow>0||tab==='house'&&cat==='rn',font});{const w=/^cs[27]$/.test(o.chair);/* 沙發和長板凳比較寬，往後放才不會擋到人 */gX.position.set(chr.x-(w?1.05:1.2),.03,chr.z-(w?1.15:.15));gX.scale.setScalar(w?.95:1)}gX.rotation.y=.3;const mn=man();who.forEach(([q,dx],i)=>{if(q.G.parent!==S)S.add(q.G);q.G.visible=true;q.G.scale.setScalar(1.2);q.G.position.set(chr.x+dx,.03,chr.z);q.G.rotation.y=Math.atan2(cam.position.x-chr.x-dx,cam.position.z-chr.z)*.8;
   // 自己走去疊腳踏車、填挖土機挖的洞或泡溫泉
   if(mn?.u&&!i){const a=mn.x-chr.x,b=mn.z-chr.z,t=X.time()*13,p=q.G.position;p.x+=a*mn.u;p.z+=b*mn.u;q.G.rotation.y=mn.w&&!mn.free?Math.atan2(a*mn.d,b*mn.d):mn.r;if(mn.y)p.y+=mn.y;if(mn.soak)p.y-=1.02+Math.sin(t*.12)*.03;if(mn.fill)gf.hold(p.x,p.z,mn.r);if(mn.w){p.y+=Math.abs(Math.sin(t))*.08;q.legs.forEach((l,j)=>l.rotation.x=Math.sin(t+j*Math.PI)*.6)}}});
  // 狗自己會動，在 dog.js
  const nap=dog.draw({...o.yd,stall:o.love.stall},who.map(w=>[chr.x+w[1],chr.z]),cam.position,tab!=='house'&&tab!=='car',hey);
- ren.render(S,cam);const v=new T.Vector3();const at2=(dx,y,p)=>{const x=p?p[0]:chr.x,z=p?p[1]:chr.z;v.set(x+dx,y,z).project(cam);return[(v.x+1)/2*W,(1-v.y)/2*H,H/(2*TAN*(D+cur.z-z))]};at2.nap=nap;tap=(x,y)=>{const f=(a,b,c)=>at2(0,b,[a,c]),k=tab?'':gf.tap(x,y,f);if(k)return k;const j=tab?'':yd.tap(x,y,f,o.yd,!!man()||gf.busy(),[chr.x,chr.z]);if(j)return'y:'+j;if(!bk.hit(x,y,f))return'';if(!gf.busy()&&!yd.busy())bk.poke();return'bike'};return at2}
+ ren.render(S,cam);const v=new T.Vector3();const at2=(dx,y,p)=>{const x=p?p[0]:chr.x,z=p?p[1]:chr.z;v.set(x+dx,y,z).project(cam);return[(v.x+1)/2*W,(1-v.y)/2*H,H/(2*TAN*(D+far+cur.z-z))]};at2.nap=nap;tap=(x,y)=>{const f=(a,b,c)=>at2(0,b,[a,c]),k=tab?'':gf.tap(x,y,f);if(k)return k;const j=tab?'':yd.tap(x,y,f,o.yd,!!man()||gf.busy(),[chr.x,chr.z]);if(j)return'y:'+j;if(!bk.hit(x,y,f))return'';if(!gf.busy()&&!yd.busy())bk.poke();return'bike'};return at2}
 /* 自己正在忙什麼：u 走了多遠，x、z 是目的地 */
 const man=()=>{const m=bk?.man();return m?{x:bk.SPOT[0]-2.3,z:bk.SPOT[1]+.9,r:1.5,...m}:gf?.man()||yd?.man()};
 let tap=()=>'';
-return{draw,lawnW,info:k=>yd.info(k),tap:(x,y)=>tap(x,y),man,get gifts(){return gf},more:()=>gC?.n||0,dog:()=>dog?.q,font(){font++}}};
+return{draw,photo,lawnW,info:k=>yd.info(k),tap:(x,y)=>tap(x,y),man,get gifts(){return gf},more:()=>gC?.n||0,dog:()=>dog?.q,font(){font++}}};
