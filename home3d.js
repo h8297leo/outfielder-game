@@ -2,7 +2,7 @@
    自己一個場景，不動到球場。單位是公尺，x 往右，y 往上，z 往玩家 */
 window.makeHome3D=function({K,X,WALL,ROOF,BIKE,PAL}){
 const{T,ren,bake,at,sph,tex,flat,dome,cl}=X,{INK}=K,Z=()=>K.Z;
-let S=null,cam,gH,gG,gY,gC,kH='',kG='',kY='',kC='',top=5,cur=null,chr=null,szK='',font=0;
+let S=null,cam,gH,gG,gY,gC,kH='',kG='',kY='',kC='',top=5,cur=null,chr=null,szK='',font=0,dog;
 const box=(w,h,d,x,y,z)=>at(new T.BoxGeometry(w,h,d),x,y,z),cyl=(r,h,x,y,z,r2=r,n=16)=>at(new T.CylinderGeometry(r2,r,h,n),x,y,z),
  rod=(a,b,r)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),g=new T.CylinderGeometry(r,r,d.length(),7);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));const m=A.add(B).multiplyScalar(.5);return at(g,m.x,m.y,m.z)},
  poly=(P,d,b=0)=>{const s=new T.Shape();P.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:!!b,bevelSize:b,bevelThickness:b,bevelSegments:2});return g.translate(0,0,-d/2)},
@@ -30,7 +30,7 @@ function build(){S=new T.Scene();cam=new T.PerspectiveCamera(40,1,.3,900);S.add(
  const sc=bake([[box(20,8,8,0,4,0),'#ffe9c9'],[box(21,.8,9,0,8.3,0),'#d9705a'],[box(5,12,8.6,0,6,0),'#fff3dc'],[at(new T.ConeGeometry(4.2,3,4).rotateY(Math.PI/4),0,13.4,0),'#d9705a'],[at(new T.CylinderGeometry(1.3,1.3,.3,20).rotateX(Math.PI/2),0,9.6,4.5),'#ffffff'],[box(.18,1,.1,0,10,4.75),INK,1],[box(.8,.18,.1,.35,9.6,4.75),INK,1],...W],.28,S);sc.position.set(-25,0,-60);
  const L=[];for(const x of[-13,13])L.push([cyl(.35,17,x,8.5,-3),'#e8eef2'],[box(6,3,.6,x,18,-3),'#fffbe0'],[box(6.4,.4,.8,x,16.4,-3),'#8ea1ae']);
  const st=bake([[at(new T.CylinderGeometry(14,11,7,30,1,true),0,3.5,0),'#2b5fb0'],[at(new T.TorusGeometry(14,.6,8,36).rotateX(Math.PI/2),0,7,0),'#ffd23e'],[cyl(11.4,.5,0,.4,0),'#ff5a45'],...L],.28,S);st.position.set(31,0,-62);
- gH=new T.Group();gG=new T.Group();gY=new T.Group();gC=new T.Group();S.add(gH,gG,gY,gC)}
+ gH=new T.Group();gG=new T.Group();gY=new T.Group();gC=new T.Group();S.add(gH,gG,gY,gC);dog=window.makeDog({K,X,S})}
 const FH=2.7;
 function mkHouse(o){const c=WALL[o.wc][1],r=ROOF[o.rc][1],P=[],wh='#fffdf2',gl='#8fd4f5';wipe(gH);
  const win=(x,y,z,w=1.35,h=1.25)=>P.push([box(w+.28,h+.28,.16,x,y,z),wh],[box(w,h,.2,x,y,z+.02),gl,1],[box(.09,h,.24,x,y,z+.02),wh,1],[box(w,.09,.24,x,y,z+.02),wh,1]);
@@ -68,7 +68,7 @@ function mkCars(o){wipe(gC);const ow=K.P0.garage(),m=o.car||'bike',put=(k,x,z,r)
  const L=['bike',...ow].filter(k=>k!==m&&Z().own?.[k]||k==='bike'&&k!==m);gC.n=L.length;L.forEach((k,i)=>put(k,10.3+i*2.95,k==='car3'?.6:.4,k==='bike'?1.2:TURN[k]||.12))}
 function mkYard(o){wipe(gY);const P=[],y=o.yd;
  if(y.flower)for(let i=0;i<9;i++){const x=i<4?-3.5+i*.42:.05+(i-4)*.75,c=['#ff5f7e','#ffd23e','#ffffff','#ff9d2e','#c78bff'][i%5];P.push([at(sph(.3),x,.25,.75),'#3fa650'],[at(sph(.17),x-.06,.58,.9),c],[at(sph(.13),x+.18,.42,.98),c])}
- if(y.dog)P.push([box(1.5,1.1,1.4,-3.1,.55,2),'#e8643c'],[at(poly([[-1,0],[1,0],[0,.8]],1.6),-3.1,1.1,2),'#fff3dc'],[at(new T.CylinderGeometry(.4,.4,.1,18).rotateX(Math.PI/2),-3.1,.5,2.7),INK,1],[at(sph(.34).scale(.9,1.05,1.1),-1.95+-.35,.45,3.05),'#d9a35c'],[at(sph(.32),-2.3,.98,3.25),'#d9a35c'],[at(sph(.16),-2.3,.9,3.52),'#fff3dc'],[at(sph(.06),-2.3,.98,3.66),INK,1],...[-1,1].flatMap(s=>[[at(sph(.05),-2.3+s*.13,1.08,3.52),INK,1],[at(sph(.13).scale(.6,1.5,.7),-2.3+s*.32,1,3.22),'#9a6238'],[cyl(.09,.3,-2.3+s*.18,.15,3.25),'#d9a35c']]));
+ if(y.dog)P.push([box(1.5,1.1,1.4,-3.1,.55,2),'#e8643c'],[at(poly([[-1,0],[1,0],[0,.8]],1.6),-3.1,1.1,2),'#fff3dc'],[at(new T.CylinderGeometry(.4,.4,.1,18).rotateX(Math.PI/2),-3.1,.5,2.7),INK,1]);
  if(y.pool)P.push([at(new T.CylinderGeometry(1,1,.24,36).scale(2.1,1,1.45),-3.6,.12,5.4),'#fffdf2'],[at(new T.CylinderGeometry(1,1,.26,36).scale(1.82,1,1.18),-3.6,.13,5.4),'#4cc3f0',1],[at(new T.TorusGeometry(.42,.15,8,20).rotateX(Math.PI/2),-3.1,.32,5.6),'#ff7fb0'],[rod([-5.1,.1,4.6],[-5.1,1.1,4.6],.05),'#dfe7ec'],[rod([-5.1,.1,5],[-5.1,1.1,5],.05),'#dfe7ec']);
  if(y.net){const x=-6.9,z=-1.6;for(const a of[-1.5,1.5])for(const b of[-2.4,2.4])P.push([cyl(.08,3.4,x+a,1.7,z+b),'#2b5fb0']);for(const a of[-1.5,1.5])P.push([rod([x+a,3.4,z-2.4],[x+a,3.4,z+2.4],.07),'#2b5fb0']);for(const b of[-2.4,2.4])P.push([rod([x-1.5,3.4,z+b],[x+1.5,3.4,z+b],.07),'#2b5fb0']);for(let i=1;i<8;i++)P.push([rod([x-1.5+i*.375,0,z-2.4],[x-1.5+i*.375,3.4,z-2.4],.018),'#ffffff',1],[rod([x-1.5,i*.42,z-2.4],[x+1.5,i*.42,z-2.4],.018),'#ffffff',1]);for(let i=1;i<12;i++)P.push([rod([x-1.5,0,z-2.4+i*.4],[x-1.5,3.4,z-2.4+i*.4],.018),'#ffffff',1]);for(let i=1;i<8;i++)P.push([rod([x-1.5,i*.42,z-2.4],[x-1.5,i*.42,z+2.4],.018),'#ffffff',1]);/* 網子前面放本壘板和打擊座，才不會像足球門 */P.push([at(poly([[-.42,.4],[.42,.4],[.42,-.05],[0,-.45],[-.42,-.05]],.08).rotateX(-Math.PI/2),x+.1,.06,z+3.3),'#ffffff'],[rod([x+.1,.1,z+3.3],[x+.1,1.15,z+3.3],.06),INK],[at(sph(.2),x+.1,1.34,z+3.3),'#ffffff'],[rod([x-1.35,.05,z+2.75],[x-1.05,1.75,z+2.5],.09),'#e0b070']);P.push([box(1,.7,.6,x+.6,.35,z-1.6),'#ff5a45'],...[0,1,2,3].map(i=>[at(sph(.14),x+.3+i*.2,.78+(i%2)*.08,z-1.6),'#ffffff']))}
  // 銅像：揮棒的自己，石台上有背號
@@ -86,10 +86,12 @@ function shot(W,H,tab,cat,tall){const ls=W>H,low=ls&&H<=560,sw=ls?Math.min(430,W
  if(o==='me')return fit(h.ch.x-1.7,h.ch.x+1.7,tall?4.3:3.7,1.5,h.ch.z,h.ch);
  if(o==='car')return fit(3.3,cat!=='col'&&gC.n?Math.min(17.5,9.3+gC.n*2.95):9.6,4.6,2.6,1,{x:3.1,z:2.4});
  return cat==='yd'?fit(-8.6,8.6,Math.min(top,9),4.6,1,{x:1,z:4.4}):fit(-4.4,8.7,top+.4,3.4,0,{x:1.9,z:2.2})}
-/* 畫一格。who 是 [人物, 往右幾公尺] 的名單，第一個是自己。pan 是拖曳往左右看。回傳把某個人頭上的位置換成畫面座標的函式 */
-function draw(o,tab,cat,tall,pan,who,snap){if(!S)build();sync(o);const cv=ren.domElement,W=cv.clientWidth||innerWidth,H=cv.clientHeight||innerHeight,a=shot(W,H,tab,cat,tall),k=W+'x'+H;if(snap||!cur||szK!==k){szK=k;cur={...a,ch:null};chr={...a.ch}}
+/* 畫一格。who 是 [人物, 往右幾公尺] 的名單，第一個是自己。pan 是拖曳往左右看。回傳把某個人頭上的位置換成畫面座標的函式，nap 是狗睡著的位置 */
+function draw(o,tab,cat,tall,pan,who,snap,hey){if(!S)build();sync(o);const cv=ren.domElement,W=cv.clientWidth||innerWidth,H=cv.clientHeight||innerHeight,a=shot(W,H,tab,cat,tall),k=W+'x'+H;if(snap||!cur||szK!==k){szK=k;cur={...a,ch:null};chr={...a.ch}}
  for(const n of['x','z','s','X0','Y0','yc'])cur[n]+=(a[n]-cur[n])*.12;for(const n of['x','z'])chr[n]+=(a.ch[n]-chr[n])*.14;
  const D=H/(2*cur.s*TAN);cam.aspect=W/H;cam.position.set(cur.x+pan,cur.yc,cur.z+D);cam.rotation.set(0,0,0);cam.setViewOffset(W,H,W/2-cur.X0,H/2+cur.yc*cur.s-cur.Y0,W,H);S.sky.position.copy(cam.position);
  for(const q of S.ppl||[])if(!who.some(w=>w[0]===q))q.G.visible=false;S.ppl=who.map(w=>w[0]);for(const[q,dx]of who){if(q.G.parent!==S)S.add(q.G);q.G.visible=true;q.G.scale.setScalar(1.2);q.G.position.set(chr.x+dx,.03,chr.z);q.G.rotation.y=Math.atan2(cam.position.x-chr.x-dx,cam.position.z-chr.z)*.8}
- ren.render(S,cam);const v=new T.Vector3();return(dx,y)=>{v.set(chr.x+dx,y,chr.z).project(cam);return[(v.x+1)/2*W,(1-v.y)/2*H,H/(2*TAN*(D+cur.z-chr.z))]}}
+ // 狗自己會動，在 dog.js
+ const nap=dog.draw(o.yd,who.map(w=>[chr.x+w[1],chr.z]),cam.position,tab!=='house'&&tab!=='car',hey);
+ ren.render(S,cam);const v=new T.Vector3();const at2=(dx,y,p)=>{const x=p?p[0]:chr.x,z=p?p[1]:chr.z;v.set(x+dx,y,z).project(cam);return[(v.x+1)/2*W,(1-v.y)/2*H,H/(2*TAN*(D+cur.z-z))]};at2.nap=nap;return at2}
 return{draw,more:()=>gC?.n||0,font(){font++}}};

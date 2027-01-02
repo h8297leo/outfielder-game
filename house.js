@@ -69,9 +69,9 @@ function draw(){onRes();const el=document.getElementById('car'),on=K.view==='hou
  // 自己和另一半。另一半站在小路那邊，點一下兩個人一起動
  const t=X.time(),on1=acting(t),mood=on1?'happy':Z().fx?.eye>0?'sorry':'smirk',ac=on1?eq('sig')||'wave':eq('stand'),at=on1?Math.max(0,t-heyT):t,P=WX.carry(WX.pose(ac,at),eq('hold'),on1,at),me=myself(P.mood||mood),w=!tab||tab==='sf'?mate(on1?'happy':'normal'):null,who=[[me,0]];
  BD.put(me,P);if(w){BD.put(w,WX.pose(on1?'hop':'',at));who.push([w,/hand|two/.test(WX.HOLD[eq('hold')]?.m)?1.62:1.25])}
- const at2=H3.draw(now(),tab,tab==='car'?gc:cat,mc==='act',pan,who,first),q=Math.min(2,devicePixelRatio||1),W=cvs.clientWidth,H=cvs.clientHeight;if(cvs.width!==Math.round(W*q)||cvs.height!==Math.round(H*q)){cvs.width=Math.round(W*q);cvs.height=Math.round(H*q)}g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,W,H);g.lineJoin='round';
+ const at2=H3.draw(now(),tab,tab==='car'?gc:cat,mc==='act',pan,who,first,on1),q=Math.min(2,devicePixelRatio||1),W=cvs.clientWidth,H=cvs.clientHeight;if(cvs.width!==Math.round(W*q)||cvs.height!==Math.round(H*q)){cvs.width=Math.round(W*q);cvs.height=Math.round(H*q)}g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,W,H);g.lineJoin='round';
  if(w&&on1){const u=at%1,[x,y,s]=at2(.62,2.3+u*.5),z=s*.2*(1-u*.3),hx=x+Math.sin(u*6)*z*.4;g.globalAlpha=Math.min(1,(1-u)*2);g.beginPath();g.moveTo(hx,y+z);g.bezierCurveTo(hx-z*1.9,y-z*.3,hx-z*.9,y-z*1.5,hx,y-z*.5);g.bezierCurveTo(hx+z*.9,y-z*1.5,hx+z*1.9,y-z*.3,hx,y+z);g.fillStyle='#ff5a6e';g.fill();g.lineWidth=z*.28;g.strokeStyle=INK;g.stroke();g.globalAlpha=1}
- if(P.z)for(let i=0;i<3;i++){const u=(t*.45+i/3)%1,[x,y,s]=at2(.55+u*.35,2.1+u*.6),z=s*.22*(1+u);g.globalAlpha=Math.min(1,(1-u)*2);g.font=`${z}px Huninn,sans-serif`;g.textAlign='center';g.lineWidth=z*.28;g.strokeStyle='#fff';g.strokeText('Z',x,y);g.fillStyle=INK;g.fillText('Z',x,y);g.globalAlpha=1}
+ const zs=(h,k,p)=>{for(let i=0;i<3;i++){const u=(t*.45+i/3)%1,[x,y,s]=at2((.55+u*.35)*k,h+u*.6*k,p),z=s*.22*(1+u)*k;g.globalAlpha=Math.min(1,(1-u)*2);g.font=`${z}px Huninn,sans-serif`;g.textAlign='center';g.lineWidth=z*.28;g.strokeStyle='#fff';g.strokeText('Z',x,y);g.fillStyle=INK;g.fillText('Z',x,y);g.globalAlpha=1}};if(P.z)zs(2.1,1);if(at2.nap)zs(1.15,1.3,at2.nap)
  return true}
 
 /* ==================== 按鈕和裝修清單 ==================== */
