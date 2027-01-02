@@ -1,4 +1,4 @@
-/* 生涯家裡的屋頂造型：草皮、斗笠、計分板、珍珠奶茶、西瓜、廟宇飛簷、接到球的大手套、飛碟。
+/* 生涯家裡的屋頂造型。正常款：現代單斜、四面斜、太陽能板、閣樓、日式瓦屋、草皮、廟宇飛簷。搞笑款：斗笠、計分板、珍珠奶茶、西瓜、接到球的大手套、飛碟。
    原本的斜屋頂、露台、城堡、巨蛋、大球帽還在 home3d.js。名字和價錢在 house.js 的 HOUSE。由 home3d.js 建立。
    每一款拿到 {w 牆寬, h 一半, y 屋頂從哪個高度開始, c 牆壁顏色, r 屋頂顏色, sign 畫字的板子}，
    回傳 {Q 零件, up 有多高, an 冠軍戒指套在哪裡, add 另外貼上去的字}。房子中間的 z 是 -2.5，牆的正面大約是 0。
@@ -23,7 +23,28 @@ const tier=(hw,hd,y,rise,lift,r)=>{const L=u=>lift*Math.abs(u*2-1)**3,X=u=>(u*2-
  P.push([tube([[-hw-.15,y+rise+lift+.55,Z],[-hw*.8,y+rise+lift*.55+.1,Z],[-hw*.4,y+rise+.1,Z],[hw*.4,y+rise+.1,Z],[hw*.8,y+rise+lift*.55+.1,Z],[hw+.15,y+rise+lift+.55,Z]],.17,30),GOLD]);return P};
 const dragon=(s,x,y)=>{const g='#2f9d6a',p=(a,b)=>[s*(x-a),y+b,Z+.15];return[[tube([p(-1.15,.1),p(-.85,.55),p(-.45,.2),p(-.1,.5),p(.2,.75)],.2,26),g],[at(sph(.31).scale(1.25,.9,1),...p(.34,.8)),g],[at(sph(.055),s*(x-.42),y+.92,Z+.43),INK,1],[rod(p(.2,.95),p(.02,1.3),.045),GOLD],[at(new T.ConeGeometry(.13,.34,8).rotateZ(s*.5),...p(-1.2,.0)),'#ff8a3a']]};
 
+// 平的多邊形，點照順序圍一圈，各自有邊
+const face=(...p)=>{const P=[],I=[];p.forEach(q=>P.push(...q));for(let i=1;i<p.length-1;i++)I.push(0,i,i+1);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g},
+ // 四面斜的屋頂：下面半寬 a 半深 b，上面半寬 c 半深 e，高 H
+ hip=(a,b,c,e,y,H,r)=>{const p=(x,z,h)=>[x,y+h,Z+z],A=[p(-a,b,0),p(a,b,0),p(a,-b,0),p(-a,-b,0)],B=[p(-c,e,H),p(c,e,H),p(c,-e,H),p(-c,-e,H)];return[...[0,1,2,3].map(i=>{const j=(i+1)%4;return[face(A[i],A[j],B[j],B[i]),r]}),[face(...B),r]]},
+ chim=(x,y,z,H)=>[[box(.75,H,.75,x,y+H/2,z),'#b5583f'],[box(.95,.22,.95,x,y+H,z),W]],
+ pane=(x,y,z,w,h)=>[[box(w+.24,h+.24,.16,x,y,z),W],[box(w,h,.2,x,y,z+.02),'#8fd4f5',1],[box(.08,h,.24,x,y,z+.02),W,1],[box(w,.08,.24,x,y,z+.02),W,1]];
+
 const R={
+ // 現代單斜：一整片往右邊高起來，下面一排長窗
+ slant({h,y,c,r}){const a=h+.55,t=.42,P=[[at(poly([[-h,0],[h,0],[h,1.75],[-h,.3]],4.9),0,y,Z),c],[at(poly([[-a,.1],[a,1.78],[a,1.78+t],[-a,.1+t]],6),0,y,Z+.1),r],[at(poly([[-h*.1,.3],[h*.86,.3],[h*.86,1.32],[-h*.1,.72]],.14),0,y,.02),W],[at(poly([[-h*.06,.38],[h*.82,.38],[h*.82,1.2],[-h*.06,.67]],.2),0,y,.02),'#8fd4f5',1],...[.22,.52].map(u=>[box(.09,.75,.24,h*u,y+.72,.02),W,1]),...chim(-h*.5,y+.3,-3.3,2)];return{Q:P,up:2.7,an:[-h*.5,y+1.3,-3.3]}},
+ // 四面斜：四邊都有屋簷的洋房，正面一道小山牆
+ hip({h,y,c,r}){const a=h+.6,P=[[box(a*2,.2,6.1,0,y+.02,Z),W],...hip(a,3.05,a*.42,.05,y+.12,2.3,r),[rod([-a*.42,y+2.44,Z],[a*.42,y+2.44,Z],.12),dark(r)],[at(poly([[-1.5,0],[1.5,0],[0,1.45]],2.4),0,y+.1,-.55),r],[at(poly([[-1.12,.1],[1.12,.1],[0,1.15]],.1),0,y+.1,.68),c,1],[at(new T.CylinderGeometry(.24,.24,.12,18).rotateX(PI/2),0,y+.55,.74),'#8fd4f5'],...chim(h*.58,y+.6,-3,2.3)];return{Q:P,up:3.2,an:[h*.58,y+2.05,-3]}},
+ // 太陽能板：前面整片斜屋頂鋪滿藍色的板子
+ solar({h,y,r}){const a=h+.5,H=2.1,zf=.55,L=Math.hypot(H,zf-Z),q=Math.atan2(H,zf-Z),on=g=>g.rotateX(q).translate(0,y+.15+H/2,(zf+Z)/2),P=[[at(poly([[-3.05,0],[3.05,0],[0,H]],a*2).rotateY(PI/2),0,y+.1,Z),r],[rod([-a,y+.14+H,Z],[a,y+.14+H,Z],.13),dark(r)]];for(let i=0;i<5;i++)for(let j=0;j<2;j++){const w=(a*2-1.2)/5,d=(L-.9)/2,x=(i-2)*w,z=(j-.5)*d;P.push([on(box(w-.1,.14,d-.1,x,.12,z)),'#1f4f9a'],...[1,2].map(k=>[on(box(.035,.16,d-.14,x-w/2+k*w/3,.125,z)),'#8fc4f0',1]),...[-1,1].map(k=>[on(box(w-.14,.16,.035,x,.125,z+k*d/6)),'#8fc4f0',1]))}P.push(...chim(-h*.62,y+1,-3.2,1.95));return{Q:P,up:3.2,an:[-h*.62,y+1.95,-3.2]}},
+ // 閣樓：下半截很陡，開三扇老虎窗
+ attic({h,y,r}){const a=h+.4,P=[[box(a*2+.2,.22,5.9,0,y+.04,Z),W],...hip(a,2.85,a-.55,2.1,y+.14,1.9,r),[box(a*2-.85,.16,4.5,0,y+2.08,Z),W],...hip(a-.6,2.05,a*.45,.3,y+2.14,.75,dark(r,.88)),...[-.62,0,.62].flatMap(u=>{const x=u*h;return[[box(1.02,1.15,1.3,x,y+.92,-.35),W],[at(poly([[-.72,0],[.72,0],[0,.52]],1.6),x,y+1.45,-.35),r],...pane(x,y+.9,.33,.62,.75)]}),...chim(h*.34,y+2.2,-3,1.25)];return{Q:P,up:3.7,an:[h*.34,y+2.72,-3]}},
+ // 日式瓦屋：屋簷很寬，微微往上彎，一排圓瓦，上面還有一截山牆
+ wafu({h,y,r}){const a=h+1,d=dark(r,.8),k=h*.62,S=(u,t,s)=>[(u*2-1)*(a+(k-a)*t),y+.1+.28*Math.abs(u*2-1)**4*(1-t)+1.15*t**1.3,Z+s*(3.25+(1.3-3.25)*t)],D=(v,t,s)=>[s*(a+(k-a)*t),y+.1+.28*Math.abs(v*2-1)**4*(1-t)+1.15*t**1.3,Z+(v*2-1)*(3.25+(1.3-3.25)*t)],P=[[surf((u,t)=>S(u,t,1),16,6),r],[surf((u,t)=>S(1-u,t,-1),16,6),r],[surf((v,t)=>D(1-v,t,1),12,6),r],[surf((v,t)=>D(v,t,-1),12,6),r],[box(h*2+.5,.25,5.4,0,y+.02,Z),'#8a5a34']];
+  const n=Math.round(a*3);for(let i=0;i<=n;i++){const u=i/n;P.push([tube([0,.33,.66,1].map(t=>{const q=S(u,t,1);return[q[0],q[1]+.03,q[2]+.03]}),.06,8),d,1],[at(sph(.13),...S(u,0,1)),d])}
+  // 上面的山牆屋頂
+  P.push([box(k*2-.3,.5,2.3,0,y+1.35,Z),'#fffdf2'],[at(poly([[-1.75,0],[1.75,0],[0,1.15]],k*2+.5).rotateY(PI/2),0,y+1.45,Z),r]);for(let i=1;i<Math.round(k*3);i++){const x=-k-.25+i*(k*2+.5)/Math.round(k*3);P.push([rod([x,y+1.5,Z+1.78],[x,y+2.62,Z+.05],.055),d,1])}
+  P.push([box(k*2+.7,.3,.36,0,y+2.68,Z),d],...[-1,1].map(s=>[at(box(.28,.62,.44,0,0,0).rotateZ(-s*.2),s*(k+.36),y+2.85,Z),d]),...chim(h*.3,y+2,-3.1,1.9));return{Q:P,up:4.1,an:[h*.3,y+2.9,-3.1]}},
  // 草皮：屋頂是一層厚厚的草，邊邊的草亂長，還開了花
  grass({h,y,c,r}){const g='#57b84a',q=h+.6,H=2.05,P=[[at(poly([[-q,0],[q,0],[0,H+.35]],5.7),0,y,Z),g],[at(poly([[-q+.5,-.02],[q-.5,-.02],[0,H-.15]],.2),0,y,.42),r],[at(poly([[-h+.4,.1],[h-.4,.1],[0,H-.6]],.1),0,y,.55),c,1],[at(new T.CylinderGeometry(.34,.34,.16,20).rotateX(PI/2),0,y+.62,.6),W],[at(new T.CylinderGeometry(.23,.23,.2,20).rotateX(PI/2),0,y+.62,.62),'#8fd4f5',1]];
   const n=9;for(const s of[-1,1])for(let i=0;i<=n;i++)for(const z of[.2,-1.1]){const u=(i+.15)/(n+.3),l=.42+(i*7%5)*.07;P.push([at(new T.ConeGeometry(.2,l,5).rotateZ(-s*(.35+(i%3-1)*.25)),s*q*(1-u),y+(H+.35)*u+l*.3,z),i%2?'#6ccb5c':'#43a33f'])}
