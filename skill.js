@@ -19,7 +19,7 @@ const CFG={
   // first 是第一次選球種的起始差別 [強的那項, 其他兩項]；learn 是總共抓到幾個出局數可以學一種新球，max 最多會幾種
   pit:{mix:[.35,1.3],acc:[.2,1.4],pri:20,qn:10,q0:.57,first:[14,-7],learn:[60,180,360,600,900],pick:3,max:6},
   hs:{top:[.93,.71],gain:1,one:20,sum:55,at:65},       // 高中：top 是野手、投手最後再乘幾倍，讓頂尖的人畢業時大約 70（作者定的）；倍率、單項一年最多、五項合計最多。(100 − 能力) ÷ at，越高越難長
-  pro:{gain:1.9,one:13,need:{pow:6,arm:6,bat:7,eye:7.5,ctl:6,spin:6},fade:.12,base:20}, // 職棒：表現分要超過 need 才會長；每年退 (能力 − base) × fade
+  pro:{gain:1.9,one:13,need:{pow:6,arm:6,bat:7,eye:7.5,ctl:6,spin:6},fade:.12,base:20}, // 職棒：表現分要超過 need 才會長；(能力 − base) × fade 是越強越難長的阻力，有上場最多抵掉進步，整季沒打才會真的退這麼多
   elite:{pow:45,arm:38,bat:36,eye:49,ctl:27,spin:29,up:4,from:70,age:34},        // 神級球季：表現分到多少那項不退步，能力 from 以上再多加 up，到幾歲為止
   ready:[60,12],                            // 畢業時三圍平均超過多少，職棒第一季就有機會直接先發（作者定的），再高多少一定先發。做人好不好只幫忙加減一點，見 pro.js 的 nature()
   rv:{hs:24,pro:12,min:70},                  // 宿敵：高中比大家的平均多多少；職棒比同年齡多多少，老了也不會低於多少
@@ -61,9 +61,21 @@ function play(t,q=1){const g=gr(),r=raw(t);/* px 是野手練球速算的出局�
 function apply(){const z=Z(),g=gr(),C=CFG.hs,d={};let s=0;for(const k of KS)s+=(k==='arm'&&!isP()?0:1)*(d[k]=Math.min(C.one,Math.max(0,g.r[k])*C.gain*(100-g.b[k])/C.at+g.e[k]));if(!isP())d.arm=d.pow;const f=Math.min(1,C.sum/(s||1));for(const k of KS)z.ab[k]=cl(g.b[k]+d[k]*f*C.top[isP()&&PIT.includes(k)?1:0],0,100)}
 // 突發事件和板凳選擇題：三圍加 1，算進今年的上限
 function bump(k){if(!KS.includes(k))return 0;const z=Z(),g=gr();for(const q of k==='pow'&&!isP()?['pow','arm']:[k]){g.e[q]++;if(!HS())z.ab[q]=Math.min(100,z.ab[q]+1)}if(HS())apply();return 1}
-// 職棒一季結束：成績夠好才會進步，沒上場就一直退。old 是年紀大的退步，L 是這一季的成績：兼做的那一邊只要有上場就不會每年退步，一整季都沒做才退（作者定的）
-function season(old,L={}){const did=isP()?L.pa||L.ab||L.bb||L.hb:L.o||L.pg||L.ph||L.pbb,z=Z(),g=gr(),C=CFG.pro,E=CFG.elite,top=[],w0=Z().ab.pow,m0=Z().ab.arm;for(const k of KS){const x=z.ab[k],r=g.r[k],hi=z.age<=E.age&&r>=E[k],up=Math.min(Math.max(0,C.one-g.e[k]),Math.max(0,r-C.need[k])*C.gain*(100-x)/CFG.hs.at)*offK(k);
-    z.ab[k]=cl(x+up-(hi||did&&offK(k)<1?0:Math.max(0,x-C.base)*C.fade)+(hi&&x>=E.from?E.up*offK(k):0)-old,6,100);if(hi)top.push(k)}if(!isP())z.ab.arm=cl(m0+z.ab.pow-w0,6,100);return top}
+// 一季表現分 r、能力 x、兼做的成長剩幾倍 o、事件加過 e：這一季會長多少（還沒算阻力）
+const rise=(k,x,r,o=1,e=0)=>Math.min(Math.max(0,CFG.pro.one-e),Math.max(0,r-CFG.pro.need[k])*CFG.pro.gain*(100-x)/CFG.hs.at)*o,drag=x=>Math.max(0,x-CFG.pro.base)*CFG.pro.fade;
+// 職棒一季結束：成績夠好才會進步，有上場就不會退步，一整季沒打才退（作者定的）。投和打分開看有沒有上場。old 是年紀大的退步，L 是這一季的成績。
+// 阻力只會抵掉進步，所以普通成績還是只練到普通，不會大家都加滿。兼做的那一邊成長已經減半，有上場就不算阻力
+function season(old,L={}){repair();const bat=L.pa||L.ab||L.bb||L.hb,pit=L.o||L.pg||L.ph||L.pbb,z=Z(),g=gr(),E=CFG.elite,top=[],w0=z.ab.pow,m0=z.ab.arm;for(const k of KS){const x=z.ab[k],r=g.r[k],o=offK(k),hi=z.age<=E.age&&r>=E[k],up=rise(k,x,r,o,g.e[k]),did=PIT.includes(k)?pit:bat;
+    z.ab[k]=cl(x+(hi||did&&o<1?up:did?Math.max(0,up-drag(x)):up-drag(x))+(hi&&x>=E.from?E.up*o:0)-old,6,100);if(hi)top.push(k)}if(!isP())z.ab.arm=cl(m0+z.ab.pow-w0,6,100);return top}
+// 舊存檔只補一次（存檔的 nf）：以前有上場的球季也會退步。剛進職棒的能力沒有紀錄，所以找一個最像的起點（大約 60），用每季的成績照舊規則算到現在要對得上，
+// 再從同一個起點照現在的規則算一次，差多少就補多少。只補本行的三項，兼做的那一邊分不出哪幾季退過。事件和投球習慣沒有紀錄，所以是估的。回傳有沒有補
+function repair(){const z=Z();if(z.nf||z.stage!=='pro')return 0;z.nf=1;const P=(z.pp||[]).filter(p=>p.L);if(!P.length)return 0;const g=gr(),E=CFG.elite,pi=isP();let any=0;
+  for(const k of pi?PIT:HIT){const Y=P.map(({L,age})=>{let r=raw(pi?{po:L.o,pk:L.pk,pbb:L.pbb,ph:L.ph}:{hr:L.hr,rbi:L.rbi,h:L.h,ab:L.ab,bb:L.bb,k:L.k})[k];if(!pi&&r>0)r*=1-(1-CFG.role.gain)*Math.min(1,(L.pg||0)/10)*.8;/* 野手有上去投的場打擊只算一半，自己打的大約 10 場佔八成 */
+      return{r,hi:age<=E.age&&r>=E[k],did:pi?L.o||L.pg||L.ph||L.pbb:L.pa||L.ab||L.bb||L.hb,o:Math.max(0,age-32)*.55*(.6+(z.wear||0)/80)}}),
+      run=(x,n)=>{for(const{r,hi,did,o}of Y){const u=rise(k,x,r);x=cl(x+(hi?u:n&&did?Math.max(0,u-drag(x)):u-drag(x))+(hi&&x>=E.from?E.up:0)-o,6,100)}return x};
+    let b=60,m=1e9;for(let x=30;x<=85;x++){const q=(run(x)-z.ab[k])**2+.02*(x-60)**2;if(q<m){m=q;b=x}}
+    const d=run(b,1)-run(b);if(d<.5)continue;any=1;for(const q of k==='pow'?['pow','arm']:[k]){z.ab[q]=Math.min(100,z.ab[q]+d);g.b[q]=Math.min(100,g.b[q]+d)}}
+  return any}
 const best=()=>{gr();return Math.max(avg(Z().ab,HIT),avg(Z().ab,PIT))},ready=(b=0)=>{const x=best(),[a,w]=CFG.ready;return x>a?cl((x+b-a)/w,0,1):0};
 
 /* ==================== 其他球員 ==================== */
@@ -91,5 +103,5 @@ const arm=n=>{const P=npc(n),L=lv();return{v:1+(P.arm-L)*.0015,c:(P.ctl-L)*.0015
 const mound=()=>{gr();const a=Z().ab,L=lv(),f=k=>cl((a[k]-L)/42,-1,1),p=cl((pitP()-L)/42,-1,1),km=CFG.start.km[HS()?0:1],[t0,t1]=CFG.start.top;return{rep:Z().rep,p,c:f('ctl'),s:f('spin'),brk:cl(1+(a.spin-CFG.brk[0])/CFG.brk[1],CFG.brk[2],CFG.brk[3]),km,v:1+.09*p+Math.max(0,pitP()-t0)/(100-t0)*t1/km}};
 // 職棒打到一半，照目前的速度，季末每一項會比門檻多多少
 const trend=()=>{const g=gr(),n=Math.max(1,Z().g);return Object.fromEntries(KS.map(k=>[k,g.r[k]*30/n-CFG.pro.need[k]]))};
-return{CFG,ring,swingW,trend,mound,thrown,rep,learn,mix,KS,init,gr,play,bump,season,best,ready,npc,lv,duel,odds,innings,arm,bat,hitP,pitP};
+return{CFG,ring,swingW,trend,mound,thrown,rep,learn,mix,KS,init,gr,play,bump,season,repair,best,ready,npc,lv,duel,odds,innings,arm,bat,hitP,pitP};
 };
