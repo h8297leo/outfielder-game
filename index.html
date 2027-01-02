@@ -275,6 +275,7 @@ h2{font-weight:900;font-size:31px;line-height:1.15;text-align:center}
 <script src="pen.js"></script>
 <script src="champ.js"></script>
 <script src="allstar.js"></script>
+<script src="year.js"></script>
 <script src="season.js"></script>
 <script src="career.js"></script>
 <script src="skill.js"></script>
@@ -608,9 +609,9 @@ const hrd=()=>S.rl?.hro&&!(PL.b.hr>0&&!PL.caught),hrOut3=r=>{r.out=1;PL.outs=Mat
 const flying=()=>PL.i<=PL.b.end;
 /* 大球日和禁止揍人日：抓到了也可能彈出來，掉在腳邊要再撿一次。一球最多一次 */
 function fumble(){const b=PL.b,i=PL.i,p=b.P[Math.min(i,b.P.length-1)],a=rnd(0,6.28),d=rnd(1.9,2.9),z=Math.max(.6,Math.min(1.8,p[2]));PL.fb=1;b.P=b.P.slice(0,i+1);for(let j=1;j<=50;j++){const u=j/50,k=1-(1-u)*(1-u);b.P.push([p[0]+Math.sin(a)*d*k,p[1]+Math.cos(a)*d*k,Math.max(.1,Math.abs(Math.cos(u*7.8))*z*(1-u))])}
-  b.rope=-1;b.end=Math.min(b.end,i-1);b.land=Math.min(b.land,i-1);b.wall=b.hr=-1;PL.live='loose';PL.passed=0;if(PL.help)PL.help={...PL.help,j:i+150,p:b.P.at(-1)};F.st='down';F.t=.3;F.dr=0;F.vx=F.vy=0;sfx('drop');toast('沒抓穩！',[S.rl.big?'球太大彈出來了，快撿':'彈出來了，快撿'],900)}
+  b.rope=-1;b.end=Math.min(b.end,i-1);b.land=Math.min(b.land,i-1);b.wall=b.hr=-1;PL.live='loose';PL.passed=0;if(PL.help)PL.help={...PL.help,j:i+150,p:b.P.at(-1)};F.st='down';F.t=.3;F.dr=0;F.vx=F.vy=0;sfx('drop');toast('沒抓穩！',[S.rl?.big?'球太大彈出來了，快撿':'彈出來了，快撿'],900)}
 function secure(kind){
-  const sl=S?.rl?.big||S?.rl?.er;if(sl&&!PL.fb&&!(PL.b.hr>0)&&Math.random()<sl[flying()?0:1])return fumble();
+  const sl=S?.rl?.big||S?.rl?.er,sq=(sl?sl[flying()?0:1]:0)+(S?.oop||0);if(sq>0&&!PL.fb&&!(PL.b.hr>0)&&Math.random()<sq)return fumble();
   const fl=flying();F.ball=true;PL.live='held';PL.held=0;PL.kind=kind;PL.gotT=PL.t;sfx('glove');
   if(fl){PL.caught=true;if(S)S.st.catch++;const rob=PL.b.hr>0;if(rob||kind)S.st.sp++;
     toast(rob?'沒收全壘打！':kind==='dive'?'飛身撲接！':kind==='jump'?'跳接成功！':'接殺！');cheer(rob||kind?1:.5);
@@ -664,7 +665,7 @@ function move(pre){
   if(PL?.auto){const b=bp(PL.auto),x=b[0]-F.x,y=b[1]-F.y,d=hyp(x,y);if(!F.ball||m>.3&&PL.held-PL.autoT>.4)PL.auto=0;else{const k=Math.min(1,d/.5)/(d||1);wx=x*k;wy=y*k}}
   // 一路往前推到壘包就自動停在上面，換方向推才會離開
   else if(m>=.15&&PL?.cy&&coverGo()&&Math.abs(frmA)<.5){const b=bp(coverGo()),x=b[0]-F.x,y=b[1]-F.y,d=hyp(x,y);if(d<1.7){const k=Math.min(1,d/.6)/(d||1)*m;wx=x*k;wy=y*k}}
-  if(F.st==='run'){const top=(F.ball?(PL?.b.inf?6.5:4):8.2*(MO.run||1))*(S?.dz?.65:1),k=Math.min(1,DT*7),q=pre?0:1;F.vx+=(wx*top*q-F.vx)*k;F.vy+=(wy*top*q-F.vy)*k;if(!pre&&m>.3&&!PL.first)PL.first=Math.max(.01,PL.t)}
+  if(F.st==='run'){const top=(F.ball?(PL?.b.inf?6.5:4):8.2*(MO.run||1))*(S?.leg||1)*(S?.dz?.65:1),k=Math.min(1,DT*7),q=pre?0:1;F.vx+=(wx*top*q-F.vx)*k;F.vy+=(wy*top*q-F.vy)*k;if(!pre&&m>.3&&!PL.first)PL.first=Math.max(.01,PL.t)}
   else if(F.st==='dive'){if(F.t<=0){F.st='down';F.t=F.ball?.4:.95;F.vx=F.vy=0}}
   else if(F.st==='down'){if(F.t<=0){F.st='run';frmA=null/* 撲的時候鏡頭會轉，站起來要照新的畫面方向重新對齊搖桿，不然會往怪的方向跑 */}}
   else if(F.st==='jump'){const q=1-F.t/.7;F.z=Math.max(0,4*q*(1-q));F.vx*=.97;F.vy*=.97;if(F.t<=0){F.st='run';F.z=0}}
@@ -918,7 +919,7 @@ function noise(...a){try{noise0(...a)}catch{}}// 聲音出錯不影響遊戲
 function noise0(f,q,v,a,d){if(!ac||opt.mute)return;const t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),o=ac.createGain();s.buffer=nz;b.type='bandpass';b.frequency.value=f;b.Q.value=q;o.gain.setValueAtTime(.0001,t);o.gain.linearRampToValueAtTime(v,t+a);o.gain.exponentialRampToValueAtTime(.0001,t+a+d);s.connect(b).connect(o).connect(ac.destination);s.start(t);s.stop(t+a+d)}
 function sfx(k){if(k==='bat'){noise(1900,3,1.6,.001,.09);noise(700,2,1,.001,.07)}if(k==='glove')noise(420,1.5,1.5,.001,.1);if(k==='drop')noise(160,1,1,.001,.12);if(k==='throw')noise(1200,1,.25,.06,.16)}
 // 觀眾：side 0 是積分模式，1 主場，2 客場。foe 表示這件事對對手有利。客場觀眾站在對手那邊，反應相反
-let SQ=null,BRD=null,side=0;function cheer(v,foe){SQ?.cheer(v,foe);if(side&&(side===2)!==!!foe){noise(230,1.6,.55*v,.3,1.6);noise(430,2.5,.25*v,.35,1.3)}else noise(900,.5,.4*v,.25,1.5)}
+let SQ=null,BRD=null,side=0;function cheer(v,foe){SQ?.cheer(v,foe);v*=TOOLS.loud||1;if(side&&(side===2)!==!!foe){noise(230,1.6,.55*v,.3,1.6);noise(430,2.5,.25*v,.35,1.3)}else noise(900,.5,.4*v,.25,1.5)}
 
 /* ==================== 3D 場景。three 座標 = (x, 高, -y) ==================== */
 const BG=[],LN=[],S3=new T.Scene(),grad=new T.DataTexture(new Uint8Array([130,130,130,255,200,200,200,255,255,255,255,255]),3,1);grad.needsUpdate=true;
