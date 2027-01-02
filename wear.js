@@ -5,7 +5,7 @@ window.makeWear=function({INK,sweep}){
 /* ==================== 可以調整的名單和價錢 ==================== */
 // 每一行：代號、名字、價錢、說明、哪一格（同一格只能用一個）、顏色。打架時 3D 的自己也會戴著
 const LIST=[
- ['bare','脫下帽子',0,'','head'],// 不用錢，露出捏臉選的髮型，高中就能用
+ ['bare','脫下帽子',0,'','cap'],// 不用錢，露出捏臉選的髮型，高中就能用。跟頭上的裝飾分開選，存在存檔的 nocap
  ['party','派對帽',40,'','head'],['ear','貓耳朵',120,'','head'],['duck','黃色小鴨',180,'','head'],['halo','天使光環',350,'','head'],['mask','捕手面罩',150,'','head'],
  ['dive','潛水鏡',60,'','shades'],['heart','愛心眼鏡',100,'','shades'],['star','星星眼鏡',150,'','shades'],['mono','單片眼鏡',260,'','shades'],
  ['black','眼下黑膠',20,'','paint'],['cat','貓鬍鬚',40,'','paint'],['bolt','閃電彩繪',80,'','paint'],
@@ -20,8 +20,8 @@ const LIST=[
  // 招牌動作：點自己、贏球和打贏架的時候會做
  ['thumb','比讚',40,'','sig'],['hop','握拳跳',80,'','sig'],['sky','手指天空',120,'','sig'],['flex','秀肌肉',180,'','sig'],['dance','左右搖擺',250,'','sig'],['spin','原地轉圈',350,'','sig'],['toss2','甩棒',600,'','sig'],['flip','後空翻',1200,'','sig']];
 // 打扮自己的分頁：代號、名字、裡面有哪幾格。free 是一開始就有、不用錢的那個
-const TABS=[['act','動作',['stand','sig']],['hd','頭上',['head']],['fc','臉上',['shades','paint']],['bd','身上',['neck','back']],['hd2','手上',['hold']],['hf','手腳',['wrist','shoe']]];
-const SLOT={stand:['平常站著','輕鬆站'],sig:['招牌動作（點自己、贏球時會做）','揮手'],head:['頭上','戴球帽'],shades:['眼睛'],paint:['臉上彩繪'],hold:['手上拿的','空手'],neck:['脖子'],back:['背後'],wrist:['手腕'],shoe:['球鞋']};
+const TABS=[['act','動作',['stand','sig']],['hd','頭上',['cap','head']],['fc','臉上',['shades','paint']],['bd','身上',['neck','back']],['hd2','手上',['hold']],['hf','手腳',['wrist','shoe']]];
+const SLOT={stand:['平常站著','輕鬆站'],sig:['招牌動作（點自己、贏球時會做）','揮手'],cap:['球帽','戴球帽'],head:['頭上的裝飾','不戴裝飾'],shades:['眼睛'],paint:['臉上彩繪'],hold:['手上拿的','空手'],neck:['脖子'],back:['背後'],wrist:['手腕'],shoe:['球鞋']};
 const BY=Object.fromEntries(LIST.map(x=>[x[0],x]));
 
 /* ==================== 2D：臉上，256×256 的格子，3D 的臉也用這張 ==================== */
@@ -84,6 +84,8 @@ function held(id,T,sweep,sph,at,c,bat,s=1){const cyl=(a,b,h,n=14,...x)=>new T.Cy
  case'hhorn':return[[at(cyl(.09,.24,.36).rotateX(-Math.PI/2),0,.1,.2),'#fffdf2'],[at(cyl(.25,.25,.07).rotateX(Math.PI/2),0,.1,.39),'#ff5a45'],[at(cyl(.17,.17,.02).rotateX(Math.PI/2),0,.1,.43),'#39434f'],[at(cyl(.11,.11,.14).rotateX(Math.PI/2),0,.1,-.03),'#ff5a45'],[at(box(.06,.14,.07),0,-.04,0),'#39434f']]}}
 // 一個動作做多久（秒）
 const DUR={flip:1.5,toss2:2.2,spin:Math.PI/4*3,hop:Math.PI/7*4};
+/* 沒戴球帽時，頭上的裝飾直接放在頭髮上：照髮型（career.js 的 FP.hair 順序）往上或往下移多少。3 爆炸頭、4 地中海、8 刺蝟頭、9 微捲、17 丸子頭，其他用 d */
+const LIFT={top:{d:-.05,3:.22,4:-.08,8:0,9:0,17:.15},ring:{d:-.05,3:.17,4:-.08,9:0}},lift=f=>{if(!f.bare||!f.hat||f.hat==='mask'||f.hat==='phone')return 0;const L=LIFT[f.hat==='crown'||f.hat==='ear'?'ring':'top'];return L[f.hr]??L.d};
 /* ==================== 3D：家門口、打架和坐板凳時的自己 ==================== */
 // 有沒有 3D 的東西要加；q 是角色，B 上半身、C 帽子、AL 和 AR 是兩隻手
 function gear(f,T,q,bake,sph,at,cap){const B=(a,p)=>p.add(bake(a,.02)),cyl=(a,b,h,n=16,...x)=>new T.CylinderGeometry(a,b,h,n,...x),tor=(r,w,x=Math.PI/2)=>new T.TorusGeometry(r,w,8,24).rotateX(x);
@@ -106,4 +108,4 @@ function gear(f,T,q,bake,sph,at,cap){const B=(a,p)=>p.add(bake(a,.02)),cyl=(a,b,
 /* 粗金項鍊：一節一節的鍊子，下面掛一個錢幣 */
 function chain(T,sph,at){const c='#ffcf3a';return[...Array.from({length:18},(_,i)=>{const a=i*Math.PI/9;return[at(sph(.045).scale(1.15,.9,.9),Math.sin(a)*.26,.47-Math.cos(a)*.1,Math.cos(a)*.245+.03),i%2?c:'#f0b41e']}),[at(new T.CylinderGeometry(.115,.115,.05,22).rotateX(Math.PI/2),0,.24,.28),c],[sweep([[.045,.285,.308],[0,.302,.308],[-.045,.275,.308],[0,.24,.308],[.045,.205,.308],[0,.178,.308],[-.045,.195,.308]],.011,.008,{n:18,m:6}),'#8a5a10',1],[at(new T.BoxGeometry(.016,.155,.01),0,.24,.306),'#8a5a10',1]]}
 const ACT={thumb:'point',hop:'jump',sky:'sky',flex:'flex',dance:'dance',spin:'spin',toss2:'up',flip:'jump'};
-return{chain,LIST,BY,TABS,SLOT,DUR,ACT,feat,neck,pose,gear,HOLD,carry,held}};
+return{chain,lift,LIST,BY,TABS,SLOT,DUR,ACT,feat,neck,pose,gear,HOLD,carry,held}};
