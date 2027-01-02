@@ -99,4 +99,4 @@ function draw(o,tab,cat,tall,pan,who,snap,hey){if(!S)build();sync(o);const cv=re
  const nap=dog.draw(o.yd,who.map(w=>[chr.x+w[1],chr.z]),cam.position,tab!=='house'&&tab!=='car',hey);
  ren.render(S,cam);const v=new T.Vector3();const at2=(dx,y,p)=>{const x=p?p[0]:chr.x,z=p?p[1]:chr.z;v.set(x+dx,y,z).project(cam);return[(v.x+1)/2*W,(1-v.y)/2*H,H/(2*TAN*(D+cur.z-z))]};at2.nap=nap;tap=(x,y)=>bk.hit(x,y,(a,b,c)=>at2(0,b,[a,c]));return at2}
 let tap=()=>false;
-return{draw,tap:(x,y)=>tap(x,y)&&(bk.poke(),true),man:()=>bk?.man(),more:()=>gC?.n||0,font(){font++}}};
+return{draw,tap:(x,y)=>tap(x,y)&&(bk.poke(),true),man:()=>bk?.man(),more:()=>gC?.n||0,dog:()=>dog?.q,font(){font++}}};

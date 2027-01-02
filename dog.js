@@ -47,7 +47,7 @@ function draw(y,P,cam,near,hey){G.visible=!!y.dog;if(!y.dog){drop();q.k='sit';q.
  if(!near&&q.k!=='ride'&&(q.z>YARD[3]+.5||q.way.length&&q.way.at(-1)[1]>YARD[3]+.5)){q.x=-.4;q.z=5.8;stay('sit')}
  if(q.k==='ride'&&!bk.riding())stay('sit');
  const b=beside(y,P),by=Math.hypot(b[0]-q.x,b[1]-q.z)<.5;
- if(hey&&!by&&q.k!=='com'&&q.k!=='ride')start('com',y,P);// 叫牠就會過來
+ if(hey&&!by&&(q.k!=='com'||!q.way.length)&&q.k!=='ride')start('com',y,P);// 叫牠就會過來
  let v=0,face=null;
  if(q.way.length){if(q.k==='com')q.way[q.way.length-1]=b;const p=q.way[0],n=q.way.length,dx=p[0]-q.x,dz=p[1]-q.z,d=Math.hypot(dx,dz);v=q.k==='ride'?BIKE:q.run&&!(q.k==='den'&&n<2)?n>1&&p!==DOOR?RUN:cl(d*3,WALK,RUN):WALK;const s=Math.min(d,v*dt);
   if(d<(n>1?.2:.05)){q.way.shift();if(n<2){if(q.k==='get'){const w=bk.free()&&lap(y,P);if(w){q.k='ride';q.way=w;bk.take()}else stay('sit')}else if(q.k==='ride'){bk.back();stay('sit')}else if(q.k==='walk')stay(Math.random()<.6?'sniff':'sit');else{q.in=q.k==='den'?1:0;stay(q.k)}v=0}}else{face=Math.atan2(dx,dz);q.x+=dx/d*s;q.z+=dz/d*s}}
