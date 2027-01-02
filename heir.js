@@ -43,7 +43,7 @@ function call(i){const F=fam(),a=F[i],n=F.length-1-i;if(n===0)return kid(a.rel)?
 const pa=()=>call(fam().length-1);
 const wed=()=>Z().love?.st===3?Z().love:null,g3=(o,k)=>o?.[k]||0;
 // 把這一代收進族譜。要在新的存檔蓋掉舊的以前呼叫
-function pass({rel,sx,me}){const z=Z(),c=K.club(z.club),H=z.hof,l=wed(),a=z.car?.me||{},r=z.sg?.rv,own=Object.fromEntries(K.P0.garage().filter(k=>z.own?.[k]).map(k=>[k,1])),hm=z.hm&&structuredClone(z.hm);if(hm?.own?.['yd:statue'])hm.who||=z.me.n;
+function pass({rel,sx,me}){const z=Z(),c=K.club(z.club),H=z.hof,l=wed(),a=z.car?.me||{},r=z.sg?.rv,own=Object.fromEntries(K.P0.garage().filter(k=>z.own?.[k]).map(k=>[k,1])),hm=z.hm&&structuredClone(z.hm);if(hm?.own?.['yd:statue']||hm?.own?.['yd:gold'])hm.who||=z.me.n;
  const rec={n:z.me.n,no:z.me.no,f:z.me.face,sx:z.gd||me,rel,cl:{n:c.n,s:c.s,c:c.c,l:c.l},hof:{t:H.t,n:H.n,age:H.age},L:H.L,bw:H.bw||g3(a,'bw'),ft:H.ft?.[0]||'',uk:g3(a,'uo')+g3(a,'ux')||g3(z.tot,'uk'),bad:g3(z.tot,'bad'),tro:z.tro.reduce((o,t)=>(o[t.n]=(o[t.n]||0)+1,o),{}),ma:l?{n:l.n,f:l.f,j:l.j||''}:0,rv:r?.met?{n:r.n,w:r.w,l:r.l}:0};
  return{fam:[...fam(),rec],fi:z.fi||z.id,gd:sx||'',inh:Math.min(CFG.cap,Math.round(z.money||0)),fs:{},own,eq:own[z.eq?.car]?{car:z.eq.car}:{},...(hm?{hm}:{})}}
 const names=()=>fam().flatMap(a=>[a.n,a.ma?.n,a.rv?.n]).filter(Boolean);
